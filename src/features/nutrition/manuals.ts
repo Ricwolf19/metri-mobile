@@ -36,6 +36,7 @@ export const NUTRITION_MANUALS = {
       'manual.nutrition.reports.read1',
       'manual.nutrition.reports.read2',
       'manual.nutrition.reports.read3',
+      'manual.nutrition.reports.read4',
     ],
     act: 'manual.nutrition.reports.act',
     docId: 'body-and-nutrition',

@@ -2,13 +2,24 @@ import type { Meal } from '@/db/schema';
 import { addDays } from '@/features/body/weekly';
 import { dateFromKey } from '@/features/training/dates';
 
+import {
+  countsFood,
+  foodDayState,
+  isUnknownDay,
+  NO_MARKS,
+  type FoodDayState,
+  type MarksByDate,
+} from './day-marks';
 import { mealOf, MEALS, sumTotals, type Totals } from './diary';
 
 /**
  * The Nutrition tab's reports, a calendar week at a time (Monday first, the app's week): the
  * calories of each day against the goal and the week's average, the split by meal, the macros
  * of each day, and the nutrients against their goals. Pure, so the numbers are tested without
- * a chart. An unlogged day is unknown, not zero: it draws no bar and joins no average or goal.
+ * a chart. An unknown day is not zero: it draws no bar and joins no average or goal, and the
+ * week counts them (`daysUnknown`) so the reports can say so — a past day with nothing logged,
+ * or a day the lifter marked unknown, its entries left out with it. A day marked fasted is
+ * logged, at 0 (`day-marks.ts`).
  */
 
 /** The Monday of the week holding `date` ('YYYY-MM-DD'). */
@@ -23,7 +34,10 @@ export const weekDays = (start: string): string[] =>
 
 export type DayReport = {
   date: string;
-  /** Anything eaten that day; water alone does not log a day of food. */
+  /** What the day's food reads as (`foodDayState`). */
+  state: FoodDayState;
+  /** Counted: food logged and not marked unknown, or a fast (a real 0). Water alone does not
+   * log a day of food. */
   logged: boolean;
   totals: Totals;
   /** Calories per meal. */
@@ -41,6 +55,8 @@ type MealShare = {
 export type WeekReport = {
   days: DayReport[];
   daysLogged: number;
+  /** Days left out as unknown: marked so, or gone by with nothing logged (`isUnknownDay`). */
+  daysUnknown: number;
   /** The logged days' sum. */
   total: Totals;
   /** Per logged day; null with none. */
@@ -85,22 +101,32 @@ const divide = (t: Totals, n: number): Totals => ({
 });
 
 /**
- * The week starting `start`, from the entries that fall in it (others are ignored). A day after
- * `today` is PLANNED, not eaten (a copy may land up to a month ahead, `copy-days.ts`): it reads
- * as unlogged, as the streak reads it, so a week planned ahead never moves an average.
+ * The week starting `start`, from the entries that fall in it (others are ignored) and the
+ * lifter's day marks. A day after `today` is PLANNED, not eaten (a copy may land up to a month
+ * ahead, `copy-days.ts`): it is never counted, as the streak reads it, so a week planned ahead
+ * never moves an average. Without `today` every day of the week has gone by.
  */
 export const weekReport = (
   entries: readonly Eaten[],
   start: string,
   today?: string,
+  marks: MarksByDate = NO_MARKS,
 ): WeekReport => {
+  const now = today ?? addDays(start, 7);
   const days = weekDays(start).map((date): DayReport => {
-    const ahead = today !== undefined && date > today;
-    const eaten = ahead ? [] : entries.filter((e) => e.date === date);
+    const all = entries.filter((e) => e.date === date);
+    const state = foodDayState({
+      date,
+      today: now,
+      entries: all.length,
+      mark: marks.get(date)?.food,
+    });
+    // A day marked unknown keeps its entries in the diary, never in a metric.
+    const eaten = countsFood(state) ? all : [];
     const meals = noMeals();
     // A meal this build does not know was still eaten: Other, as the diary files it.
     for (const e of eaten) meals[mealOf(e.meal)] += e.kcal;
-    return { date, logged: eaten.length > 0, totals: sumTotals(eaten), meals };
+    return { date, state, logged: countsFood(state), totals: sumTotals(eaten), meals };
   });
   const logged = days.filter((d) => d.logged);
   const total = sumTotals(logged.map((d) => d.totals));
@@ -109,6 +135,7 @@ export const weekReport = (
   return {
     days,
     daysLogged: logged.length,
+    daysUnknown: days.filter((d) => isUnknownDay(d.state)).length,
     total,
     average: logged.length ? divide(total, logged.length) : null,
     meals: MEALS.map((meal, i) => ({
@@ -138,6 +165,9 @@ export const macroSplit = (t: Pick<Totals, 'proteinG' | 'carbsG' | 'fatG'>): num
  */
 export const FIBER_G_PER_1000_KCAL = 14;
 
+/** A day's fiber goal for a calorie target (`FIBER_G_PER_1000_KCAL`). */
+export const fiberGoal = (kcal: number): number => (kcal / 1000) * FIBER_G_PER_1000_KCAL;
+
 export type Targets = { kcal: number; proteinG: number; carbsG: number; fatG: number };
 
 export type NutrientKey = keyof Totals;
@@ -157,7 +187,7 @@ const NUTRIENTS: readonly NutrientKey[] = ['kcal', 'proteinG', 'carbsG', 'fatG',
  * unlogged day adds to neither. */
 export const nutrientRows = (report: WeekReport, targets: Targets | null): NutrientRow[] => {
   const daily: Record<NutrientKey, number> | null = targets
-    ? { ...targets, fiberG: (targets.kcal / 1000) * FIBER_G_PER_1000_KCAL }
+    ? { ...targets, fiberG: fiberGoal(targets.kcal) }
     : null;
   return NUTRIENTS.map((key) => {
     const total = report.total[key];

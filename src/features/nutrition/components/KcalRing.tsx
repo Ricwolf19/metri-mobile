@@ -11,8 +11,10 @@ const R = (SIZE - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * R;
 
 type Props = {
-  /** 0–1 of the target reached; past the target the ring is simply full (no red on food). */
+  /** 0–1 of the target reached; past the target the ring is simply full, in its status colour. */
   fraction: number;
+  /** The arc's colour: the day's status (`status.ts`) once it is judged, else the brand. */
+  color?: string;
   /** The big number in the middle ("1,640"). */
   value: string;
   /** Under it ("of 2,200 kcal", "kcal"). */
@@ -23,9 +25,11 @@ type Props = {
 
 /**
  * The day's calories as a ring that fills toward the target — the one shape on Today that is
- * read at a glance. Drawn with SVG; every word is React Native text inside it.
+ * read at a glance, so its arc takes the day's status colour (owner's call, 2026-12-10; the
+ * card says the status in words beside it). Drawn with SVG; every word is React Native text
+ * inside it.
  */
-export const KcalRing = ({ fraction, value, caption, accessibilityLabel }: Props) => {
+export const KcalRing = ({ fraction, color, value, caption, accessibilityLabel }: Props) => {
   const { brand } = useTheme();
   const filled = Math.max(0, Math.min(1, fraction)) * CIRCUMFERENCE;
   return (
@@ -51,7 +55,7 @@ export const KcalRing = ({ fraction, value, caption, accessibilityLabel }: Props
               cy={SIZE / 2}
               r={R}
               fill="none"
-              stroke={brand}
+              stroke={color ?? brand}
               strokeWidth={STROKE}
               strokeLinecap="round"
               strokeDasharray={`${filled} ${CIRCUMFERENCE}`}

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { SectionLabel } from '@/components/ui';
-import { ITEM_TITLE } from '@/components/ui/typography';
+import { FitText, SectionLabel } from '@/components/ui';
+import { JumpAnchor } from '@/components/ui/SectionJump';
+import { HINT_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { addDays } from '@/features/body/weekly';
 import { ManualButton } from '@/features/manuals/ManualButton';
 import { dateFromKey } from '@/features/training/dates';
@@ -31,7 +32,8 @@ type Props = {
  * day against the goal and the week's average, where they came from meal by meal, the macros
  * of each day, and every nutrient against its goal. Adapted from FatSecret's weekly reports,
  * read on one screen instead of four, with the averages and goals counted over the days that
- * were logged — an unlogged day is unknown, never a zero that drags the week down.
+ * were logged — an unlogged day is unknown, never a zero that drags the week down — and how
+ * many days were left out as unknown said once, over all four (owner's call, 2026-12-10).
  */
 export const NutritionReports = ({ userId, today, targets }: Props) => {
   const t = useT();
@@ -74,14 +76,42 @@ export const NutritionReports = ({ userId, today, targets }: Props) => {
           />
         }
       />
-      <Text className={`mb-3 ${ITEM_TITLE}`}>
-        {isThisWeek ? t('reports.thisWeekRange', { range }) : range}
-      </Text>
+      {/* The week on ONE line (2026-12-10, as Today's title): shrunk to fit, else the dates alone,
+          which name the week as well without "This week". */}
+      <View className="mb-3 flex-row">
+        <FitText
+          forms={isThisWeek ? [t('reports.thisWeekRange', { range }), range] : [range]}
+          className={ITEM_TITLE}
+        />
+      </View>
+      {/* Left out of every card below, and said, since they may explain a surprise. */}
+      {report.daysUnknown ? (
+        <Text className={`-mt-1 mb-3 ${HINT_TEXT}`}>
+          {report.daysUnknown === 1
+            ? t('reports.unknownDaysOne')
+            : t('reports.unknownDays', { n: report.daysUnknown })}
+        </Text>
+      ) : null}
       <View className="gap-3">
-        <WeekCaloriesCard report={report} targets={targets} days={days} current={current} />
-        <MealSplitCard report={report} />
-        <WeekMacrosCard report={report} targets={targets} days={days} current={current} />
-        <NutrientsCard report={report} targets={targets} />
+        {/* Each report is a stop of its own in the tab's sheet of sections (`nutrition/jumps.ts`). */}
+        <JumpAnchor anchor="reportCalories">
+          <WeekCaloriesCard
+            report={report}
+            targets={targets}
+            days={days}
+            current={current}
+            today={today}
+          />
+        </JumpAnchor>
+        <JumpAnchor anchor="reportMeals">
+          <MealSplitCard report={report} />
+        </JumpAnchor>
+        <JumpAnchor anchor="reportMacros">
+          <WeekMacrosCard report={report} targets={targets} days={days} current={current} />
+        </JumpAnchor>
+        <JumpAnchor anchor="reportNutrients">
+          <NutrientsCard report={report} targets={targets} today={today} />
+        </JumpAnchor>
       </View>
     </View>
   );

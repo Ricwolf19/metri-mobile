@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   axisValues,
+  barColorGroups,
   barDomainMax,
   barSeries,
   labelStride,
@@ -65,6 +66,23 @@ describe('barDomainMax', () => {
   it('never collapses an empty or all-zero chart', () => {
     expect(barDomainMax([])).toBe(1);
     expect(barDomainMax([0, 0], [])).toBe(1);
+  });
+});
+
+// A day's calorie bar takes its status colour (owner's call, 2026-12-10).
+describe('barColorGroups', () => {
+  it('groups the unlit bars by colour, the brand for a bar with none', () => {
+    const bars = [{ color: 'red' }, {}, { color: 'green' }, { color: 'red' }, {}];
+    expect(barColorGroups(bars, 4, 'lime')).toEqual([
+      ['red', [0, 3]],
+      ['lime', [1]],
+      ['green', [2]],
+    ]);
+  });
+
+  it('leaves the lit bar out, and draws one group when no bar has a colour', () => {
+    expect(barColorGroups([{}, {}, {}], 1, 'lime')).toEqual([['lime', [0, 2]]]);
+    expect(barColorGroups([{ color: 'red' }], 0, 'lime')).toEqual([]);
   });
 });
 

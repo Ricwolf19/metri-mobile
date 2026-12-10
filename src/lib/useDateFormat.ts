@@ -6,6 +6,7 @@ import { useI18n } from '@/i18n';
 import {
   formatDate,
   formatDateKey,
+  formatDateKeyForms,
   formatDayMonth,
   formatMonth,
   formatMonthYear,
@@ -24,6 +25,11 @@ export const useDateFormat = () => {
     (key: string) => formatDateKey(key, format, locale),
     [format, locale],
   );
+  /** A day as a heading writes it, longest first, for a line that may not hold the longest. */
+  const dateKeyForms = useCallback(
+    (key: string) => formatDateKeyForms(key, format, locale),
+    [format, locale],
+  );
   const dayMonth = useCallback((d: Date) => formatDayMonth(d, format, locale), [format, locale]);
   const month = useCallback(
     (d: Date, style: 'short' | 'long' = 'short') => formatMonth(d, locale, style),
@@ -37,6 +43,7 @@ export const useDateFormat = () => {
     setFormat: (next: DateFormat) => setRaw(next),
     date,
     dateKey,
+    dateKeyForms,
     dayMonth,
     month,
     monthYear,

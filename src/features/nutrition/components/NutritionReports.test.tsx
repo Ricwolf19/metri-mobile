@@ -17,14 +17,21 @@ type Entry = {
   fiberG: number;
 };
 let mockWeeks: Record<string, Entry[]> = {};
+// The week's day marks (`day_marks`), read beside its entries.
+let mockMarks: { date: string; kind: string; status: string }[] = [];
 const mockAsked: string[] = [];
 jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
 jest.mock('../food-log.repo', () => ({
   entriesBetweenQuery: (_userId: string, from: string) => from,
   dayEntriesQuery: () => 'day',
 }));
+jest.mock('../day-marks.repo', () => ({
+  marksBetweenQuery: () => 'marks',
+  dayMarksQuery: () => 'day-marks',
+}));
 jest.mock('@/db/useLiveQuery', () => ({
   useLiveQuery: (from: string) => {
+    if (from === 'marks') return { data: mockMarks };
     mockAsked.push(from);
     return { data: mockWeeks[from] ?? [] };
   },
@@ -48,6 +55,7 @@ describe('NutritionReports', () => {
   beforeEach(() => {
     settings.setLocale('en');
     mockAsked.length = 0;
+    mockMarks = [];
     mockWeeks = {
       '2026-11-30': [
         entry('2026-11-30', 'breakfast', 500, 30, 60, 10),
@@ -55,6 +63,17 @@ describe('NutritionReports', () => {
         entry('2026-12-01', 'other', 2300, 140, 250, 75),
       ],
     };
+  });
+
+  // Owner's call, 2026-12-10: unknown days enter no average, and the week says how many.
+  it("says how many of the week's days are unknown", async () => {
+    mockMarks = [{ date: '2026-11-30', kind: 'food', status: 'unknown' }];
+    await renderWithProviders(<NutritionReports userId="u-1" today={TODAY} targets={TARGETS} />);
+    expect(
+      screen.getByText(
+        "1 of these 7 days is unknown: your averages leave it out, and it may explain a result you didn't expect.",
+      ),
+    ).toBeTruthy();
   });
 
   it('opens on this week, its goal and its average named beside the chart', async () => {
@@ -86,6 +105,66 @@ describe('NutritionReports', () => {
     expect(screen.getByText('62')).toBeTruthy();
     expect(screen.getByText('−32')).toBeTruthy();
     expect(screen.getByText('Your phase plans 29% / 43% / 28%.')).toBeTruthy();
+  });
+
+  // Owner's call, 2026-12-10: each day and each difference reads at a glance, in colour and words.
+  it("says each logged day's status against the goal, today only when over", async () => {
+    mockWeeks = {
+      '2026-11-30': [
+        // Monday: 32 % over, well over. Today: far short, but still being eaten.
+        entry('2026-11-30', 'dinner', 2900, 150, 300, 90),
+        entry('2026-12-01', 'lunch', 1200, 60, 120, 40),
+      ],
+    };
+    await renderWithProviders(<NutritionReports userId="u-1" today={TODAY} targets={TARGETS} />);
+    const chart = screen.getByLabelText(/^Calories: /).props.accessibilityLabel as string;
+    expect(chart).toContain('Monday · Nov 30 · Well over · 32% 2,900');
+    expect(chart).toContain('Tuesday · Dec 1 1,200');
+    // Today's bar, read at rest, carries no status.
+    expect(screen.getByText('Tuesday · Dec 1')).toBeTruthy();
+  });
+
+  // A day marked unknown keeps its entries in the diary but is never judged: it says so instead.
+  it('never judges a day marked unknown, nor colours it', async () => {
+    mockWeeks = {
+      '2026-11-30': [
+        entry('2026-11-30', 'dinner', 2900, 150, 300, 90),
+        entry('2026-12-01', 'lunch', 1200, 60, 120, 40),
+      ],
+    };
+    mockMarks = [{ date: '2026-11-30', kind: 'food', status: 'unknown' }];
+    await renderWithProviders(<NutritionReports userId="u-1" today={TODAY} targets={TARGETS} />);
+    const chart = screen.getByLabelText(/^Calories: /).props.accessibilityLabel as string;
+    expect(chart).not.toContain('Well over');
+    expect(chart).toContain('Monday · Nov 30 · marked unknown');
+  });
+
+  it("puts each difference's words under it, the week holding today judged only over", async () => {
+    mockWeeks = {
+      '2026-11-30': [
+        entry('2026-11-30', 'dinner', 2300, 100, 360, 70),
+        entry('2026-12-01', 'lunch', 2200, 100, 300, 70),
+      ],
+    };
+    await renderWithProviders(<NutritionReports userId="u-1" today={TODAY} targets={TARGETS} />);
+    // Calories 4,500 of 4,400: on target. Carbs 660 of 480: 38 % over. Protein 200 of 320, 38 %
+    // short: the week is still being eaten, so not judged yet.
+    expect(screen.getByText('+100')).toBeTruthy();
+    expect(screen.getAllByText('On target').length).toBeGreaterThan(0);
+    expect(screen.getByText('+180')).toBeTruthy();
+    expect(screen.getByText('Well over')).toBeTruthy();
+    expect(screen.queryByText('Well under')).toBeNull();
+  });
+
+  it('judges a week that is over, its shortfalls too', async () => {
+    mockWeeks = {
+      '2026-11-23': [entry('2026-11-24', 'lunch', 2200, 100, 240, 70)],
+    };
+    await renderWithProviders(<NutritionReports userId="u-1" today={TODAY} targets={TARGETS} />);
+    await fireEvent.press(screen.getByLabelText('Previous week'));
+    // Protein 100 of 160 and fiber 10 of 31: both well short.
+    expect(screen.getByText('−60')).toBeTruthy();
+    expect(screen.getAllByText('Well under')).toHaveLength(2);
   });
 
   it('steps back a week and returns to this one', async () => {

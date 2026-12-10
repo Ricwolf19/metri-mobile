@@ -7,7 +7,7 @@ import { useNumberFormat } from '@/lib/useNumberFormat';
 
 import { macroColor } from '../colors';
 import { macroSplit, type Targets, type WeekReport } from '../reports';
-import type { DayLabel } from './report-days';
+import { dayStateCaption, type DayLabel } from './report-days';
 import { ReportCard } from './ReportCard';
 
 type Props = {
@@ -48,15 +48,15 @@ export const WeekMacrosCard = ({ report, targets, days, current }: Props) => {
         }}
         bars={report.days.map((d, i) => ({
           label: days[i].short,
-          value: d.logged ? 100 : 0,
+          // A fast is logged at 0: nothing to split, so no bar.
+          value: d.logged && d.state !== 'fasted' ? 100 : 0,
           parts: d.logged ? macroSplit(d.totals) : [0, 0, 0],
           // Grams listed together are split by "/", never commas (a decimal comma reads as one).
           display: d.logged
             ? `${g(d.totals.proteinG)} / ${g(d.totals.carbsG)} / ${g(d.totals.fatG)}`
             : '—',
-          caption: d.logged
-            ? `${days[i].long} · ${t('reports.macroOrder')}`
-            : t('reports.notLogged', { day: days[i].long }),
+          caption:
+            dayStateCaption(d, days[i].long, t) ?? `${days[i].long} · ${t('reports.macroOrder')}`,
         }))}
       />
       {planned ? (

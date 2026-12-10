@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { THEME_VARS } from '@/theme/tokens';
 
-import { MACRO_TOKEN, MEAL_TOKEN, WATER_TOKEN } from './colors';
+import { MACRO_TOKEN, MEAL_TOKEN, STATUS_TOKEN, WATER_TOKEN } from './colors';
 import { MEALS } from './diary';
 
 type Rgb = [number, number, number];
@@ -43,6 +43,26 @@ describe('nutrition colours', () => {
   it('never borrows a state colour: brand is active, info is a note, red is a failure', () => {
     const states = ['--brand', '--info', '--red-500', '--red-400'].map((t) => THEME_VARS[t]);
     for (const token of SERIES) expect(states).not.toContain(THEME_VARS[token]);
+  });
+
+  // Owner's call, 2026-12-10: the status layer (over / short of a target) is its own, apart
+  // from every series, and its colours also paint words.
+  it('gives the status levels tokens that clear 4.5:1 on the card and the page', () => {
+    for (const token of Object.values(STATUS_TOKEN)) {
+      expect(THEME_VARS[token]).toMatch(/^\d+ \d+ \d+$/);
+      for (const surface of ['--ink-800', '--ink-900']) {
+        expect(contrast(rgbOf(token), rgbOf(surface))).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('keeps the status layer apart from the series, brand and info, each level its own', () => {
+    const status = Object.values(STATUS_TOKEN).map((t) => THEME_VARS[t]);
+    const others = [...SERIES, '--brand', '--info'].map((t) => THEME_VARS[t]);
+    for (const value of status) expect(others).not.toContain(value);
+    expect(new Set(status).size).toBe(status.length);
+    // The alert IS the error red: an alert reads as one.
+    expect(THEME_VARS[STATUS_TOKEN.alert]).toBe(THEME_VARS['--red-400']);
   });
 
   it('gives each meal, and each macro, a colour of its own', () => {

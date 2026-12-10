@@ -59,6 +59,26 @@ export const barSeries = (
   bars: readonly { value: number; parts?: readonly number[] }[],
 ): number[] => bars.flatMap((b) => [b.value, ...(b.parts ?? [])]);
 
+/**
+ * The unlit bars, grouped by the colour each is drawn in (its own, else `fallback`), first seen
+ * first: one dimmed draw per colour, the lit bar drawn apart.
+ */
+export const barColorGroups = (
+  bars: readonly { color?: string }[],
+  lit: number,
+  fallback: string,
+): [string, number[]][] => {
+  const groups = new Map<string, number[]>();
+  bars.forEach((b, i) => {
+    if (i === lit) return;
+    const color = b.color ?? fallback;
+    const at = groups.get(color);
+    if (at) at.push(i);
+    else groups.set(color, [i]);
+  });
+  return [...groups];
+};
+
 /** Whether bar `index` prints its label: counted back from the LAST bar,
  * which always does. */
 export const showsLabel = (index: number, count: number, stride: number): boolean =>

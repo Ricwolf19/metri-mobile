@@ -38,10 +38,42 @@ export const formatDate = (date: Date, format: DateFormat, locale: LocaleTag): s
   }
 };
 
-/** Same, for a 'YYYY-MM-DD' storage key (device-local). */
-export const formatDateKey = (key: string, format: DateFormat, locale: LocaleTag): string => {
+/** A 'YYYY-MM-DD' storage key as the device-local day it names. */
+const dayOfKey = (key: string): Date => {
   const [y, m, d] = key.split('-').map(Number);
-  return formatDate(new Date(y, m - 1, d), format, locale);
+  return new Date(y, m - 1, d);
+};
+
+/** Same, for a 'YYYY-MM-DD' storage key (device-local). */
+export const formatDateKey = (key: string, format: DateFormat, locale: LocaleTag): string =>
+  formatDate(dayOfKey(key), format, locale);
+
+/**
+ * A day as a heading writes it, LONGEST FIRST, each naming the day beyond doubt: the preset's
+ * own form, then shorter ones for a line too narrow for it (`FitText`): 'full' steps down to the
+ * short weekday and month ("Wed, Nov 26, 2026", "mié, 26 nov 2026"), then to the day and month
+ * alone ("Nov 26, 2026"). The year stays in every form, and the month stays a word where the
+ * preset wrote one. A numeric preset is short already: its one form.
+ */
+export const formatDateKeyForms = (
+  key: string,
+  format: DateFormat,
+  locale: LocaleTag,
+): string[] => {
+  const date = dayOfKey(key);
+  const forms = [formatDate(date, format, locale)];
+  if (format === 'full') {
+    forms.push(
+      date.toLocaleDateString(TAG[locale], {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }),
+      formatDate(date, 'dmmmy', locale),
+    );
+  }
+  return [...new Set(forms)];
 };
 
 /** A month's name in the app's language ("Nov" / "November"): no preset prints months as words

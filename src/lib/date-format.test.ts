@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatDate,
   formatDateKey,
+  formatDateKeyForms,
   formatDayMonth,
   formatMonth,
   formatMonthYear,
@@ -30,6 +31,31 @@ describe('formatDate', () => {
   it('formats a storage key without timezone drift', () => {
     expect(formatDateKey('2026-09-16', 'ymd', 'en')).toBe('2026-09-16');
     expect(formatDateKey('2026-01-01', 'dmy', 'en')).toBe('01/01/2026');
+  });
+
+  // A heading beside its stepper holds one line (2026-12-10): a long day steps down to shorter
+  // forms, each still naming the day beyond doubt.
+  it('writes a day as a heading longest first, each form with its year and month', () => {
+    const en = formatDateKeyForms('2026-11-26', 'full', 'en');
+    expect(en[0]).toBe('Thursday, November 26, 2026');
+    expect(en).toHaveLength(3);
+    expect(en[1]).toMatch(/^Thu, Nov 26, 2026$/);
+    expect(en[2]).toMatch(/^Nov 26, 2026$/);
+    const es = formatDateKeyForms('2026-11-26', 'full', 'es');
+    expect(es[0]).toMatch(/^jueves, 26 de noviembre de 2026$/);
+    for (const forms of [en, es]) {
+      for (let i = 1; i < forms.length; i += 1) {
+        expect(forms[i].length).toBeLessThan(forms[i - 1].length);
+        expect(forms[i]).toMatch(/2026/);
+        expect(forms[i]).toMatch(/nov/i);
+      }
+    }
+  });
+
+  it('keeps a short preset as its one form', () => {
+    expect(formatDateKeyForms('2026-11-26', 'dmy', 'es')).toEqual(['26/11/2026']);
+    expect(formatDateKeyForms('2026-11-26', 'dmmmy', 'en')).toHaveLength(1);
+    expect(formatDateKeyForms('2026-11-26', 'system', 'en')).toEqual(['11/26/2026']);
   });
 
   it('keeps the day/month order in the compact form', () => {

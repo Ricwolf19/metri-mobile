@@ -22,6 +22,20 @@ export const dayLabels = (
     };
   });
 
+/**
+ * What a day's bar says when it is read, when the day is not plainly logged: a fast (a real 0),
+ * a day marked unknown, or one with nothing logged — why it draws no bar. Null for a logged day,
+ * which its card captions itself.
+ */
+export const dayStateCaption = (d: DayReport, long: string, t: TFunction): string | null =>
+  d.state === 'fasted'
+    ? t('reports.fasted', { day: long })
+    : d.state === 'unknown'
+      ? t('reports.markedUnknown', { day: long })
+      : d.logged
+        ? null
+        : t('reports.notLogged', { day: long });
+
 /** The bar read at rest: today while it is in the week, else the last day logged, else Sunday. */
 export const restingDay = (days: readonly DayReport[], today: string): number => {
   const todayAt = days.findIndex((d) => d.date === today);

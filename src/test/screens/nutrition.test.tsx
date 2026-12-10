@@ -3,7 +3,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 
 import Nutrition from '@/app/(tabs)/nutrition';
 import type { BodyGoal } from '@/db/schema';
-import { settings } from '@/lib/storage';
+import { SettingKeys, settings, storage } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
 // Screens live in `src/app`, where Expo Router would read a test file as a route: their
@@ -13,12 +13,14 @@ jest.mock(
   () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
 );
 const mockPush = jest.fn();
+// A link's day (Home's "to fill" card, the evening reminder), when the test gives one.
+let mockParams: { date?: string; at?: string } = {};
 jest.mock('expo-router', () => {
   const { useEffect } = jest.requireActual<typeof import('react')>('react');
   return {
     ...jest.requireActual<object>('expo-router'),
     useFocusEffect: (effect: () => void | (() => void)) => useEffect(effect, [effect]),
-    useLocalSearchParams: () => ({}),
+    useLocalSearchParams: () => mockParams,
     useNavigation: () => ({ addListener: () => () => {}, isFocused: () => true }),
     useRouter: () => ({ push: mockPush, navigate: () => {}, back: () => {} }),
   };
@@ -105,7 +107,9 @@ const tabEnd = async (): Promise<unknown[]> => {
 describe('the Nutrition tab', () => {
   beforeEach(() => {
     settings.setLocale('en');
+    storage.remove(SettingKeys.dateFormat);
     mockGoal = null;
+    mockParams = {};
     jest.clearAllMocks();
   });
 
@@ -146,6 +150,45 @@ describe('the Nutrition tab', () => {
     expect(screen.queryByText('Start your phase')).toBeNull();
   });
 
+  // Owner's call, 2026-12-10: water leads the day, over the calories.
+  it('puts the water first in the day, over the calories', async () => {
+    mockGoal = CUT;
+    await renderWithProviders(<Nutrition />);
+    // The water card's title and the calorie ring, in screen order.
+    const ring = '0 kcal eaten';
+    const order = screen.container
+      .queryAll(
+        (n) =>
+          typeof n.type === 'string' &&
+          (n.props.accessibilityLabel === ring || n.props.children === 'Water'),
+      )
+      .map((n) => (n.props.accessibilityLabel === ring ? 'ring' : 'water'));
+    // "This day's log" names the water again, under the ring (`DayMarksCard`).
+    expect(order).toEqual(['water', 'ring', 'water']);
+  });
+
+  // 2026-12-10: "Wednesday, November 26" wrapped under the stepper and pushed the day down.
+  it("holds a day's title on one line beside the stepper, shorter where it must", async () => {
+    storage.set(SettingKeys.dateFormat, 'full');
+    await renderWithProviders(<Nutrition />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Previous day' }));
+    const title = () => screen.getByRole('header', { name: /2026$/ });
+    expect(title().props.children).toBe('Tuesday, December 1, 2026');
+    expect(title().props.numberOfLines).toBe(1);
+    // Each form's natural width, then a line too narrow for the long ones.
+    const forms = ['Tuesday, December 1, 2026', 'Tue, Dec 1, 2026', 'Dec 1, 2026'];
+    const widths = [280, 190, 120];
+    const layout = (width: number) => ({
+      nativeEvent: { layout: { x: 0, y: 0, width, height: 28 } },
+    });
+    for (const [at, form] of forms.entries()) {
+      const copies = screen.getAllByText(form, { includeHiddenElements: true });
+      await fireEvent(copies[copies.length - 1], 'layout', layout(widths[at]));
+    }
+    await fireEvent(screen.getAllByTestId('fit-text')[0], 'layout', layout(150));
+    expect(title().props.children).toBe('Dec 1, 2026');
+  });
+
   // A copy may land up to a month ahead: the day it lands on must be reachable to see it.
   it('steps ahead to the days a copy may land on, and back to today', async () => {
     await renderWithProviders(<Nutrition />);
@@ -161,6 +204,26 @@ describe('the Nutrition tab', () => {
       screen.getByRole('button', { name: 'Next day' }).props.accessibilityState?.disabled,
     ).toBe(true);
     await fireEvent.press(screen.getByRole('button', { name: 'Today' }));
+    expect(screen.getByRole('header', { name: 'Today' })).toBeTruthy();
+    // Forty-odd renders of the whole tab: past Jest's 5 s on a busy machine.
+  }, 20_000);
+
+  // Owner's call, 2026-12-10: a day to fill in opens on that day, with its marks at hand.
+  it('opens on the day a link asks for, and says a past empty day is unknown', async () => {
+    mockParams = { date: '2026-11-28', at: '1' };
+    await renderWithProviders(<Nutrition />);
+    expect(screen.queryByRole('header', { name: 'Today' })).toBeNull();
+    expect(
+      screen.getByText(
+        'Nothing logged: the day reads as unknown and is left out of your averages.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Food: Mark fasted' })).toBeTruthy();
+  });
+
+  it('stays on today for a day ahead or a malformed one', async () => {
+    mockParams = { date: '2026-12-09', at: '1' };
+    await renderWithProviders(<Nutrition />);
     expect(screen.getByRole('header', { name: 'Today' })).toBeTruthy();
   });
 });

@@ -6,7 +6,7 @@ import { Bar, CartesianChart, StackedBar } from 'victory-native';
 import { tokenHex } from '@/theme/tokens';
 import { useTheme } from '@/theme/theme-context';
 
-import { barDomainMax, barSeries, labelStride, showsLabel } from './chart-math';
+import { barColorGroups, barDomainMax, barSeries, labelStride, showsLabel } from './chart-math';
 import { ChartReadout } from './ChartReadout';
 import { CONTROL_FONT_SCALE } from './typography';
 import { useChartScrub } from './useChartScrub';
@@ -21,6 +21,11 @@ type BarDatum = {
   caption?: string;
   /** With `stack`: the bar's parts, bottom first, one per stack colour, summing to `value`. */
   parts?: readonly number[];
+  /**
+   * A plain bar's own colour (a day's status against its goal); the brand by default. Never the
+   * only signal: the bar's height against a guide, and its `caption`, say the same in words.
+   */
+  color?: string;
 };
 
 /** A level drawn across the plot — a goal, an average — told apart by its MARK, never its hue. */
@@ -156,21 +161,25 @@ export const BarChart = ({
                     />
                   ) : (
                     <>
-                      <Bar
-                        points={points.y.filter((_, i) => i !== lit)}
-                        chartBounds={chartBounds}
-                        barWidth={barWidth}
-                        roundedCorners={CORNERS}
-                        color={brand}
-                        opacity={DIM}
-                      />
+                      {/* The unlit bars, one dimmed `Bar` per colour they take. */}
+                      {barColorGroups(bars, lit, brand).map(([color, at]) => (
+                        <Bar
+                          key={color}
+                          points={at.flatMap((i) => (points.y[i] ? [points.y[i]] : []))}
+                          chartBounds={chartBounds}
+                          barWidth={barWidth}
+                          roundedCorners={CORNERS}
+                          color={color}
+                          opacity={DIM}
+                        />
+                      ))}
                       {points.y[lit] ? (
                         <Bar
                           points={[points.y[lit]]}
                           chartBounds={chartBounds}
                           barWidth={barWidth}
                           roundedCorners={CORNERS}
-                          color={brand}
+                          color={bars[lit]?.color ?? brand}
                         />
                       ) : null}
                     </>

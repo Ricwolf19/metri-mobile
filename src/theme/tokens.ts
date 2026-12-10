@@ -55,6 +55,13 @@ export const THEME_VARS: Record<string, string> = {
   '--macro-carbs': '251 191 36', // amber-400
   '--macro-fat': '192 132 252', // purple-400
   '--water': '96 165 250', // blue-400
+  // Nutrition's STATUS colours (owner's call, 2026-12-10): how far a day's calories or a macro
+  // sit from the target, a layer over the series above, never one of them. Tailwind stock tones
+  // that clear 4.5:1 on the card and the page (they colour words too): within 10 % good, 10–20 %
+  // caution, past 20 % alert. Mapped in `nutrition/colors.ts`; `colors.test.ts` holds them.
+  '--status-good': '74 222 128', // green-400
+  '--status-caution': '251 146 60', // orange-400
+  '--status-alert': '248 113 113', // red-400, the error red
 };
 
 const channels = (token: string): number[] => (THEME_VARS[token] ?? '0 0 0').split(' ').map(Number);

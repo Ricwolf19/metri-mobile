@@ -10,6 +10,7 @@ import {
   weekReport,
   weekStartOf,
 } from './reports';
+import { marksByDate } from './day-marks';
 
 const eaten = (date: string, meal: Meal, kcal: number, p = 0, c = 0, f = 0, fiber = 0) => ({
   date,
@@ -133,6 +134,30 @@ describe('weekReport', () => {
     expect(report.daysLogged).toBe(0);
     expect(report.average).toBeNull();
     expect(report.meals.every((m) => m.percent === 0)).toBe(true);
+  });
+
+  // Owner's call, 2026-12-10: an unknown day enters no metric, a fast is a real day of 0.
+  it('leaves a day marked unknown out, counts a fast as 0, and says how many are unknown', () => {
+    const marks = marksByDate([
+      { date: '2026-12-01', kind: 'food', status: 'unknown' },
+      { date: '2026-12-02', kind: 'food', status: 'fasted' },
+    ]);
+    const report = weekReport(entries, MONDAY, '2026-12-04', marks);
+    expect(report.days.map((d) => d.state)).toEqual([
+      'logged',
+      'unknown',
+      'fasted',
+      'unlogged',
+      'open',
+      'ahead',
+      'ahead',
+    ]);
+    // Monday's 1,200 and the fast's 0 over two days; Tuesday's 1,000 kept in the diary only.
+    expect(report.daysLogged).toBe(2);
+    expect(report.average?.kcal).toBe(600);
+    expect(report.days[1].totals.kcal).toBe(0);
+    // Tuesday marked, Thursday with nothing; today is not over and the weekend is ahead.
+    expect(report.daysUnknown).toBe(2);
   });
 });
 
