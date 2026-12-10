@@ -11,6 +11,8 @@ import {
 import { AiPromptCard } from '@/features/plan/AiPromptCard';
 import { DataEntryRow, useSheetJob } from '@/features/plan/DataEntryRow';
 import { exportFileName, writeExportFile } from '@/features/plan/export';
+import { ImportReviewSheet } from '@/features/plan/ImportReviewSheet';
+import { useImportReview } from '@/features/plan/useImportReview';
 import { useT } from '@/i18n';
 import { useShareExport, writeCacheFile } from '@/lib/file-transfer';
 import { useBlockingTask } from '@/lib/useBlockingTask';
@@ -85,16 +87,18 @@ const FoodFiles = ({ onImport, shareTemplate, exportCsv, exportJson }: Jobs) => 
  * with a food history in from a CSV or JSON file (a spreadsheet, another app, an assistant, a
  * metri export — only its food scope is read), the diary and its water out as either, the CSV
  * template to fill, and the two "with AI" prompts — the history, and the lifter's own foods and
- * recipes. What a file holds is shown before anything is written — the new entries, their
- * days, what is already logged, the lifter's own foods, the rows that cannot be read — then
- * written behind the overlay (`useFoodImport`). The jobs and the overlay live here, beside the
- * row: the sheet is gone before they run.
+ * recipes. What a file holds is shown before anything is written — the review every import
+ * shows: the new entries and their days, the water, the lifter's own foods, recipes, saved meals
+ * and stars, what is already logged, the rows that cannot be read — then written behind the
+ * overlay on its Import (`useFoodImport`). The jobs, the review and the overlay live here,
+ * beside the row: the sheet is gone before they run.
  */
 export const FoodDataCard = ({ userId, anchor }: { userId: string; anchor?: string }) => {
   const t = useT();
   const blocking = useBlockingTask<'exporting' | 'importing'>();
   const shareExport = useShareExport();
-  const onImport = useFoodImport(userId, (work) => blocking.start('importing', work));
+  const review = useImportReview((work) => blocking.start('importing', work));
+  const onImport = useFoodImport(userId, review.show);
 
   const exportCsv = () =>
     blocking.start(
@@ -150,6 +154,7 @@ export const FoodDataCard = ({ userId, anchor }: { userId: string; anchor?: stri
           prompt={buildFoodsPrompt}
         />
       </DataEntryRow>
+      <ImportReviewSheet {...review.sheet} />
       <BlockingOverlay
         visible={blocking.busy !== null}
         label={blocking.busy === 'exporting' ? t('plan.exporting') : t('plan.importing')}

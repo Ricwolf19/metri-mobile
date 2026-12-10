@@ -9,7 +9,9 @@ import { useBlockingTask } from '@/lib/useBlockingTask';
 import { AiPromptCard } from './AiPromptCard';
 import { DataEntryRow, useSheetJob } from './DataEntryRow';
 import { writeExportFile } from './export';
+import { ImportReviewSheet } from './ImportReviewSheet';
 import { buildTrainingPrompt } from './import-prompt';
+import { useImportReview } from './useImportReview';
 import { useJsonImport } from './useJsonImport';
 import { TRAINING_TABLES } from './validate-import';
 
@@ -46,19 +48,16 @@ const TrainingFile = ({ onExport, onImport }: { onExport: () => void; onImport: 
  * of the lifter's data out as one .json file, the training share of ANY metri file in — one of
  * these, a full backup, an AI-written one — and the "Fill it with AI" prompt (`DataEntryRow`).
  * Only TRAINING_TABLES are read or written, so a full backup picked here never touches body or
- * food. The import is the full backup's: additive, fresh ids, a repeated file duplicates. The
- * jobs and their overlay live here, beside the row: the sheet is gone before they run.
+ * food. The import is the full backup's: additive, fresh ids, a repeated file duplicates, and
+ * nothing is written before its review's Import. The jobs, the review and the overlay live here,
+ * beside the row: the sheet is gone before they run.
  */
 export const TrainingDataCard = ({ userId, anchor }: Props) => {
   const t = useT();
   const blocking = useBlockingTask<'exporting' | 'importing'>();
   const shareExport = useShareExport();
-  const onImport = useJsonImport(
-    userId,
-    TRAINING_TABLES,
-    (work) => blocking.start('importing', work),
-    'trainingData.importEmpty',
-  );
+  const review = useImportReview((work) => blocking.start('importing', work));
+  const onImport = useJsonImport(userId, TRAINING_TABLES, review.show, 'trainingData.importEmpty');
 
   const onExport = () =>
     blocking.start(
@@ -76,6 +75,7 @@ export const TrainingDataCard = ({ userId, anchor }: Props) => {
           prompt={buildTrainingPrompt}
         />
       </DataEntryRow>
+      <ImportReviewSheet {...review.sheet} />
       <BlockingOverlay
         visible={blocking.busy !== null}
         label={blocking.busy === 'exporting' ? t('plan.exporting') : t('plan.importing')}

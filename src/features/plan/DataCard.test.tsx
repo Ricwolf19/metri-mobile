@@ -16,7 +16,20 @@ jest.mock('@/lib/share-file', () => ({
 }));
 // The database stays out: the backup is a file already written, and nothing is imported.
 jest.mock('./export', () => ({ writeExportFile: async () => 'file:///cache/metri-export.json' }));
-jest.mock('./import', () => ({ importJsonText: jest.fn() }));
+jest.mock('./import', () => ({
+  readJsonImport: jest.fn(),
+  previewJsonImport: jest.fn(),
+  importUserData: jest.fn(),
+}));
+jest.mock('@/features/nutrition/food-name', () => ({ foodNameById: () => null }));
+// The import's review is a sheet beside the card.
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
+);
+jest.mock('react-native-gesture-handler/lib/commonjs/RNGestureHandlerModule', () =>
+  jest.requireActual('react-native-gesture-handler/lib/commonjs/mocks/mocks'),
+);
 // The overlay's frame never comes under Jest: the card's work runs on the press.
 jest.mock('@/lib/useBlockingTask', () => ({
   useBlockingTask: () => ({

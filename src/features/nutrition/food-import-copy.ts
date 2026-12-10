@@ -1,50 +1,71 @@
-import type { TFunction } from '@/i18n';
-import type { NumberStyle } from '@/lib/number-format';
+import type { ReviewFact, ReviewPlan } from '@/features/plan/import-review';
 
-import { dateSpan, rowSpans, type FoodFile, type FoodImportPlan } from './food-import';
-
-/** What the confirm is written with: the translator, the date preset and the number style. */
-type FoodImportCopy = {
-  t: TFunction;
-  /** A 'YYYY-MM-DD' key in the lifter's date preset (`useDateFormat().dateKey`). */
-  dateKey: (key: string) => string;
-  style: NumberStyle;
-};
+import { dateSpan, planWrites, type FoodFile, type FoodImportPlan } from './food-import';
 
 /**
- * The food import's confirm, one fact a line: what lands and when (food, then water), what is
- * already logged, the lifter's own foods, recipes, saved meals and stars it adds, and the rows
- * that cannot be read with what a row needs. The same lines say why a file with nothing to write has nothing. Pure: no render
- * to test it.
+ * The food import's review (the one every import shows, `plan/import-review.ts`): what lands —
+ * the lifter's own foods, recipes, saved meals and stars by name, the diary's entries with their
+ * days, the water with its total, the days marked unknown or fasted (v12) — what is already here
+ * and stays (entries and drinks already logged, foods, recipes and meals the lifter already has,
+ * stars already given, a day the device already marked, a fast on a day that holds food), and the
+ * rows that cannot be read. `foodName` names a star on a food the file does not carry (a
+ * catalogue food, a package); one on a food the lifter already had is counted, not named. Pure:
+ * no render to test it.
  */
-export const foodImportSummary = (
+export const foodReviewPlan = (
   plan: FoodImportPlan,
   file: FoodFile,
-  { t, dateKey, style }: FoodImportCopy,
-): string => {
-  const lines: string[] = [];
-  if (plan.entries.length) lines.push(t('foodData.confirmNew', { n: plan.entries.length }));
-  if (plan.water.length) lines.push(t('foodData.confirmWater', { n: plan.water.length }));
-  const span = dateSpan([...plan.entries, ...plan.water]);
-  if (span) {
-    lines.push(
-      span.from === span.to
-        ? t('foodData.confirmDay', { date: dateKey(span.from) })
-        : t('foodData.confirmRange', { from: dateKey(span.from), to: dateKey(span.to) }),
-    );
-  }
-  const skipped = plan.skipped + plan.waterSkipped;
-  if (skipped) lines.push(t('foodData.confirmSkipped', { n: skipped }));
-  if (plan.foods.length) lines.push(t('foodData.confirmFoods', { n: plan.foods.length }));
-  if (plan.recipes.length) lines.push(t('foodsFile.confirmRecipes', { n: plan.recipes.length }));
-  if (plan.meals.length) lines.push(t('foodsFile.confirmMeals', { n: plan.meals.length }));
-  if (plan.favorites.length) {
-    lines.push(t('foodsFile.confirmFavorites', { n: plan.favorites.length }));
-  }
-  if (file.invalidRows.length) {
-    const { text, more } = rowSpans(file.invalidRows, style);
-    const rows = more ? t('foodData.moreRows', { rows: text, n: more }) : text;
-    lines.push(t('foodData.confirmBad', { rows }), '', t('foodData.badRowsHint'));
-  }
-  return lines.join('\n');
+  foodName: (id: string) => string | null,
+): ReviewPlan => {
+  // A recipe's food is the recipe's (written from its ingredients), never a plain food.
+  const recipeFoods = new Set(file.recipes.flatMap((r) => r.foodId ?? []));
+  const marks = plan.marks ?? [];
+  const names = new Map<string, string>([
+    ...plan.foods.map((f): [string, string] => [f.id, f.name]),
+    ...plan.recipes.map((r): [string, string] => [r.foodId, r.name]),
+  ]);
+  const lands: ReviewFact[] = [
+    { kind: 'foods', n: plan.foods.length, names: plan.foods.map((f) => f.name) },
+    { kind: 'recipes', n: plan.recipes.length, names: plan.recipes.map((r) => r.name) },
+    { kind: 'meals', n: plan.meals.length, names: plan.meals.map((m) => m.name) },
+    {
+      kind: 'favorites',
+      n: plan.favorites.length,
+      names: plan.favorites.flatMap((id) => names.get(id) ?? foodName(id) ?? []),
+    },
+    { kind: 'codes', n: plan.codes?.length ?? 0 },
+    {
+      kind: 'diary',
+      n: plan.entries.length,
+      days: new Set(plan.entries.map((e) => e.date)).size,
+      span: dateSpan(plan.entries),
+    },
+    {
+      kind: 'water',
+      n: plan.water.length,
+      days: new Set(plan.water.map((w) => w.date)).size,
+      ml: plan.water.reduce((sum, w) => sum + w.ml, 0),
+    },
+    { kind: 'marks', n: marks.length, span: dateSpan(marks) },
+  ];
+  const kept: ReviewPlan['skipped'] = [
+    { kind: 'diary', n: plan.skipped },
+    { kind: 'water', n: plan.waterSkipped },
+    {
+      kind: 'foods',
+      n: file.foods.filter((f) => !recipeFoods.has(f.id)).length - plan.foods.length,
+    },
+    { kind: 'recipes', n: file.recipes.length - plan.recipes.length },
+    { kind: 'meals', n: file.meals.length - plan.meals.length },
+    { kind: 'favorites', n: file.favorites.length - plan.favorites.length },
+    { kind: 'marks', n: (file.marks?.length ?? 0) - marks.length },
+  ];
+  const facts = lands.filter((fact) => fact.n > 0);
+  return {
+    sections: facts.length ? [{ module: 'food', facts }] : [],
+    skipped: kept.filter((s) => s.n > 0),
+    notes: [],
+    refused: file.invalidRows,
+    writes: planWrites(plan),
+  };
 };

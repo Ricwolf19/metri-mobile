@@ -4,8 +4,8 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
-import type { JsonImportOutcome } from './import';
 import { DataCard } from './DataCard';
+import type { ReviewPlan } from './import-review';
 import { TrainingDataCard } from './TrainingDataCard';
 import { IMPORT_TABLES, TRAINING_TABLES } from './validate-import';
 
@@ -16,10 +16,16 @@ jest.mock('@/lib/file-transfer', () => ({
   pickFileText: () => mockPick(),
   useShareExport: () => () => async () => {},
 }));
-const mockImport = jest.fn<(...args: unknown[]) => JsonImportOutcome>();
+// The database stays out: the read, the review's plan and the write are the test's.
+const mockRead = jest.fn<(text: string, tables: unknown) => unknown>();
+const mockPreview = jest.fn<(...args: unknown[]) => ReviewPlan>();
+const mockWrite = jest.fn<(...args: unknown[]) => unknown>();
 jest.mock('./import', () => ({
-  importJsonText: (...args: unknown[]) => mockImport(...args),
+  readJsonImport: (text: string, tables: unknown) => mockRead(text, tables),
+  previewJsonImport: (...args: unknown[]) => mockPreview(...args),
+  importUserData: (...args: unknown[]) => mockWrite(...args),
 }));
+jest.mock('@/features/nutrition/food-name', () => ({ foodNameById: () => null }));
 // The database stays out: the export is never pressed here, nor the AI prompt copied.
 jest.mock('./export', () => ({ writeExportFile: jest.fn() }));
 jest.mock('./import-prompt', () => ({ buildTrainingPrompt: () => 'prompt' }));
@@ -33,7 +39,10 @@ jest.mock('@/lib/useBlockingTask', () => ({
 }));
 const mockCapture = jest.fn();
 jest.mock('@/lib/telemetry', () => ({ captureError: (e: unknown) => mockCapture(e) }));
-// The Train tab's card is a row whose options open in a sheet (owner's call, 2026-12-03).
+const mockAnnounce = jest.fn();
+jest.mock('@/lib/announce', () => ({ announce: (message: string) => mockAnnounce(message) }));
+// The Train tab's card is a row whose options open in a sheet (owner's call, 2026-12-03), and
+// the review is a sheet of its own.
 jest.mock(
   'react-native-safe-area-context',
   () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
@@ -46,6 +55,26 @@ jest.mock('@/components/ui', () => ({
   ...jest.requireActual<object>('@/components/ui'),
   useToast: () => mockToast,
 }));
+
+const DOC = { data: { programs: [{ id: 'p', name: 'Upper Lower' }] } };
+
+const PLAN: ReviewPlan = {
+  sections: [
+    {
+      module: 'training',
+      facts: [
+        { kind: 'programs', n: 2, names: ['Upper Lower', 'Push Pull Legs'] },
+        { kind: 'sets', n: 240 },
+      ],
+    },
+  ],
+  skipped: [{ kind: 'calendar', n: 3 }],
+  notes: [],
+  refused: [],
+  writes: true,
+};
+
+const TITLE = 'What this file brings';
 
 /** Press Import: on the Train tab's row, in its sheet, which closes before the picker opens. */
 const pressImport = async () => {
@@ -60,67 +89,125 @@ const pickIn = async (card: React.ReactElement, text: string | null) => {
   await pressImport();
 };
 
-describe('useJsonImport, through the two JSON data cards', () => {
+describe('useJsonImport: the review before a JSON card writes', () => {
   beforeEach(() => {
     settings.setLocale('en');
     jest.clearAllMocks();
+    mockRead.mockReturnValue({ ok: true, doc: DOC });
+    mockPreview.mockReturnValue(PLAN);
   });
 
-  it("imports only the training share on the Train tab's card and counts what landed", async () => {
-    mockImport.mockReturnValue({ ok: true, rows: 7 });
+  // Owner's call, 2026-12-10: no import writes before the lifter has seen what it brings.
+  it('shows what the file brings, scoped to the training, and writes nothing yet', async () => {
     await pickIn(<TrainingDataCard userId="u-1" />, '{}');
 
-    await waitFor(() => expect(mockToast.success).toHaveBeenCalledWith('Imported 7 rows.'));
-    expect(mockImport).toHaveBeenCalledWith('u-1', '{}', TRAINING_TABLES);
+    await waitFor(() => expect(screen.getByText(TITLE)).toBeTruthy());
+    expect(mockRead).toHaveBeenCalledWith('{}', TRAINING_TABLES);
+    expect(mockPreview).toHaveBeenCalledWith('u-1', DOC, TRAINING_TABLES, expect.any(Function));
+    for (const text of [
+      'Nothing is written until you tap Import.',
+      'Your programs',
+      'Upper Lower',
+      'Push Pull Legs',
+      '240',
+      'Days already marked on your calendar',
+    ]) {
+      expect(screen.getByText(text)).toBeTruthy();
+    }
+    expect(mockWrite).not.toHaveBeenCalled();
   });
 
-  it('names a file with no training in it', async () => {
-    mockImport.mockReturnValue({ ok: false, reason: 'empty' });
+  it('writes once on Import, a second tap during the fall dropped, and speaks it', async () => {
+    await pickIn(<DataCard userId="u-1" />, '{}');
+    await waitFor(() => expect(screen.getByText(TITLE)).toBeTruthy());
+    expect(mockRead).toHaveBeenCalledWith('{}', IMPORT_TABLES);
+
+    const importButton = screen.getByLabelText('Import');
+    await fireEvent.press(importButton);
+    await fireEvent.press(importButton);
+
+    await waitFor(() => expect(mockWrite).toHaveBeenCalledTimes(1));
+    expect(mockWrite).toHaveBeenCalledWith('u-1', DOC, IMPORT_TABLES);
+    expect(mockAnnounce).toHaveBeenCalledWith('Import finished.');
+    // The review already showed the counts: no toast repeats them.
+    expect(mockToast.success).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByText(TITLE)).toBeNull());
+  });
+
+  it('writes nothing on Cancel', async () => {
+    await pickIn(<TrainingDataCard userId="u-1" />, '{}');
+    await waitFor(() => expect(screen.getByText(TITLE)).toBeTruthy());
+
+    await fireEvent.press(screen.getByLabelText('Cancel'));
+
+    await waitFor(() => expect(screen.queryByText(TITLE)).toBeNull());
+    expect(mockWrite).not.toHaveBeenCalled();
+    expect(mockAnnounce).not.toHaveBeenCalled();
+  });
+
+  it('says why a file with nothing new has nothing to import, and offers no Import', async () => {
+    mockPreview.mockReturnValue({ ...PLAN, sections: [], writes: false });
     await pickIn(<TrainingDataCard userId="u-1" />, '{}');
 
     await waitFor(() =>
-      expect(mockToast.info).toHaveBeenCalledWith('That file has no training data.'),
+      expect(
+        screen.getByText('Nothing new to import: everything in this file is already here.'),
+      ).toBeTruthy(),
     );
+    expect(screen.queryByLabelText('Import')).toBeNull();
+    expect(mockWrite).not.toHaveBeenCalled();
   });
 
-  it('reads an empty full backup as nothing imported, over every table', async () => {
-    mockImport.mockReturnValue({ ok: false, reason: 'empty' });
-    await pickIn(<DataCard userId="u-1" />, '{}');
+  it('names a file with nothing in scope before any review', async () => {
+    mockRead.mockReturnValue({ ok: false, reason: 'empty' });
+    await pickIn(<TrainingDataCard userId="u-1" />, '{}');
+    await waitFor(() =>
+      expect(mockToast.info).toHaveBeenCalledWith('That file has no training data.'),
+    );
 
-    await waitFor(() => expect(mockToast.success).toHaveBeenCalledWith('Imported 0 rows.'));
-    expect(mockImport).toHaveBeenCalledWith('u-1', '{}', IMPORT_TABLES);
+    await pickIn(<DataCard userId="u-1" />, '{}');
+    await waitFor(() =>
+      expect(mockToast.info).toHaveBeenLastCalledWith('That file holds nothing to import.'),
+    );
+    expect(mockPreview).not.toHaveBeenCalled();
+    expect(screen.queryByText(TITLE)).toBeNull();
   });
 
   it('names an export too new to read, and a file that is none', async () => {
-    mockImport.mockReturnValueOnce({ ok: false, reason: 'version' });
+    mockRead.mockReturnValueOnce({ ok: false, reason: 'version' });
     await pickIn(<DataCard userId="u-1" />, '{}');
     await waitFor(() =>
       expect(mockToast.error).toHaveBeenCalledWith('That export version is not supported.'),
     );
 
-    mockImport.mockReturnValueOnce({ ok: false, reason: 'invalid' });
+    mockRead.mockReturnValueOnce({ ok: false, reason: 'invalid' });
     await pressImport();
     await waitFor(() =>
       expect(mockToast.error).toHaveBeenLastCalledWith(
         "That file doesn't match the Metri export format.",
       ),
     );
+    expect(mockPreview).not.toHaveBeenCalled();
     expect(mockCapture).not.toHaveBeenCalled();
   });
 
   it('reports a write that failed, and a file the device could not read', async () => {
     const broken = new Error('disk full');
-    mockImport.mockImplementationOnce(() => {
+    mockWrite.mockImplementationOnce(() => {
       throw broken;
     });
     await pickIn(<TrainingDataCard userId="u-1" />, '{}');
+    await waitFor(() => expect(screen.getByText(TITLE)).toBeTruthy());
+    await fireEvent.press(screen.getByLabelText('Import'));
     await waitFor(() =>
       expect(mockToast.error).toHaveBeenCalledWith('The import failed. Nothing was changed.'),
     );
     expect(mockCapture).toHaveBeenCalledWith(broken);
+    expect(mockAnnounce).not.toHaveBeenCalled();
 
     const unreadable = new Error('cannot read');
     mockPick.mockRejectedValueOnce(unreadable);
+    await waitFor(() => expect(screen.queryByText(TITLE)).toBeNull());
     await pressImport();
     await waitFor(() => expect(mockCapture).toHaveBeenCalledWith(unreadable));
     expect(mockToast.error).toHaveBeenLastCalledWith(
@@ -134,8 +221,8 @@ describe('useJsonImport, through the two JSON data cards', () => {
 
     await pickIn(<DataCard userId="" />, '{}');
     expect(mockPick).toHaveBeenCalledTimes(1);
-    expect(mockImport).not.toHaveBeenCalled();
-    expect(mockToast.success).not.toHaveBeenCalled();
+    expect(mockRead).not.toHaveBeenCalled();
+    expect(screen.queryByText(TITLE)).toBeNull();
     expect(mockToast.error).not.toHaveBeenCalled();
   });
 });

@@ -16,7 +16,7 @@ const SheetJob = createContext<Run>((job) => job());
 
 /**
  * How an option inside a data sheet runs: the sheet closes and the job starts once it is gone
- * (`whenNoSheet`) — its toast, its file picker, its confirm and its blocking overlay then show
+ * (`whenNoSheet`) — its toast, its file picker, its review and its blocking overlay then show
  * over the tab, never under the sheet. Outside a `DataEntryRow` the job runs at once.
  */
 export const useSheetJob = (): Run => useContext(SheetJob);

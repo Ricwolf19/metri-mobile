@@ -16,7 +16,12 @@ jest.mock('@/lib/file-transfer', () => ({
 }));
 // The database stays out: nothing is written, imported or built here.
 jest.mock('./export', () => ({ writeExportFile: jest.fn() }));
-jest.mock('./import', () => ({ importJsonText: jest.fn() }));
+jest.mock('./import', () => ({
+  readJsonImport: jest.fn(),
+  previewJsonImport: jest.fn(),
+  importUserData: jest.fn(),
+}));
+jest.mock('@/features/nutrition/food-name', () => ({ foodNameById: () => null }));
 jest.mock('./import-prompt', () => ({ buildTrainingPrompt: () => 'prompt' }));
 // The overlay's frame never comes under Jest: the card's work runs on the press.
 jest.mock('@/lib/useBlockingTask', () => ({
