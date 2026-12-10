@@ -36,19 +36,35 @@ jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
 jest.mock('@/features/body/body-goals.repo', () => ({ activeGoalQuery: () => 'goal' }));
 let mockRecent: { foodId: string; grams: number }[] = [];
 const mockAdd = jest.fn();
+const mockLog = jest.fn((..._args: unknown[]) => ({ joined: false }));
 const mockAddMeal = jest.fn();
 jest.mock('../food-log.repo', () => ({
   customFoodsQuery: () => 'custom',
   customFoodQuery: () => 'own',
   recentEntriesQuery: () => 'recent',
   addEntry: (...args: unknown[]) => mockAdd(...args),
+  logFood: (...args: unknown[]) => mockLog(...args),
   addMealEntries: (...args: unknown[]) => mockAddMeal(...args),
+  saveEntry: () => {},
   updateEntry: () => {},
-  deleteEntry: () => {},
+  removeEntry: () => {},
 }));
 // The staples only: five thousand FNDDS rows would all render in a list Jest never lays out
 // (the search over them is `catalog.test.ts`'s).
 jest.mock('../fndds.data', () => ({ fnddsRows: () => [] }));
+// Where an own food came from (the online search's link): none here. The online search itself
+// is `OnlineFoodResults.test.tsx`'s; its invite is all a search shows here.
+jest.mock('../online-foods.repo', () => ({
+  foodSourceQuery: () => 'origin',
+  saveOnlineFood: () => {},
+}));
+jest.mock('@/features/auth/auth-context', () => ({ useAuth: () => ({ hasServerAccount: false }) }));
+jest.mock('@/lib/useIsOffline', () => ({ useIsOffline: () => false }));
+// A pick from the online search toasts; nothing here picks one.
+jest.mock('@/components/ui', () => ({
+  ...jest.requireActual<object>('@/components/ui'),
+  useToast: () => ({ success: jest.fn(), error: jest.fn(), info: jest.fn() }),
+}));
 jest.mock('../favorites.repo', () => ({
   favoritesQuery: () => 'stars',
   favoriteQuery: () => 'star',
@@ -89,6 +105,19 @@ jest.mock('../packaged.data', () => ({
     '7501030467090|Pan Bimbo cero|Bimbo|610 g|55.5||203|10.7|36.9|1.7|6.1|4.2|0.4|176',
   ],
 }));
+
+// The list itself, with its scroll position read through its ref.
+const mockScrollToOffset = jest.fn();
+jest.mock('@shopify/flash-list', () => {
+  const actual = jest.requireActual<typeof import('@shopify/flash-list')>('@shopify/flash-list');
+  const { createElement, useImperativeHandle } =
+    jest.requireActual<typeof import('react')>('react');
+  const FlashList = ({ ref, ...props }: { ref?: React.Ref<unknown> }) => {
+    useImperativeHandle(ref, () => ({ scrollToOffset: mockScrollToOffset }));
+    return createElement(actual.FlashList as React.ComponentType<object>, props);
+  };
+  return { ...actual, FlashList };
+});
 
 const PHASE = { targetKcal: 2000, proteinG: 150, carbsG: 200, fatG: 60 };
 
@@ -161,26 +190,42 @@ describe('FoodLogger', () => {
   it("logs the row's amount with its +, to the meal in the header", async () => {
     await render();
     await fireEvent.press(screen.getByRole('button', { name: 'Log 200 g of White rice, cooked' }));
-    expect(mockAdd).toHaveBeenCalledWith('u-1', {
-      date: '2026-12-02',
-      meal: 'lunch',
-      foodId: 'rice-white-cooked',
-      name: 'White rice, cooked',
-      grams: 200,
-      kcal: 260,
-      proteinG: 5.4,
-      carbsG: 56.4,
-      fatG: 0.6,
-      fiberG: 0.8,
-    });
+    // 200 g is no portion of it: counted in grams.
+    expect(mockLog).toHaveBeenCalledWith(
+      'u-1',
+      { date: '2026-12-02', meal: 'lunch' },
+      expect.objectContaining({ id: 'rice-white-cooked', name: 'White rice, cooked' }),
+      200,
+      1,
+    );
     expect(mockAnnounce).toHaveBeenCalledWith('Added to Lunch.');
+  });
+
+  // Owner's report, 2026-12-10: a second + of the same food in the same unit grows the entry
+  // the meal holds, and says so.
+  it("logs a portion's + in that portion, and says when it joined the entry already there", async () => {
+    mockLog.mockReturnValueOnce({ joined: true });
+    await render();
+    await fireEvent.press(screen.getByRole('button', { name: '200 g. Show another amount' }));
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Log 1 cup (158 g) of White rice, cooked' }),
+    );
+    expect(mockLog).toHaveBeenCalledWith(
+      'u-1',
+      { date: '2026-12-02', meal: 'lunch' },
+      expect.objectContaining({ id: 'rice-white-cooked' }),
+      158,
+      158,
+    );
+    expect(mockAnnounce).toHaveBeenCalledWith('Added to the White rice, cooked already in Lunch.');
   });
 
   // History was read once when the sheet opened: what the + had just logged never showed.
   it('shows in History what was just logged, the sheet still open', async () => {
-    mockAdd.mockImplementationOnce(() => {
+    mockLog.mockImplementationOnce(() => {
       // The write, as the live read sees it next.
       mockRecent = [{ foodId: 'banana', grams: 126 }, ...mockRecent];
+      return { joined: false };
     });
     await render();
     expect(screen.queryByText('Banana')).toBeNull();
@@ -193,7 +238,13 @@ describe('FoodLogger', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Adding to Lunch. Change the meal' }));
     await fireEvent.press(screen.getByText('Dinner'));
     await fireEvent.press(screen.getByRole('button', { name: 'Log 200 g of White rice, cooked' }));
-    expect(mockAdd).toHaveBeenCalledWith('u-1', expect.objectContaining({ meal: 'dinner' }));
+    expect(mockLog).toHaveBeenCalledWith(
+      'u-1',
+      { date: '2026-12-02', meal: 'dinner' },
+      expect.anything(),
+      200,
+      1,
+    );
   });
 
   // History holds only what was eaten before: a typed word looks through everything.
@@ -209,6 +260,24 @@ describe('FoodLogger', () => {
     await fireEvent.changeText(screen.getByLabelText('Search for food'), 'oats');
     await waitFor(() => expect(screen.getByText('Oats (dry)')).toBeTruthy());
     expect(screen.queryByText('Banana')).toBeNull();
+  });
+
+  // Owner's call, 2026-12-10: a list scrolled down kept its place under a new word, so the
+  // first results of the new search were out of sight.
+  it('starts every new search, tab and chip at the top of the list', async () => {
+    await render();
+    const scrolls = () => mockScrollToOffset.mock.calls.length;
+    const before = scrolls();
+    await fireEvent.changeText(screen.getByLabelText('Search for food'), 'banana');
+    await waitFor(() => expect(scrolls()).toBeGreaterThan(before));
+    expect(mockScrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: false });
+
+    const typed = scrolls();
+    await fireEvent.press(screen.getByRole('button', { name: 'My foods' }));
+    expect(scrolls()).toBeGreaterThan(typed);
+    const onMine = scrolls();
+    await fireEvent.press(screen.getByRole('button', { name: 'Recipes' }));
+    expect(scrolls()).toBeGreaterThan(onMine);
   });
 
   it('clears the search with its ×', async () => {

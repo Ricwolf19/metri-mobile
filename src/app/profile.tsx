@@ -31,6 +31,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { RoleBadge } from '@/features/auth/components/RoleBadge';
 import { pushProfile } from '@/features/auth/profile-sync';
 import { betaLinks, downloadPageUrl } from '@/features/beta/links';
+import { OnlineFeaturesCard } from '@/features/online/OnlineFeaturesCard';
 import { replaceAvatar } from '@/features/photos/avatar';
 import { UpdateCard } from '@/features/release/components/UpdateCard';
 import { useAppUpdate } from '@/features/release/useAppUpdate';
@@ -289,6 +290,9 @@ const ProfileContent = () => {
 
       {/* Which private sections ask for the phone's own unlock. */}
       <PrivacyLockCard />
+
+      {/* The opt-in online features: off until turned on (features/online). */}
+      <OnlineFeaturesCard />
 
       {/* Feedback — ideas & bug reports straight to the team (beta lifeline). */}
       <SectionLabel label={t('faq.feedbackTitle')} />

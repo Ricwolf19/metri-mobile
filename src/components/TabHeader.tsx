@@ -3,15 +3,40 @@ import { Text, View } from 'react-native';
 
 import { InboxBell } from '@/features/inbox/components/InboxBell';
 import { useT } from '@/i18n';
+import { useIsOffline } from '@/lib/useIsOffline';
 import { tokenHex } from '@/theme/tokens';
 
 import { HeaderMenu } from './HeaderMenu';
-import { BookIcon } from './icons';
+import { BookIcon, WifiOffIcon } from './icons';
 import { IconButton } from './ui/IconButton';
 import { CONTROL_FONT_SCALE, LARGE_TITLE, LEAD_TEXT } from './ui/typography';
 
 /** The book, as quiet as the gear beside it (ink-300). */
 const BOOK_GLYPH = tokenHex('--ink-300');
+
+/** The offline badge's glyph: read, not alarming — being offline loses nothing here. */
+const OFFLINE_GLYPH = tokenHex('--ink-100');
+
+/**
+ * While the phone is offline, and only then, a crossed-out Wi-Fi on the gear's corner (the bell's
+ * badge spot on the next control): drawn over the row, so it never moves the title or a button,
+ * and nothing at all while online. A glyph, never a colour alone, and its words for a screen
+ * reader. It is the PHONE's connection, not cloud sync's state (`SyncLine`, root AGENTS.md).
+ */
+const OfflineBadge = () => {
+  const t = useT();
+  if (!useIsOffline()) return null;
+  return (
+    <View
+      accessible
+      accessibilityLabel={t('connectivity.offline')}
+      pointerEvents="none"
+      className="absolute -right-1.5 -top-1.5 h-[18px] w-[18px] items-center justify-center rounded-full border-2 border-ink-900 bg-ink-600"
+    >
+      <WifiOffIcon color={OFFLINE_GLYPH} size={10} strokeWidth={2.5} />
+    </View>
+  );
+};
 
 type Props = {
   /** The tab's name: one line, shrinking to fit beside the controls rather than wrapping. */
@@ -26,7 +51,8 @@ type Props = {
  * (`/explore`, the quick answers its first entry: owner's call, 2026-12-01, when
  * it left the tab bar) and the menu (last, where its dropdown hangs). The sync avatar and the
  * beta flask left the row for the menu (owner's call, 2026-12-02: they cost the
- * title its room); the glance at sync is the line over the tab bar (`SyncLine`).
+ * title its room); the glance at sync is the line over the tab bar (`SyncLine`), and the
+ * phone being offline is a badge on the gear (`OfflineBadge`, owner's call 2026-12-10).
  * A tab has NO top bar: its navigation is
  * the docked bar at the bottom, and this row scrolls away with the content,
  * the way Material's and iOS's large titles do, so the page gets its height
@@ -60,7 +86,10 @@ export const TabHeader = ({ title, subtitle }: Props) => {
             onPress={() => router.push('/explore')}
             accessibilityLabel={t('explore.title')}
           />
-          <HeaderMenu />
+          <View>
+            <HeaderMenu />
+            <OfflineBadge />
+          </View>
         </View>
       </View>
       {subtitle ? <Text className={`mt-1.5 ${LEAD_TEXT}`}>{subtitle}</Text> : null}

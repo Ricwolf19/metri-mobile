@@ -16,6 +16,8 @@ jest.mock('expo-router', () => ({
 jest.mock('@/features/auth/auth-context', () => ({
   useAuth: () => ({ tier: 'free', isLocalOnly: false, signOut: jest.fn() }),
 }));
+let mockOffline = false;
+jest.mock('@/lib/useIsOffline', () => ({ useIsOffline: () => mockOffline }));
 // The menu's sync panel is a sheet of its own, tested there.
 jest.mock('@/features/sync/SyncPanel', () => ({ SyncPanel: () => null }));
 jest.mock(
@@ -26,6 +28,7 @@ jest.mock(
 describe('TabHeader', () => {
   beforeEach(() => {
     settings.setLocale('en');
+    mockOffline = false;
     jest.clearAllMocks();
   });
 
@@ -55,5 +58,21 @@ describe('TabHeader', () => {
     await renderWithProviders(<TabHeader title="Home" />);
     await fireEvent.press(screen.getByRole('button', { name: 'Guides & tools' }));
     expect(mockPush.mock.calls).toEqual([['/explore']]);
+  });
+
+  // Offline shows only while offline, over the row (owner's call, 2026-12-10): a glyph with its
+  // words, the same buttons in the same order, and nothing at all online.
+  it('says when the phone is offline without adding or moving a control', async () => {
+    const { rerender } = await renderWithProviders(<TabHeader title="Home" />);
+    const offline = 'Offline. Everything you log is still saved on this phone.';
+    expect(screen.queryByLabelText(offline)).toBeNull();
+
+    mockOffline = true;
+    await rerender(<TabHeader title="Home" />);
+    const badge = screen.getByLabelText(offline);
+    expect(badge.props.pointerEvents).toBe('none');
+    expect(badge.props.className).toContain('absolute');
+    const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel);
+    expect(names).toEqual([expect.stringMatching(/^Inbox/), 'Guides & tools', 'More options']);
   });
 });

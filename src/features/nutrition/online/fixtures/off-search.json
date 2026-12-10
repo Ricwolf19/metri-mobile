@@ -1,0 +1,93 @@
+{
+  "hits": [
+    {
+      "code": "7502209113275",
+      "brands": ["xx:onei"],
+      "lang": "en",
+      "quantity": "700g",
+      "serving_quantity": 150.0,
+      "serving_size": "150g",
+      "nutrition_data_per": "100g",
+      "product_name": "Yogur griego",
+      "product_name_es": "Yogur Griego natural",
+      "nutriments": {
+        "energy-kcal_100g": 118.0,
+        "energy-kj_100g": 494.0,
+        "fat_100g": 6.0,
+        "saturated-fat_100g": 4.0,
+        "carbohydrates_100g": 6.0,
+        "sugars_100g": 0.0,
+        "proteins_100g": 10.0,
+        "fiber_100g": 0.0,
+        "sodium_100g": 0.15748
+      },
+      "_score": 20.26
+    },
+    {
+      "code": "7501055300075",
+      "brands": "Coca-Cola, The Coca-Cola Company",
+      "quantity": "600 ml",
+      "serving_quantity": 600,
+      "product_name": "Coca-Cola Sin Azúcar",
+      "nutriments": {
+        "energy_100g": 1.7,
+        "fat_100g": 0,
+        "carbohydrates_100g": 0,
+        "proteins_100g": 0
+      }
+    },
+    {
+      "code": "7702247012367",
+      "brands": ["xx:Paseo"],
+      "serving_quantity": 100.0,
+      "product_name": "Yogur sin grasa declarada",
+      "nutriments": {
+        "energy-kcal_100g": 100.0,
+        "carbohydrates_100g": 17.0,
+        "proteins_100g": 7.0
+      }
+    },
+    {
+      "code": "9300675057899",
+      "brands": ["xx:Coke Zero"],
+      "serving_quantity": 250.0,
+      "product_name": "Coca Cola",
+      "nutriments": {
+        "energy-kcal_100g": 43.0,
+        "fat_100g": 20.0,
+        "carbohydrates_100g": 10.8,
+        "proteins_100g": 0.0
+      }
+    },
+    {
+      "code": "0402000000330",
+      "brands": [],
+      "product_name": "",
+      "product_name_en": "",
+      "nutriments": {
+        "energy-kcal_100g": 50,
+        "fat_100g": 1,
+        "carbohydrates_100g": 10,
+        "proteins_100g": 1
+      }
+    },
+    {
+      "code": "7501000111206",
+      "brands": ["Bimbo"],
+      "serving_quantity": 5000,
+      "product_name_en": "Sliced white bread",
+      "nutriments": {
+        "energy-kcal_100g": 266,
+        "fat_100g": 3.6,
+        "carbohydrates_100g": 49,
+        "proteins_100g": 8.9,
+        "fiber_100g": 2.7
+      }
+    },
+    "not a hit"
+  ],
+  "count": 460,
+  "page": 1,
+  "page_size": 20,
+  "page_count": 23
+}

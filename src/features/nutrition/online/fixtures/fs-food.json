@@ -1,0 +1,20 @@
+{
+  "food": {
+    "id": "6779",
+    "name": "Big Mac",
+    "brand": "McDonald's",
+    "restaurant": true,
+    "per100": {
+      "kcal": 269.4,
+      "proteinG": 11.42,
+      "carbsG": 21,
+      "fatG": 15.53,
+      "fiberG": 1.37,
+      "sugarsG": 4.11,
+      "satFatG": 5.02,
+      "sodiumMg": 479.5
+    },
+    "servingG": 219,
+    "servings": [{ "text": "1 sandwich", "grams": 219 }]
+  }
+}

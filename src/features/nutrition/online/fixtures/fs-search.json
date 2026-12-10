@@ -1,0 +1,36 @@
+{
+  "foods": [
+    {
+      "id": "6779",
+      "name": "Big Mac",
+      "brand": "McDonald's",
+      "restaurant": true,
+      "serving": { "text": "1 sandwich", "grams": null },
+      "kcal": 590,
+      "proteinG": 25,
+      "carbsG": 46,
+      "fatG": 34
+    },
+    {
+      "id": "1641",
+      "name": "Chicken Breast",
+      "brand": null,
+      "restaurant": false,
+      "serving": { "text": "100g", "grams": 100 },
+      "kcal": 195,
+      "proteinG": 29.55,
+      "carbsG": 0,
+      "fatG": 7.72
+    },
+    {
+      "id": "x",
+      "name": 42,
+      "brand": null,
+      "restaurant": false,
+      "serving": { "text": "1 cup", "grams": null },
+      "kcal": "a lot"
+    }
+  ],
+  "page": 0,
+  "hasMore": true
+}

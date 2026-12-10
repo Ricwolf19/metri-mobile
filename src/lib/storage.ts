@@ -45,8 +45,8 @@ export const SettingKeys = {
   // `settings.workoutLayout` is retired (the session has one view): never reuse the id.
   weightStep: 'settings.weightStep',
   repsStep: 'settings.repsStep',
-  // The rest timer's − / + shift, in seconds (see training/step-presets `REST_STEPS`).
-  restStep: 'settings.restStep',
+  // `settings.restStep` is retired (the rest timer's ± opens one sheet since 2026-12-10,
+  // training/rest-adjust): never reuse the id.
   // Whether the live set row opens prefilled; absent = automatic (off on metri
   // Foundations, see training/set-prefill `prefillEnabled`). Read through `useSetPrefill`.
   setPrefill: 'training.setPrefill',
@@ -91,6 +91,9 @@ export const SettingKeys = {
   // Private sections that ask for the phone's biometrics / PIN (see features/app-lock).
   lockPhotos: 'lock.photos',
   lockSettings: 'lock.settings',
+  // An opt-in online feature's switch (see features/online): absent until the lifter decides
+  // (the feature's invite shows), then their on/off. Read through `useOnlineFeature`.
+  onlineFoodSearch: 'online.foodSearch',
   // The inbox (see features/inbox): the notes worked out today, as a versioned JSON cache, a
   // JSON list of the note ids read, the deleted marks (`{ id, at, purged? }`; a bare id list
   // from before 2026-12-03 still reads) and a JSON list of the what's-new ids seen.
@@ -174,14 +177,6 @@ export const settings = {
   },
   setRepsStep(value: number) {
     storage.set(SettingKeys.repsStep, value);
-  },
-  /** The rest timer's − / + shift in seconds, 30 until the lifter keeps another. */
-  getRestStep(): number {
-    const seconds = storage.getNumber(SettingKeys.restStep);
-    return seconds != null && seconds > 0 ? seconds : 30;
-  },
-  setRestStep(seconds: number) {
-    storage.set(SettingKeys.restStep, seconds);
   },
   getClockFormat(): ClockFormat {
     return (storage.getString(SettingKeys.clock) as ClockFormat) ?? '24';
