@@ -1,5 +1,35 @@
 # Changelog
 
+## [1.31.0](https://github.com/Ricwolf19/metri-mobile/compare/metri-v1.30.0...metri-v1.31.0) (2026-12-10)
+
+
+### Features
+
+* **db:** add the tables and columns of the new features ([802b420](https://github.com/Ricwolf19/metri-mobile/commit/802b420edfdf56a316dada1823f6f0953116f77f))
+* **i18n:** word the new features in both languages ([9d0c1bb](https://github.com/Ricwolf19/metri-mobile/commit/9d0c1bb37ac4eecd50498e5305de9059d9fe158a))
+* **nutrition:** log the same food twice as one entry ([0780987](https://github.com/Ricwolf19/metri-mobile/commit/07809872d71fbb09688289dc30a7d989d78739c3))
+* **nutrition:** mark a day unknown or fasted ([e3c1872](https://github.com/Ricwolf19/metri-mobile/commit/e3c187273cd0c2af9f4cbe554c13854d25e48a99))
+* **nutrition:** search foods online, by opt-in ([0256140](https://github.com/Ricwolf19/metri-mobile/commit/0256140aeda7e7f2490c3e9c53c0b531141b7085))
+* **nutrition:** water first, status colours and one-line days ([15c1332](https://github.com/Ricwolf19/metri-mobile/commit/15c1332d4fd7c93580e4c2135cde7ad0f27f8fef))
+* **photos:** gallery import, media export and longer clips ([9bf93ad](https://github.com/Ricwolf19/metri-mobile/commit/9bf93ad9e48b61db1b7f0315195ed24777ff4319))
+* **plan:** review a picked file before any import writes ([101b0a3](https://github.com/Ricwolf19/metri-mobile/commit/101b0a367bd7922db05ae86d1c26a0fdba2b2aef))
+* **training:** adjust the rest from one ± sheet ([282afb0](https://github.com/Ricwolf19/metri-mobile/commit/282afb04410db341ecf4df65289975909262e9c4))
+* **training:** finish an exercise on a card that turns over ([23d2156](https://github.com/Ricwolf19/metri-mobile/commit/23d21564b6b93492d06ee6e884284e08e86fa67b))
+* **training:** pick a load in the fewest taps ([76cb388](https://github.com/Ricwolf19/metri-mobile/commit/76cb388e20a73304498aee0e5247a6d67a72e9e9))
+* **training:** record injuries and train around them ([6e629ba](https://github.com/Ricwolf19/metri-mobile/commit/6e629baeac8c7d297b0b8847b0dcb8fa18f2b527))
+* **training:** speed the chip drag up near the edge ([f65176c](https://github.com/Ricwolf19/metri-mobile/commit/f65176c65ca3f6fb81665974d8b2f4338b81abf6))
+* **ui:** put a sheet's apply and cancel in its header ([c2f6d72](https://github.com/Ricwolf19/metri-mobile/commit/c2f6d72ede5cc41126f89f821d0519c4381aabe5))
+
+
+### Bug Fixes
+
+* **ui:** make the jump row's chips take every tap ([a7ca86f](https://github.com/Ricwolf19/metri-mobile/commit/a7ca86f535e57c1497c220d4355f021d9f70bf01))
+
+
+### Performance Improvements
+
+* **nutrition:** index the food search and open it full screen ([cfbccd8](https://github.com/Ricwolf19/metri-mobile/commit/cfbccd865961722de847f34076272751bae2ceb6))
+
 ## [1.30.0](https://github.com/Ricwolf19/metri-mobile/compare/metri-v1.29.0...metri-v1.30.0) (2026-12-03)
 
 
