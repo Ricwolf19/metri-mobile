@@ -15,6 +15,8 @@ type Props = {
   accessibilityLabel: string;
   /** Shown but not editable (another set of the exercise is being corrected). */
   disabled?: boolean;
+  /** A tap selects what the field holds, so typing replaces it (the rest's custom time). */
+  selectTextOnFocus?: boolean;
 };
 
 /**
@@ -34,6 +36,7 @@ export const SetInput = ({
   maxLength,
   accessibilityLabel,
   disabled = false,
+  selectTextOnFocus,
 }: Props) => {
   const { textSelection } = useTheme();
   const { field } = useNumberFormat();
@@ -52,6 +55,7 @@ export const SetInput = ({
         keyboardType={keyboardType}
         maxLength={maxLength}
         editable={!disabled}
+        selectTextOnFocus={selectTextOnFocus}
         {...textSelection}
         accessibilityLabel={accessibilityLabel}
         accessibilityState={{ disabled }}

@@ -1,27 +1,19 @@
-import type { TFunction } from '@/i18n';
-
 /**
  * The session's ± presets (owner's call, 2026-12-01): a tap on a − / + moves
  * its number by the button's preset; a hold opens a strip of the values below
  * (`StepStrip`), where a tap applies one ONCE and a hold keeps it as the
- * preset — a device setting (`settings.weightStep`, `repsStep`, `restStep`).
+ * preset — a device setting (`settings.weightStep`, `repsStep`). The rest
+ * timer left the pattern (owner's call, 2026-12-10): its one ± opens a sheet
+ * (`rest-adjust.ts`).
  */
 
 /** Plate-sized jumps for the weight, in the session's unit. */
 export const WEIGHT_STEPS = [0.5, 1, 1.25, 2.5, 5, 10] as const;
 /** Small ones for the reps: past five, typing is faster. */
 export const REPS_STEPS = [1, 2, 3, 4, 5] as const;
-/** The rest timer's shifts, in seconds: quarter minutes, then the common 1:30 and 2:00. */
-export const REST_STEPS = [15, 30, 45, 60, 90, 120] as const;
 
 /** The sign a − / + writes before its amount: the typographic minus, as every change reads. */
 export const stepSign = (sign: 1 | -1): string => (sign > 0 ? '+' : '−');
-
-/** "45 s", "2 min", "90 s": a rest shift as its chip writes it, whole minutes as minutes. */
-export const restAmount = (seconds: number, t: TFunction): string =>
-  seconds % 60 === 0
-    ? t('training.restMinutes', { n: seconds / 60 })
-    : t('training.restSeconds', { n: seconds });
 
 type StepAction = { name: string; label: string };
 

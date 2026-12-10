@@ -7,13 +7,11 @@ import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { mmss } from '@/lib/duration';
 import { haptic } from '@/lib/haptics';
-import { settings } from '@/lib/storage';
 import { useTheme } from '@/theme/theme-context';
 
+import { readRestAction, restActions, shiftToReach, shownAfterShift } from '../rest-adjust';
 import { restLeft } from '../rest-state';
-import { REST_STEPS, readStepAction, restAmount, stepActions, stepSign } from '../step-presets';
-import { StepStrip } from './StepStrip';
-import { useStepPreset } from './useStepPreset';
+import { RestAdjustSheet } from './RestAdjustSheet';
 
 type Props = {
   /** When the rest began (epoch ms): the progress line reads what is left of it. */
@@ -33,13 +31,14 @@ const CLOCK_MAX = '36%';
  * The rest, as the top of the session's docked bar (owner's calls, 2026-12-01
  * to 2026-12-03): shown while a rest runs, on one line under a progress line
  * along its top edge — what is left of the rest, shrinking as it runs out.
- * Three zones: ONE "−" and ONE "+" together on the left, the clock CENTRED on
- * the bar, and the way out on the right. The two side zones share the room
- * left over equally, so the clock sits on the bar's middle whatever either
- * side holds, and nothing moves as the countdown ticks. Each of "−" / "+"
- * shifts the rest by the preset (a device setting, 30 s until changed): a hold
- * opens the strip of shifts in their place (a tap applies one once, a hold
- * keeps it as the preset), a screen reader gets the same choices as actions.
+ * Three zones: ONE ± on the left, the clock CENTRED on the bar, and the way
+ * out on the right. The two side zones share the room left over equally, so
+ * the clock sits on the bar's middle whatever either side holds, and nothing
+ * moves as the countdown ticks. The ± (owner's call, 2026-12-10: the "−" / "+"
+ * pair on a preset went) opens `RestAdjustSheet` — quick shifts, "Set rest
+ * to" presets and a custom time, each one tap — and carries the shifts and
+ * presets as a screen reader's actions; every change is announced with the
+ * time it leaves.
  * The way out is a Skip glyph while the rest runs; once it is over, the
  * clock's zone says so in words — "Rest over" and the overrun counting up, as
  * the notification counts it — and Ready, filled, takes Skip's place. Every
@@ -54,14 +53,8 @@ export const RestTimer = ({ startedAt, endsAt, onExtend, onDone }: Props) => {
   const [remaining, setRemaining] = useState(() => Math.ceil((endsAt - Date.now()) / 1000));
   const firedRef = useRef(false);
   const over = remaining <= 0;
-  const amount = (seconds: number) => restAmount(seconds, t);
-  const { preset, keep } = useStepPreset(
-    () => settings.getRestStep(),
-    (seconds) => settings.setRestStep(seconds),
-    amount,
-  );
-  /** The strip a hold on − / + opened, by its sign; null while the chips show. */
-  const [strip, setStrip] = useState<1 | -1 | null>(null);
+  /** The ± sheet is open. */
+  const [adjusting, setAdjusting] = useState(false);
   const restLabel = t('training.rest');
 
   useEffect(() => {
@@ -97,57 +90,47 @@ export const RestTimer = ({ startedAt, endsAt, onExtend, onDone }: Props) => {
   /** How long the lifter has been over ("0:12"); "0:00" while the rest runs. */
   const overrun = mmss(Math.max(0, -remaining));
 
-  const shift = (sign: 1 | -1) => {
-    const mark = stepSign(sign);
-    // Over, "−" could only end the rest, which Ready already says: it stays
-    // in its place, dimmed, so the pair keeps its middle and "+" never moves.
-    const disabled = sign < 0 && over;
-    return (
-      <Pressable
-        onPress={() => onExtend(sign * preset)}
-        onLongPress={() => {
-          haptic('tick');
-          setStrip(sign);
-        }}
-        disabled={disabled}
-        accessibilityRole="button"
-        accessibilityLabel={`${restLabel} ${mark}${amount(preset)}`}
-        accessibilityState={{ disabled }}
-        accessibilityActions={
-          disabled
-            ? undefined
-            : stepActions(REST_STEPS, preset, {
-                once: (s) => t('training.stepOnce', { delta: `${mark}${amount(s)}` }),
-                keep: (s) => t('training.stepKeep', { n: amount(s) }),
-              })
-        }
-        onAccessibilityAction={(e) => {
-          const action = readStepAction(e.nativeEvent.actionName);
-          if (action?.kind === 'once') onExtend(sign * action.step);
-          else if (action) keep(action.step);
-        }}
-        className={[
-          'min-h-11 min-w-11 shrink items-center justify-center rounded-field border px-2',
-          sign > 0 ? 'border-brand/30 bg-brand/10' : 'border-ink-700 bg-ink-800',
-          disabled ? 'opacity-40' : '',
-        ].join(' ')}
-      >
-        {/* Two of them share a side zone: the preset shrinks before it clips. */}
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.75}
-          maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className={[
-            'text-sm font-sans-semibold tabular-nums',
-            sign > 0 ? 'text-brand' : 'text-ink-300',
-          ].join(' ')}
-        >
-          {`${mark}${amount(preset)}`}
-        </Text>
-      </Pressable>
+  // A change from the sheet or a screen reader's action: the clock shows it,
+  // so it is spoken, never toasted (root AGENTS.md, Editors).
+  const shiftBy = (seconds: number) => {
+    const after = shownAfterShift(endsAt, Date.now(), seconds);
+    haptic('tap');
+    onExtend(seconds);
+    announce(
+      after == null ? t('training.restEnded') : t('training.restLeftNow', { time: mmss(after) }),
     );
   };
+  const setTo = (target: number) => {
+    const delta = shiftToReach(target, endsAt, Date.now());
+    haptic('tap');
+    if (delta !== 0) onExtend(delta);
+    announce(t('training.restLeftNow', { time: mmss(target) }));
+  };
+
+  // ONE ±, opening every change at once. Its frame is the old "+"'s, at the
+  // 44 dp floor, and it never changes with the time, so nothing moves.
+  const adjust = (
+    <Pressable
+      onPress={() => setAdjusting(true)}
+      accessibilityRole="button"
+      accessibilityLabel={t('training.restAdjust')}
+      accessibilityHint={t('training.restAdjustHint')}
+      accessibilityActions={restActions(over, t)}
+      onAccessibilityAction={(e) => {
+        const action = readRestAction(e.nativeEvent.actionName);
+        if (action?.kind === 'shift') shiftBy(action.seconds);
+        else if (action) setTo(action.seconds);
+      }}
+      className="min-h-11 min-w-11 items-center justify-center rounded-field border border-brand/30 bg-brand/10 px-2 active:bg-brand/20"
+    >
+      <Text
+        maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+        className="text-xl font-sans-bold leading-6 text-brand"
+      >
+        ±
+      </Text>
+    </Pressable>
+  );
 
   // The clock's zone, the bar's middle: the countdown, or — once it reaches
   // zero — the words that say the rest is over, with a glyph (never colour
@@ -225,7 +208,7 @@ export const RestTimer = ({ startedAt, endsAt, onExtend, onDone }: Props) => {
   );
 
   // The middle at its own width, capped so the side zones keep the room the
-  // pair and Ready need on a narrow phone (a long "Descanso terminado" shrinks).
+  // ± and Ready need on a narrow phone (a long "Descanso terminado" shrinks).
   const clockZone = (
     <View
       testID="rest-clock"
@@ -242,39 +225,29 @@ export const RestTimer = ({ startedAt, endsAt, onExtend, onDone }: Props) => {
         <View className="h-full bg-brand" style={{ width: `${left * 100}%` }} />
       </View>
       <View className="flex-row items-center gap-2 px-4 py-1">
-        {strip ? (
-          // The strip takes the pair's place and Skip's room, the clock beside
-          // it at its own width (squeezed into the pair's zone, the strip
-          // showed two values and no close). Ready stays once the rest is over.
-          <>
-            <View className="min-w-0 flex-1">
-              <StepStrip
-                steps={REST_STEPS}
-                preset={preset}
-                sign={strip}
-                stepText={amount}
-                accessibilityLabel={restLabel}
-                onApply={onExtend}
-                onKeep={keep}
-                onClose={() => setStrip(null)}
-              />
-            </View>
-            {clockZone}
-            {over ? exit : null}
-          </>
-        ) : (
-          <>
-            <View testID="rest-shifts" className="min-w-0 flex-1 flex-row items-center gap-1.5">
-              {shift(-1)}
-              {shift(1)}
-            </View>
-            {clockZone}
-            <View testID="rest-exit" className="min-w-0 flex-1 items-end">
-              {exit}
-            </View>
-          </>
-        )}
+        <View testID="rest-adjust" className="min-w-0 flex-1 flex-row items-center">
+          {adjust}
+        </View>
+        {clockZone}
+        <View testID="rest-exit" className="min-w-0 flex-1 items-end">
+          {exit}
+        </View>
       </View>
+      <RestAdjustSheet
+        visible={adjusting}
+        onClose={() => setAdjusting(false)}
+        shown={Math.max(0, remaining)}
+        over={over}
+        overrun={overrun}
+        onShift={(seconds) => {
+          setAdjusting(false);
+          shiftBy(seconds);
+        }}
+        onSet={(seconds) => {
+          setAdjusting(false);
+          setTo(seconds);
+        }}
+      />
     </View>
   );
 };
