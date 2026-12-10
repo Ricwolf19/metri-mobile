@@ -29,8 +29,6 @@ const setup = async ({ typed = false, extras = [] as number[] } = {}) => {
         onJumps: jest.fn(),
       }}
       extras={{ weights: extras, onAdd, onRemove }}
-      expanded={false}
-      onExpandedChange={jest.fn()}
     />,
   );
   return { onAdd, onRemove, onPerHandText };

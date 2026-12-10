@@ -10,10 +10,11 @@ import { LoadGrid } from './LoadGrid';
 import { StepJumpsEditor } from './StepJumpsEditor';
 
 /**
- * The stack mode of the weight sheet: base weight + plate weight describe the
- * machine, with the loads where its plates get heavier further down, and the
- * pins come up as a grid. Presentational — the sheet owns the state and the
- * arithmetic.
+ * The stack mode of the weight sheet: the pins as a grid, every one of them,
+ * then the machine they come from — base weight + plate weight, with the loads
+ * where its plates get heavier further down — at the bottom, since it changes
+ * far less often than the pin (owner's call, 2026-12-10). Presentational — the
+ * sheet owns the state and the arithmetic.
  */
 export const MachineLoadForm = ({
   unit,
@@ -26,9 +27,6 @@ export const MachineLoadForm = ({
   pins,
   step,
   onPick,
-  near,
-  expanded,
-  onExpandedChange,
 }: {
   unit: Units;
   baseText: string;
@@ -43,15 +41,17 @@ export const MachineLoadForm = ({
   step: number | null;
   /** A pin, or null when the one picked was tapped again. */
   onPick: (index: number | null) => void;
-  /** The row's number: with no pin picked, the collapsed pins open around it. */
-  near: number | null;
-  /** The pins shown in full ("Show more"), kept for the session by the sheet. */
-  expanded: boolean;
-  onExpandedChange: (expanded: boolean) => void;
 }) => {
   const t = useT();
   return (
     <>
+      <LoadSectionLabel label={t('load.pickLoad')} />
+      {pins.length ? (
+        <LoadGrid loads={pins} unit={unit} selected={step} onSelect={onPick} />
+      ) : (
+        // A stack not described yet: its fields are right under this.
+        <Text className="min-h-11 text-xs leading-4 text-ink-300">{t('load.pinsHint')}</Text>
+      )}
       <View className="mt-4 flex-row gap-3">
         <View className="flex-1">
           <Input
@@ -80,22 +80,6 @@ export const MachineLoadForm = ({
         onChange={onJumps}
         addLabel={t('load.addStackJump')}
       />
-      <LoadSectionLabel label={t('load.pickLoad')} />
-      {/* The area is always there: the grid filling it must not shove the
-          buttons down once the increment is typed. */}
-      {pins.length ? (
-        <LoadGrid
-          loads={pins}
-          unit={unit}
-          selected={step}
-          onSelect={onPick}
-          near={near}
-          expanded={expanded}
-          onExpandedChange={onExpandedChange}
-        />
-      ) : (
-        <Text className="min-h-11 text-xs leading-4 text-ink-300">{t('load.pinsHint')}</Text>
-      )}
     </>
   );
 };

@@ -29,12 +29,14 @@ type RackFields = {
  * The dumbbell mode of the weight sheet: ONE dumbbell picked off the gym's
  * rack (a grid, like a stack's pins, so a pick always names a dumbbell that
  * exists; a number for this set only is the sheet's "Exact weight" above the
- * grid). The number is always one dumbbell: how many the set moves is the
- * exercise's, never asked here. Behind "Edit rack" the rack itself, for a gym
- * whose dumbbells go up differently; behind "Add a dumbbell" the odd ones no
- * step reaches (the 12 lb on a rack of 5s), kept with the rack. A kettlebell
- * is typed: the sheet's field above the same grid holds its number, and a
- * pick writes into it. Presentational — the sheet owns the state.
+ * grid), every dumbbell laid out. The number is always one dumbbell: how many
+ * the set moves is the exercise's, never asked here. Under the grid, since
+ * the rack changes far less often than the dumbbell (owner's call,
+ * 2026-12-10): behind "Edit rack" the rack itself, for a gym whose dumbbells
+ * go up differently; behind "Add a dumbbell" the odd ones no step reaches (the
+ * 12 lb on a rack of 5s), kept with the rack. A kettlebell is typed: the
+ * sheet's field above the same grid holds its number, and a pick writes into
+ * it. Presentational — the sheet owns the state.
  */
 export const DumbbellLoadForm = ({
   unit,
@@ -45,8 +47,6 @@ export const DumbbellLoadForm = ({
   missing,
   rack,
   extras,
-  expanded,
-  onExpandedChange,
 }: {
   unit: Units;
   perHandText: string;
@@ -59,9 +59,6 @@ export const DumbbellLoadForm = ({
   missing: boolean;
   rack: RackFields;
   extras: RackExtras;
-  /** The rack shown in full ("Show more"), kept for the session by the sheet. */
-  expanded: boolean;
-  onExpandedChange: (expanded: boolean) => void;
 }) => {
   const t = useT();
   const { brand, muted } = useTheme();
@@ -85,9 +82,6 @@ export const DumbbellLoadForm = ({
         selected={picked}
         // The dumbbell in hand tapped again leaves the pick empty.
         onSelect={(i) => onPerHandText(i == null ? '' : String(weights[i]))}
-        near={current}
-        expanded={expanded}
-        onExpandedChange={onExpandedChange}
       />
       <View className="mt-2 flex-row flex-wrap items-center gap-x-5">
         <Pressable

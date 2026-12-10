@@ -11,11 +11,12 @@ import { LoadSectionLabel } from './LoadSectionLabel';
 import { PlateBadgeRow } from './PlateBadgeRow';
 
 /**
- * The plates mode of the weight sheet: pick the bar (or type a plate-loaded
- * machine's base), tap plates onto ONE side (the other matches), see the
- * loaded bar. Plates only: a total typed straight in is the sheet's "Exact
- * weight" above, a picture is built here. Presentational — the sheet owns the
- * state and the arithmetic. The layout is fixed: the
+ * The plates mode of the weight sheet: see the loaded bar, tap plates onto ONE
+ * side (the other matches), and under them the bar (or a plate-loaded
+ * machine's base) — at the bottom, since it changes far less often than the
+ * plates (owner's call, 2026-12-10). Plates only: a total typed straight in is
+ * the sheet's "Exact weight" above, a picture is built here. Presentational —
+ * the sheet owns the state and the arithmetic. The layout is fixed: the
  * graphic box never resizes and the rack is one row that counts in place, so
  * nothing the lifter is about to tap moves.
  */
@@ -50,6 +51,23 @@ export const BarbellLoadForm = ({
   const counts = new Map(stack.map(({ plate, count }) => [plate, count]));
   return (
     <>
+      <View className="mt-4">
+        <BarGraphic
+          plates={stack}
+          unit={unit}
+          bar={!base && hasBar}
+          mirror={!sides || sides.value === 2}
+        />
+      </View>
+      {/* The unit once, here: the badges below carry only their numbers. */}
+      <LoadSectionLabel label={`${t('training.plates')} · ${unit}`} />
+      <PlateBadgeRow
+        options={plateOptions(unit)}
+        counts={counts}
+        unit={unit}
+        onAdd={onAddPlate}
+        onRemove={onRemovePlate}
+      />
       {base ? (
         <View className="mt-4 gap-3">
           <Input
@@ -77,23 +95,6 @@ export const BarbellLoadForm = ({
           <ChipRow items={barItems} value={barId} onChange={onBar} bleed={SHEET_GUTTER} />
         </>
       )}
-      <View className="mt-4">
-        <BarGraphic
-          plates={stack}
-          unit={unit}
-          bar={!base && hasBar}
-          mirror={!sides || sides.value === 2}
-        />
-      </View>
-      {/* The unit once, here: the badges below carry only their numbers. */}
-      <LoadSectionLabel label={`${t('training.plates')} · ${unit}`} />
-      <PlateBadgeRow
-        options={plateOptions(unit)}
-        counts={counts}
-        unit={unit}
-        onAdd={onAddPlate}
-        onRemove={onRemovePlate}
-      />
     </>
   );
 };

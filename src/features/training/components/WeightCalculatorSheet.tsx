@@ -3,7 +3,7 @@ import { useWatch } from 'react-hook-form';
 import { Text, View } from 'react-native';
 
 import { useOpenKey, useSaveForm } from '@/components/form';
-import { Button, ChipRow, SHEET_GUTTER, Sheet, SheetForm } from '@/components/ui';
+import { ChipRow, SHEET_GUTTER, Sheet, SheetForm } from '@/components/ui';
 import { LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import type { Equipment } from '@/db/schema';
 import { useT } from '@/i18n';
@@ -52,7 +52,6 @@ import {
   removePlate,
   totalFromSide,
 } from '../plate-math';
-import { useGridExpanded } from '../workout-drafts';
 import { BarbellLoadForm } from './load/BarbellLoadForm';
 import { DumbbellLoadForm } from './load/DumbbellLoadForm';
 import { ExactWeightField, type ExactCopy } from './load/ExactWeightField';
@@ -86,11 +85,6 @@ type Props = {
    * fact — the sheet never asks, and the number it takes is always ONE.
    */
   hands: 1 | 2;
-  /**
-   * The session the sheet opened in: a weight grid shown in full stays so on
-   * every open until it ends (`useGridExpanded`). Absent, the grids open folded.
-   */
-  workoutLogId?: string;
   /** The mode to open in when the equipment offers several (the machine chooser). */
   preferMode?: LoadMode;
   onApply: (result: LoadApply) => void;
@@ -119,6 +113,13 @@ const LOAD_STOPS = ['50%', '100%'];
  * never raises a keyboard itself. The sheet works in the DISPLAY unit end to
  * end (see plate-math) and converts once at Apply; an open that leaves every
  * field as it was → Apply returns the row's text as-is.
+ *
+ * Laid out for the fewest taps (owner's call, 2026-12-10): Cancel and Apply
+ * are the header's X and ✓; under the header, never scrolled away, the total
+ * the set will log and the exact weight; then the sheet's own scroll holds the
+ * picks, every one laid out (no "Show more"), and under them the base the
+ * picks go on — the bar, the sled, the stack's base and plate, the rack —
+ * which changes least. Open, pick, ✓.
  */
 export const WeightCalculatorSheet = ({ visible, onClose, ...props }: Props) => {
   // The sheet stays mounted between opens; the form inside starts over on
@@ -138,7 +139,6 @@ const LoadSheetForm = ({
   initialLoad,
   equipment,
   hands,
-  workoutLogId,
   preferMode,
   onApply,
 }: Omit<Props, 'visible'>) => {
@@ -151,8 +151,6 @@ const LoadSheetForm = ({
   const [seed] = useState(() =>
     seedLoadSheet({ unit, initialWeight, initialLoad, equipment, preferMode, rack: savedRack }),
   );
-  const [rackOpen, setRackOpen] = useGridExpanded(workoutLogId, 'rack');
-  const [pinsOpen, setPinsOpen] = useGridExpanded(workoutLogId, 'pins');
   /** A machine marked as plates carries its sled weight where a bar would go. */
   const plateMachine = equipment === 'machine';
 
@@ -410,162 +408,156 @@ const LoadSheetForm = ({
       : { value: v.perHandText, onChange: onBellText };
 
   return (
-    // Scrolls only when a small screen (or the keyboard) cannot fit the form;
-    // the sheet itself grows to show every field and both buttons.
-    <SheetForm>
-      <Text className="mb-1 text-lg font-sans-bold text-ink-50">{title}</Text>
-      {/* Nothing to choose in a typed mode's own sheet: its field's hint says it all. */}
-      {typed && modes.length === 1 ? null : (
-        <Text className={`mb-4 ${LEAD_TEXT}`}>{t('load.sheetHint')}</Text>
-      )}
+    <>
+      {/* Under the header, never scrolled away: what the set will log, and the
+          number typed straight in. */}
+      <View style={{ paddingHorizontal: SHEET_GUTTER }} className="pb-1">
+        {/* A choice of how it is loaded only where the kit leaves it open. */}
+        {modes.length > 1 ? (
+          <>
+            <Text className={`mb-4 ${LEAD_TEXT}`}>{t('load.sheetHint')}</Text>
+            <LoadSectionLabel
+              label={plateMachine ? t('load.machineKindTitle') : t('load.kind')}
+              first
+            />
+            <ChipRow items={modeItems} value={v.mode} onChange={set('mode')} bleed={SHEET_GUTTER} />
+          </>
+        ) : null}
 
-      {modes.length > 1 ? (
-        <>
-          <LoadSectionLabel
-            label={plateMachine ? t('load.machineKindTitle') : t('load.kind')}
-            first
-          />
-          <ChipRow items={modeItems} value={v.mode} onChange={set('mode')} bleed={SHEET_GUTTER} />
-        </>
-      ) : null}
-
-      {/* Above the picks, never focused on open: picking stays the fast path.
-          A typed mode's number, focused: the keyboard is its fast path, and
-          the keyboard's "done" applies. Keyed by mode, so a switch starts it over. */}
-      {fieldCopy ? (
-        <ExactWeightField
-          key={v.mode}
-          copy={fieldCopy}
-          unit={unit}
-          value={field.value}
-          onChange={field.onChange}
-          focusOnOpen={focusTyped}
-          onSubmit={
-            typed
-              ? () => {
-                  if (canApply) form.submit();
-                }
-              : undefined
-          }
-        />
-      ) : null}
-
-      {v.mode === 'barbell' ? (
-        <BarbellLoadForm
-          unit={unit}
-          barItems={barItems}
-          barId={v.barId}
-          onBar={set('barId')}
-          base={plateMachine ? { text: v.sledText, onText: set('sledText') } : undefined}
-          sides={plateMachine ? { value: v.sides, onChange: set('sides') } : undefined}
-          hasBar={bar.kg > 0}
-          plates={v.plates}
-          onAddPlate={onAddPlate}
-          onRemovePlate={onRemovePlate}
-        />
-      ) : null}
-
-      {v.mode === 'machine' ? (
-        <MachineLoadForm
-          unit={unit}
-          baseText={v.baseText}
-          onBaseText={set('baseText')}
-          incText={v.incText}
-          onIncText={(text) => {
-            set('incText')(text);
-            set('step')(null);
-          }}
-          jumps={v.jumps}
-          onJumps={(next) => {
-            set('jumps')(next);
-            set('step')(null);
-          }}
-          pins={pins}
-          step={v.step}
-          onPick={pick('step')}
-          near={num(initialWeight)}
-          expanded={pinsOpen}
-          onExpandedChange={setPinsOpen}
-        />
-      ) : null}
-
-      {v.mode === 'dumbbell' ? (
-        <DumbbellLoadForm
-          unit={unit}
-          perHandText={v.perHandText}
-          onPerHandText={pick('perHandText')}
-          weights={weights}
-          typed={equipment !== 'dumbbell'}
-          missing={perHand == null && exact == null}
-          rack={{
-            startText: v.rackStartText,
-            onStartText: set('rackStartText'),
-            stepText: v.rackStepText,
-            onStepText: set('rackStepText'),
-            jumps: v.rackJumps,
-            onJumps: set('rackJumps'),
-          }}
-          extras={{ weights: extras, onAdd: addExtra, onRemove: removeExtra }}
-          expanded={rackOpen}
-          onExpandedChange={setRackOpen}
-        />
-      ) : null}
-
-      {loose ? (
-        <>
-          {/* The unit once, here: the plates carry only their numbers. */}
-          <LoadSectionLabel label={`${t('load.loosePlates')} · ${unit}`} />
-          <PlateBadgeRow
-            options={plateOptions(unit)}
-            counts={looseCounts}
-            unit={unit}
-            onAdd={onAddLoose}
-            onRemove={onRemoveLoose}
-          />
-        </>
-      ) : null}
-
-      <View className="mt-5 rounded-field bg-ink-800 px-4 py-3">
-        <View className="flex-row items-baseline justify-between">
-          <Text className="min-w-0 flex-1 pr-3 text-sm text-ink-300">
-            {dumbbells
-              ? hands === 2
-                ? t('load.eachDumbbell')
-                : t('load.perHand')
-              : v.mode === 'dumbbell'
-                ? t('training.weight')
-                : v.mode === 'none' && plainTitle
-                  ? plainTitle
-                  : t('training.total')}
+        <View
+          className={[
+            'rounded-field bg-ink-800 px-4 py-3',
+            modes.length > 1 ? 'mt-4' : 'mt-1',
+          ].join(' ')}
+        >
+          <View className="flex-row items-baseline justify-between">
+            <Text className="min-w-0 flex-1 pr-3 text-sm text-ink-300">
+              {dumbbells
+                ? hands === 2
+                  ? t('load.eachDumbbell')
+                  : t('load.perHand')
+                : v.mode === 'dumbbell'
+                  ? t('training.weight')
+                  : v.mode === 'none' && plainTitle
+                    ? plainTitle
+                    : t('training.total')}
+            </Text>
+            <Text className="shrink-0 text-2xl font-sans-bold tabular-nums text-ink-50">
+              {nf.num(total)} {unit}
+            </Text>
+          </View>
+          <Text className={`mt-0.5 text-right ${META_TEXT}`}>
+            {t('training.totalEquivalent', {
+              value: equivalentIn(total, unit),
+              unit: unit === 'kg' ? 'lb' : 'kg',
+            })}
           </Text>
-          <Text className="shrink-0 text-2xl font-sans-bold tabular-nums text-ink-50">
-            {nf.num(total)} {unit}
-          </Text>
+          {v.mode !== 'none' ? (
+            <Text className="mt-1.5 text-xs text-ink-300">{t('load.savedHint')}</Text>
+          ) : null}
         </View>
-        <Text className={`mt-0.5 text-right ${META_TEXT}`}>
-          {t('training.totalEquivalent', {
-            value: equivalentIn(total, unit),
-            unit: unit === 'kg' ? 'lb' : 'kg',
-          })}
-        </Text>
-        {v.mode !== 'none' ? (
-          <Text className="mt-1.5 text-xs text-ink-300">{t('load.savedHint')}</Text>
+
+        {/* Above the picks, never focused on open: picking stays the fast path.
+            A typed mode's number, focused: the keyboard is its fast path, and
+            the keyboard's "done" applies. Keyed by mode, so a switch starts it over. */}
+        {fieldCopy ? (
+          <ExactWeightField
+            key={v.mode}
+            copy={fieldCopy}
+            unit={unit}
+            value={field.value}
+            onChange={field.onChange}
+            focusOnOpen={focusTyped}
+            onSubmit={
+              typed
+                ? () => {
+                    if (canApply) form.submit();
+                  }
+                : undefined
+            }
+          />
         ) : null}
       </View>
 
-      <View className="mt-4 flex-row gap-3">
-        <View className="flex-1">
-          <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
-        </View>
-        <View className="flex-1">
-          <Button
-            variant="brand"
-            label={stackOnly ? t('load.saveStack') : t('training.applyWeight')}
-            disabled={!canApply || !form.canSave}
-            onPress={() => form.submit()}
+      {/* The sheet's own scroll, to its bottom edge: the picks, every one laid
+          out, then the base they go on, which changes least. */}
+      <SheetForm
+        title={title}
+        onApply={() => form.submit()}
+        applyLabel={stackOnly ? t('load.saveStack') : t('training.applyWeight')}
+        applyDisabled={!canApply || !form.canSave}
+        dirty={form.isDirty}
+      >
+        {v.mode === 'barbell' ? (
+          <BarbellLoadForm
+            unit={unit}
+            barItems={barItems}
+            barId={v.barId}
+            onBar={set('barId')}
+            base={plateMachine ? { text: v.sledText, onText: set('sledText') } : undefined}
+            sides={plateMachine ? { value: v.sides, onChange: set('sides') } : undefined}
+            hasBar={bar.kg > 0}
+            plates={v.plates}
+            onAddPlate={onAddPlate}
+            onRemovePlate={onRemovePlate}
           />
-        </View>
-      </View>
-    </SheetForm>
+        ) : null}
+
+        {v.mode === 'machine' ? (
+          <MachineLoadForm
+            unit={unit}
+            baseText={v.baseText}
+            onBaseText={set('baseText')}
+            incText={v.incText}
+            onIncText={(text) => {
+              set('incText')(text);
+              set('step')(null);
+            }}
+            jumps={v.jumps}
+            onJumps={(next) => {
+              set('jumps')(next);
+              set('step')(null);
+            }}
+            pins={pins}
+            step={v.step}
+            onPick={pick('step')}
+          />
+        ) : null}
+
+        {v.mode === 'dumbbell' ? (
+          <DumbbellLoadForm
+            unit={unit}
+            perHandText={v.perHandText}
+            onPerHandText={pick('perHandText')}
+            weights={weights}
+            typed={equipment !== 'dumbbell'}
+            missing={perHand == null && exact == null}
+            rack={{
+              startText: v.rackStartText,
+              onStartText: set('rackStartText'),
+              stepText: v.rackStepText,
+              onStepText: set('rackStepText'),
+              jumps: v.rackJumps,
+              onJumps: set('rackJumps'),
+            }}
+            extras={{ weights: extras, onAdd: addExtra, onRemove: removeExtra }}
+          />
+        ) : null}
+
+        {loose ? (
+          <>
+            {/* The unit once, here: the plates carry only their numbers. */}
+            <LoadSectionLabel label={`${t('load.loosePlates')} · ${unit}`} />
+            <PlateBadgeRow
+              options={plateOptions(unit)}
+              counts={looseCounts}
+              unit={unit}
+              onAdd={onAddLoose}
+              onRemove={onRemoveLoose}
+            />
+          </>
+        ) : null}
+      </SheetForm>
+    </>
   );
 };

@@ -7,39 +7,29 @@ import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
 import { dumbbellRack } from '../dumbbell-rack';
-import { clearSessionDrafts, readGridExpanded } from '../workout-drafts';
 import { WeightCalculatorSheet } from './WeightCalculatorSheet';
 
 // The sheet's surface (a Modal driven by gestures and the keyboard) is not under
-// test here, only the form inside it — and the stops it asks of the surface.
+// test here, only the form inside it, the header's X and ✓ it fills — and the
+// stops it asks of the surface.
 const mockSheetProps = jest.fn<(props: { snapPoints?: string[]; openFull?: boolean }) => void>();
-jest.mock('@/components/ui/Sheet', () => ({
-  PICKER_STOPS: [],
-  Sheet: ({
-    visible,
-    children,
-    ...rest
-  }: {
-    visible: boolean;
-    children: React.ReactNode;
-    snapPoints?: string[];
-    openFull?: boolean;
-  }) => {
-    mockSheetProps(rest);
-    return visible ? children : null;
-  },
-}));
-jest.mock('@/components/ui/SheetForm', () => ({
-  SheetForm: ({ children }: { children: React.ReactNode }) => children,
-}));
+jest.mock('@/components/ui/Sheet', () => {
+  const stub = jest.requireActual<typeof import('@/test/sheet-stub')>('@/test/sheet-stub');
+  return {
+    ...stub,
+    Sheet: (props: Parameters<typeof stub.Sheet>[0]) => {
+      mockSheetProps(props);
+      return stub.Sheet(props);
+    },
+  };
+});
+jest.mock('@/components/ui/SheetForm', () => jest.requireActual('@/test/sheet-stub'));
 // The form reports failures through telemetry, whose Sentry import starts a
 // timer at load that keeps the Jest worker alive after the run.
 jest.mock('@/lib/telemetry', () => ({ captureError: jest.fn() }));
 
 type Props = ComponentProps<typeof WeightCalculatorSheet>;
 type Apply = Parameters<Props['onApply']>[0];
-
-const LOG = 'log-sheet';
 
 /**
  * Watches the fields the sheet focuses as it opens (its focus waits a beat for
@@ -84,10 +74,8 @@ describe('WeightCalculatorSheet', () => {
     settings.setLocale('en');
     settings.setDumbbellRack('kg', null);
   });
-  // Unmount first: clearing the store re-renders a sheet still subscribed to it.
   afterEach(async () => {
     await cleanup();
-    clearSessionDrafts(LOG);
   });
 
   // Owner's call, 2026-12-03: the weight sheet holds a lot, and showed it in a
@@ -133,32 +121,52 @@ describe('WeightCalculatorSheet', () => {
     );
   });
 
-  it('keeps the rack open for the rest of the session once shown in full', async () => {
-    const first = await open({ workoutLogId: LOG });
-    await fireEvent.press(screen.getByRole('button', { name: 'Show more' }));
-    expect(readGridExpanded(LOG, 'rack')).toBe(true);
-    await first.unmount();
-    // The next open of the session, on any dumbbell exercise, starts in full.
-    const second = await open({ workoutLogId: LOG, initialWeight: '10' });
-    expect(screen.getByRole('button', { name: 'Show less', expanded: true })).toBeTruthy();
-    expect(screen.getByRole('button', { name: '100 kg' })).toBeTruthy();
-    await second.unmount();
-    // Outside a session nothing is kept: it opens folded.
-    await open();
-    expect(screen.getByRole('button', { name: 'Show more', expanded: false })).toBeTruthy();
-  });
+  // Owner's call, 2026-12-10: cut the taps from opening to a chosen load —
+  // Cancel and Apply in the header, every load laid out, the base at the bottom.
+  describe('the fewest taps', () => {
+    it('applies from the header in two taps: the dumbbell, then the ✓', async () => {
+      const { onApply, onClose } = await open();
+      // The header is the sheet's own: its title, the X as the Cancel, the ✓ as the Apply.
+      expect(screen.getByText('Weight per dumbbell')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: '30 kg' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
+      const load = { kind: 'dumbbell', perHandKg: 30, hands: 2 };
+      await waitFor(() =>
+        expect(onApply).toHaveBeenCalledWith({ row: { weightText: '30', load }, save: load }),
+      );
+      expect(onClose).toHaveBeenCalled();
+    });
 
-  it("folds a stack's pins too, remembered apart from the rack", async () => {
-    const stack = { kind: 'machine' as const, baseKg: 5, incrementKg: 5, steps: 3 };
-    await open({ equipment: 'cable', initialLoad: stack, workoutLogId: LOG });
-    expect(screen.getByRole('button', { name: '20 kg', selected: true })).toBeTruthy();
-    // Folded: a short window that scrolls through every pin.
-    expect(screen.getByTestId('load-grid-window')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Show more' }));
-    expect(screen.queryByTestId('load-grid-window')).toBeNull();
-    expect(screen.getByRole('button', { name: '150 kg' })).toBeTruthy();
-    expect(readGridExpanded(LOG, 'pins')).toBe(true);
-    expect(readGridExpanded(LOG, 'rack')).toBe(false);
+    it('lays every dumbbell on the rack out, with nothing to show more of', async () => {
+      await open();
+      expect(screen.getByRole('button', { name: '2.5 kg' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: '100 kg' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
+    });
+
+    it('lays every pin out, and the stack it comes from under them', async () => {
+      const stack = { kind: 'machine' as const, baseKg: 5, incrementKg: 5, steps: 3 };
+      await open({ equipment: 'cable', initialLoad: stack });
+      expect(screen.getByRole('button', { name: '20 kg', selected: true })).toBeTruthy();
+      expect(screen.getByRole('button', { name: '150 kg' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
+      // The pins first, the machine's base and plate after the last of them.
+      const order = screen
+        .getAllByText(/^(Pick the load|Base weight|Per pin)$/, { includeHiddenElements: true })
+        .map((node) => node.props.children);
+      expect(order).toEqual(['Pick the load', 'Base weight', 'Per pin']);
+    });
+
+    it('puts the bar under the plates, the total and the exact weight above them', async () => {
+      await open({ equipment: 'barbell', initialWeight: '60' });
+      const order = screen
+        .getAllByText(/^(Total|Exact weight|Plates \(one side\) · kg|Bar)$/, {
+          includeHiddenElements: true,
+        })
+        .map((node) => node.props.children);
+      expect(order).toEqual(['Total', 'Exact weight', 'Plates (one side) · kg', 'Bar']);
+    });
   });
 
   it('adds an odd dumbbell to the rack at once and picks it, kept even when cancelled', async () => {
@@ -406,9 +414,7 @@ describe('WeightCalculatorSheet', () => {
     expect(screen.getByRole('button', { name: '13 kg', selected: true })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Remove the 13 kg dumbbell' }));
     expect(dumbbellRack('kg').extras ?? []).toEqual([]);
-    expect(screen.getByRole('button', { name: 'Apply' }).props.accessibilityState).toMatchObject({
-      disabled: true,
-    });
+    expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
   });
 
   // Owner's call (2026-12-01): "tapping it again unselects it and leaves it empty".
@@ -419,9 +425,7 @@ describe('WeightCalculatorSheet', () => {
       expect(screen.getByRole('button', { name: '20 kg', selected: false })).toBeTruthy();
       expect(screen.getByText('Pick one dumbbell off the rack.')).toBeTruthy();
       expect(screen.getByText('0 kg')).toBeTruthy();
-      expect(screen.getByRole('button', { name: 'Apply' }).props.accessibilityState).toMatchObject({
-        disabled: true,
-      });
+      expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
       // The empty pick takes an exact weight like any other: the last one touched wins.
       await fireEvent.changeText(screen.getByLabelText('Exact weight per dumbbell'), '21');
       await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
