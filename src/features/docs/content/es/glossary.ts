@@ -85,6 +85,16 @@ export const glossaryTerms: GlossaryTerm[] = [
     meaning: 'Todo en tu cuerpo que no es grasa: músculo, hueso, órganos y agua.',
   },
   {
+    term: 'Sarcopenia',
+    meaning:
+      'La pérdida de fuerza y masa muscular con la edad, hasta el punto de afectar la vida diaria y subir el riesgo de caídas y fracturas. El entrenamiento de fuerza es la principal defensa.',
+  },
+  {
+    term: 'Osteoporosis',
+    meaning:
+      'Una pérdida de densidad y resistencia del hueso que hace que se rompa con más facilidad. Cargar los huesos con entrenamiento de fuerza y de impacto ayuda a mantenerlos densos.',
+  },
+  {
     term: 'Somatotipo',
     meaning:
       'La etiqueta de ectomorfo, mesomorfo o endomorfo: una foto de grasa, músculo y complexión que cambia al entrenar, no un plan.',
@@ -136,6 +146,11 @@ export const glossaryTerms: GlossaryTerm[] = [
     term: 'TUT',
     meaning:
       'Tiempo bajo tensión: cuánto tiempo está cargado un músculo durante una serie (~20–40 s).',
+  },
+  {
+    term: 'Apnea (aire retenido)',
+    meaning:
+      'Aguantar el aire a propósito para estabilizar el tronco: una inspiración profunda con la barriga, retenida durante la parte más dura de una repetición pesada (maniobra de Valsalva) y soltada arriba. Sube la presión arterial durante esos segundos, así que con hipertensión, una enfermedad del corazón o de los ojos, consulta a tu médico antes de entrenar pesado así. No confundir con la apnea del sueño, pausas al respirar mientras duermes.',
   },
   {
     term: 'MET',

@@ -7,6 +7,317 @@ import type { DocSection } from '../../types';
 
 export const training: DocSection[] = [
   {
+    id: 'why-training-matters',
+    category: 'training',
+    order: 0,
+    title: 'Por qué entrenar importa',
+    description:
+      'De qué te protegen la fuerza, el cardio y moverte cada día, desde enfermedades del corazón, diabetes y varios cánceres hasta el dolor de espalda, la fragilidad y el ánimo bajo, y los hábitos que lo deshacen.',
+    tags: [
+      'salud',
+      'longevidad',
+      'entrenamiento de fuerza',
+      'cardio',
+      'cáncer',
+      'depresión',
+      'dolor de espalda',
+      'huesos',
+      'alcohol',
+      'tabaco',
+    ],
+    body: `Casi todos empiezan a entrenar para verse distinto. La mejor razón es lo que
+pasa por dentro: moverte con regularidad baja el riesgo de casi todas las
+enfermedades crónicas comunes a la vez, y el entrenamiento de fuerza suma
+beneficios que el cardio solo no da. No hace falta ser atleta para obtenerlos.
+La mayor parte de la ganancia está en pasar de nada a algo.
+
+## En corto
+
+- **Entrena tus músculos al menos dos veces por semana.** Trabajar la fuerza de
+  todos los grupos musculares grandes 2 o más días es parte de la recomendación
+  de la Organización Mundial de la Salud para adultos, no un extra para quien va
+  al gimnasio.
+- **Muévete casi todos los días.** 150–300 minutos a la semana de actividad
+  moderada (caminar a paso rápido cuenta) o 75–150 de actividad vigorosa, y
+  menos tiempo sentado.
+- **Los primeros pasos son los que más rinden.** La mayor baja en el riesgo
+  ocurre entre no hacer nada y hacer un poco.
+- **Algunos hábitos lo deshacen.** El tabaco, el alcohol, dormir poco y una
+  dieta basada en ultraprocesados juegan en contra de todo lo que sigue.
+
+## Una vida más larga y un corazón más sano
+
+En un metaanálisis de estudios de cohorte de 2022, los adultos que hacían
+ejercicios de fortalecimiento muscular tenían un **riesgo 10–17% menor** de
+morir antes de tiempo, de enfermedad cardiovascular, de cáncer en general y de
+diabetes tipo 2 que quienes no hacían ninguno. El beneficio llegó a su máximo
+con unos **30–60 minutos de fuerza a la semana**, y quienes combinaban fuerza
+con actividad aeróbica tenían un riesgo de muerte todavía menor.
+
+Las guías de actividad física de Estados Unidos muestran lo mismo para la
+actividad en general: menos riesgo de enfermedad del corazón, infarto cerebral,
+presión alta y diabetes tipo 2. Parte de la razón es el propio músculo: es el
+almacén más grande que tiene tu cuerpo para el azúcar de la sangre, así que más
+músculo y contracciones frecuentes mejoran tu
+[sensibilidad a la insulina](/docs/glossary); la
+[guía de sensibilidad a la insulina](/docs/insulin-sensitivity) explica cómo.
+
+## Menos riesgo de varios tipos de cáncer
+
+Un análisis conjunto de 1.44 millones de adultos revisó 26 tipos de cáncer. Las
+personas más activas tenían menos riesgo en **13 de ellos** que las menos
+activas, desde un 42% menos en un tipo de cáncer de esófago hasta un 10% menos
+en el de mama, incluidos los de colon, riñón, hígado, pulmón, vejiga y
+endometrio. La mayoría de estas relaciones se mantuvo sin importar el peso. Dos
+fueron al revés: el melanoma era más común entre los más activos (seguramente
+por más horas al sol, así que usa bloqueador al aire libre) y el de próstata,
+apenas un poco.
+
+El ejercicio también importa después de un diagnóstico. Un consenso
+internacional encabezado por el American College of Sports Medicine concluyó
+que el ejercicio aeróbico o de fuerza moderado, unos **30 minutos al menos 3
+veces por semana** durante 8–12 semanas, reduce la ansiedad, los síntomas
+depresivos y la fatiga, y mejora la función física y la calidad de vida de
+quienes viven con cáncer o lo superaron. Su consejo para todo sobreviviente es
+evitar la inactividad; acuerda el plan con tu equipo médico.
+
+## Músculo y hueso que duran
+
+Desde la mediana edad, el músculo y la fuerza se pierden un poco cada año si no
+los usas. Cuando la fuerza baja tanto que afecta la vida diaria se llama
+[sarcopenia](/docs/glossary), y trae caídas, fracturas y pérdida de
+independencia. El entrenamiento de fuerza es la principal defensa: en un
+metaanálisis con adultos de más de 50 años, los programas de fuerza sumaron en
+promedio **1.1 kg de masa magra**, más con mayor volumen.
+
+El hueso responde a la carga de la misma manera. En el ensayo LIFTMOR, mujeres
+posmenopáusicas con baja masa ósea levantaron pesado (5 series de 5 por encima
+del 85% de su máximo) dos veces por semana durante 8 meses, con supervisión. Su
+densidad ósea en la columna lumbar subió 2.9%, mientras que bajó 1.2% con un
+programa ligero en casa, y solo se reportó un espasmo leve de espalda. Levantar
+pesado, progresando con cuidado y con un entrenador, es una herramienta contra
+la [osteoporosis](/docs/glossary), no un peligro para ella.
+
+El equilibrio y la fuerza también previenen caídas. Una revisión Cochrane
+encontró que el ejercicio **reduce 23% la tasa de caídas** en personas mayores
+que viven en casa, con evidencia de certeza alta. Por eso la OMS suma trabajo de
+equilibrio y fuerza 3 o más días por semana a partir de los 65 años.
+
+## Una espalda y un cuello que duelen menos
+
+El dolor lumbar crónico es una de las principales causas de discapacidad en el
+mundo, y el ejercicio es de los pocos tratamientos con evidencia sólida. Una
+revisión Cochrane de 249 ensayos encontró que el ejercicio bajó el dolor unos
+**15 puntos en una escala de 0 a 100** frente a no tratarlo, la atención
+habitual o un placebo; frente a otros tratamientos conservadores, la ventaja fue
+pequeña.
+
+También previene el siguiente episodio. En un metaanálisis de 21 ensayos, el
+ejercicio acompañado de educación bajó **45%** el riesgo de un nuevo episodio de
+dolor lumbar en un año, y el ejercicio solo, 35%. Pasado el primer año la
+protección se desvanecía, lo que sugiere que lo que protege es el hábito, no
+una temporada.
+
+Para el dolor de cuello crónico, una revisión Cochrane encontró que fortalecer
+el cuello, los hombros y la espalda alta reducía el dolor, mientras que
+estirar por sí solo no parecía ayudar; ahí la evidencia es más débil.
+
+> **Advertencia:** El dolor de espalda con entumecimiento o debilidad en una pierna, problemas
+> para controlar la vejiga o el intestino, fiebre, o que aparece después de una
+> caída o un accidente necesita un médico antes que una barra.
+
+## Ánimo, ansiedad, sueño y memoria
+
+Entrenar es de los tratamientos más estudiados para el ánimo bajo. Un
+metaanálisis de 33 ensayos encontró que el entrenamiento de fuerza redujo los
+síntomas depresivos de forma moderada, sin importar el volumen ni si la gente
+ganaba mucha fuerza. Otro encontró que alivia la ansiedad, más en adultos
+sanos.
+
+Una revisión de 97 revisiones, con 1,039 ensayos y 128,119 personas, encontró
+que la actividad física mejoró la depresión, la ansiedad y el malestar
+psicológico con **efectos medianos** frente a la atención habitual, y que las
+intensidades más altas ayudaron más.
+
+Las guías de Estados Unidos suman mejor sueño, mente más ágil y menos riesgo de
+demencia. Y el sueño te lo regresa: es donde te recuperas del entrenamiento,
+como explica [Sueño, descargas y recuperación](/docs/sleep).
+
+> **Nota:** El ejercicio funciona junto con la terapia y los medicamentos, no en su lugar.
+> Si llevas semanas con el ánimo bajo, habla también con un médico o un
+> psicólogo.
+
+## Cuánto es suficiente
+
+Las guías de la OMS de 2020 fijan las metas para adultos:
+
+| Quién             | Aeróbico, por semana                             | Fuerza                         | Además                              |
+| ----------------- | ------------------------------------------------ | ------------------------------ | ----------------------------------- |
+| Adultos de 18–64  | 150–300 min moderado, o 75–150 min vigoroso      | 2+ días, todos los grupos      | Estar menos tiempo sentado          |
+| Adultos de 65+    | 150–300 min moderado, o 75–150 min vigoroso      | 2+ días, todos los grupos      | Equilibrio y fuerza 3+ días         |
+
+Algo siempre es mejor que nada: la OMS lo dice tal cual, y todas las curvas de
+arriba son más empinadas al principio. En pasos diarios, el riesgo de morir
+antes de tiempo siguió bajando hasta unos **6,000–8,000 pasos al día** en
+mayores de 60 y **8,000–10,000** en adultos más jóvenes, y luego se estabilizó.
+
+En la fuerza, el beneficio para la longevidad llegó a su máximo con 30–60
+minutos a la semana, y todavía no está claro si mucho más suma algo para la
+salud. Hacer más puede servir para ganar fuerza, músculo o rendimiento; solo que
+no hace falta para estar sano.
+
+## Empezar desde cero
+
+- **Empieza por debajo de lo que puedes.** Dos sesiones de cuerpo completo a la
+  semana, de 1–3 series por ejercicio, terminando cada serie con 2–3 repeticiones
+  de sobra (RIR 2–3), bastan para mejorar durante meses.
+- **Camina primero.** Suma 1,000–2,000 pasos al día a lo que ya haces y luego
+  ve subiendo hacia los rangos de arriba; mira
+  [Cardio, pasos y NEAT](/docs/cardio-and-neat).
+- **Progresa despacio.** Agrega una repetición o un poco de peso solo cuando la
+  última sesión se sintió sólida: la
+  [sobrecarga progresiva](/docs/progressive-overload) es todo el método.
+- **En casa o en el gimnasio, los dos funcionan.** Un par de mancuernas y una
+  barra de dominadas rinden mucho; [Entrenar en casa](/docs/training-at-home)
+  muestra hasta dónde.
+
+> **Cerca de ti:** [Gimnasios](/nearby/gym). Se abre Google Maps. metri no ve ni guarda tu ubicación, y los resultados son de Google, no recomendaciones nuestras.
+
+## Que se vuelva costumbre
+
+Lo que haces durante años importa más que lo que haces este mes. Un plan escrito
+de antemano te quita la decisión en cada sesión, y un registro te muestra el
+progreso que el espejo esconde durante meses. Mantén el plan simple, las
+sesiones lo bastante cortas para caber en una mala semana, y júzgate por cuántas
+semanas entrenaste, no por lo dura que se sintió una sesión.
+
+> **En la app:** Sigue un programa en la app: cada semana te muestra lo que toca y ahí registras peso, repeticiones y RIR, serie por serie, en un solo teléfono.
+
+## Lo que lo deshace
+
+Entrenar no lo compensa todo. Estos hábitos están entre los mayores riesgos
+evitables para la salud, y la mayoría también le quita efecto al entrenamiento.
+
+### Tabaco y vapeadores
+
+El tabaco mata **hasta a la mitad de quienes lo consumen** y no lo dejan, más de
+7 millones de personas al año según la OMS. Dejarlo vale la pena a cualquier
+edad: hacerlo antes de los 40 evita cerca del 90% del riesgo extra de morir que
+trae seguir fumando. El vapeador no es un cambio seguro. La OMS lo considera
+dañino, su nicotina es adictiva, sus efectos a largo plazo aún no se conocen y
+no se ha demostrado que ayude a dejar de fumar a nivel poblacional. Un médico
+puede ayudarte con tratamientos que sí funcionan.
+
+### Alcohol
+
+El alcohol causa al menos siete tipos de cáncer, entre ellos el de intestino y
+el de mama, y la OMS no encuentra ningún nivel de consumo seguro para la salud:
+en Europa, la mitad de los cánceres causados por el alcohol vienen de beber de
+forma "ligera" o "moderada". También estorba al entrenamiento. En un estudio
+pequeño, el alcohol después de una sesión intensa bajó 24% la síntesis de
+proteína muscular aun tomado con proteína, y fragmenta el sueño
+([calidad del sueño](/docs/sleep-quality) trae los horarios límite).
+
+### Pasar el día sentado
+
+Con datos de más de un millón de adultos, estar sentado 8 horas o más al día
+subió el riesgo de morir antes de tiempo sobre todo en quienes además eran
+inactivos; unos 60–75 minutos diarios de actividad moderada parecieron anular
+ese riesgo extra. Si tu trabajo te tiene sentado, haz pausas y muévete todos
+los días; cualquier intensidad cuenta.
+
+### Dormir poco
+
+Entre 1.38 millones de personas, quienes dormían de menos tenían un **riesgo
+12% mayor** de morir antes de tiempo. Un adulto necesita 7 horas o más, y te
+recuperas del entrenamiento mientras duermes;
+[Sueño, descargas y recuperación](/docs/sleep) explica cómo.
+
+### Una dieta basada en ultraprocesados
+
+Una revisión de revisiones publicada en el BMJ relacionó comer más
+ultraprocesados con 32 problemas de salud, con la evidencia más fuerte para la
+muerte por enfermedad cardiovascular, la diabetes tipo 2, la ansiedad y los
+trastornos mentales comunes. No quiere decir que un alimento empaquetado eche
+todo a perder; quiere decir que la mayor parte de lo que comes debería parecer
+comida. [Calidad de la dieta](/docs/diet-quality) explica cómo.
+
+### Esteroides y otros potenciadores
+
+La mayoría de quienes usan esteroides anabólicos y otras sustancias para mejorar
+el rendimiento no son atletas, sino gente que entrena por gusto. La Endocrine
+Society los relaciona con un mayor riesgo de muerte y con trastornos del
+corazón, psiquiátricos, metabólicos, renales y musculoesqueléticos, además de
+dependencia. El progreso natural es más lento, y conserva todos los beneficios
+de esta página.
+
+## Lo que estos números dicen y lo que no
+
+- **Casi todos vienen de estudios observacionales.** Quienes hacen ejercicio
+  también suelen fumar menos y comer mejor; los estudios ajustan por eso, pero
+  no del todo. Los ensayos aleatorizados respaldan los efectos sobre el ánimo,
+  el dolor de espalda, las caídas, la densidad ósea, la presión arterial y el
+  azúcar en sangre.
+- **Menos riesgo no es cero riesgo.** "17% menos" es relativo a tu riesgo de
+  partida, y nada de esto sustituye las revisiones médicas, las vacunas ni un
+  tratamiento.
+- **Consulta antes a un médico** si tienes dolor u opresión en el pecho, te
+  mareas o te falta el aire de forma inusual al hacer esfuerzo, o tienes una
+  enfermedad del corazón, de los riñones o metabólica, estás embarazada o te
+  recuperas de una cirugía o de un tratamiento contra el cáncer. Si nada de eso
+  aplica, el American College of Sports Medicine dice que puedes empezar con
+  ejercicio ligero a moderado sin revisión previa e ir subiendo.
+
+## Relacionado
+
+- [Cardio, pasos y NEAT](/docs/cardio-and-neat): cuánto caminar y cuánto
+  cardio necesita cada objetivo.
+- [Cómo funciona un programa](/docs/how-a-program-works): de qué está hecho
+  un plan.
+- [Sobrecarga progresiva](/docs/progressive-overload): cómo seguir
+  mejorando.
+- [Entrenar en casa](/docs/training-at-home): lo que puedes hacer sin
+  gimnasio.
+- [Sensibilidad a la insulina, sin mitos](/docs/insulin-sensitivity): lo que
+  hace el músculo por tu azúcar en sangre.
+- [Calidad de la dieta](/docs/diet-quality): el lado de la comida para
+  mantenerte sano.
+
+## Fuentes y referencias
+
+- Bull FC, et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-1462.
+- Piercy KL, et al. The Physical Activity Guidelines for Americans. JAMA. 2018;320(19):2020-2028.
+- 2018 Physical Activity Guidelines Advisory Committee. 2018 Physical Activity Guidelines Advisory Committee Scientific Report. Washington, DC: U.S. Department of Health and Human Services; 2018.
+- Momma H, et al. Muscle-strengthening activities are associated with lower risk and mortality in major non-communicable diseases: a systematic review and meta-analysis of cohort studies. Br J Sports Med. 2022;56(13):755-763.
+- Cornelissen VA, Smart NA. Exercise training for blood pressure: a systematic review and meta-analysis. J Am Heart Assoc. 2013;2(1):e004473.
+- Umpierre D, et al. Physical activity advice only or structured exercise training and association with HbA1c levels in type 2 diabetes: a systematic review and meta-analysis. JAMA. 2011;305(17):1790-1799.
+- Moore SC, et al. Association of leisure-time physical activity with risk of 26 types of cancer in 1.44 million adults. JAMA Intern Med. 2016;176(6):816-825.
+- Campbell KL, et al. Exercise guidelines for cancer survivors: consensus statement from international multidisciplinary roundtable. Med Sci Sports Exerc. 2019;51(11):2375-2390.
+- Cruz-Jentoft AJ, et al. Sarcopenia: revised European consensus on definition and diagnosis. Age Ageing. 2019;48(1):16-31.
+- Peterson MD, Sen A, Gordon PM. Influence of resistance exercise on lean body mass in aging adults: a meta-analysis. Med Sci Sports Exerc. 2011;43(2):249-258.
+- Watson SL, et al. High-intensity resistance and impact training improves bone mineral density and physical function in postmenopausal women with osteopenia and osteoporosis: the LIFTMOR randomized controlled trial. J Bone Miner Res. 2018;33(2):211-220.
+- Sherrington C, et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev. 2019;1:CD012424.
+- GBD 2021 Low Back Pain Collaborators. Global, regional, and national burden of low back pain, 1990-2020, its attributable risk factors, and projections to 2050. Lancet Rheumatol. 2023;5(6):e316-e329.
+- Hayden JA, et al. Exercise therapy for chronic low back pain. Cochrane Database Syst Rev. 2021;9:CD009790.
+- Steffens D, et al. Prevention of low back pain: a systematic review and meta-analysis. JAMA Intern Med. 2016;176(2):199-208.
+- Gross A, et al. Exercises for mechanical neck disorders. Cochrane Database Syst Rev. 2015;1:CD004250.
+- Gordon BR, et al. Association of efficacy of resistance exercise training with depressive symptoms: meta-analysis and meta-regression analysis of randomized clinical trials. JAMA Psychiatry. 2018;75(6):566-576.
+- Gordon BR, et al. The effects of resistance exercise training on anxiety: a meta-analysis and meta-regression analysis. Sports Med. 2017;47(12):2521-2532.
+- Singh B, et al. Effectiveness of physical activity interventions for improving depression, anxiety and distress: an overview of systematic reviews. Br J Sports Med. 2023;57(18):1203-1209.
+- Paluch AE, et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. Lancet Public Health. 2022;7(3):e219-e228.
+- World Health Organization. Tobacco. Fact sheet.
+- Jha P, et al. 21st-century hazards of smoking and benefits of cessation in the United States. N Engl J Med. 2013;368(4):341-350.
+- World Health Organization. Tobacco: E-cigarettes. Questions and answers; 2024.
+- Anderson BO, et al. Health and cancer risks associated with low levels of alcohol consumption. Lancet Public Health. 2023;8(1):e6-e7.
+- Parr EB, et al. Alcohol ingestion impairs maximal post-exercise rates of myofibrillar protein synthesis following a single bout of concurrent training. PLoS One. 2014;9(2):e88384.
+- Ekelund U, et al. Does physical activity attenuate, or even eliminate, the detrimental association of sitting time with mortality? A harmonised meta-analysis of data from more than 1 million men and women. Lancet. 2016;388(10051):1302-1310.
+- Cappuccio FP, et al. Sleep duration and all-cause mortality: a systematic review and meta-analysis of prospective studies. Sleep. 2010;33(5):585-592.
+- Watson NF, et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the American Academy of Sleep Medicine and Sleep Research Society. Sleep. 2015;38(6):843-844.
+- Lane MM, et al. Ultra-processed food exposure and adverse health outcomes: umbrella review of epidemiological meta-analyses. BMJ. 2024;384:e077310.
+- Pope HG Jr, et al. Adverse health consequences of performance-enhancing drugs: an Endocrine Society scientific statement. Endocr Rev. 2014;35(3):341-375.
+- Riebe D, et al. Updating ACSM's recommendations for exercise preparticipation health screening. Med Sci Sports Exerc. 2015;47(11):2473-2479.`,
+  },
+  {
     id: 'progressive-overload',
     category: 'training',
     order: 1,

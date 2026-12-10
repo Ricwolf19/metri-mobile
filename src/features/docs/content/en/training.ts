@@ -7,6 +7,295 @@ import type { DocSection } from '../../types';
 
 export const training: DocSection[] = [
   {
+    id: 'why-training-matters',
+    category: 'training',
+    order: 0,
+    title: 'Why training matters',
+    description:
+      'What strength training, cardio and daily movement protect you from, from heart disease, diabetes and several cancers to back pain, frailty and low mood, and the habits that undo it.',
+    tags: [
+      'health',
+      'longevity',
+      'strength training',
+      'cardio',
+      'cancer',
+      'depression',
+      'back pain',
+      'bones',
+      'alcohol',
+      'smoking',
+    ],
+    body: `Most people start training to look different. The better reason is what it
+does underneath: regular movement lowers the risk of almost every common
+chronic disease at once, and strength training adds benefits that cardio alone
+does not. You don't need to be an athlete to get them. Most of the gain comes
+from going from nothing to something.
+
+## The short version
+
+- **Train your muscles at least twice a week.** Strength work for all the major
+  muscles on 2 or more days is part of the World Health Organization's adult
+  guideline, not an extra for gym-goers.
+- **Move most days.** 150–300 minutes a week of moderate activity (a brisk
+  walk counts) or 75–150 of vigorous activity, and less time sitting.
+- **The first steps pay the most.** The biggest drop in risk comes between
+  doing nothing and doing a little.
+- **Some habits undo it.** Tobacco, alcohol, short sleep and a diet built on
+  ultra-processed food work against everything below.
+
+## A longer life and a healthier heart
+
+In a 2022 meta-analysis of cohort studies, adults who did muscle-strengthening
+activities had a **10–17% lower risk** of dying early, of cardiovascular
+disease, of cancer overall and of type 2 diabetes than adults who did none. The
+benefit peaked at roughly **30–60 minutes of strength work a week**, and adults
+who combined strength work with aerobic activity had a lower risk of death
+still.
+
+The US Physical Activity Guidelines list the same picture for activity in
+general: a lower risk of heart disease, stroke, high blood pressure and type 2
+diabetes. Part of the reason is muscle itself. It is the body's largest store
+for the sugar in your blood, so more muscle and regular contractions improve
+your [insulin sensitivity](/docs/glossary); the
+[insulin sensitivity guide](/docs/insulin-sensitivity) explains how.
+
+## A lower risk of several cancers
+
+A pooled analysis of 1.44 million adults looked at 26 types of cancer. The most
+active people had a lower risk of **13 of them** than the least active, from
+42% lower for one type of oesophageal cancer to 10% lower for breast cancer,
+including colon, kidney, liver, lung, bladder and endometrial cancer. Most of
+these links held whatever people weighed. Two went the other way: melanoma was
+more common among the most active (likely more time in the sun, so wear
+sunscreen outdoors) and prostate cancer slightly so.
+
+Exercise matters after a diagnosis too. An international consensus led by the
+American College of Sports Medicine found that moderate aerobic or strength
+exercise, about **30 minutes at least 3 times a week** for 8–12 weeks, eases
+anxiety, depressive symptoms and fatigue and improves physical function and
+quality of life in people living with and beyond cancer. Its advice to every
+survivor is to avoid inactivity; agree the plan with your treating team.
+
+## Muscle and bone that last
+
+From midlife, muscle and strength fade a little every year unless you use
+them. When strength falls far enough to affect daily life, it is called
+[sarcopenia](/docs/glossary), and it brings falls, fractures and lost
+independence. Strength training is the main defence: in a meta-analysis of
+adults over 50, resistance programmes added about **1.1 kg of lean mass** on
+average, more with higher volume.
+
+Bone responds to load the same way. In the LIFTMOR trial, postmenopausal women
+with low bone mass lifted heavy (5 sets of 5 above 85% of their max) twice a
+week for 8 months under supervision. Their lumbar spine bone density rose 2.9%
+while it fell 1.2% in a light home programme, with a single minor back spasm
+reported. Heavy lifting, progressed carefully and coached, is a tool against
+[osteoporosis](/docs/glossary), not a danger to it.
+
+Balance and strength also prevent falls. A Cochrane review found that exercise
+**cuts the rate of falls by 23%** in older people living at home, with
+high-certainty evidence. That is why the WHO adds balance and strength work on
+3 or more days a week from 65 on.
+
+## A back and neck that hurt less
+
+Chronic low back pain is one of the main causes of disability worldwide, and
+exercise is one of the few treatments with solid evidence behind it. A Cochrane
+review of 249 trials found that exercise lowered pain by about **15 points on a
+0–100 scale** compared with no treatment, usual care or a placebo; against
+other conservative treatments its edge was small.
+
+It also prevents the next episode. In a meta-analysis of 21 trials, exercise
+with education lowered the risk of a new bout of low back pain within a year by
+**45%**, and exercise alone by 35%. Past the first year the protection faded,
+which suggests the habit, not a course of it, is what protects you.
+
+For chronic neck pain, a Cochrane review found that strengthening the neck,
+shoulders and upper back reduced pain, while stretching alone did not seem to;
+the evidence there is thinner.
+
+> **Warning:** Back pain with numbness or weakness in a leg, trouble controlling your bladder
+> or bowels, fever, or pain after a fall or accident needs a doctor before it
+> needs a barbell.
+
+## Mood, anxiety, sleep and memory
+
+Training is one of the best-studied treatments for low mood. A meta-analysis of
+33 trials found that strength training reduced depressive symptoms by a
+moderate amount, whatever the volume and whether or not people got much
+stronger. A second found it eased anxiety, more so in healthy adults.
+
+An umbrella review of 97 reviews, covering 1,039 trials and 128,119 people,
+found that physical activity improved depression, anxiety and psychological
+distress with **medium-sized effects** compared with usual care, and that
+higher intensities helped more.
+
+The US guidelines add better sleep, sharper thinking and a lower risk of
+dementia. Sleep pays you back: it is where you recover from training, as
+[Sleep, deloads & recovery](/docs/sleep) explains.
+
+> **Note:** Exercise works beside therapy and medication, not instead of them. If your
+> mood has been low for weeks, talk to a doctor or a psychologist as well.
+
+## How much is enough
+
+The WHO's 2020 guidelines set the targets for adults:
+
+| Who          | Aerobic, per week                                 | Strength                    | Also                                |
+| ------------ | ------------------------------------------------- | --------------------------- | ----------------------------------- |
+| Adults 18–64 | 150–300 min moderate, or 75–150 min vigorous      | 2+ days, all major muscles  | Sit less                            |
+| Adults 65+   | 150–300 min moderate, or 75–150 min vigorous      | 2+ days, all major muscles  | Balance and strength on 3+ days     |
+
+Some is always better than none: the WHO says so explicitly, and every curve
+above is steepest at the start. In daily steps, the risk of dying early kept
+falling up to about **6,000–8,000 steps a day** in adults over 60 and
+**8,000–10,000** in younger adults, then levelled off.
+
+For strength work, the longevity benefit peaked at 30–60 minutes a week, and
+whether much more adds anything for health is still unclear. More can still
+serve strength, muscle and performance goals; it just isn't required to be
+healthy.
+
+## Starting from zero
+
+- **Start below what you can do.** Two full-body sessions a week of 1–3 sets
+  per exercise, stopping each set with 2–3 reps left (RIR 2–3), is enough to
+  improve for months.
+- **Walk first.** Add 1,000–2,000 steps a day to what you do now, then build
+  towards the ranges above; see [Cardio, steps & NEAT](/docs/cardio-and-neat).
+- **Progress slowly.** Add a rep or a little weight only when the last session
+  felt solid: [progressive overload](/docs/progressive-overload) is the whole
+  method.
+- **Home or gym both work.** A pair of dumbbells and a pull-up bar go a long
+  way; [Training at home](/docs/training-at-home) shows how far.
+
+> **Near you:** [Gyms](/nearby/gym). Opens Google Maps. metri doesn't see or store your location, and the results are Google's, not our picks.
+
+## Making it stick
+
+What you do for years matters more than what you do this month. A plan written
+in advance takes the deciding out of each session, and a log shows you the
+progress that a mirror hides for months. Keep the plan simple, keep the
+sessions short enough to fit a bad week, and judge yourself on how many weeks
+you trained, not how hard one session felt.
+
+> **In the app:** Follow a program in the app: each week shows what's prescribed, and you log weight, reps and RIR against it, set by set, on one phone.
+
+## What undoes it
+
+Training does not cancel everything. These habits rank among the largest
+avoidable risks to health, and most of them also blunt what you get from
+training.
+
+### Tobacco and vapes
+
+Tobacco kills **up to half of the people who use it** and don't quit, more than
+7 million people a year according to the WHO. Quitting pays at any age: quitting
+before 40 avoids about 90% of the extra risk of dying that continuing to smoke
+carries. Vapes are not a safe swap. The WHO calls them harmful, their nicotine
+is addictive, their long-term effects are still unknown, and they have not been
+shown to help people quit at the population level. A doctor can help with
+treatments that do.
+
+### Alcohol
+
+Alcohol causes at least seven types of cancer, including bowel and breast
+cancer, and the WHO finds no level of drinking that is safe for health: in
+Europe, half of alcohol-caused cancers come from "light" and "moderate"
+drinking. It also gets in the way of training. In one small study, alcohol
+after a hard session cut muscle protein synthesis by 24% even when taken with
+protein, and it fragments sleep
+([sleep quality](/docs/sleep-quality) covers the cut-offs).
+
+### Sitting all day
+
+In data from over a million adults, sitting 8 or more hours a day raised the
+risk of dying early mostly in people who were also inactive; about 60–75
+minutes of moderate activity a day appeared to cancel that extra risk. If your
+job keeps you seated, break it up and move every day; any intensity counts.
+
+### Short sleep
+
+Across 1.38 million people, those who slept too little had a **12% higher risk**
+of dying early. Adults need 7 hours or more, and you recover from training while
+you sleep; [Sleep, deloads & recovery](/docs/sleep) covers how.
+
+### A diet built on ultra-processed food
+
+An umbrella review in the BMJ linked a higher intake of ultra-processed food to
+32 health outcomes, with the strongest evidence for death from cardiovascular
+disease, type 2 diabetes, anxiety and common mental disorders. It does not mean
+one packaged food ruins anything; it means most of what you eat should look
+like food. [Diet quality](/docs/diet-quality) shows how.
+
+### Steroids and other enhancers
+
+Most people who use anabolic steroids and other performance-enhancing drugs are
+not athletes but recreational lifters. The Endocrine Society links them to a
+higher risk of death and to heart, psychiatric, metabolic, kidney and
+musculoskeletal disorders, as well as dependence. Natural progress is slower,
+and it keeps every benefit on this page.
+
+## What these numbers can and can't say
+
+- **Most come from observational studies.** Active people also tend to smoke
+  less and eat better; studies adjust for this, but not perfectly. Randomised
+  trials back the effects on mood, back pain, falls, bone density, blood
+  pressure and blood sugar.
+- **Lower risk is not zero risk.** "17% lower" is relative to your starting
+  risk, and nothing here replaces screening, vaccines or treatment.
+- **Check with a doctor first** if you have chest pain or pressure, faint or get
+  unusually breathless with effort, or have a known heart, kidney or metabolic
+  disease, are pregnant, or are recovering from surgery or cancer treatment. If
+  none applies, the American College of Sports Medicine says you can start
+  light to moderate exercise without a check-up and build from there.
+
+## Related
+
+- [Cardio, steps & NEAT](/docs/cardio-and-neat): how much walking and cardio
+  each goal needs.
+- [How a program works](/docs/how-a-program-works): what a plan is made of.
+- [Progressive overload](/docs/progressive-overload): how to keep improving.
+- [Training at home](/docs/training-at-home): what you can do without a gym.
+- [Insulin sensitivity, explained](/docs/insulin-sensitivity): what muscle does
+  for your blood sugar.
+- [Diet quality](/docs/diet-quality): the food side of staying healthy.
+
+## Sources & references
+
+- Bull FC, et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-1462.
+- Piercy KL, et al. The Physical Activity Guidelines for Americans. JAMA. 2018;320(19):2020-2028.
+- 2018 Physical Activity Guidelines Advisory Committee. 2018 Physical Activity Guidelines Advisory Committee Scientific Report. Washington, DC: U.S. Department of Health and Human Services; 2018.
+- Momma H, et al. Muscle-strengthening activities are associated with lower risk and mortality in major non-communicable diseases: a systematic review and meta-analysis of cohort studies. Br J Sports Med. 2022;56(13):755-763.
+- Cornelissen VA, Smart NA. Exercise training for blood pressure: a systematic review and meta-analysis. J Am Heart Assoc. 2013;2(1):e004473.
+- Umpierre D, et al. Physical activity advice only or structured exercise training and association with HbA1c levels in type 2 diabetes: a systematic review and meta-analysis. JAMA. 2011;305(17):1790-1799.
+- Moore SC, et al. Association of leisure-time physical activity with risk of 26 types of cancer in 1.44 million adults. JAMA Intern Med. 2016;176(6):816-825.
+- Campbell KL, et al. Exercise guidelines for cancer survivors: consensus statement from international multidisciplinary roundtable. Med Sci Sports Exerc. 2019;51(11):2375-2390.
+- Cruz-Jentoft AJ, et al. Sarcopenia: revised European consensus on definition and diagnosis. Age Ageing. 2019;48(1):16-31.
+- Peterson MD, Sen A, Gordon PM. Influence of resistance exercise on lean body mass in aging adults: a meta-analysis. Med Sci Sports Exerc. 2011;43(2):249-258.
+- Watson SL, et al. High-intensity resistance and impact training improves bone mineral density and physical function in postmenopausal women with osteopenia and osteoporosis: the LIFTMOR randomized controlled trial. J Bone Miner Res. 2018;33(2):211-220.
+- Sherrington C, et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev. 2019;1:CD012424.
+- GBD 2021 Low Back Pain Collaborators. Global, regional, and national burden of low back pain, 1990-2020, its attributable risk factors, and projections to 2050. Lancet Rheumatol. 2023;5(6):e316-e329.
+- Hayden JA, et al. Exercise therapy for chronic low back pain. Cochrane Database Syst Rev. 2021;9:CD009790.
+- Steffens D, et al. Prevention of low back pain: a systematic review and meta-analysis. JAMA Intern Med. 2016;176(2):199-208.
+- Gross A, et al. Exercises for mechanical neck disorders. Cochrane Database Syst Rev. 2015;1:CD004250.
+- Gordon BR, et al. Association of efficacy of resistance exercise training with depressive symptoms: meta-analysis and meta-regression analysis of randomized clinical trials. JAMA Psychiatry. 2018;75(6):566-576.
+- Gordon BR, et al. The effects of resistance exercise training on anxiety: a meta-analysis and meta-regression analysis. Sports Med. 2017;47(12):2521-2532.
+- Singh B, et al. Effectiveness of physical activity interventions for improving depression, anxiety and distress: an overview of systematic reviews. Br J Sports Med. 2023;57(18):1203-1209.
+- Paluch AE, et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. Lancet Public Health. 2022;7(3):e219-e228.
+- World Health Organization. Tobacco. Fact sheet.
+- Jha P, et al. 21st-century hazards of smoking and benefits of cessation in the United States. N Engl J Med. 2013;368(4):341-350.
+- World Health Organization. Tobacco: E-cigarettes. Questions and answers; 2024.
+- Anderson BO, et al. Health and cancer risks associated with low levels of alcohol consumption. Lancet Public Health. 2023;8(1):e6-e7.
+- Parr EB, et al. Alcohol ingestion impairs maximal post-exercise rates of myofibrillar protein synthesis following a single bout of concurrent training. PLoS One. 2014;9(2):e88384.
+- Ekelund U, et al. Does physical activity attenuate, or even eliminate, the detrimental association of sitting time with mortality? A harmonised meta-analysis of data from more than 1 million men and women. Lancet. 2016;388(10051):1302-1310.
+- Cappuccio FP, et al. Sleep duration and all-cause mortality: a systematic review and meta-analysis of prospective studies. Sleep. 2010;33(5):585-592.
+- Watson NF, et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the American Academy of Sleep Medicine and Sleep Research Society. Sleep. 2015;38(6):843-844.
+- Lane MM, et al. Ultra-processed food exposure and adverse health outcomes: umbrella review of epidemiological meta-analyses. BMJ. 2024;384:e077310.
+- Pope HG Jr, et al. Adverse health consequences of performance-enhancing drugs: an Endocrine Society scientific statement. Endocr Rev. 2014;35(3):341-375.
+- Riebe D, et al. Updating ACSM's recommendations for exercise preparticipation health screening. Med Sci Sports Exerc. 2015;47(11):2473-2479.`,
+  },
+  {
     id: 'progressive-overload',
     category: 'training',
     order: 1,

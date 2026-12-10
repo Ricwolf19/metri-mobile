@@ -85,6 +85,16 @@ export const glossaryTerms: GlossaryTerm[] = [
     meaning: "Everything in your body that isn't fat: muscle, bone, organs and water.",
   },
   {
+    term: 'Sarcopenia',
+    meaning:
+      'The loss of muscle strength and mass with age, to the point it affects daily life and raises the risk of falls and fractures. Strength training is the main defence.',
+  },
+  {
+    term: 'Osteoporosis',
+    meaning:
+      'A loss of bone density and strength that makes bones break more easily. Loading bones through strength and impact training helps keep them dense.',
+  },
+  {
     term: 'Somatotype',
     meaning:
       'The ectomorph, mesomorph or endomorph label: a snapshot of fat, muscle and frame that changes as you train, not a plan.',
@@ -132,6 +142,11 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     term: 'TUT',
     meaning: 'Time under tension: how long a muscle is loaded during a set (~20–40 s).',
+  },
+  {
+    term: 'Apnea (breath hold)',
+    meaning:
+      'Holding your breath on purpose to brace: a deep belly breath held through the hardest part of a heavy rep (the Valsalva maneuver), let out at the top. It raises blood pressure for those seconds, so with high blood pressure, heart disease or an eye condition, ask your doctor before lifting heavy this way. Not to be confused with sleep apnea, pauses in breathing during sleep.',
   },
   {
     term: 'MET',

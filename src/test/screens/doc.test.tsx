@@ -125,15 +125,14 @@ describe('a guide', () => {
   // Reading on stays inside the section; the first guide of one has nothing before it.
   it('pages to the next guide of its section, never across', async () => {
     jest.useFakeTimers();
-    await open('progressive-overload');
+    // The section's first guide: nothing before it, though another section ends there.
+    await open('why-training-matters');
     await layOutBody();
     expect(screen.queryByRole('button', { name: /^Previous:/ })).toBeNull();
-    await fireEvent.press(
-      screen.getByRole('button', { name: 'Next: Intensity & proximity to failure' }),
-    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Next: Progressive overload' }));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/docs/[id]',
-      params: { id: 'training-intensity' },
+      params: { id: 'progressive-overload' },
     });
   });
 
