@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { FlatList, ScrollView, StyleSheet } from 'react-native';
 
 import { SCREEN_GUTTER } from '@/components/ui';
 import { settings } from '@/lib/storage';
@@ -10,6 +10,17 @@ import { renderWithProviders } from '@/test/render';
 import { SessionChipStrip, type SessionChip } from './SessionChipStrip';
 
 jest.mock('@/lib/haptics', () => ({ haptic: jest.fn() }));
+let mockReduced = false;
+// The slide to the chip in view: where it is headed (the mock lands at once).
+const mockGlide = jest.fn();
+jest.mock('react-native-reanimated', () => ({
+  ...jest.requireActual<object>('react-native-reanimated/mock'),
+  useReducedMotion: () => mockReduced,
+  withTiming: (to: number) => {
+    mockGlide(to);
+    return to;
+  },
+}));
 const mockAnnounce = jest.fn();
 jest.mock('@/lib/announce', () => ({ announce: (m: string) => mockAnnounce(m) }));
 // The drag itself — lift, follow, the phantom slot, the drop — runs on the UI
@@ -17,21 +28,28 @@ jest.mock('@/lib/announce', () => ({ announce: (m: string) => mockAnnounce(m) })
 // animated ref to hand it). Here the list is the FlatList it wraps, so what is
 // tested is the strip's own part: names, focus, the screen reader's moves and
 // the order it shows.
+/** What the strip last handed the list: its autoscroll settings are read below. */
+const mockListProps: { current: Record<string, unknown> } = { current: {} };
 jest.mock('react-native-reorderable-list', () => {
   const { createElement } = jest.requireActual<typeof import('react')>('react');
   const { FlatList } = jest.requireActual<typeof import('react-native')>('react-native');
-  const List = ({
-    renderDropIndicator: _slot,
-    onReorder: _reorder,
-    onDragStart: _start,
-    onIndexChange: _step,
-    onDragEnd: _end,
-    cellAnimations: _cell,
-    shouldUpdateActiveItem: _active,
-    autoscrollThreshold: _auto,
-    onScroll: _scroll,
-    ...rest
-  }: Record<string, unknown>) => createElement(FlatList, rest as never);
+  const List = (props: Record<string, unknown>) => {
+    mockListProps.current = props;
+    const {
+      renderDropIndicator: _slot,
+      onReorder: _reorder,
+      onDragStart: _start,
+      onIndexChange: _step,
+      onDragEnd: _end,
+      cellAnimations: _cell,
+      shouldUpdateActiveItem: _active,
+      autoscrollThreshold: _auto,
+      autoscrollSpeedByDepth: _speed,
+      onScroll: _scroll,
+      ...rest
+    } = props;
+    return createElement(FlatList, rest as never);
+  };
   return {
     __esModule: true,
     default: List,
@@ -97,6 +115,36 @@ const stripBox = () => {
   let node = frame.parent;
   while (node && node.type !== 'View') node = node.parent;
   return StyleSheet.flatten(node?.props.style) ?? {};
+};
+
+/** The strip's native scroll view. */
+const scroller = () => {
+  const [frame] = screen.container.queryAll((n) => n.type === 'RCTScrollView');
+  if (!frame) throw new Error('no scroll view rendered');
+  return frame;
+};
+
+/** The list cell around a chip: the view that reports the chip's width. */
+const cellOf = (text: string) => {
+  let node = screen.getByText(text).parent;
+  while (node && !(node.type === 'View' && typeof node.props.onLayout === 'function')) {
+    node = node.parent;
+  }
+  if (!node) throw new Error(`no cell around ${text}`);
+  return node;
+};
+
+const layout = (width: number) => ({
+  nativeEvent: { layout: { x: 0, y: 0, width, height: 44 } },
+});
+
+/** What the native strip reports: its frame, its content and each chip cell's width. */
+const measure = async (frame: number, content: number, cells: Record<string, number>) => {
+  await fireEvent(scroller(), 'layout', layout(frame));
+  await fireEvent(scroller(), 'contentSizeChange', content, 44);
+  for (const [text, width] of Object.entries(cells)) {
+    await fireEvent(cellOf(text), 'layout', layout(width));
+  }
 };
 
 /** The chips' spoken names, in the order the strip draws them. */
@@ -169,6 +217,66 @@ describe('SessionChipStrip', () => {
 
   // Clipped at the screen's px-5, the chips stopped 17.5 dp short of its edge and
   // the fade left a band of bare background beyond them.
+  // Owner's report, 2026-12-10: a chip dragged toward an end crawled, from a
+  // zone too narrow to reach. The zone widened and the speed grows with the
+  // finger's depth in it, from the plain step to several at the very edge.
+  it('scrolls itself from a wide zone, faster the nearer the finger is to the end', async () => {
+    await renderWithProviders(<Strip focused="a" />);
+    const props = mockListProps.current;
+    expect(props.autoscrollThreshold).toBeGreaterThanOrEqual(0.25);
+    const speed = props.autoscrollSpeedByDepth as (depth: number) => number;
+    expect(speed(0)).toBe(1);
+    expect(speed(0.5)).toBeGreaterThan(1);
+    expect(speed(1)).toBeGreaterThanOrEqual(4);
+  });
+
+  // The same class of bug as the jump row's (owner's report, 2026-12-10): the
+  // list's own animated scroll counts as momentum on Android, and while
+  // momentum runs a React Native scroll view takes every touch on its items —
+  // a chip tapped as the strip slid to the one in view only stopped the strip.
+  // The slide is the strip's own, a frame at a time on the UI thread.
+  describe('following the chip in view', () => {
+    const scrollToOffset = jest.spyOn(FlatList.prototype, 'scrollToOffset');
+    const scrollTo = ScrollView.prototype.scrollTo as unknown as jest.Mock;
+    const CELLS = { '1. BB Bench': 120, '2. Incl. DB Press': 150 };
+
+    beforeEach(() => {
+      mockReduced = false;
+      mockGlide.mockClear();
+      scrollToOffset.mockClear();
+      scrollTo.mockClear();
+    });
+
+    it('glides to it, never asking the list for an animated scroll', async () => {
+      const { rerender } = await renderWithProviders(<Strip focused="a" />);
+      await measure(200, 600, CELLS);
+      await rerender(<Strip focused="b" />);
+      // The second chip's centre sits past the gutter and the first chip.
+      expect(mockGlide).toHaveBeenLastCalledWith(SCREEN_GUTTER + 120 + 150 / 2 - 200 / 2);
+      expect(scrollToOffset).not.toHaveBeenCalledWith(expect.objectContaining({ animated: true }));
+      expect(scrollTo).not.toHaveBeenCalledWith(expect.objectContaining({ animated: true }));
+    });
+
+    // Following the focus is motion: under reduced motion the strip jumps there.
+    it('jumps to it under reduced motion', async () => {
+      mockReduced = true;
+      const { rerender } = await renderWithProviders(<Strip focused="a" />);
+      await measure(200, 600, CELLS);
+      await rerender(<Strip focused="b" />);
+      expect(scrollToOffset).toHaveBeenLastCalledWith({
+        offset: SCREEN_GUTTER + 120 + 150 / 2 - 200 / 2,
+        animated: false,
+      });
+      expect(mockGlide).not.toHaveBeenCalled();
+    });
+
+    // A finger on the strip takes it back from a glide.
+    it('hands the strip back to a drag', async () => {
+      await renderWithProviders(<Strip focused="a" />);
+      expect(typeof scroller().props.onScrollBeginDrag).toBe('function');
+    });
+  });
+
   it("runs out to the screen's edges, through its padding", async () => {
     await renderWithProviders(<Strip focused="a" />);
     expect(stripBox()).toEqual({ marginHorizontal: -SCREEN_GUTTER });

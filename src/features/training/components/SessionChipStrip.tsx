@@ -8,6 +8,7 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 import {
+  useAnimatedRef,
   useAnimatedScrollHandler,
   useReducedMotion,
   useSharedValue,
@@ -18,8 +19,9 @@ import ReorderableList, {
   type ReorderableListCellAnimations,
 } from 'react-native-reorderable-list';
 
-import { CheckIcon, EditIcon, MinusIcon, PlusIcon, XIcon } from '@/components/icons';
+import { CheckIcon, EditIcon, MinusIcon, PlusIcon, WarningIcon, XIcon } from '@/components/icons';
 import { SCREEN_GUTTER } from '@/components/ui';
+import { autoscrollSpeed } from '@/components/ui/autoscroll-speed';
 import { edgeRoom } from '@/components/ui/edge-fade';
 import { EdgeFade } from '@/components/ui/EdgeFade';
 import { onReorderDrop, onReorderLift, onReorderStep } from '@/components/ui/reorder-haptics';
@@ -33,11 +35,13 @@ import {
   type PendingDrop,
 } from '@/components/ui/reorder-math';
 import { ReorderSlot } from '@/components/ui/ReorderSlot';
+import { useScrollGlide } from '@/components/ui/scroll-glide';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useT, type TranslationKey } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { useTheme } from '@/theme/theme-context';
 
+import { LOCK_HEX } from '../injuries/locks';
 import type { SlotState } from '../session-order';
 
 export type SessionChip = {
@@ -49,6 +53,11 @@ export type SessionChip = {
   state: SlotState;
   /** The lifter keeps a note on this exercise: a small pencil says so. */
   hasNote: boolean;
+  /**
+   * The exercise loads a problem the lifter reported (owner's call, 2026-12-10):
+   * the warning glyph, and these words read with its name.
+   */
+  locked?: string;
 };
 
 type Props = {
@@ -125,6 +134,21 @@ const EDGE = 12;
 /** The lifted chip stays opaque (the library fades it to 0.75): the slot under it must not show through. */
 const LIFT: ReorderableListCellAnimations = { opacity: 1 };
 
+/**
+ * How long a hold takes to lift a chip (owner's report, 2026-12-10: the drag
+ * was slow to start). Pressable's default is 500 ms; a tap is well under this,
+ * and a sideways swipe still scrolls the strip, since a press that moves past
+ * the slop is cancelled before the hold fires.
+ */
+const CHIP_HOLD_MS = 250;
+
+/**
+ * The share of the strip at each end where a lifted chip scrolls it (owner's
+ * report, 2026-12-10: the 15 % zone gave the drag too little room, and it
+ * crawled). The speed grows with the finger's depth in it (`autoscrollSpeed`).
+ */
+const AUTOSCROLL_ZONE = 0.3;
+
 /** The row starts and ends at the screen's edge, through its padding: spacers, never content padding (the slot is laid out at the content's corner). */
 const EDGE_SPACER = { width: SCREEN_GUTTER };
 
@@ -182,9 +206,10 @@ const Chip = ({
       <Pressable
         onPress={onPress}
         onLongPress={onLongPress}
+        delayLongPress={onLongPress ? CHIP_HOLD_MS : undefined}
         onLayout={onLayout}
         accessibilityRole="button"
-        accessibilityLabel={[item.label, stateLabel].filter(Boolean).join(', ')}
+        accessibilityLabel={[item.label, item.locked, stateLabel].filter(Boolean).join(', ')}
         accessibilityHint={moves ? t('training.reorder') : undefined}
         accessibilityState={{ selected: focused }}
         // A screen reader cannot drag: the moves are named actions on the chip.
@@ -205,6 +230,7 @@ const Chip = ({
             <glyph.Icon color={brandContrast} size={11} strokeWidth={3} />
           </View>
         ) : null}
+        {item.locked ? <WarningIcon color={LOCK_HEX} size={12} /> : null}
         <Text
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
           className={[
@@ -244,15 +270,20 @@ const InPlayChip = (props: Omit<ChipProps, 'lifted' | 'onLongPress'>) => {
  * Reorder is a drag (owner's call, 2026-12-03; the hold → arrows → "tap to
  * place" flow is gone): a hold lifts a chip still in play, it follows the
  * finger, the others slide aside, a dashed phantom chip (`ReorderSlot`) holds
- * the place it will land, the strip scrolls itself near its ends, and the drop
- * hands the new order over. A screen reader moves a chip one place at a time
+ * the place it will land, the strip scrolls itself from a zone at each end —
+ * faster the nearer the finger is to the side (`autoscrollSpeed`) — and the
+ * drop hands the new order over. A screen reader moves a chip one place at a time
  * through its named actions.
  */
 export const SessionChipStrip = ({ active, missed, focused, onPress, onReorder, onAdd }: Props) => {
   const t = useT();
   const { brand } = useTheme();
   const reduced = useReducedMotion();
-  const list = useRef<FlatList<SessionChip>>(null);
+  const list = useAnimatedRef<FlatList<SessionChip>>();
+  // The slide to the chip in view, a frame at a time on the UI thread
+  // (`scroll-glide.ts`): the list's own animated scroll reads as momentum on
+  // Android, and a chip tapped while it ran only stopped the strip.
+  const glide = useScrollGlide(list);
   // ONE chip spelled out at a time, and only the one in view: the strip stays a
   // strip of short names. A focus that moves drops it — derived during render
   // (the "adjust state on prop change" shape), never an effect, so the new
@@ -307,19 +338,6 @@ export const SessionChipStrip = ({ active, missed, focused, onPress, onReorder, 
         ? tailStart + tailBox.x + tailBox.width / 2
         : undefined;
 
-  // The chip in view stays centred as the focus moves or the strip's sizes
-  // change — never because a drop moved it: the strip stays where the lifter
-  // let go. The latest centre rides in a ref, read when one of those changes.
-  const followX = useRef<number | undefined>(undefined);
-  useEffect(() => {
-    followX.current = focusX;
-  });
-  useEffect(() => {
-    const x = followX.current;
-    if (x == null || !frame || !content) return;
-    list.current?.scrollToOffset({ offset: centredOffset(x, frame, content), animated: !reduced });
-  }, [focused, frame, content, widths, tail, reduced]);
-
   // The fades follow what each end still hides, on the UI thread where the
   // list scrolls (`EdgeFade` with shared room, as `ScrollArea` keeps it):
   // nothing re-renders as the strip scrolls. A size change with no scroll
@@ -345,6 +363,26 @@ export const SessionChipStrip = ({ active, missed, focused, onPress, onReorder, 
     roomStart.value = room.start;
     roomEnd.value = room.end;
   }, [frame, content, scrolled, roomStart, roomEnd]);
+
+  // The chip in view stays centred as the focus moves or the strip's sizes
+  // change — never because a drop moved it: the strip stays where the lifter
+  // let go. The latest centre rides in a ref, read when one of those changes.
+  // It glides from where the strip stands; under reduced motion it jumps.
+  const followX = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    followX.current = focusX;
+  });
+  useEffect(() => {
+    const x = followX.current;
+    if (x == null || !frame || !content) return;
+    const to = centredOffset(x, frame, content);
+    if (reduced) {
+      glide.stop();
+      list.current?.scrollToOffset({ offset: to, animated: false });
+      return;
+    }
+    glide.glideTo(scrolled.value, to);
+  }, [focused, frame, content, widths, tail, reduced, glide, list, scrolled]);
 
   const tap = (slotId: string) => () => {
     // A tap on another chip only focuses it; the name answers a tap on the chip already in view.
@@ -434,10 +472,13 @@ export const SessionChipStrip = ({ active, missed, focused, onPress, onReorder, 
         cellAnimations={LIFT}
         // The lifted chip draws its lime border from `useIsActive`.
         shouldUpdateActiveItem
-        autoscrollThreshold={0.15}
+        autoscrollThreshold={AUTOSCROLL_ZONE}
+        autoscrollSpeedByDepth={autoscrollSpeed}
         ListHeaderComponent={<View style={EDGE_SPACER} />}
         ListFooterComponent={tailRow}
         onScroll={onScroll}
+        // A finger on the strip takes it back from a glide.
+        onScrollBeginDrag={glide.stop}
         onLayout={(e) => setFrame(e.nativeEvent.layout.width)}
         onContentSizeChange={(w) => setContent(w)}
         contentContainerStyle={{ alignItems: 'center' }}

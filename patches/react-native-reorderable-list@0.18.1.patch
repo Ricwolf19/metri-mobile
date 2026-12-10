@@ -1,0 +1,291 @@
+diff --git a/lib/commonjs/components/ReorderableListCore.js b/lib/commonjs/components/ReorderableListCore.js
+index 05e1cdbe3ec993e5ba3ff53715892a637e799756..79b4256a87cc033e27b902bfdfe520d4ae48d5f8 100644
+--- a/lib/commonjs/components/ReorderableListCore.js
++++ b/lib/commonjs/components/ReorderableListCore.js
+@@ -21,6 +21,7 @@ const ReorderableListCore = ({
+   autoscrollThreshold = 0.1,
+   autoscrollThresholdOffset,
+   autoscrollSpeedScale = 1,
++  autoscrollSpeedByDepth,
+   autoscrollDelay = _constants.AUTOSCROLL_CONFIG.delay,
+   autoscrollActivationDelta = 5,
+   animationDuration = 200,
+@@ -477,7 +478,7 @@ const ReorderableListCore = ({
+     const end = flatListSize.value - area - offsetEnd;
+     return {
+       start,
+-      end
++      end, size: area
+     };
+   }, [computeHiddenArea, autoscrollThreshold, autoscrollThresholdOffset, flatListSize]);
+   const computeContainerThresholdArea = (0, _react.useCallback)(() => {
+@@ -486,7 +487,7 @@ const ReorderableListCore = ({
+     if (!scrollViewSize) {
+       return {
+         start: -Infinity,
+-        end: Infinity
++        end: Infinity, size: 0
+       };
+     }
+     const offsetStart = Math.max(0, (autoscrollThresholdOffset === null || autoscrollThresholdOffset === void 0 ? void 0 : autoscrollThresholdOffset.start) || (autoscrollThresholdOffset === null || autoscrollThresholdOffset === void 0 ? void 0 : autoscrollThresholdOffset.top) || 0);
+@@ -498,7 +499,7 @@ const ReorderableListCore = ({
+     const end = visibleSize - area - offsetEnd;
+     return {
+       start,
+-      end
++      end, size: area
+     };
+   }, [autoscrollThreshold, autoscrollThresholdOffset, scrollViewSize]);
+   const shouldScrollContainer = (0, _react.useCallback)(y => {
+@@ -545,6 +546,36 @@ const ReorderableListCore = ({
+     }
+     return 0;
+   }, [shouldScrollContainer, computeThresholdArea, computeContainerThresholdArea, getRelativeContainerXY, getRelativeListXY, scrollable]);
++
++  // Patched (metri): how deep the dragged pointer sits in the threshold area
++  // it autoscrolls from: 0 at the area's inner border, 1 at the list's edge.
++  // Read by `autoscrollSpeedByDepth`, so the speed can grow toward the edge.
++  const scrollDepth = (0, _react.useCallback)(() => {
++    'worklet';
++
++    const relativeContainerXY = getRelativeContainerXY();
++    let xy = 0;
++    let area = {start: 0, end: 0, size: 0};
++    if (shouldScrollContainer(relativeContainerXY)) {
++      xy = relativeContainerXY;
++      area = computeContainerThresholdArea();
++    } else if (scrollable) {
++      xy = getRelativeListXY();
++      area = computeThresholdArea();
++    } else {
++      return 0;
++    }
++    if (!(area.size > 0)) {
++      return 1;
++    }
++    if (xy <= area.start) {
++      return Math.min(1, (area.start - xy) / area.size);
++    }
++    if (xy >= area.end) {
++      return Math.min(1, (xy - area.end) / area.size);
++    }
++    return 0;
++  }, [shouldScrollContainer, computeThresholdArea, computeContainerThresholdArea, getRelativeContainerXY, getRelativeListXY, scrollable]);
+   (0, _reactNativeReanimated.useAnimatedReaction)(() => currentXY.value, () => {
+     if (state.value === _types.ReorderableListState.DRAGGED || state.value === _types.ReorderableListState.AUTOSCROLL) {
+       setCurrentIndex();
+@@ -568,7 +599,7 @@ const ReorderableListCore = ({
+   });
+   (0, _reactNativeReanimated.useAnimatedReaction)(() => autoscrollTrigger.value, () => {
+     if (autoscrollTrigger.value !== lastAutoscrollTrigger.value && state.value === _types.ReorderableListState.AUTOSCROLL) {
+-      const autoscrollIncrement = dragDirection.value * _constants.AUTOSCROLL_CONFIG.increment * autoscrollSpeedScale;
++      const autoscrollIncrement = dragDirection.value * _constants.AUTOSCROLL_CONFIG.increment * autoscrollSpeedScale * (autoscrollSpeedByDepth ? autoscrollSpeedByDepth(scrollDepth()) : 1);
+       if (autoscrollIncrement !== 0) {
+         let scrollOffset = flatListScrollOffsetXY.value;
+         let listRef = flatListRef;
+diff --git a/lib/module/components/ReorderableListCore.js b/lib/module/components/ReorderableListCore.js
+index 794a065285ee5b8c2e6aed2656c021312d93890c..17459c98d922cd15a99a54e140418e7c9c29887f 100644
+--- a/lib/module/components/ReorderableListCore.js
++++ b/lib/module/components/ReorderableListCore.js
+@@ -13,6 +13,7 @@ const ReorderableListCore = ({
+   autoscrollThreshold = 0.1,
+   autoscrollThresholdOffset,
+   autoscrollSpeedScale = 1,
++  autoscrollSpeedByDepth,
+   autoscrollDelay = AUTOSCROLL_CONFIG.delay,
+   autoscrollActivationDelta = 5,
+   animationDuration = 200,
+@@ -469,7 +470,7 @@ const ReorderableListCore = ({
+     const end = flatListSize.value - area - offsetEnd;
+     return {
+       start,
+-      end
++      end, size: area
+     };
+   }, [computeHiddenArea, autoscrollThreshold, autoscrollThresholdOffset, flatListSize]);
+   const computeContainerThresholdArea = useCallback(() => {
+@@ -478,7 +479,7 @@ const ReorderableListCore = ({
+     if (!scrollViewSize) {
+       return {
+         start: -Infinity,
+-        end: Infinity
++        end: Infinity, size: 0
+       };
+     }
+     const offsetStart = Math.max(0, (autoscrollThresholdOffset === null || autoscrollThresholdOffset === void 0 ? void 0 : autoscrollThresholdOffset.start) || (autoscrollThresholdOffset === null || autoscrollThresholdOffset === void 0 ? void 0 : autoscrollThresholdOffset.top) || 0);
+@@ -490,7 +491,7 @@ const ReorderableListCore = ({
+     const end = visibleSize - area - offsetEnd;
+     return {
+       start,
+-      end
++      end, size: area
+     };
+   }, [autoscrollThreshold, autoscrollThresholdOffset, scrollViewSize]);
+   const shouldScrollContainer = useCallback(y => {
+@@ -537,6 +538,36 @@ const ReorderableListCore = ({
+     }
+     return 0;
+   }, [shouldScrollContainer, computeThresholdArea, computeContainerThresholdArea, getRelativeContainerXY, getRelativeListXY, scrollable]);
++
++  // Patched (metri): how deep the dragged pointer sits in the threshold area
++  // it autoscrolls from: 0 at the area's inner border, 1 at the list's edge.
++  // Read by `autoscrollSpeedByDepth`, so the speed can grow toward the edge.
++  const scrollDepth = useCallback(() => {
++    'worklet';
++
++    const relativeContainerXY = getRelativeContainerXY();
++    let xy = 0;
++    let area = {start: 0, end: 0, size: 0};
++    if (shouldScrollContainer(relativeContainerXY)) {
++      xy = relativeContainerXY;
++      area = computeContainerThresholdArea();
++    } else if (scrollable) {
++      xy = getRelativeListXY();
++      area = computeThresholdArea();
++    } else {
++      return 0;
++    }
++    if (!(area.size > 0)) {
++      return 1;
++    }
++    if (xy <= area.start) {
++      return Math.min(1, (area.start - xy) / area.size);
++    }
++    if (xy >= area.end) {
++      return Math.min(1, (xy - area.end) / area.size);
++    }
++    return 0;
++  }, [shouldScrollContainer, computeThresholdArea, computeContainerThresholdArea, getRelativeContainerXY, getRelativeListXY, scrollable]);
+   useAnimatedReaction(() => currentXY.value, () => {
+     if (state.value === ReorderableListState.DRAGGED || state.value === ReorderableListState.AUTOSCROLL) {
+       setCurrentIndex();
+@@ -560,7 +591,7 @@ const ReorderableListCore = ({
+   });
+   useAnimatedReaction(() => autoscrollTrigger.value, () => {
+     if (autoscrollTrigger.value !== lastAutoscrollTrigger.value && state.value === ReorderableListState.AUTOSCROLL) {
+-      const autoscrollIncrement = dragDirection.value * AUTOSCROLL_CONFIG.increment * autoscrollSpeedScale;
++      const autoscrollIncrement = dragDirection.value * AUTOSCROLL_CONFIG.increment * autoscrollSpeedScale * (autoscrollSpeedByDepth ? autoscrollSpeedByDepth(scrollDepth()) : 1);
+       if (autoscrollIncrement !== 0) {
+         let scrollOffset = flatListScrollOffsetXY.value;
+         let listRef = flatListRef;
+diff --git a/lib/typescript/types/props.d.ts b/lib/typescript/types/props.d.ts
+index 3512a7ac95e2348ed716d2d32396d02df5971195..af7dd1775b9fbc24dfdfc4831a4207b746e43cdd 100644
+--- a/lib/typescript/types/props.d.ts
++++ b/lib/typescript/types/props.d.ts
+@@ -75,6 +75,13 @@ export interface ReorderableListProps<T> extends Omit<FlatListProps<T>, OmittedP
+      * Scales the autoscroll spreed at which the list scrolls when an item is dragged to the scroll areas. Default: `1`.
+      */
+     autoscrollSpeedScale?: number;
++    /**
++     * Patched (metri): a worklet scaling the autoscroll speed by how deep the
++     * dragged pointer sits in the threshold area, from 0 at its inner border to 1
++     * at the list's edge; multiplies `autoscrollSpeedScale`. Default: none, a
++     * constant speed.
++     */
++    autoscrollSpeedByDepth?: (depth: number) => number;
+     /**
+      * Delay in between autoscroll triggers. Can be used to tune the autoscroll smoothness.
+      * Default Android: `0`.
+diff --git a/src/components/ReorderableListCore.tsx b/src/components/ReorderableListCore.tsx
+index 81bdff2c77320769401e3609dab2edd5716a437c..0960876a8a9e895dcaeb9005d5edff66ddb1edeb 100644
+--- a/src/components/ReorderableListCore.tsx
++++ b/src/components/ReorderableListCore.tsx
+@@ -79,6 +79,7 @@ const ReorderableListCore = <T,>(
+     autoscrollThreshold = 0.1,
+     autoscrollThresholdOffset,
+     autoscrollSpeedScale = 1,
++    autoscrollSpeedByDepth,
+     autoscrollDelay = AUTOSCROLL_CONFIG.delay,
+     autoscrollActivationDelta = 5,
+     animationDuration = 200,
+@@ -757,7 +758,7 @@ const ReorderableListCore = <T,>(
+     const start = area + offsetStart;
+     const end = flatListSize.value - area - offsetEnd;
+ 
+-    return {start, end};
++    return {start, end, size: area};
+   }, [
+     computeHiddenArea,
+     autoscrollThreshold,
+@@ -768,7 +769,7 @@ const ReorderableListCore = <T,>(
+   const computeContainerThresholdArea = useCallback(() => {
+     'worklet';
+     if (!scrollViewSize) {
+-      return {start: -Infinity, end: Infinity};
++      return {start: -Infinity, end: Infinity, size: 0};
+     }
+ 
+     const offsetStart = Math.max(
+@@ -786,7 +787,7 @@ const ReorderableListCore = <T,>(
+     const start = area + offsetStart;
+     const end = visibleSize - area - offsetEnd;
+ 
+-    return {start, end};
++    return {start, end, size: area};
+   }, [autoscrollThreshold, autoscrollThresholdOffset, scrollViewSize]);
+ 
+   const shouldScrollContainer = useCallback(
+@@ -862,6 +863,36 @@ const ReorderableListCore = <T,>(
+     scrollable,
+   ]);
+ 
++  // Patched (metri): how deep the dragged pointer sits in the threshold area
++  // it autoscrolls from: 0 at the area's inner border, 1 at the list's edge.
++  // Read by `autoscrollSpeedByDepth`, so the speed can grow toward the edge.
++  const scrollDepth = useCallback(() => {
++    'worklet';
++
++    const relativeContainerXY = getRelativeContainerXY();
++    let xy = 0;
++    let area = {start: 0, end: 0, size: 0};
++    if (shouldScrollContainer(relativeContainerXY)) {
++      xy = relativeContainerXY;
++      area = computeContainerThresholdArea();
++    } else if (scrollable) {
++      xy = getRelativeListXY();
++      area = computeThresholdArea();
++    } else {
++      return 0;
++    }
++    if (!(area.size > 0)) {
++      return 1;
++    }
++    if (xy <= area.start) {
++      return Math.min(1, (area.start - xy) / area.size);
++    }
++    if (xy >= area.end) {
++      return Math.min(1, (xy - area.end) / area.size);
++    }
++    return 0;
++  }, [shouldScrollContainer, computeThresholdArea, computeContainerThresholdArea, getRelativeContainerXY, getRelativeListXY, scrollable]);
++
+   useAnimatedReaction(
+     () => currentXY.value,
+     () => {
+@@ -900,7 +931,7 @@ const ReorderableListCore = <T,>(
+         const autoscrollIncrement =
+           dragDirection.value *
+           AUTOSCROLL_CONFIG.increment *
+-          autoscrollSpeedScale;
++          autoscrollSpeedScale * (autoscrollSpeedByDepth ? autoscrollSpeedByDepth(scrollDepth()) : 1);
+ 
+         if (autoscrollIncrement !== 0) {
+           let scrollOffset = flatListScrollOffsetXY.value;
+diff --git a/src/types/props.ts b/src/types/props.ts
+index cc69dcb71234007b18b39b51f1a7a4efadd8dc3b..3c522dee82c9c0f8ecdb65d11b2a7b00ac210607 100644
+--- a/src/types/props.ts
++++ b/src/types/props.ts
+@@ -112,6 +112,13 @@ export interface ReorderableListProps<T>
+    * Scales the autoscroll spreed at which the list scrolls when an item is dragged to the scroll areas. Default: `1`.
+    */
+   autoscrollSpeedScale?: number;
++  /**
++   * Patched (metri): a worklet scaling the autoscroll speed by how deep the
++   * dragged pointer sits in the threshold area, from 0 at its inner border to 1
++   * at the list's edge; multiplies `autoscrollSpeedScale`. Default: none, a
++   * constant speed.
++   */
++  autoscrollSpeedByDepth?: (depth: number) => number;
+   /**
+    * Delay in between autoscroll triggers. Can be used to tune the autoscroll smoothness.
+    * Default Android: `0`.
