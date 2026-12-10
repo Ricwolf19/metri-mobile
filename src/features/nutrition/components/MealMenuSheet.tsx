@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useOpenKey, useSaveForm } from '@/components/form';
 import { BookmarkIcon, CopyIcon, type IconProps } from '@/components/icons';
-import { Button, ScrollArea, Sheet, SheetForm, useToast } from '@/components/ui';
+import { ScrollArea, Sheet, SheetForm, useToast } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import type { FoodLog, Meal } from '@/db/schema';
 import { useT } from '@/i18n';
@@ -129,7 +129,12 @@ const SaveMealForm = ({
     },
   });
   return (
-    <SheetForm>
+    <SheetForm
+      onApply={() => form.submit()}
+      applyLabel={t('savedMeal.saveButton')}
+      applyDisabled={!form.canSave}
+      dirty={form.isDirty}
+    >
       <ControlledInput
         control={form.control}
         name="name"
@@ -141,16 +146,6 @@ const SaveMealForm = ({
         returnKeyType="done"
         onSubmitEditing={() => form.submit()}
       />
-      <View className="mt-5">
-        <Button
-          label={t('savedMeal.saveButton')}
-          variant="brand"
-          size="lg"
-          fullWidth
-          disabled={!form.canSave}
-          onPress={() => form.submit()}
-        />
-      </View>
     </SheetForm>
   );
 };

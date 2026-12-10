@@ -1,13 +1,16 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { useState } from 'react';
 import { Dimensions, StyleSheet, Text } from 'react-native';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ControlledInput, useSaveForm } from '@/components/form';
 import { renderWithProviders } from '@/test/render';
 
 import { ScrollArea } from './ScrollArea';
 import { Sheet } from './Sheet';
+import { SheetForm } from './SheetForm';
 import { anySheetOpen } from './sheet-open';
 
 jest.mock(
@@ -20,6 +23,11 @@ jest.mock(
 jest.mock('react-native-gesture-handler/lib/commonjs/RNGestureHandlerModule', () =>
   jest.requireActual('react-native-gesture-handler/lib/commonjs/mocks/mocks'),
 );
+// The discard prompt's Discard is a HoldButton, which buzzes as it fires.
+jest.mock('@/lib/haptics', () => ({ haptic: jest.fn() }));
+// A form's save reports failures through telemetry, whose Sentry import starts
+// a timer at load that keeps the Jest worker alive after the run.
+jest.mock('@/lib/telemetry', () => ({ captureError: jest.fn() }));
 
 type Host = {
   type: string;
@@ -407,5 +415,175 @@ describe('Sheet and the keyboard of the screen behind it', () => {
     expect(anySheetOpen()).toBe(true);
     await unmount();
     expect(anySheetOpen()).toBe(false);
+  });
+});
+
+/** Plays out timers the sheet runs: its fall, a held Discard. */
+const elapse = async (ms = 2000) => {
+  await act(async () => {
+    jest.advanceTimersByTime(ms);
+  });
+};
+
+/** A held button, held to the end: the prompt's Discard. */
+const hold = async (name: string) => {
+  await fireEvent(screen.getByRole('button', { name }), 'pressIn');
+  await elapse();
+};
+
+// Owner's call, 2026-12-10: Apply and Cancel move to the header, which never
+// scrolls away, as a ✓ and an X.
+describe('Sheet header actions', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('ends its header in the ✓ and leads with the X as the Cancel', async () => {
+    const onApply = jest.fn();
+    await open(
+      <Sheet visible onClose={jest.fn()} title="Weigh-in" onApply={onApply} applyLabel="Save">
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(onApply).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the ✓ shut while there is nothing to apply', async () => {
+    const onApply = jest.fn();
+    await open(
+      <Sheet visible onClose={jest.fn()} onApply={onApply} applyLabel="Save" applyDisabled>
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    const save = screen.getByRole('button', { name: 'Save' });
+    expect(save.props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.press(save);
+    expect(onApply).not.toHaveBeenCalled();
+  });
+
+  // The sheet stays pressable through its fall: a second tap there applied twice.
+  it('applies once from a double tap, the second landing in the fall', async () => {
+    jest.useFakeTimers();
+    const onApply = jest.fn();
+    const Host = () => {
+      const [visible, setVisible] = useState(true);
+      return (
+        <Sheet
+          visible={visible}
+          onClose={() => {}}
+          onApply={() => {
+            onApply();
+            setVisible(false);
+          }}
+          applyLabel="Apply"
+        >
+          <Text>Body</Text>
+        </Sheet>
+      );
+    };
+    await open(<Host />);
+    const ok = screen.getByRole('button', { name: 'Apply' });
+    await fireEvent.press(ok);
+    await fireEvent.press(ok);
+    expect(onApply).toHaveBeenCalledTimes(1);
+  });
+
+  // A sheet's form lives inside it: its Save reaches the header through SheetForm,
+  // and goes through the form's own gate — valid and changed, one write per press.
+  it("takes a form's Save from its SheetForm, shut until the form can save, writing once", async () => {
+    const onSave = jest.fn();
+    const Form = () => {
+      const form = useSaveForm<{ kg: string }>({
+        kind: 'create',
+        defaultValues: { kg: '' },
+        onSave: (v) => {
+          onSave(v);
+        },
+      });
+      return (
+        <SheetForm
+          onApply={() => form.submit()}
+          applyLabel="Save"
+          applyDisabled={!form.canSave}
+          dirty={form.isDirty}
+        >
+          <ControlledInput
+            control={form.control}
+            name="kg"
+            rules={{ validate: (v) => v.trim() !== '' }}
+            label="Weight"
+          />
+        </SheetForm>
+      );
+    };
+    await open(
+      <Sheet visible onClose={jest.fn()} title="Weigh-in">
+        <Form />
+      </Sheet>,
+    );
+    expect(screen.getByRole('button', { name: 'Save' }).props.accessibilityState).toMatchObject({
+      disabled: true,
+    });
+    await fireEvent.changeText(screen.getByLabelText('Weight'), '80');
+    const save = screen.getByRole('button', { name: 'Save' });
+    expect(save.props.accessibilityState).toMatchObject({ disabled: false });
+    await fireEvent.press(save);
+    await fireEvent.press(save);
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave).toHaveBeenCalledWith({ kg: '80' });
+  });
+
+  it('asks before the X discards unsaved changes, and Cancel keeps them', async () => {
+    jest.useFakeTimers();
+    const onClose = jest.fn();
+    await open(
+      <Sheet visible onClose={onClose} dirty>
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    await elapse();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('header', { name: 'Unsaved changes' })).toBeTruthy();
+    // Nothing to save while the ✓ is shut or absent: only Discard or Cancel.
+    expect(screen.queryByRole('button', { name: 'Save and leave' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('header', { name: 'Unsaved changes' })).toBeNull();
+    await elapse();
+    expect(onClose).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    await hold('Discard');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks from a tap on the scrim too, and saves and leaves from the prompt', async () => {
+    const onApply = jest.fn();
+    await open(
+      <Sheet visible onClose={jest.fn()} onApply={onApply} applyLabel="Save" dirty>
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    await fireEvent.press(scrim() as never);
+    expect(screen.getByRole('header', { name: 'Unsaved changes' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Save and leave' }));
+    expect(onApply).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes at once when nothing is unsaved', async () => {
+    jest.useFakeTimers();
+    const onClose = jest.fn();
+    await open(
+      <Sheet visible onClose={onClose} onApply={jest.fn()} applyLabel="Save">
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+    await elapse();
+    expect(screen.queryByRole('header', { name: 'Unsaved changes' })).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

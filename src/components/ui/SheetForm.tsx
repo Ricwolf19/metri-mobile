@@ -12,6 +12,7 @@ import { runOnJS } from 'react-native-reanimated';
 import { fieldRevealOffset } from './keyboard-room';
 import { ScrollArea } from './ScrollArea';
 import { useSheetBleed } from './sheet-bottom';
+import { useSheetHeader, type SheetHeaderProps } from './sheet-header';
 
 /**
  * The body of a `<Sheet>` that holds a form: a `<ScrollArea inSheet>` that
@@ -26,8 +27,18 @@ import { useSheetBleed } from './sheet-bottom';
  * tapped it (`fieldRevealOffset`).
  * Positions are measured INSIDE the form, never against the window: the
  * sheet's lift is a transform the layout tree may not have caught up with.
+ *
+ * Its Save is the sheet's header ✓ (owner's call, 2026-12-10: Apply and
+ * Cancel in the header, which never scrolls away), never a button at the end
+ * of the form: `onApply={() => form.submit()}`, `applyDisabled={!form.canSave}`
+ * and `dirty={form.isDirty}` (the X then asks before discarding) go to the
+ * sheet from here, since the form lives inside it (`useSheetHeader`).
  */
-export const SheetForm = ({ children }: { children: React.ReactNode }) => {
+export const SheetForm = ({
+  children,
+  ...header
+}: { children: React.ReactNode } & SheetHeaderProps) => {
+  useSheetHeader(header);
   const scrollRef = useRef<ScrollView>(null);
   // The list runs through the sheet's bottom safe area (it ends in a spacer as
   // tall), and with the keyboard up, the only time this reveals, that strip

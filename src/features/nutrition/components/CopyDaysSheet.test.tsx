@@ -5,6 +5,7 @@ import { addDays } from '@/features/body/weekly';
 import { localDateKey } from '@/features/training/dates';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
+import { Sheet } from '@/test/sheet-stub';
 
 import { CopyDaysForm } from './CopyDaysSheet';
 
@@ -20,8 +21,13 @@ const past =
     ? addDays(today, -3)
     : addDays(today, -4);
 
+/** In a sheet, whose header's ✓ is the copy (owner's call, 2026-12-10). */
 const render = (from = today) =>
-  renderWithProviders(<CopyDaysForm from={from} lead="Lunch goes there." onCopy={onCopy} />);
+  renderWithProviders(
+    <Sheet visible onClose={() => {}}>
+      <CopyDaysForm from={from} lead="Lunch goes there." onCopy={onCopy} />
+    </Sheet>,
+  );
 
 const picked = () => screen.getAllByRole('checkbox', { checked: true });
 

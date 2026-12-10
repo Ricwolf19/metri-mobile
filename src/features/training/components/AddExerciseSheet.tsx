@@ -23,6 +23,8 @@ type Props = {
  * height, so it does not resize under the finger while the search narrows the
  * list, and the list has room at all — a virtualized list has no height of its
  * own, and in a content-sized sheet it collapsed to nothing under the search.
+ * It rises as a screen of its own (`openFull`, owner's call, 2026-12-10: a
+ * long list takes the full screen), down to 92 % from its chevron.
  */
 export const AddExerciseSheet = ({ visible, onClose, userId, exclude, onPick }: Props) => {
   const t = useT();
@@ -30,7 +32,7 @@ export const AddExerciseSheet = ({ visible, onClose, userId, exclude, onPick }: 
   const [opened, setOpened] = useState(false);
   if (visible && !opened) setOpened(true);
   return (
-    <Sheet visible={visible} onClose={onClose} snapPoints={['92%']} fill>
+    <Sheet visible={visible} onClose={onClose} snapPoints={['92%']} fill openFull>
       {/* The list virtualizes and scrolls itself; this column fills the sheet
           (and shrinks with it to the keyboard) to give it the room. */}
       <View className="px-5" style={{ flex: 1 }}>

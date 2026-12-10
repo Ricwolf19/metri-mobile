@@ -1,21 +1,8 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
 
 import { useT } from '@/i18n';
 
-import { Button } from './Button';
-import { cancelLast, type DialogAction } from './dialog-actions';
-import { HoldButton } from './HoldButton';
-import { Scrim } from './Scrim';
-import { BODY_TEXT } from './typography';
-
-export type { DialogAction };
-
-export type DialogOptions = {
-  title: string;
-  message?: string;
-  actions: DialogAction[];
-};
+import { DialogView, type DialogOptions } from './DialogView';
 
 export type ConfirmOptions = {
   title: string;
@@ -40,15 +27,6 @@ type DialogContextValue = {
 };
 
 const DialogContext = createContext<DialogContextValue | null>(null);
-
-const VARIANT: Record<
-  Exclude<NonNullable<DialogAction['style']>, 'destructive'>,
-  'brand' | 'secondary' | 'ghost'
-> = {
-  default: 'secondary',
-  confirm: 'brand',
-  cancel: 'ghost',
-};
 
 /**
  * Themed dialog over `Modal` — the native `Alert.alert` box can't be styled at
@@ -85,11 +63,6 @@ export const DialogProvider = ({ children }: { children: React.ReactNode }) => {
     [present, t],
   );
 
-  const run = (action: DialogAction) => {
-    close();
-    action.onPress?.();
-  };
-
   const value = useMemo<DialogContextValue>(
     () => ({ show, confirm, isOpen }),
     [show, confirm, isOpen],
@@ -98,55 +71,7 @@ export const DialogProvider = ({ children }: { children: React.ReactNode }) => {
   return (
     <DialogContext.Provider value={value}>
       {children}
-      <Modal visible={options !== null} transparent animationType="fade" onRequestClose={close}>
-        <Scrim depth="medium">
-          {/* Both Pressables only route touches (backdrop closes, card swallows).
-              Left accessible — Pressable's default — each grouped everything
-              inside into one element and VoiceOver never reached the buttons.
-              Back / the escape scrub close it for a screen reader. */}
-          <Pressable
-            className="flex-1 items-center justify-center px-8"
-            onPress={close}
-            accessible={false}
-          >
-            <Pressable
-              className="w-full rounded-card border border-ink-700 bg-ink-850 p-5"
-              onPress={() => {}}
-              accessible={false}
-              onAccessibilityEscape={close}
-            >
-              {options ? (
-                <>
-                  <Text accessibilityRole="header" className="text-lg font-sans-bold text-ink-50">
-                    {options.title}
-                  </Text>
-                  {options.message ? (
-                    <Text className={`mt-2 ${BODY_TEXT}`}>{options.message}</Text>
-                  ) : null}
-                  <View className="mt-5 gap-2">
-                    {cancelLast(options.actions).map((action) =>
-                      action.style === 'destructive' ? (
-                        <HoldButton
-                          key={action.label}
-                          label={action.label}
-                          onComplete={() => run(action)}
-                        />
-                      ) : (
-                        <Button
-                          key={action.label}
-                          label={action.label}
-                          variant={VARIANT[action.style ?? 'default']}
-                          onPress={() => run(action)}
-                        />
-                      ),
-                    )}
-                  </View>
-                </>
-              ) : null}
-            </Pressable>
-          </Pressable>
-        </Scrim>
-      </Modal>
+      <DialogView options={options} onClose={close} />
     </DialogContext.Provider>
   );
 };

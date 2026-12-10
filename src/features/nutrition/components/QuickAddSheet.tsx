@@ -1,8 +1,8 @@
 import { Text, View } from 'react-native';
 
 import { ControlledInput, useOpenKey, useSaveForm } from '@/components/form';
-import { Button, Sheet, SheetForm } from '@/components/ui';
-import { HINT_TEXT, LABEL_TEXT } from '@/components/ui/typography';
+import { Sheet, SheetForm } from '@/components/ui';
+import { HINT_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 
 import type { Totals } from '../diary';
@@ -33,10 +33,11 @@ const text = (v: number): string => (v > 0 ? String(v) : '');
  * a roughly-right entry beats a gap in the average.
  */
 export const QuickAddSheet = ({ visible, onClose, onConfirm, initial }: Props) => {
+  const t = useT();
   // A fresh form on every opening (what the old reset-on-close did).
   const openKey = useOpenKey(visible);
   return (
-    <Sheet visible={visible} onClose={onClose}>
+    <Sheet visible={visible} onClose={onClose} title={t('diary.quickAdd')}>
       <QuickAddForm key={openKey} onConfirm={onConfirm} initial={initial} />
     </Sheet>
   );
@@ -81,8 +82,12 @@ const QuickAddForm = ({ onConfirm, initial }: Pick<Props, 'onConfirm' | 'initial
   );
 
   return (
-    <SheetForm>
-      <Text className={`mb-1 ${LABEL_TEXT}`}>{t('diary.quickAdd')}</Text>
+    <SheetForm
+      onApply={() => form.submit()}
+      applyLabel={initial ? t('editor.save') : t('diary.add')}
+      applyDisabled={!form.canSave}
+      dirty={form.isDirty}
+    >
       <Text className={`mb-4 ${HINT_TEXT}`}>{t('diary.quickAddHint')}</Text>
       <View className="gap-3">
         <ControlledInput
@@ -104,15 +109,6 @@ const QuickAddForm = ({ onConfirm, initial }: Pick<Props, 'onConfirm' | 'initial
           {macro(t('goal.carbs'), 'carbs')}
           {macro(t('goal.fat'), 'fat')}
         </View>
-      </View>
-      <View className="mt-5">
-        <Button
-          label={initial ? t('editor.save') : t('diary.add')}
-          variant="brand"
-          fullWidth
-          disabled={!form.canSave}
-          onPress={() => form.submit()}
-        />
       </View>
     </SheetForm>
   );

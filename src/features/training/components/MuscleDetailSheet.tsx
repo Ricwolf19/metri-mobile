@@ -109,7 +109,7 @@ export const MuscleDetailSheet = ({ heads, details, onClose }: Props) => {
   const t = useT();
   const { units: unit } = useEquipmentUnits();
   return (
-    <Sheet visible={heads.length > 0} onClose={onClose} snapPoints={['55%', '92%']}>
+    <Sheet visible={heads.length > 0} onClose={onClose} snapPoints={['55%', '92%']} openFull>
       <ScrollArea inSheet className="px-5">
         {/* The end room inside the list, not under it: padding below the list
             stopped it short of the sheet's edge. */}

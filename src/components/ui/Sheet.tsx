@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
@@ -14,14 +14,17 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ChevronDownIcon, ChevronUpIcon, XIcon } from '@/components/icons';
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, XIcon } from '@/components/icons';
 import { useT } from '@/i18n';
+import { useTheme } from '@/theme/theme-context';
 import { tokenHex } from '@/theme/tokens';
 
 import { SHEET_GUTTER, TIGHT_GUTTER } from './gutter';
+import { DialogView, type DialogOptions } from './DialogView';
 import { IconButton } from './IconButton';
 import { Scrim } from './Scrim';
 import { SheetBottomProvider } from './sheet-bottom';
+import { SheetHeaderContext, useSheetHeaderHost, type SheetHeaderProps } from './sheet-header';
 import { holdSheetOpen } from './sheet-open';
 import {
   FLING_VELOCITY,
@@ -44,7 +47,7 @@ import {
 import { OnSurface } from './surface';
 import { CONTROL_FONT_SCALE } from './typography';
 
-type Props = {
+type Props = SheetHeaderProps & {
   visible: boolean;
   onClose: () => void;
   /**
@@ -53,12 +56,6 @@ type Props = {
    * (`sheet-bottom.tsx`).
    */
   children: React.ReactNode;
-  /**
-   * What the sheet is, drawn in its header on the left of the close button
-   * (and the size toggle). Optional: a sheet that heads its own body keeps
-   * doing so, under the header.
-   */
-  title?: string;
   /**
    * Explicit height stops as screen percentages, e.g. `['55%', '100%']`. Omit
    * for the default: the sheet takes its CONTENT's height, up to nearly the
@@ -125,6 +122,8 @@ const makeController = (
   /** When the running fall comes to rest, so a second close path waits it out. */
   let restsAt = 0;
   let onClose = () => {};
+  /** Asks before a hand-made close while the body holds unsaved changes; null lets it close. */
+  let guard: (() => void) | null = null;
   /** Told where a resize lands (the chevron, or a drag on the header), so the chevron points the right way. */
   let onResize = (_expanded: boolean) => {};
   // Every close path ends here: `shown` rests at 0, so the next mount's first
@@ -135,12 +134,20 @@ const makeController = (
     shown.value = withTiming(0, { duration: FALL_MS, easing: Easing.in(Easing.quad) });
   };
   const afterFall = (done: () => void) => setTimeout(done, Math.max(0, restsAt - Date.now()));
+  const close = () => {
+    if (closing) return;
+    fall();
+    afterFall(onClose);
+  };
   return {
     setOnClose: (next: () => void) => {
       onClose = next;
     },
     setOnResize: (next: (expanded: boolean) => void) => {
       onResize = next;
+    },
+    setGuard: (next: (() => void) | null) => {
+      guard = next;
     },
     /** A resize came to rest: the pan reports here through `runOnJS`. */
     resized: (expanded: boolean) => {
@@ -175,10 +182,20 @@ const makeController = (
       shown.value = withTiming(1, { duration: RISE_MS, easing: EASE_OUT });
     },
     /** Sheet-initiated close: play the fall, then let the parent flip `visible`. */
-    close: () => {
+    close,
+    /**
+     * A close the lifter asked for — the X, the scrim, hardware back, a pull
+     * down: with unsaved changes it asks first (the guard), and a pull that
+     * got that far settles back while it does.
+     */
+    request: () => {
       if (closing) return;
-      fall();
-      afterFall(onClose);
+      if (!guard) {
+        close();
+        return;
+      }
+      drag.value = withTiming(0, { duration: SNAP_MS, easing: EASE_OUT });
+      guard();
     },
     /**
      * Parent-initiated close (`visible` flipped false): play the fall unless one
@@ -289,13 +306,14 @@ export const Sheet = ({
   visible,
   onClose,
   children,
-  title,
   snapPoints,
   expandable = true,
   openFull = false,
   fill = false,
+  ...own
 }: Props) => {
   const t = useT();
+  const { brandContrast } = useTheme();
   const { height: windowHeight } = useWindowDimensions();
   // The root view's frame: the whole screen edge to edge, where an Android
   // window's height may stop short of a system bar. The larger of the two.
@@ -317,6 +335,8 @@ export const Sheet = ({
   const [seen, setSeen] = useState(visible);
   const [gen, setGen] = useState(0);
   const [falling, setFalling] = useState(false);
+  /** "Unsaved changes", asked from inside the sheet's Modal (`DialogView`); a close drops it. */
+  const [prompt, setPrompt] = useState<DialogOptions | null>(null);
   if (visible !== seen) {
     setSeen(visible);
     if (visible) {
@@ -324,6 +344,7 @@ export const Sheet = ({
       setFalling(false);
     } else {
       setFalling(true);
+      setPrompt(null);
     }
   }
   const mounted = visible || falling;
@@ -377,12 +398,47 @@ export const Sheet = ({
   const { height: kb, progress: kbProgress } = useReanimatedKeyboardAnimation();
   const [ctl] = useState(() => makeController(limit, shown, drag, stretch, bounds, sheetHeight));
   const [pan] = useState(() =>
-    makePan(limit, drag, stretch, bounds, startLimit, held, sheetHeight, ctl.close, ctl.resized),
+    makePan(limit, drag, stretch, bounds, startLimit, held, sheetHeight, ctl.request, ctl.resized),
   );
 
   useEffect(() => {
     ctl.setOnClose(onClose);
   }, [ctl, onClose]);
+
+  // The header's ✓ and what leaving would lose: the sheet's own props, or what
+  // its body handed over (`SheetForm`, `useSheetHeader`).
+  const { host, header, apply } = useSheetHeaderHost(own);
+  const canApply = header.hasApply && !header.applyDisabled;
+  /**
+   * One apply per press: shut from the press until the render after it (a
+   * form's `submit` keeps its own gate the same way), and for good while the
+   * sheet falls — a second tap during the fall applied twice.
+   */
+  const applying = useRef(false);
+  const [applies, setApplies] = useState(0);
+  useEffect(() => {
+    applying.current = false;
+  }, [applies]);
+  const runApply = () => {
+    if (applying.current || !visible || !canApply) return;
+    applying.current = true;
+    setApplies((n) => n + 1);
+    apply();
+  };
+  const askDiscard = () =>
+    setPrompt({
+      title: t('editor.unsavedTitle'),
+      message: canApply ? t('editor.unsavedBody') : t('sheet.discardBody'),
+      actions: [
+        ...(canApply ? [{ label: t('editor.saveLeave'), onPress: runApply }] : []),
+        { label: t('editor.discard'), style: 'destructive' as const, onPress: ctl.close },
+        { label: t('common.cancel'), style: 'cancel' as const },
+      ],
+    });
+  // Every render: the guard asks with this render's words and ✓.
+  useEffect(() => {
+    ctl.setGuard(header.dirty && visible ? askDiscard : null);
+  });
 
   useEffect(() => {
     ctl.setOnResize((next) => setSize({ gen, expanded: next }));
@@ -453,6 +509,14 @@ export const Sheet = ({
   const bottom = useMemo(() => ({ inset: bottomInset, covered }), [bottomInset, covered]);
 
   const Chevron = expanded ? ChevronDownIcon : ChevronUpIcon;
+  // Leading as the Cancel beside a ✓, else in the corner as the Close.
+  const closeButton = (
+    <IconButton
+      icon={<XIcon color={GLYPH} size={18} />}
+      onPress={ctl.request}
+      accessibilityLabel={header.hasApply ? t('common.cancel') : t('common.close')}
+    />
+  );
 
   return (
     <Modal
@@ -465,7 +529,7 @@ export const Sheet = ({
       // changed bottom inset while it was up, shifting it at the end of its scroll.
       statusBarTranslucent
       navigationBarTranslucent
-      onRequestClose={ctl.close}
+      onRequestClose={ctl.request}
     >
       {/* A Modal is its own native view tree: gestures need a root inside it. */}
       <GestureHandlerRootView style={{ flex: 1, justifyContent: 'flex-end' }}>
@@ -475,7 +539,7 @@ export const Sheet = ({
               sheet resting as a screen leaves no scrim to tap: only its X closes it. */}
           <Pressable
             className="flex-1"
-            onPress={ctl.close}
+            onPress={ctl.request}
             disabled={screenLike}
             accessible={false}
             importantForAccessibility="no-hide-descendants"
@@ -503,21 +567,28 @@ export const Sheet = ({
               X always, the chevron once there is room to grow. Buttons, not a
               grip: dragging was the hard way (owner's call, 2026-12-02), so the
               pan on this row stays only as a secondary gesture. The body's
-              gutter on the left, so a title lines up with the body under it. */}
+              gutter on the left, so a title lines up with the body under it.
+              A sheet that applies something (owner's call, 2026-12-10) ends
+              in its ✓ instead, the X leading as its Cancel: the two opposite
+              answers at opposite ends, never side by side. */}
           <GestureDetector gesture={pan}>
             <View
-              style={{ paddingLeft: SHEET_GUTTER, paddingRight: TIGHT_GUTTER }}
+              style={{
+                paddingLeft: header.hasApply ? TIGHT_GUTTER : SHEET_GUTTER,
+                paddingRight: TIGHT_GUTTER,
+              }}
               className="flex-row items-center gap-3 pb-1 pt-3"
             >
+              {header.hasApply ? closeButton : null}
               <View className="min-w-0 flex-1">
-                {title ? (
+                {header.title ? (
                   <Text
                     numberOfLines={2}
                     maxFontSizeMultiplier={CONTROL_FONT_SCALE}
                     accessibilityRole="header"
                     className="text-lg font-sans-bold text-ink-50"
                   >
-                    {title}
+                    {header.title}
                   </Text>
                 ) : null}
               </View>
@@ -531,19 +602,28 @@ export const Sheet = ({
                     accessibilityLabel={expanded ? t('sheet.collapse') : t('sheet.expand')}
                   />
                 ) : null}
-                <IconButton
-                  icon={<XIcon color={GLYPH} size={18} />}
-                  onPress={ctl.close}
-                  accessibilityLabel={t('common.close')}
-                />
+                {header.hasApply ? (
+                  <IconButton
+                    tone="brand"
+                    icon={<CheckIcon color={brandContrast} size={18} />}
+                    onPress={runApply}
+                    disabled={!canApply || !visible}
+                    accessibilityLabel={header.applyLabel ?? ''}
+                  />
+                ) : (
+                  closeButton
+                )}
               </View>
             </View>
           </GestureDetector>
           {/* A sheet opened from inside a card is still drawn on ink-900. */}
           <OnSurface surface="base">
-            <SheetBottomProvider value={bottom}>{children}</SheetBottomProvider>
+            <SheetHeaderContext value={host}>
+              <SheetBottomProvider value={bottom}>{children}</SheetBottomProvider>
+            </SheetHeaderContext>
           </OnSurface>
         </Animated.View>
+        <DialogView options={prompt} onClose={() => setPrompt(null)} />
       </GestureHandlerRootView>
     </Modal>
   );

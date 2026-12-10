@@ -4,7 +4,7 @@ import { Controller, useWatch } from 'react-hook-form';
 import { Text, View, type TextInput } from 'react-native';
 
 import { useOpenKey, useSaveForm } from '@/components/form';
-import { Button, Card, Input, Sheet, SheetForm } from '@/components/ui';
+import { Card, Input, Sheet, SheetForm } from '@/components/ui';
 import { HINT_TEXT, LABEL_TEXT, LEAD_TEXT } from '@/components/ui/typography';
 import type { Meal } from '@/db/schema';
 import { useT } from '@/i18n';
@@ -136,7 +136,12 @@ const MealTextForm = ({
 
   return (
     <>
-      <SheetForm>
+      <SheetForm
+        onApply={() => form.submit()}
+        applyLabel={label}
+        applyDisabled={!form.canSave || !entries.length || reading}
+        dirty={form.isDirty}
+      >
         <Text className={LEAD_TEXT}>{t('mealText.lead')}</Text>
         <View className="mt-4">
           {/* RHF's own Controller: the field's ref is also the one the open focuses. */}
@@ -193,17 +198,6 @@ const MealTextForm = ({
         {entries.length ? (
           <MacroStats className="mt-6" macros={sumTotals(entries)} targets={targets} />
         ) : null}
-
-        <View className="mt-6">
-          <Button
-            label={label}
-            variant="brand"
-            size="lg"
-            fullWidth
-            disabled={!form.canSave || !entries.length || reading}
-            onPress={() => form.submit()}
-          />
-        </View>
       </SheetForm>
 
       {/* Beside the form, not in its scroll: sheets over this one. */}

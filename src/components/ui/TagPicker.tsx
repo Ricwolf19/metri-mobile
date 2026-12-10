@@ -4,7 +4,6 @@ import { Pressable, Text, View, type ScrollView } from 'react-native';
 import { CheckIcon, ChevronDownIcon } from '@/components/icons';
 import { useTheme } from '@/theme/theme-context';
 
-import { Button } from './Button';
 import { revealOffset } from './reveal-offset';
 import { ScrollArea } from './ScrollArea';
 import { PICKER_STOPS, Sheet } from './Sheet';
@@ -26,7 +25,8 @@ type Props = {
 
 /**
  * Multi-select of preset tags: chips in the field, sectioned check list in a
- * sheet; commits on Done, backdrop tap discards. Nothing picked yet is an
+ * sheet; commits on the header's ✓ (`doneLabel`), and the X, the backdrop or
+ * back discard — asking first once the picks changed. Nothing picked yet is an
  * empty box — no placeholder, like `Input`: its name is the `label`, read
  * with the picks, and what it needs is its `hint`.
  */
@@ -67,6 +67,7 @@ export const TagPicker = ({ label, sections, value, onChange, hint, doneLabel }:
     onChange(draft);
     setOpen(false);
   };
+  const changed = draft.length !== value.length || draft.some((v) => !value.includes(v));
 
   return (
     <View className="w-full">
@@ -110,7 +111,15 @@ export const TagPicker = ({ label, sections, value, onChange, hint, doneLabel }:
 
       {hint ? <Text className={`mt-1.5 ${HINT_TEXT}`}>{hint}</Text> : null}
 
-      <Sheet visible={open} onClose={() => setOpen(false)} snapPoints={PICKER_STOPS} title={label}>
+      <Sheet
+        visible={open}
+        onClose={() => setOpen(false)}
+        snapPoints={PICKER_STOPS}
+        title={label}
+        onApply={done}
+        applyLabel={doneLabel}
+        dirty={changed}
+      >
         <ScrollArea inSheet ref={listRef}>
           {sections.map((section) => (
             <View
@@ -154,9 +163,6 @@ export const TagPicker = ({ label, sections, value, onChange, hint, doneLabel }:
               })}
             </View>
           ))}
-          <View className="mt-3">
-            <Button variant="brand" label={doneLabel} onPress={done} />
-          </View>
         </ScrollArea>
       </Sheet>
     </View>

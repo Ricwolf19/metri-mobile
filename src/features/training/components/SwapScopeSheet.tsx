@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { Button, ChipRow, SCREEN_GUTTER, Sheet } from '@/components/ui';
+import { ChipRow, SCREEN_GUTTER, Sheet } from '@/components/ui';
 import { SWAP_REASONS, type SwapReason } from '@/db/schema';
 import type { SwapScope } from '@/features/training/session.repo';
 import { useT, type TranslationKey } from '@/i18n';
@@ -53,12 +53,15 @@ export const SwapScopeSheet = ({ visible, exerciseName, onClose, onConfirm }: Pr
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose}>
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title={t('training.swapScopeTitle', { name: exerciseName })}
+      onApply={confirm}
+      applyLabel={t('training.swapConfirm')}
+    >
       <View className="px-5 pb-6">
-        <Text className="text-lg font-sans-bold text-ink-50">
-          {t('training.swapScopeTitle', { name: exerciseName })}
-        </Text>
-        <Text className="mt-4 text-xs font-sans-semibold uppercase tracking-wider text-ink-300">
+        <Text className="mt-2 text-xs font-sans-semibold uppercase tracking-wider text-ink-300">
           {t('training.swapReason')}
         </Text>
         <View className="mt-2">
@@ -93,9 +96,6 @@ export const SwapScopeSheet = ({ visible, exerciseName, onClose, onConfirm }: Pr
               ? t('training.swapSessionHint')
               : t('training.swapSessionsHint')}
         </Text>
-        <View className="mt-4">
-          <Button variant="brand" label={t('training.swapConfirm')} onPress={confirm} />
-        </View>
       </View>
     </Sheet>
   );

@@ -27,7 +27,8 @@ const Part = ({ heading, children }: { heading: string; children: React.ReactNod
 );
 
 /**
- * A section's manual as a half sheet, pulled up for the rest: metrifitness.com's
+ * A section's manual, a screen of its own once it runs past half (`openFull`, owner's call,
+ * 2026-12-10: reading belongs on the full screen) and half from its chevron: metrifitness.com's
  * explainer dialog (what it shows, how it is worked out, how to read it) cut
  * for a phone, then what to do with it and the guide that goes deeper. Body
  * copy follows the OS font size; the reading is short bullets.
@@ -46,7 +47,7 @@ export const ManualSheet = ({ manual, visible, onClose }: Props) => {
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} snapPoints={PICKER_STOPS}>
+    <Sheet visible={visible} onClose={onClose} snapPoints={PICKER_STOPS} openFull>
       <ScrollArea inSheet>
         <View className="pb-6">
           <Text accessibilityRole="header" className="text-xl font-sans-bold text-ink-50">

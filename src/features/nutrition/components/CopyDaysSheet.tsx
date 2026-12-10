@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { useOpenKey } from '@/components/form';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
-import { Button, IconButton, ScrollArea, Sheet } from '@/components/ui';
+import { IconButton, ScrollArea, Sheet, useSheetHeader } from '@/components/ui';
 import { CONTROL_FONT_SCALE, ITEM_TITLE, LABEL_TEXT, LEAD_TEXT } from '@/components/ui/typography';
 import { DAY_LETTERS } from '@/features/training/labels';
 import { dateFromKey, localDateKey } from '@/features/training/dates';
@@ -36,7 +36,8 @@ type FormProps = {
  * Where a copy goes: a month at a time, Monday first, any number of days picked (the day after
  * the source to start with — FatSecret's "copy foods", which it charges for). A picked day is a
  * filled disc and the source day a ring, so neither leans on colour; each day is a 44 dp
- * checkbox a screen reader names by its date. The button says where it copies to.
+ * checkbox a screen reader names by its date. The copy is its sheet's header ✓, whose name says
+ * where it copies to.
  */
 export const CopyDaysForm = ({ from, lead, onCopy }: FormProps) => {
   const t = useT();
@@ -59,6 +60,16 @@ export const CopyDaysForm = ({ from, lead, onCopy }: FormProps) => {
       : days.length > 1
         ? t('foodCopy.copyToDays', { n: days.length })
         : t('foodCopy.copy');
+  useSheetHeader({
+    onApply: () => {
+      if (sent || !days.length) return;
+      setSent(true);
+      haptic('confirm');
+      onCopy(days);
+    },
+    applyLabel: label,
+    applyDisabled: !days.length || sent,
+  });
 
   return (
     <View>
@@ -146,22 +157,6 @@ export const CopyDaysForm = ({ from, lead, onCopy }: FormProps) => {
           })}
         </View>
       ))}
-
-      <View className="mt-5">
-        <Button
-          label={label}
-          variant="brand"
-          size="lg"
-          fullWidth
-          disabled={!days.length || sent}
-          onPress={() => {
-            if (sent || !days.length) return;
-            setSent(true);
-            haptic('confirm');
-            onCopy(days);
-          }}
-        />
-      </View>
     </View>
   );
 };

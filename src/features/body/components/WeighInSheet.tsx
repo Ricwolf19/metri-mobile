@@ -1,9 +1,9 @@
 import { useWatch } from 'react-hook-form';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
 import { ControlledInput, useOpenKey, useSaveForm } from '@/components/form';
-import { Button, Sheet, SheetForm, UnitSuffix } from '@/components/ui';
-import { HINT_TEXT, LABEL_TEXT } from '@/components/ui/typography';
+import { Sheet, SheetForm, UnitSuffix } from '@/components/ui';
+import { HINT_TEXT } from '@/components/ui/typography';
 import { lbToKg } from '@/features/bmr/calc';
 import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
@@ -29,9 +29,10 @@ const parseWeight = (raw: string): number | null => {
 
 /** Today's weigh-in: one number, saved. The quick path the daily habit needs. */
 export const WeighInSheet = ({ visible, ...props }: Props) => {
+  const t = useT();
   const openKey = useOpenKey(visible);
   return (
-    <Sheet visible={visible} onClose={props.onClose}>
+    <Sheet visible={visible} onClose={props.onClose} title={t('body.weighIn')}>
       <WeighInForm key={openKey} {...props} />
     </Sheet>
   );
@@ -58,14 +59,18 @@ const WeighInForm = ({ onClose, userId, date, previousKg }: Omit<Props, 'visible
   const kg = typed != null ? toKg(typed) : null;
 
   return (
-    <SheetForm>
-      <Text className={`mb-1 ${LABEL_TEXT}`}>{t('body.weighIn')}</Text>
+    <SheetForm
+      onApply={() => form.submit()}
+      applyLabel={t('editor.save')}
+      applyDisabled={!form.canSave}
+      dirty={form.isDirty}
+    >
       <Text className={`mb-4 ${HINT_TEXT}`}>{t('body.weighInHint')}</Text>
       <ControlledInput
         control={form.control}
         name="weight"
         rules={{ validate: (v) => parseWeight(v) != null }}
-        // The title above is its visible name; the unit rides inside the box.
+        // The header's title is its visible name; the unit rides inside the box.
         accessibilityLabel={`${t('body.weighIn')} (${units})`}
         rightSlot={<UnitSuffix label={units} />}
         hint={
@@ -80,15 +85,6 @@ const WeighInForm = ({ onClose, userId, date, previousKg }: Omit<Props, 'visible
       {kg != null && isWaterJump(previousKg, kg) ? (
         <Text className={`mt-3 ${HINT_TEXT}`}>{t('body.waterNote')}</Text>
       ) : null}
-      <View className="mt-4">
-        <Button
-          label={t('editor.save')}
-          variant="brand"
-          fullWidth
-          disabled={!form.canSave}
-          onPress={() => form.submit()}
-        />
-      </View>
     </SheetForm>
   );
 };
