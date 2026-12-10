@@ -73,13 +73,48 @@ export const clipLengthText = (ms: number | null): string | null => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-/** What a screen reader hears for a thumbnail: "Play clip, 0:09", "Open Front". */
+/** What a screen reader hears for a thumbnail: "Play clip, 0:09", "Play Front clip, 1:05", "Open Front". */
 export const mediaLabel = (
   t: TFunction,
   media: Pick<ProgressPhoto, 'kind' | 'pose' | 'durationMs'>,
-): string =>
-  media.kind === 'video'
-    ? t('photos.openClip', { length: clipLengthText(media.durationMs) ?? '' })
-    : t('photos.openPose', {
-        pose: media.pose ? t(poseLabelKey(media.pose)) : t('photos.untagged'),
-      });
+): string => {
+  if (media.kind === 'video') {
+    const length = clipLengthText(media.durationMs) ?? '';
+    return media.pose
+      ? t('photos.openPoseClip', { pose: t(poseLabelKey(media.pose)), length })
+      : t('photos.openClip', { length });
+  }
+  return t('photos.openPose', {
+    pose: media.pose ? t(poseLabelKey(media.pose)) : t('photos.untagged'),
+  });
+};
+
+const KB = 1000;
+const MB = KB * 1000;
+const GB = MB * 1000;
+
+/**
+ * Storage as the phone's own settings count it (1000s, not 1024s): "640 KB",
+ * "12.4 MB", "412 MB", "1.27 GB". A decimal while the number is small enough
+ * for it to matter; the unit is the same in every language.
+ */
+export const bytesParts = (bytes: number, style: NumberStyle): { value: string; unit: string } => {
+  const [value, unit] =
+    bytes >= GB
+      ? [bytes / GB, 'GB']
+      : bytes >= MB
+        ? [bytes / MB, 'MB']
+        : [Math.max(bytes, bytes > 0 ? KB : 0) / KB, 'KB'];
+  const decimals = unit === 'GB' ? 2 : value < 100 && unit === 'MB' ? 1 : 0;
+  return { value: numberText(value, style, { maxDecimals: decimals }), unit };
+};
+
+/** `bytesParts` as one string: "12.4 MB". */
+export const bytesText = (bytes: number, style: NumberStyle): string => {
+  const { value, unit } = bytesParts(bytes, style);
+  return `${value} ${unit}`;
+};
+
+/** What a set of items takes on the phone; items not measured yet count as nothing. */
+export const totalBytes = (items: readonly Pick<ProgressPhoto, 'byteSize'>[]): number =>
+  items.reduce((sum, m) => sum + (m.byteSize ?? 0), 0);

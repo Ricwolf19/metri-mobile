@@ -15,7 +15,7 @@ import {
   StatRow,
   useUnsavedGuard,
 } from '@/components/ui';
-import { CARD_TITLE, CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CARD_TITLE, CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
 import type { ProgressPose } from '@/db/schema';
 import { LockGate } from '@/features/app-lock/LockGate';
 import { useAuth } from '@/features/auth/auth-context';
@@ -26,7 +26,7 @@ import { photoForPose, POSES, nextMissingPose } from '@/features/photos/checkins
 import { LeaveTo } from '@/features/photos/components/LeaveTo';
 import { MediaRow } from '@/features/photos/components/MediaRow';
 import { PoseGrid } from '@/features/photos/components/PoseGrid';
-import { avgWeightValue, phaseLine } from '@/features/photos/format';
+import { avgWeightValue, bytesText, phaseLine, totalBytes } from '@/features/photos/format';
 import { deleteCheckin, updateCheckin } from '@/features/photos/photos.repo';
 import { useProgressLog, type ProgressEntry } from '@/features/photos/useProgressLog';
 import { dateFromKey, localDateKey } from '@/features/training/dates';
@@ -91,6 +91,7 @@ const CheckinScreen = ({ entry, entries, keySite, onDeleted }: ScreenProps) => {
   const capture = (params: { pose?: ProgressPose; mode?: 'video' }) =>
     router.push({ pathname: '/progress/capture', params: { checkin: checkin.id, ...params } });
 
+  const bytes = totalBytes([...entry.photos, ...entry.videos]);
   const avg = avgWeightValue(stats, units, style) ?? '—';
   const site = stats.siteCm == null ? '—' : num(fromCm(stats.siteCm, units));
   const since = previous ? daysBetween(previous.checkin.date, checkin.date) : null;
@@ -213,6 +214,12 @@ const CheckinScreen = ({ entry, entries, keySite, onDeleted }: ScreenProps) => {
           />
         </View>
       </View>
+
+      {bytes > 0 ? (
+        <Text className={`mt-4 ${META_TEXT}`}>
+          {t('photos.checkinSize', { size: bytesText(bytes, style) })}
+        </Text>
+      ) : null}
 
       <View className="mt-8 gap-3">
         {compareTo ? (

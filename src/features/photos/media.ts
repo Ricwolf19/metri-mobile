@@ -39,7 +39,41 @@ const baseUri = (): string => (base ??= photosDir().uri);
 
 export const mediaUri = (stored: string): string => joinMediaUri(baseUri(), stored);
 
-export type SavedMedia = { uri: string; thumbUri: string; width: number; height: number };
+/** Whether a stored file is still in the folder (a sync stat — cheap enough per render). */
+export const mediaFileExists = (stored: string): boolean => {
+  if (!stored) return false;
+  try {
+    return new File(mediaUri(stored)).exists;
+  } catch {
+    return false;
+  }
+};
+
+/** A stored file's size in bytes; 0 when it is gone or cannot be read. */
+const fileBytes = (stored: string): number => {
+  if (!stored) return 0;
+  try {
+    const file = new File(mediaUri(stored));
+    return file.exists ? file.size : 0;
+  } catch {
+    return 0;
+  }
+};
+
+/** What an item takes on the phone: its file and its thumbnail together (`byteSize`). */
+export const mediaBytes = (uri: string, thumbUri: string): number =>
+  fileBytes(uri) + fileBytes(thumbUri);
+
+export type SavedMedia = {
+  uri: string;
+  thumbUri: string;
+  width: number;
+  height: number;
+  /** The file and its thumbnail, in bytes. */
+  bytes: number;
+  /** A clip's length as the player reads it, when the caller had none; else null. */
+  durationMs?: number | null;
+};
 
 /**
  * Persist a picked or captured photo: re-encoded at `PHOTO_EDGE` on its long
@@ -80,6 +114,7 @@ export const persistPhoto = async (srcUri: string, id: string): Promise<SavedMed
       thumbUri: thumbDest.uri,
       width: fullSaved.width,
       height: fullSaved.height,
+      bytes: mediaBytes(fullDest.uri, thumbDest.uri),
     };
   } finally {
     for (const ref of refs) ref.release();
@@ -103,6 +138,9 @@ export const persistVideo = async (
 
   const at = durationMs ? Math.min(POSTER_AT_S, durationMs / 2000) : 0;
   const player = createVideoPlayer(dest.uri);
+  // The poster loads the clip, so its length is there to read when the caller had none.
+  const length = (): number | null =>
+    durationMs == null && player.duration > 0 ? Math.round(player.duration * 1000) : null;
   try {
     const [frame] = await player.generateThumbnailsAsync(at, { maxWidth: THUMB_WIDTH });
     try {
@@ -111,7 +149,14 @@ export const persistVideo = async (
         const saved = await poster.saveAsync({ compress: THUMB_QUALITY, format: SaveFormat.JPEG });
         const thumbDest = new File(dir, `${id}_thumb.jpg`);
         await new File(saved.uri).move(thumbDest);
-        return { uri: dest.uri, thumbUri: thumbDest.uri, width: frame.width, height: frame.height };
+        return {
+          uri: dest.uri,
+          thumbUri: thumbDest.uri,
+          width: frame.width,
+          height: frame.height,
+          bytes: mediaBytes(dest.uri, thumbDest.uri),
+          durationMs: length(),
+        };
       } finally {
         poster.release();
       }
@@ -119,7 +164,14 @@ export const persistVideo = async (
       frame.release();
     }
   } catch {
-    return { uri: dest.uri, thumbUri: '', width: 0, height: 0 };
+    return {
+      uri: dest.uri,
+      thumbUri: '',
+      width: 0,
+      height: 0,
+      bytes: mediaBytes(dest.uri, ''),
+      durationMs: length(),
+    };
   } finally {
     player.release();
   }

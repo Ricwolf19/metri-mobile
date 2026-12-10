@@ -13,7 +13,7 @@ import {
 import { localDateKey } from '@/features/training/dates';
 import { randomId } from '@/lib/crypto';
 
-import { deletePhotoFiles, persistPhoto, persistVideo } from './media';
+import { deletePhotoFiles, mediaBytes, persistPhoto, persistVideo, type SavedMedia } from './media';
 
 /**
  * Progress check-ins and their media. Every read and write is scoped by owner:
@@ -92,20 +92,34 @@ export type NewMedia = MediaTarget & {
   takenAt?: Date;
 };
 
+const persist = (
+  kind: ProgressMediaKind,
+  srcUri: string,
+  id: string,
+  durationMs: number | null,
+): Promise<SavedMedia> =>
+  kind === 'video' ? persistVideo(srcUri, id, durationMs) : persistPhoto(srcUri, id);
+
+/** A row's measured columns: its size, and a clip's length (the caller's, else the player's). */
+const measured = (kind: ProgressMediaKind, saved: SavedMedia, durationMs: number | null) => ({
+  width: saved.width || null,
+  height: saved.height || null,
+  durationMs: kind === 'video' ? (durationMs ?? saved.durationMs ?? null) : null,
+  byteSize: saved.bytes,
+});
+
 /**
  * Save a photo or clip into a check-in. A photo for a pose the check-in already
  * holds REPLACES it (a retake), files included — the new files are written
- * first, so a failed save never loses the old photo.
+ * first, so a failed save never loses the old photo. A clip may name a pose
+ * too (a posing round of it) and never replaces anything.
  */
 export const addMedia = async (userId: string, input: NewMedia): Promise<ProgressPhoto> => {
   if (input.checkinId !== null && !getCheckin(input.checkinId, userId)) {
     throw new Error('addMedia: unknown check-in');
   }
   const id = randomId();
-  const saved =
-    input.kind === 'video'
-      ? await persistVideo(input.srcUri, id, input.durationMs ?? null)
-      : await persistPhoto(input.srcUri, id);
+  const saved = await persist(input.kind, input.srcUri, id, input.durationMs ?? null);
   const replaced =
     input.checkinId !== null && input.kind === 'photo' && input.pose
       ? mediaOf(input.checkinId, userId).filter((m) => m.kind === 'photo' && m.pose === input.pose)
@@ -129,9 +143,7 @@ export const addMedia = async (userId: string, input: NewMedia): Promise<Progres
           pose: input.pose,
           uri: saved.uri,
           thumbUri: saved.thumbUri,
-          width: saved.width || null,
-          height: saved.height || null,
-          durationMs: input.kind === 'video' ? (input.durationMs ?? null) : null,
+          ...measured(input.kind, saved, input.durationMs ?? null),
           takenAt: input.takenAt ?? new Date(),
         })
         .returning()
@@ -195,17 +207,135 @@ export const deleteMedia = (id: string, userId: string): void => {
   deletePhotoFiles(media.uri, media.thumbUri);
 };
 
-export const deleteCheckin = (id: string, userId: string): void => {
-  const checkin = getCheckin(id, userId);
-  if (!checkin) return;
-  const media = mediaOf(id, userId);
+/**
+ * Delete check-ins with everything they hold, in ONE transaction (the
+ * timeline's multi-select); the files go once the rows are gone. Ids that are
+ * not the user's are passed over.
+ */
+export const deleteCheckins = (ids: readonly string[], userId: string): void => {
+  const owned = ids.filter((id) => getCheckin(id, userId));
+  if (!owned.length) return;
+  const media = owned.flatMap((id) => mediaOf(id, userId));
   db.transaction((tx) => {
-    tx.delete(progressPhotos)
-      .where(and(eq(progressPhotos.checkinId, id), eq(progressPhotos.userId, userId)))
-      .run();
-    tx.delete(progressCheckins).where(eq(progressCheckins.id, id)).run();
+    for (const id of owned) {
+      tx.delete(progressPhotos)
+        .where(and(eq(progressPhotos.checkinId, id), eq(progressPhotos.userId, userId)))
+        .run();
+      tx.delete(progressCheckins).where(eq(progressCheckins.id, id)).run();
+    }
   });
   for (const m of media) deletePhotoFiles(m.uri, m.thumbUri);
+};
+
+export const deleteCheckin = (id: string, userId: string): void => deleteCheckins([id], userId);
+
+/** One picked photo or clip on its way in (`importCheckins`). */
+type ImportItem = {
+  /** The picker's file; copied in, never moved out of where it was. */
+  srcUri: string;
+  kind: ProgressMediaKind;
+  pose: ProgressPose | null;
+  durationMs: number | null;
+  takenAt: Date;
+};
+
+/** The items of one date: they become ONE new check-in. */
+export type ImportGroup = { date: string; items: readonly ImportItem[] };
+
+/** The item at `index` (counted across every group, in order) could not be read in. */
+export class ImportItemError extends Error {
+  constructor(
+    readonly index: number,
+    readonly reason: unknown,
+  ) {
+    super(`importCheckins: item ${index} could not be saved`);
+  }
+}
+
+/**
+ * Bring a batch from the gallery in: each group a NEW check-in on its date —
+ * never joined to one already there, so nothing the lifter took is replaced.
+ * ALL or nothing: every file is written first (re-encoded and thumbnailed like
+ * a camera shot, `onProgress` after each), then every row in one transaction;
+ * a file that cannot be read (`ImportItemError`, naming it) or a write that
+ * fails deletes the files already written, and no row is left. A second photo
+ * of a pose in the same group keeps no pose (it lands under "Without a pose").
+ * Returns the new check-ins' ids, in group order.
+ */
+export const importCheckins = async (
+  userId: string,
+  groups: readonly ImportGroup[],
+  onProgress?: (done: number, total: number) => void,
+): Promise<string[]> => {
+  const items = groups.flatMap((g) => g.items);
+  const written: (SavedMedia & { id: string })[] = [];
+  try {
+    for (const [index, item] of items.entries()) {
+      const id = randomId();
+      let saved: SavedMedia;
+      try {
+        saved = await persist(item.kind, item.srcUri, id, item.durationMs);
+      } catch (e) {
+        throw new ImportItemError(index, e);
+      }
+      written.push({ ...saved, id });
+      onProgress?.(index + 1, items.length);
+    }
+    return db.transaction((tx) => {
+      let at = 0;
+      return groups.map((group) => {
+        const checkinId = randomId();
+        tx.insert(progressCheckins).values({ id: checkinId, userId, date: group.date }).run();
+        const posed = new Set<ProgressPose>();
+        for (const item of group.items) {
+          const saved = written[at];
+          at += 1;
+          const pose =
+            item.kind === 'photo' && item.pose && posed.has(item.pose) ? null : item.pose;
+          if (item.kind === 'photo' && pose) posed.add(pose);
+          tx.insert(progressPhotos)
+            .values({
+              id: saved.id,
+              userId,
+              checkinId,
+              kind: item.kind,
+              pose,
+              uri: saved.uri,
+              thumbUri: saved.thumbUri,
+              ...measured(item.kind, saved, item.durationMs),
+              takenAt: item.takenAt,
+            })
+            .run();
+        }
+        return checkinId;
+      });
+    });
+  } catch (e) {
+    for (const saved of written) deletePhotoFiles(saved.uri, saved.thumbUri);
+    throw e;
+  }
+};
+
+/**
+ * Measure the rows written before sizes were kept (`byteSize` NULL): a stat of
+ * each file, one transaction. Idempotent and cheap when there is nothing to do,
+ * so the progress screens run it on mount beside `adoptLegacyPhotos`. A file
+ * that is gone measures 0, so it is not measured again.
+ */
+export const backfillMediaSizes = (userId: string): number => {
+  const rows = db
+    .select({ id: progressPhotos.id, uri: progressPhotos.uri, thumbUri: progressPhotos.thumbUri })
+    .from(progressPhotos)
+    .where(and(eq(progressPhotos.userId, userId), isNull(progressPhotos.byteSize)))
+    .all();
+  if (!rows.length) return 0;
+  const sizes = rows.map((r) => ({ id: r.id, bytes: mediaBytes(r.uri, r.thumbUri) }));
+  db.transaction((tx) => {
+    for (const { id, bytes } of sizes) {
+      tx.update(progressPhotos).set({ byteSize: bytes }).where(eq(progressPhotos.id, id)).run();
+    }
+  });
+  return rows.length;
 };
 
 /**

@@ -3,7 +3,7 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { ShareIcon } from '@/components/icons';
+import { CameraIcon, ShareIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
@@ -40,10 +40,15 @@ type ScreenProps = {
   onDeleted: () => void;
 };
 
+/** A clip's "No pose" chip. */
+const NO_POSE = 'none';
+type PoseChoice = ProgressPose | typeof NO_POSE;
+
 const MediaScreen = ({ media, entry, onDeleted }: ScreenProps) => {
   const toast = useToast();
   const t = useT();
-  const { brand } = useTheme();
+  const router = useRouter();
+  const { brand, muted } = useTheme();
   const { user } = useAuth();
   const { date, dateKey } = useDateFormat();
   const clock = useClockFormat();
@@ -102,15 +107,30 @@ const MediaScreen = ({ media, entry, onDeleted }: ScreenProps) => {
       </Text>
 
       {isClip ? (
-        <View className="mt-6">
-          <Button
-            variant="brandSoft"
-            label={t('photos.shareClip')}
-            loading={sharing}
-            leftIcon={<ShareIcon color={brand} size={18} />}
-            onPress={() => void shareClip()}
+        <>
+          <View className="mt-6">
+            <Button
+              variant="brandSoft"
+              label={t('photos.shareClip')}
+              loading={sharing}
+              leftIcon={<ShareIcon color={brand} size={18} />}
+              onPress={() => void shareClip()}
+            />
+          </View>
+          {/* A clip names the pose it shows, or none (a set, a walk round the room). */}
+          <SectionLabel label={t('photos.pose')} hint={t('photos.clipPoseHint')} className="mt-6" />
+          <ChipRow<PoseChoice>
+            items={[
+              ...POSES.map((pose) => ({ value: pose, label: t(poseLabelKey(pose)) })),
+              { value: NO_POSE, label: t('photos.untagged') },
+            ]}
+            value={media.pose ?? NO_POSE}
+            onChange={(choice) =>
+              setMediaPose(media.id, user?.id ?? '', choice === NO_POSE ? null : choice)
+            }
+            bleed={SCREEN_GUTTER}
           />
-        </View>
+        </>
       ) : (
         <>
           <SectionLabel label={t('photos.pose')} hint={t('photos.poseHint')} className="mt-6" />
@@ -120,6 +140,22 @@ const MediaScreen = ({ media, entry, onDeleted }: ScreenProps) => {
             onChange={(pose) => setMediaPose(media.id, user?.id ?? '', pose)}
             bleed={SCREEN_GUTTER}
           />
+          {/* Straight to the camera on this pose of this check-in: the new photo replaces it. */}
+          {media.pose && media.checkinId ? (
+            <View className="mt-4">
+              <Button
+                variant="secondary"
+                label={t('photos.retakePose')}
+                leftIcon={<CameraIcon color={muted} size={18} />}
+                onPress={() =>
+                  router.push({
+                    pathname: '/progress/capture',
+                    params: { checkin: media.checkinId ?? '', pose: media.pose ?? '' },
+                  })
+                }
+              />
+            </View>
+          ) : null}
         </>
       )}
 

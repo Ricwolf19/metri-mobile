@@ -9,7 +9,7 @@ import { keySiteFor, type SiteId } from '@/features/body/sites';
 import type { WeighIn } from '@/features/body/weekly';
 
 import { groupCheckins, type CheckinEntry } from './checkins';
-import { adoptLegacyPhotos, checkinsQuery, mediaQuery } from './photos.repo';
+import { adoptLegacyPhotos, backfillMediaSizes, checkinsQuery, mediaQuery } from './photos.repo';
 import { checkinStats, type CheckinStats } from './stats';
 
 export type ProgressEntry = CheckinEntry & { stats: CheckinStats };
@@ -20,9 +20,12 @@ export type ProgressEntry = CheckinEntry & { stats: CheckinStats };
  * comparison and the share composer all draw from. Newest first.
  */
 export const useProgressLog = (userId: string, sex: Sex | null) => {
-  // Photos from before check-ins get filed once; the live queries pick it up.
+  // Photos from before check-ins get filed once, and items from before sizes were kept get
+  // measured once; the live queries pick both up.
   useEffect(() => {
-    if (userId) adoptLegacyPhotos(userId);
+    if (!userId) return;
+    adoptLegacyPhotos(userId);
+    backfillMediaSizes(userId);
   }, [userId]);
 
   const { data: checkins } = useLiveQuery(checkinsQuery(userId), [userId]);

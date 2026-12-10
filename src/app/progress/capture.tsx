@@ -2,7 +2,7 @@ import { useCameraPermissions, type CameraType, type CameraView } from 'expo-cam
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Text, View, type LayoutChangeEvent } from 'react-native';
+import { Platform, Text, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -33,16 +33,25 @@ import {
   GHOST_OPACITY,
   nextTimer,
   poseAfterSave,
+  poseOnModeSwitch,
   recordedMs,
   recordingText,
+  takenPoses,
+  type CaptureMode,
   type TimerSeconds,
 } from '@/features/photos/capture-flow';
-import { ghostFor, isPose, nextMissingPose, poseLabelKey } from '@/features/photos/checkins';
+import {
+  ghostFor,
+  isPose,
+  nextMissingPose,
+  poseLabelKey,
+  poseTakenElsewhere,
+} from '@/features/photos/checkins';
 import { CaptureFrame, type CaptureReview } from '@/features/photos/components/CaptureFrame';
 import { CapturePoseStrip } from '@/features/photos/components/CapturePoseStrip';
 import { CaptureShutter } from '@/features/photos/components/CaptureShutter';
 import { CaptureTimerButton } from '@/features/photos/components/CaptureTimerButton';
-import { mediaUri } from '@/features/photos/media';
+import { mediaFileExists, mediaUri } from '@/features/photos/media';
 import { addMedia, getCheckin } from '@/features/photos/photos.repo';
 import { useProgressLog } from '@/features/photos/useProgressLog';
 import { useT } from '@/i18n';
@@ -52,8 +61,6 @@ import { playSound } from '@/lib/sounds';
 import { captureError } from '@/lib/telemetry';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
-
-type Mode = 'photo' | 'video';
 
 /** Its own tag: a session's keep-awake must survive this screen closing. */
 const KEEP_AWAKE_TAG = 'progress-capture';
@@ -69,9 +76,12 @@ const lastLook = { grid: true, ghost: true, ghostOpacity: GHOST_OPACITY };
  * The guided progress camera (`/progress/capture`): the five poses of a
  * check-in in order, each in the same 3:4 frame with the thirds grid and last
  * time's photo of that pose laid over the view, a self-timer that counts down
- * out loud, and silent clips of up to 15 s. Every shot is reviewed, then saved
- * straight into the app (never the gallery), and the walk moves to the next
- * pose still missing.
+ * out loud, and silent clips of up to three minutes. Every shot is reviewed,
+ * then saved straight into the app (never the gallery), and the walk moves to
+ * the next pose still missing. The pose strip stands in both modes (a clip
+ * names the pose it shows, or none) and stays live while a shot is reviewed,
+ * so a pick there re-tags the shot (owner's report, 2026-12-10: in clip mode
+ * the pose could not be switched without leaving the view).
  *
  * Params: `checkin` (add to that one, and return to it when done), `pose`
  * (start there), `mode` ('video' opens on clips). With no check-in named, the
@@ -104,21 +114,26 @@ const CaptureContent = () => {
         : null;
     const id = named ?? entries.find((e) => e.checkin.date === today)?.checkin.id ?? null;
     const entry = entries.find((e) => e.checkin.id === id) ?? null;
+    const mode: CaptureMode = params.mode === 'video' ? 'video' : 'photo';
+    const asked = isPose(params.pose) ? params.pose : null;
     return {
       fromCheckin: named !== null,
       checkinId: id,
-      pose: isPose(params.pose) ? params.pose : (nextMissingPose(entry) ?? 'front'),
-      mode: (params.mode === 'video' ? 'video' : 'photo') as Mode,
+      // A clip opens on the pose asked for, or none; a photo always names one.
+      pose: mode === 'video' ? asked : (asked ?? nextMissingPose(entry) ?? 'front'),
+      mode,
     };
   });
   const [checkinId, setCheckinId] = useState(opened.checkinId);
-  const [pose, setPose] = useState<ProgressPose>(opened.pose);
-  const [mode, setMode] = useState<Mode>(opened.mode);
+  const [pose, setPose] = useState<ProgressPose | null>(opened.pose);
+  const [mode, setMode] = useState<CaptureMode>(opened.mode);
   const [facing, setFacing] = useState<CameraType>(lastFacing);
   const [timer, setTimer] = useState<TimerSeconds>(lastTimer);
   const [grid, setGrid] = useState(lastLook.grid);
   const [ghostShown, setGhostShown] = useState(lastLook.ghost);
   const [ghostOpacity, setGhostOpacity] = useState(lastLook.ghostOpacity);
+  // Ghost files that would not draw: dropped, controls and all.
+  const [brokenGhosts, setBrokenGhosts] = useState<ReadonlySet<string>>(() => new Set());
   const [ready, setReady] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [recordingSince, setRecordingSince] = useState<number | null>(null);
@@ -149,18 +164,29 @@ const CaptureContent = () => {
     void keepUnlockedWhile(requestPermission);
   }, [permission, requestPermission]);
 
+  const entry = entries.find((e) => e.checkin.id === checkinId) ?? null;
+  const date = entry?.checkin.date ?? today;
+  // Last time's photo of this pose: an EARLIER check-in's, and only one whose file still
+  // draws — with none, neither its switch nor its strength shows (owner's report, 2026-12-10).
+  // The file check is a stat; the compiler keeps the result while its inputs stand, so the
+  // recording clock's four renders a second never repeat it.
+  const ghost =
+    mode === 'photo' && pose
+      ? ghostFor(
+          entries,
+          pose,
+          { id: checkinId, date },
+          (p) => !brokenGhosts.has(p.uri) && mediaFileExists(p.uri),
+        )
+      : null;
+
   if (!user) return <Redirect href="/progress" />;
 
-  const entry = entries.find((e) => e.checkin.id === checkinId) ?? null;
-  const done = new Set(entry?.photos.flatMap((p) => (p.pose ? [p.pose] : [])) ?? []);
-  const ghost =
-    mode === 'photo'
-      ? ghostFor(entries, pose, { id: checkinId, date: entry?.checkin.date ?? today })
-      : null;
+  const done = takenPoses(entry, mode);
   const recording = recordingSince !== null;
   const busy = countdown !== null || recording || shooting || saving;
   // Mid-sentence: "your first left side photo".
-  const poseWord = t(poseLabelKey(pose)).toLocaleLowerCase();
+  const poseWord = pose ? t(poseLabelKey(pose)).toLocaleLowerCase() : '';
   // Something is already in this check-in: Done opens it.
   const doneId = entry && entry.photos.length + entry.videos.length > 0 ? entry.checkin.id : null;
 
@@ -192,7 +218,12 @@ const CaptureContent = () => {
     setElapsedMs(0);
     timers.current.clock = setInterval(() => setElapsedMs(Date.now() - startedAt), 250);
     try {
-      const clip = await cam.recordAsync({ maxDuration: CLIP_MAX_S });
+      // iOS applies the frame's bitrate only with a codec named: H.264, which every phone,
+      // computer and browser plays.
+      const clip = await cam.recordAsync({
+        maxDuration: CLIP_MAX_S,
+        ...(Platform.OS === 'ios' ? { codec: 'avc1' as const } : {}),
+      });
       if (clip?.uri) {
         setReview({ kind: 'video', uri: clip.uri, durationMs: recordedMs(startedAt, Date.now()) });
       }
@@ -262,9 +293,16 @@ const CaptureContent = () => {
     }
   };
 
+  const switchMode = (next: CaptureMode) => {
+    setPose(poseOnModeSwitch(next, pose, nextMissingPose(entry)));
+    setMode(next);
+  };
+
   const onUse = async () => {
     if (!review || saving) return;
     setSaving(true);
+    // A photo always names a pose (photo mode never stands on "no pose").
+    const savedPose = review.kind === 'photo' ? (pose ?? nextMissingPose(entry) ?? 'front') : pose;
     try {
       // The check-in the shots go into, else today's new one — created by the
       // first save itself, so a save that fails leaves nothing behind.
@@ -272,8 +310,7 @@ const CaptureContent = () => {
       const saved = await addMedia(user.id, {
         ...(into ? { checkinId: into } : { checkinId: null, date: today }),
         kind: review.kind,
-        // A clip is a posing round or a set, not one of the five poses.
-        pose: review.kind === 'photo' ? pose : null,
+        pose: savedPose,
         srcUri: review.uri,
         durationMs: review.kind === 'video' ? review.durationMs : null,
       });
@@ -282,10 +319,12 @@ const CaptureContent = () => {
       haptic('confirm');
       setReview(null);
       if (review.kind === 'video') {
-        finish(id);
+        // The camera stays for the next clip (another pose, another set); Done leaves.
+        // The clip lands out of sight, so it is told.
+        toast.success(t('capture.clipSaved'));
         return;
       }
-      const next = poseAfterSave(done, pose);
+      const next = savedPose ? poseAfterSave(done, savedPose) : null;
       if (next) {
         setPose(next);
         return;
@@ -309,7 +348,7 @@ const CaptureContent = () => {
     );
   };
 
-  const modes: Segment<Mode>[] = [
+  const modes: Segment<CaptureMode>[] = [
     { value: 'photo', label: t('capture.modePhoto') },
     { value: 'video', label: t('capture.modeClip') },
   ];
@@ -317,15 +356,19 @@ const CaptureContent = () => {
   // The line under the frame: the ghost's strength while lining up, else what to know.
   const hint = (() => {
     if (review) {
-      return review.kind === 'photo' && done.has(pose)
+      return review.kind === 'photo' && pose && done.has(pose)
         ? t('capture.retakeHint', { pose: poseWord })
         : null;
     }
     if (mode === 'video') return t('capture.clipHint');
-    if (!ghost) return t('capture.ghostFirst', { pose: poseWord });
+    if (!ghost) {
+      return pose && poseTakenElsewhere(entries, pose, checkinId)
+        ? t('capture.ghostNone', { pose: poseWord })
+        : t('capture.ghostFirst', { pose: poseWord });
+    }
     return ghostShown ? null : t('capture.ghostHidden');
   })();
-  const showSlider = !review && mode === 'photo' && ghost !== null && ghostShown;
+  const showSlider = !review && ghost !== null && ghostShown;
 
   return (
     <View className="flex-1 bg-ink-950" style={{ paddingTop: insets.top + 8 }}>
@@ -356,7 +399,7 @@ const CaptureContent = () => {
             }}
             accessibilityLabel={t(grid ? 'capture.gridOn' : 'capture.gridOff')}
           />
-          {mode === 'photo' && ghost ? (
+          {ghost && !review ? (
             <IconButton
               icon={
                 ghostShown ? (
@@ -386,16 +429,15 @@ const CaptureContent = () => {
         </View>
       </View>
 
-      {mode === 'photo' ? (
-        <View className="mt-3 px-4">
-          <CapturePoseStrip
-            current={pose}
-            done={done}
-            disabled={busy || review !== null}
-            onPick={setPose}
-          />
-        </View>
-      ) : null}
+      <View className="mt-3 px-4">
+        <CapturePoseStrip
+          current={pose}
+          done={done}
+          allowNone={mode === 'video'}
+          disabled={busy}
+          onPick={setPose}
+        />
+      </View>
 
       {/* Measured INSIDE the side margins: a padded box reports its padding as
           room, and the frame came out wider than the screen allows. */}
@@ -418,6 +460,9 @@ const CaptureContent = () => {
               review={review}
               onReady={() => setReady(true)}
               onMountError={() => toast.error(t('capture.shotFailed'))}
+              onGhostError={() => {
+                if (ghost) setBrokenGhosts((prev) => new Set(prev).add(ghost.uri));
+              }}
             />
           ) : null}
         </View>
@@ -447,7 +492,7 @@ const CaptureContent = () => {
             size="sm"
             segments={modes}
             value={mode}
-            onChange={setMode}
+            onChange={switchMode}
             disabled={busy || review !== null}
           />
         </View>

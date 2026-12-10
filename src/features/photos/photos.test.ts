@@ -9,8 +9,9 @@ import {
   ghostFor,
   groupCheckins,
   nextMissingPose,
+  poseTakenElsewhere,
 } from './checkins';
-import { deltaWeightText, avgWeightText } from './format';
+import { avgWeightText, bytesText, deltaWeightText, totalBytes } from './format';
 import { joinMediaUri } from './media-path';
 import { checkinStats, compareDelta, phaseOn } from './stats';
 
@@ -44,6 +45,7 @@ const media = (
     width: null,
     height: null,
     durationMs: kind === 'video' ? 8000 : null,
+    byteSize: null,
     align: null,
     createdAt: new Date(),
   };
@@ -93,9 +95,24 @@ describe('ghostFor', () => {
     expect(ghostFor(entries, 'front', { id: 'c3', date: '2026-11-17' })?.checkinId).toBe('c1');
   });
 
-  it('falls back to a later one when nothing earlier has the pose', () => {
-    expect(ghostFor(entries, 'back', { id: 'c1', date: '2026-11-03' })?.checkinId).toBe('c2');
+  // Owner's report, 2026-12-10: the ghost's switch and strength showed over a pose that had no
+  // earlier photo, because a LATER check-in's stood in for "last time".
+  it('has no ghost when only a later check-in has the pose, or none does', () => {
+    expect(ghostFor(entries, 'back', { id: 'c1', date: '2026-11-03' })).toBeNull();
     expect(ghostFor(entries, 'flex', { id: null, date: '2026-11-18' })).toBeNull();
+    expect(poseTakenElsewhere(entries, 'back', 'c1')).toBe(true);
+    expect(poseTakenElsewhere(entries, 'flex', null)).toBe(false);
+  });
+
+  it('passes over a photo whose file is gone for the one before it', () => {
+    const gone = entries[0].photos[0].id;
+    const ghost = ghostFor(
+      entries,
+      'front',
+      { id: null, date: '2026-11-18' },
+      (p) => p.id !== gone,
+    );
+    expect(ghost?.checkinId).toBe('c1');
   });
 });
 
@@ -174,6 +191,16 @@ describe('format', () => {
       avgWeightText({ avgKg: 81.25, weighIns: 7, siteCm: null, phase: null }, 'kg', 'point-comma'),
     ).toBe('81,3 kg');
     expect(deltaWeightText(0.4, 'kg', 'space-comma')).toBe('+0,4 kg');
+  });
+
+  it('counts storage as the phone does, in the lifter’s number style', () => {
+    expect(bytesText(0, 'comma-point')).toBe('0 KB');
+    expect(bytesText(300, 'comma-point')).toBe('1 KB');
+    expect(bytesText(640_000, 'comma-point')).toBe('640 KB');
+    expect(bytesText(12_430_000, 'point-comma')).toBe('12,4 MB');
+    expect(bytesText(412_600_000, 'comma-point')).toBe('413 MB');
+    expect(bytesText(1_274_000_000, 'comma-point')).toBe('1.27 GB');
+    expect(totalBytes([{ byteSize: 10 }, { byteSize: null }, { byteSize: 5 }])).toBe(15);
   });
 });
 

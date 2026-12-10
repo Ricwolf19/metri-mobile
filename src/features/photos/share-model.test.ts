@@ -26,6 +26,7 @@ const photo = (id: string, checkinId: string, pose: ProgressPose): ProgressPhoto
   width: 1620,
   height: 2160,
   durationMs: null,
+  byteSize: null,
   align: null,
   createdAt: new Date(),
 });

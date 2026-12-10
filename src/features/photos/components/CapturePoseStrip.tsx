@@ -11,42 +11,53 @@ import { useTheme } from '@/theme/theme-context';
 
 import { POSES, poseLabelKey } from '../checkins';
 
+/** The chip a clip takes when it shows no pose (a set, a walk round the room). */
+const NONE = 'none';
+type Stop = ProgressPose | typeof NONE;
+
 /**
- * The camera's walk through the five poses: one chip each, in capture order.
- * The pose being taken is lime; one already in this check-in carries a check
- * (a shape, not only a colour) and can be tapped to retake it.
+ * The camera's walk through the five poses: one chip each, in capture order,
+ * in both modes — a clip names the pose it shows too, and `allowNone` adds the
+ * "No pose" chip a clip may take. The pose being taken is lime; one already in
+ * this check-in (a photo of it, or a clip in clip mode) carries a check (a
+ * shape, not only a colour) and can be tapped to take it again. A pick while a
+ * shot is under review re-tags that shot.
  */
 export const CapturePoseStrip = ({
   current,
   done,
   onPick,
   disabled,
+  allowNone = false,
 }: {
-  current: ProgressPose;
+  current: ProgressPose | null;
   done: ReadonlySet<ProgressPose>;
-  onPick: (pose: ProgressPose) => void;
+  onPick: (pose: ProgressPose | null) => void;
   disabled: boolean;
+  allowNone?: boolean;
 }) => {
   const t = useT();
   const { brandContrast } = useTheme();
   // Where each chip sits, so the strip keeps the pose being taken in view.
-  const [centres, setCentres] = useState<Partial<Record<ProgressPose, number>>>({});
-  const place = (pose: ProgressPose) => (e: LayoutChangeEvent) => {
+  const [centres, setCentres] = useState<Partial<Record<Stop, number>>>({});
+  const place = (stop: Stop) => (e: LayoutChangeEvent) => {
     const { x, width } = e.nativeEvent.layout;
     const centre = x + width / 2;
-    setCentres((prev) => (prev[pose] === centre ? prev : { ...prev, [pose]: centre }));
+    setCentres((prev) => (prev[stop] === centre ? prev : { ...prev, [stop]: centre }));
   };
+  const stops: Stop[] = allowNone ? [...POSES, NONE] : [...POSES];
   return (
     // The camera screen gives it a px-4 bar of its own, edge to edge.
-    <ScrollRow focusX={centres[current]} bleed={TIGHT_GUTTER}>
-      {POSES.map((pose) => {
+    <ScrollRow focusX={centres[current ?? NONE]} bleed={TIGHT_GUTTER}>
+      {stops.map((stop) => {
+        const pose = stop === NONE ? null : stop;
         const isCurrent = pose === current;
-        const isDone = done.has(pose);
-        const label = t(poseLabelKey(pose));
+        const isDone = pose !== null && done.has(pose);
+        const label = pose ? t(poseLabelKey(pose)) : t('photos.untagged');
         return (
           <Pressable
-            key={pose}
-            onLayout={place(pose)}
+            key={stop}
+            onLayout={place(stop)}
             disabled={disabled}
             onPress={() => {
               if (isCurrent) return;

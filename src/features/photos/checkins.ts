@@ -66,23 +66,31 @@ export const nextMissingPose = (
 /**
  * The photo the camera lays over its view for `pose`: the same pose from the
  * latest OTHER check-in dated on or before `date` (the one being retaken may be
- * old), else the newest one at all. Entries are newest first.
+ * old) whose file is still there to draw (`usable`). Null when there is none —
+ * a newer check-in's photo is not "last time" (owner's report, 2026-12-10: the
+ * ghost's switch and strength showed over a pose with no earlier photo).
+ * Entries are newest first.
  */
 export const ghostFor = (
   entries: readonly CheckinEntry[],
   pose: ProgressPose,
   current: { id: string | null; date: string },
+  usable: (photo: ProgressPhoto) => boolean = () => true,
 ): ProgressPhoto | null => {
-  let fallback: ProgressPhoto | null = null;
   for (const entry of entries) {
-    if (entry.checkin.id === current.id) continue;
+    if (entry.checkin.id === current.id || entry.checkin.date > current.date) continue;
     const photo = photoForPose(entry, pose);
-    if (!photo) continue;
-    if (entry.checkin.date <= current.date) return photo;
-    fallback ??= photo;
+    if (photo && usable(photo)) return photo;
   }
-  return fallback;
+  return null;
 };
+
+/** Whether any check-in but `currentId` holds a photo of `pose` (the camera's "first photo" line). */
+export const poseTakenElsewhere = (
+  entries: readonly CheckinEntry[],
+  pose: ProgressPose,
+  currentId: string | null,
+): boolean => entries.some((e) => e.checkin.id !== currentId && photoForPose(e, pose) !== null);
 
 /** What the timeline shows; `video` keeps only check-ins holding a clip. */
 export type TimelineFilter = 'all' | ProgressPose | 'video';

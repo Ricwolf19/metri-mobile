@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import type { Ref } from 'react';
 import { Text, View } from 'react-native';
 
+import { CLIP_BITRATE } from '../capture-flow';
 import { CaptureClipPreview } from './CaptureClipPreview';
 import { CaptureCountdown } from './CaptureCountdown';
 import { CaptureGrid } from './CaptureGrid';
@@ -37,6 +38,7 @@ export const CaptureFrame = ({
   review,
   onReady,
   onMountError,
+  onGhostError,
 }: {
   size: { width: number; height: number };
   cameraRef: Ref<CameraView>;
@@ -50,11 +52,13 @@ export const CaptureFrame = ({
   grid: boolean;
   countdown: number | null;
   onCancelCountdown: () => void;
-  /** "0:07 / 0:15" while recording, else null. */
+  /** "0:07 / 3:00" while recording, else null. */
   recordingLabel: string | null;
   review: CaptureReview | null;
   onReady: () => void;
   onMountError: () => void;
+  /** The ghost's file would not draw: the screen drops it and its controls with it. */
+  onGhostError: () => void;
 }) => (
   <View style={size} className="overflow-hidden rounded-card bg-ink-900">
     {permission?.granted ? (
@@ -66,6 +70,7 @@ export const CaptureFrame = ({
         ratio="4:3"
         mute
         videoQuality="1080p"
+        videoBitrate={CLIP_BITRATE}
         active={review === null}
         onCameraReady={onReady}
         onMountError={onMountError}
@@ -79,6 +84,7 @@ export const CaptureFrame = ({
         source={{ uri: ghostUri }}
         pointerEvents="none"
         contentFit="cover"
+        onError={onGhostError}
         style={{
           position: 'absolute',
           top: 0,
