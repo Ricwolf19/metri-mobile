@@ -1,7 +1,7 @@
 {
   "name": "metri",
   "main": "./index.js",
-  "version": "1.30.0",
+  "version": "1.31.0",
   "dependencies": {
     "@better-auth/expo": "^1.6.23",
     "@expo-google-fonts/geist": "^0.4.2",
