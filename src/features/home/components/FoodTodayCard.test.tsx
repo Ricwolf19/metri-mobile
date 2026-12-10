@@ -58,6 +58,42 @@ describe("Home's food card", () => {
     expect(screen.getByText('200 kcal over')).toBeTruthy();
   });
 
+  // Owner's call, 2026-12-10: a day marked unknown is never weighed against the target.
+  it('weighs a day marked unknown against nothing, and says so', async () => {
+    await renderWithProviders(
+      <FoodTodayCard
+        meals={diary({ snack: [entry(2500)] })}
+        targetKcal={2300}
+        onAdd={jest.fn()}
+        onSetTarget={jest.fn()}
+        mark="unknown"
+      />,
+    );
+    expect(screen.getByText('Marked unknown')).toBeTruthy();
+    expect(screen.queryByText('200 kcal over')).toBeNull();
+    expect(screen.queryByText('/ 2,300 kcal')).toBeNull();
+    expect(screen.queryByText('Set a target')).toBeNull();
+  });
+
+  // `day-marks.ts`: a fast found beside food (a synced or older write) reads as logged.
+  it('says "Fasted" only on a day with nothing logged', async () => {
+    const card = (meals: Record<Meal, Totals[]>) => (
+      <FoodTodayCard
+        meals={meals}
+        targetKcal={2300}
+        onAdd={jest.fn()}
+        onSetTarget={jest.fn()}
+        mark="fasted"
+      />
+    );
+    const { rerender } = await renderWithProviders(card(diary()));
+    expect(screen.getByText('Fasted')).toBeTruthy();
+
+    await rerender(card(diary({ lunch: [entry(800)] })));
+    expect(screen.queryByText('Fasted')).toBeNull();
+    expect(screen.getByText('1,500 kcal left')).toBeTruthy();
+  });
+
   it('with no phase, shows the day alone and the way to a target', async () => {
     const onSetTarget = jest.fn();
     await renderWithProviders(

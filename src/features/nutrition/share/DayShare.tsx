@@ -13,6 +13,7 @@ import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 import { dayLabels } from '../components/report-days';
+import type { DayMarks } from '../day-marks';
 import { MEALS, sumTotals, type Totals } from '../diary';
 import { weekDays, weekStartOf, type Targets } from '../reports';
 import { useWeekReport } from '../useDiary';
@@ -28,7 +29,11 @@ type Props = {
   weightKg: number | null;
   /** The tab's own read of the day (`useDiary`). */
   diary: { entries: readonly unknown[]; meals: Record<Meal, readonly Totals[]>; totals: Totals };
+  /** The phase's targets, or null — the tab passes null on a day whose food is unknown, which is
+   * never judged against them. */
   targets: Targets | null;
+  /** The day's marks (`useDayMarks`): water marked unknown is left off the card. */
+  marks: DayMarks;
 };
 
 /**
@@ -36,7 +41,7 @@ type Props = {
  * (once anything in it was eaten). Mounted only while the sheet is up, so the
  * week and the water are read only then.
  */
-const DayComposer = ({ userId, date, today, weightKg, diary, targets }: Props) => {
+const DayComposer = ({ userId, date, today, weightKg, diary, targets, marks }: Props) => {
   const t = useT();
   const { locale } = useI18n();
   const { style } = useNumberFormat();
@@ -65,7 +70,8 @@ const DayComposer = ({ userId, date, today, weightKg, diary, targets }: Props) =
           totals: diary.totals,
           mealKcal,
           targets,
-          water: { ml: water.totalMl, targetMl: water.target.ml },
+          water:
+            marks.water === 'unknown' ? null : { ml: water.totalMl, targetMl: water.target.ml },
           dayTitle: labels[0].long,
           // A day after today is planned, not eaten (`copy-days.ts`).
           when: date === today ? 'today' : date > today ? 'planned' : 'past',

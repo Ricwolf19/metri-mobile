@@ -5,6 +5,7 @@ import { TopBar } from '@/components/TopBar';
 import { Card, Screen, SectionLabel, Stepper, SwitchRow } from '@/components/ui';
 import { CONTROL_FONT_SCALE, HINT_TEXT } from '@/components/ui/typography';
 import { TrainingCalendarCard } from '@/features/calendar/TrainingCalendarCard';
+import { DIARY_REMINDER_HOUR } from '@/features/notifications/diary-reminder';
 import {
   EVENT_GROUPS,
   NOTIFICATION_EVENTS,
@@ -59,6 +60,14 @@ const EventCard = ({ event }: { event: NotificationEvent }) => {
 
   const detail = () => {
     switch (event.tuning) {
+      case 'evening':
+        return (
+          <Text className={HINT_TEXT}>
+            {t('notifEvent.diaryWhen', {
+              time: formatClockTime(DIARY_REMINDER_HOUR * 60, clock),
+            })}
+          </Text>
+        );
       case 'daily-random':
         return (
           <Text className={HINT_TEXT}>

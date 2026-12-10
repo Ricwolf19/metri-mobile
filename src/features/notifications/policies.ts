@@ -1,9 +1,18 @@
+import { diaryActivity } from '@/features/nutrition/day-marks.repo';
 import { localDateKey } from '@/features/training/dates';
 import { resolveLocale } from '@/i18n';
 import { en } from '@/i18n/en';
 import { es } from '@/i18n/es';
-import { settings } from '@/lib/storage';
+import { session, settings } from '@/lib/storage';
 
+import {
+  DIARY_EVENT_ID,
+  DIARY_REMINDER_TITLE,
+  diaryReadSpan,
+  diaryReminders,
+  diaryReminderUrl,
+  staleDiaryNotes,
+} from './diary-reminder';
 import {
   NOTIFICATION_EVENTS,
   RETIRED_EVENT_IDS,
@@ -14,8 +23,10 @@ import { isDailyAtOneTime, monthDaysOf, scheduleEntries } from './schedule-entri
 import { tipForDate, upcomingTips } from './tips';
 import {
   cancelNotifications,
+  dismissNotifications,
   ensureNotificationPermission,
   hasNotificationPermission,
+  presentedNotifications,
   scheduleDaily,
   scheduleMonthly,
   scheduleOnce,
@@ -39,6 +50,50 @@ export const getEventConfig = (event: NotificationEvent): EventConfig =>
 /** The local day the last reconcile ran on: a foreground top-up waits for the next one. */
 let reconciledOn = '';
 
+/**
+ * The evening diary reminder's own pass (`diary-reminder.ts`): cancel what it booked, take down
+ * a reminder in the shade that no longer holds, and — while the master switch and the event are
+ * on and a lifter exists — book the days that still lack something. Run by the reconcile and,
+ * alone, after every write to the diary (`refreshDiaryReminder`).
+ */
+const reconcileDiary = async (event: NotificationEvent, prompt: boolean): Promise<void> => {
+  await cancelNotifications(settings.getEventIds(event.id));
+  settings.setEventIds(event.id, []);
+  const userId = session.getUserId();
+  const on = settings.getNotificationsEnabled() && getEventConfig(event).enabled;
+  const now = new Date();
+  const today = localDateKey(now);
+  const span = diaryReadSpan(today);
+  const activity = on && userId ? diaryActivity(userId, span.from, span.to) : null;
+  await dismissNotifications(staleDiaryNotes(await presentedNotifications(), activity, today));
+  if (!activity) return;
+  const due = diaryReminders(activity, now);
+  if (!due.length) return;
+  const granted = await (prompt ? ensureNotificationPermission() : hasNotificationPermission());
+  if (!granted) return;
+  const dict = strings();
+  const ids: string[] = [];
+  try {
+    for (const r of due) {
+      ids.push(
+        await scheduleOnce('diary-v1', r.at, {
+          title: dict[DIARY_REMINDER_TITLE[r.missing]],
+          body: dict[event.notifBodyKey],
+          data: {
+            event: event.id,
+            date: r.date,
+            missing: r.missing,
+            url: diaryReminderUrl(r.date),
+          },
+        }),
+      );
+    }
+  } finally {
+    // Recorded as they land, as every booking is.
+    settings.setEventIds(event.id, ids);
+  }
+};
+
 /** `prompt`: whether a reconcile may ask for the OS permission (never on a foreground top-up). */
 const reconcile = async (prompt: boolean): Promise<void> => {
   reconciledOn = localDateKey();
@@ -55,6 +110,10 @@ const reconcile = async (prompt: boolean): Promise<void> => {
   }
 
   for (const event of NOTIFICATION_EVENTS) {
+    if (event.tuning === 'evening') {
+      await reconcileDiary(event, prompt);
+      continue;
+    }
     await cancelNotifications(settings.getEventIds(event.id));
     settings.setEventIds(event.id, []);
 
@@ -120,13 +179,24 @@ const reconcile = async (prompt: boolean): Promise<void> => {
  */
 let inFlight: Promise<void> = Promise.resolve();
 
-const enqueue = (prompt: boolean): Promise<void> => {
-  const run = () => reconcile(prompt);
+const enqueue = (run: () => Promise<void>): Promise<void> => {
   inFlight = inFlight.then(run, run);
   return inFlight;
 };
 
-export const syncNotificationEvents = (): Promise<void> => enqueue(true);
+export const syncNotificationEvents = (): Promise<void> => enqueue(() => reconcile(true));
+
+const DIARY_EVENT = NOTIFICATION_EVENTS.find((e) => e.id === DIARY_EVENT_ID);
+
+/**
+ * The evening reminder again after a write to the diary (`useDiaryReminder`): a day logged or
+ * marked loses its reminder, and one in the shade goes. Never asks for the permission; in the
+ * same queue as every reconcile.
+ */
+export const refreshDiaryReminder = (): Promise<void> => {
+  const event = DIARY_EVENT;
+  return event ? enqueue(() => reconcileDiary(event, false)) : Promise.resolve();
+};
 
 /**
  * Back in the foreground: the tips are one-shots booked `TIP_DAYS_AHEAD` days
@@ -134,4 +204,4 @@ export const syncNotificationEvents = (): Promise<void> => enqueue(true);
  * it on — without asking for the permission, since nobody tapped anything.
  */
 export const topUpNotificationEvents = (): Promise<void> =>
-  localDateKey() === reconciledOn ? Promise.resolve() : enqueue(false);
+  localDateKey() === reconciledOn ? Promise.resolve() : enqueue(() => reconcile(false));

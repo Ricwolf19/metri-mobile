@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { PlusIcon } from '@/components/icons';
 import { Card, TextLink } from '@/components/ui';
 import { CONTROL_FONT_SCALE, ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
-import type { Meal } from '@/db/schema';
+import type { DayMarkStatus, Meal } from '@/db/schema';
 import { MEALS, progress, sumTotals, type Totals } from '@/features/nutrition/diary';
 import { useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -17,6 +17,10 @@ type Props = {
   onAdd: (meal: Meal) => void;
   /** With no phase there is no target: the way to set one. */
   onSetTarget: () => void;
+  /** Today's food mark (`day-marks.ts`): a day marked unknown is never weighed against the
+   * target, and either mark is said where the kcal left would be (a fast only while nothing is
+   * logged). */
+  mark?: DayMarkStatus;
 };
 
 /**
@@ -25,12 +29,16 @@ type Props = {
  * diary gains shows here too) straight into the food search for that meal.
  * Deliberately no red, like the diary: one day over is not a failure.
  */
-export const FoodTodayCard = ({ meals, targetKcal, onAdd, onSetTarget }: Props) => {
+export const FoodTodayCard = ({ meals, targetKcal, onAdd, onSetTarget, mark }: Props) => {
   const t = useT();
   const { num } = useNumberFormat();
   const { brand } = useTheme();
-  const eaten = Math.round(sumTotals(MEALS.flatMap((meal) => meals[meal])).kcal);
-  const target = targetKcal != null && targetKcal > 0 ? Math.round(targetKcal) : null;
+  const entries = MEALS.flatMap((meal) => meals[meal]);
+  const eaten = Math.round(sumTotals(entries).kcal);
+  // A fast still found beside food reads as logged (`foodDayState`): only an empty day is one.
+  const said = mark === 'fasted' && entries.length > 0 ? undefined : mark;
+  const target =
+    said !== 'unknown' && targetKcal != null && targetKcal > 0 ? Math.round(targetKcal) : null;
   const left = target != null ? target - eaten : null;
   const kcal = t('diary.kcal');
 
@@ -43,7 +51,11 @@ export const FoodTodayCard = ({ meals, targetKcal, onAdd, onSetTarget }: Props) 
             {target != null ? `/ ${num(target)} ${kcal}` : kcal}
           </Text>
         </View>
-        {left != null ? (
+        {said ? (
+          <Text className={META_TEXT}>
+            {t(said === 'fasted' ? 'dayMarks.fastedShort' : 'dayMarks.unknownShort')}
+          </Text>
+        ) : left != null ? (
           <Text className={META_TEXT}>
             {left >= 0 ? t('diary.left', { n: left }) : t('diary.over', { n: -left })}
           </Text>

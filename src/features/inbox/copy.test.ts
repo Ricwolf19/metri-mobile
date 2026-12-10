@@ -31,7 +31,7 @@ const EVERY_RULE: InboxMessage[] = [
   { id: 'f', date: D, rule: 'volume-none', muscles: ['biceps', 'quads'], days: 14 },
   { id: 'g', date: D, rule: 'kcal-off', averageKcal: 2400, targetKcal: 2000, days: 4 },
   { id: 'h', date: D, rule: 'kcal-off', averageKcal: 1600, targetKcal: 2000, days: 5 },
-  { id: 'i', date: D, rule: 'protein-low', shortDays: 3, days: 5, targetG: 150 },
+  { id: 'i', date: D, rule: 'protein-low', shortDays: 3, days: 5, targetG: 150, unknownDays: 2 },
   { id: 'j', date: D, rule: 'weigh-in', days: 12 },
   { id: 'k', date: D, rule: 'roadmap' },
   { id: 'l', date: D, rule: 'quiz' },
@@ -65,6 +65,17 @@ describe('the words of a note', () => {
       /^2,400 kcal a day on average over the 4 days/,
     );
     expect(messageCopy(EVERY_RULE[7], t).title).toBe('Eating 20% under your target');
+  });
+
+  // Owner's call, 2026-12-10: a note read on a week with unknown days says so.
+  it('says how many days were unknown, and nothing when none were', () => {
+    expect(messageCopy(EVERY_RULE[6], t).body).not.toMatch(/unknown/);
+    expect(messageCopy(EVERY_RULE[8], t).body).toMatch(
+      /close the gap\. 2 days this week are unknown: the average leaves them out/,
+    );
+    expect(
+      messageCopy({ ...EVERY_RULE[6], rule: 'kcal-off', unknownDays: 1 } as InboxMessage, t).body,
+    ).toMatch(/1 day this week is unknown/);
   });
 
   it('tells a training day from the day after one', () => {

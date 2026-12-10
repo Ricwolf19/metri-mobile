@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { marksByDate } from '@/features/nutrition/day-marks';
 import { dateFromKey } from '@/features/training/dates';
 import { EXERCISE_SEEDS } from '@/features/training/exercises.seed';
 import type { LoadedSet, MuscleIndex } from '@/features/training/muscle-load';
@@ -262,6 +263,8 @@ describe('calories against the phase', () => {
       averageKcal: 2400,
       targetKcal: 2000,
       days: 4,
+      // The three days after them hold nothing: unknown, and said.
+      unknownDays: 3,
     });
   });
 
@@ -286,6 +289,25 @@ describe('calories against the phase', () => {
   it('needs a phase', () => {
     expect(kcalOff(inputs({ food: days.map((d) => food(d, 4000)) }))).toBeNull();
   });
+
+  // Owner's call, 2026-12-10: a day marked unknown leaves the average, a fast is a day of 0.
+  it('reads the marks: an unknown day left out, a fast counted, none before the phase', () => {
+    const marks = marksByDate([
+      { date: '2026-11-25', kind: 'food', status: 'unknown' },
+      { date: '2026-11-29', kind: 'food', status: 'fasted' },
+      { date: '2026-11-30', kind: 'food', status: 'fasted' },
+      { date: '2026-12-01', kind: 'food', status: 'fasted' },
+    ]);
+    // 11-26..11-28 at 2,400 and three fasts: 7,200 over six days.
+    expect(
+      kcalOff(inputs({ phase: PHASE, food: days.map((d) => food(d, 2400)), marks })),
+    ).toMatchObject({ averageKcal: 1200, days: 6, unknownDays: 1 });
+    // A phase begun after the marked day neither counts it nor calls it unknown.
+    const late = { ...PHASE, startDate: '2026-11-26' };
+    expect(
+      kcalOff(inputs({ phase: late, food: days.map((d) => food(d, 2400)), marks })),
+    ).toMatchObject({ days: 6, unknownDays: 0 });
+  });
 });
 
 describe('protein against the phase', () => {
@@ -300,6 +322,7 @@ describe('protein against the phase', () => {
       shortDays: 3,
       days: 5,
       targetG: 150,
+      unknownDays: 2,
     });
   });
 

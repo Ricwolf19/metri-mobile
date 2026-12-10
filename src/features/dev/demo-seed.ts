@@ -5,6 +5,7 @@ import {
   bodyGoals,
   bodyMeasurements,
   bodyMetrics,
+  dayMarks,
   exercises,
   foodLogs,
   routines,
@@ -361,5 +362,7 @@ export const wipeDemoData = (userId: string): void => {
   db.delete(bodyMeasurements).where(eq(bodyMeasurements.userId, userId)).run();
   db.delete(bodyGoals).where(eq(bodyGoals.userId, userId)).run();
   db.delete(foodLogs).where(eq(foodLogs.userId, userId)).run();
+  // A mark left from before would read over the seeded diary.
+  db.delete(dayMarks).where(eq(dayMarks.userId, userId)).run();
   db.delete(userPrograms).where(eq(userPrograms.userId, userId)).run();
 };

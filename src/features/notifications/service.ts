@@ -10,11 +10,17 @@ import { appLinkFrom } from './app-link';
  * ever talks to expo-notifications directly.
  */
 
-export type ChannelKind = 'reminders';
+/**
+ * `diary-v1`: the evening diary reminder, on a channel of its own that shows the app-icon dot
+ * (`showBadge`) while it waits in the shade — gone with it once the day is logged
+ * (`dismissNotifications`). Versioned: a registered channel is immutable.
+ */
+export type ChannelKind = 'reminders' | 'diary-v1';
 
 /** Rides on every scheduled notification so a handler can tell which
- * catalogue event fired; `url` is an in-app deep link a tap opens. */
-type NotificationData = { event?: string; url?: string };
+ * catalogue event fired; `url` is an in-app deep link a tap opens; `date` and
+ * `missing` are the diary reminder's day and what it named. */
+type NotificationData = { event?: string; url?: string; date?: string; missing?: string };
 type Content = { title: string; body?: string; data?: NotificationData };
 
 const SHOW = {
@@ -31,12 +37,23 @@ const SOUND = 'notify.wav';
 // The rest timer lives in `rest-notification.ts` (react-native-notify-kit).
 const CHANNELS: Record<
   ChannelKind,
-  { name: string; importance: Notifications.AndroidImportance; sound: string }
+  {
+    name: string;
+    importance: Notifications.AndroidImportance;
+    sound: string;
+    showBadge?: boolean;
+  }
 > = {
   reminders: {
     name: 'Reminders',
     importance: Notifications.AndroidImportance.DEFAULT,
     sound: SOUND,
+  },
+  'diary-v1': {
+    name: 'Food and water',
+    importance: Notifications.AndroidImportance.DEFAULT,
+    sound: SOUND,
+    showBadge: true,
   },
 };
 
@@ -161,6 +178,25 @@ export const scheduleOnce = (kind: ChannelKind, at: Date, content: Content): Pro
       channelId: kind,
     },
   });
+
+/** The notifications waiting in the shade, with what they carry. Never throws: none on failure. */
+export const presentedNotifications = async (): Promise<
+  { id: string; data: NotificationData }[]
+> => {
+  try {
+    return (await Notifications.getPresentedNotificationsAsync()).map((n) => ({
+      id: n.request.identifier,
+      data: (n.request.content.data ?? {}) as NotificationData,
+    }));
+  } catch {
+    return [];
+  }
+};
+
+/** Takes notifications out of the shade (the app-icon dot with them). */
+export const dismissNotifications = async (ids: readonly string[]): Promise<void> => {
+  await Promise.all(ids.map((id) => Notifications.dismissNotificationAsync(id).catch(() => {})));
+};
 
 export const cancelNotifications = async (ids: (string | null)[] | null): Promise<void> => {
   if (!ids?.length) return;

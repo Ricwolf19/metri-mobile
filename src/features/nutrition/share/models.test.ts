@@ -124,7 +124,8 @@ describe('the week card', () => {
 
   it('leads with the daily average over the days logged, the goal under it', () => {
     const model = make(targets);
-    expect(model.subtitle).toBe('reports.daysLogged:{"n":3}');
+    // Wednesday holds nothing: unknown, and said (owner's call, 2026-12-10).
+    expect(model.subtitle).toBe('nutritionShare.daysUnknown:{"n":3,"unknown":1}');
     expect(model.hero.value).toBe('2,133');
     expect(model.hero.note).toBe('nutritionShare.goal:{"n":2200}');
   });

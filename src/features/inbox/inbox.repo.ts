@@ -18,6 +18,8 @@ import {
 } from '@/db/schema';
 import { activeGoalQuery } from '@/features/body/body-goals.repo';
 import { addDays } from '@/features/body/weekly';
+import { marksByDate } from '@/features/nutrition/day-marks';
+import { marksBetweenQuery } from '@/features/nutrition/day-marks.repo';
 import { entriesBetweenQuery } from '@/features/nutrition/food-log.repo';
 import { localDateKey } from '@/features/training/dates';
 import { activeEnrollmentQuery } from '@/features/training/enroll';
@@ -156,6 +158,7 @@ export const inboxInputs = (userId: string, today: string): InboxInputs => {
       ? { startDate: goal.startDate, targetKcal: goal.targetKcal, proteinG: goal.proteinG }
       : null,
     food: entriesBetweenQuery(userId, addDays(today, -7), addDays(today, -1)).all(),
+    marks: marksByDate(marksBetweenQuery(userId, addDays(today, -7), addDays(today, -1)).all()),
     lastWeighInOn: lastWeighInOn(userId),
   };
 };

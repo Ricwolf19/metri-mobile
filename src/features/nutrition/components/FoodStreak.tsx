@@ -7,6 +7,8 @@ import { addDays } from '@/features/body/weekly';
 import { weekdayLetter, WEEKDAY_KEY } from '@/features/training/labels';
 import { useI18n, useT } from '@/i18n';
 
+import { countedFoodDays, marksByDate } from '../day-marks';
+import { marksBetweenQuery } from '../day-marks.repo';
 import { foodStreak, STREAK_WINDOW_DAYS, weekStrip } from '../streak';
 import { loggedDaysQuery } from '../streak.repo';
 
@@ -17,6 +19,8 @@ type Props = { userId: string; today: string };
  * day this week"): this week's seven days, Monday first, a filled dot on each day food was logged
  * and a ring on the rest — a shape, never colour alone; today's letter underlined, the days still
  * to come dashed — and how many days in a row, said positively. Nothing is red, nothing failed.
+ * A day counts as the reports count it (`countedFoodDays`): a fast is logged, a day marked
+ * unknown is not.
  */
 export const FoodStreak = ({ userId, today }: Props) => {
   const t = useT();
@@ -25,7 +29,15 @@ export const FoodStreak = ({ userId, today }: Props) => {
   const to = addDays(today, 7);
   // Deps are load-bearing: the user resolves after mount and the day turns over.
   const { data } = useLiveQuery(loggedDaysQuery(userId, from, to), [userId, from, to]);
-  const logged = useMemo(() => new Set(data.map((d) => d.date)), [data]);
+  const { data: marked } = useLiveQuery(marksBetweenQuery(userId, from, to), [userId, from, to]);
+  const logged = useMemo(
+    () =>
+      countedFoodDays(
+        data.map((d) => d.date),
+        marksByDate(marked),
+      ),
+    [data, marked],
+  );
   const streak = foodStreak(logged, today);
   const week = weekStrip(logged, today);
 

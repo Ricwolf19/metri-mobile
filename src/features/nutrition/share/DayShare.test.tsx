@@ -73,6 +73,7 @@ const show = (entries = diary.entries) =>
       weightKg={80}
       diary={{ ...diary, entries }}
       targets={{ kcal: 2000, proteinG: 150, carbsG: 200, fatG: 60 }}
+      marks={{}}
     />,
   );
 
@@ -110,6 +111,7 @@ describe('Share this day', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Share this day' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Week' }));
     expect(screen.getByText('My week of eating')).toBeOnTheScreen();
-    expect(screen.getByText('1 of 7 days logged')).toBeOnTheScreen();
+    // Monday to Wednesday hold nothing: unknown, and said (owner's call, 2026-12-10).
+    expect(screen.getByText('1 of 7 days logged · 3 unknown')).toBeOnTheScreen();
   });
 });

@@ -12,17 +12,32 @@ const mocks = vi.hoisted(() => ({
   weekly: [] as { weekday: number; hour: number; minute: number; title: string }[],
   daily: [] as { hour: number; minute: number; title: string }[],
   monthly: [] as { day: number; hour: number; minute: number; title: string }[],
-  once: [] as { at: Date; title: string; event?: string }[],
+  once: [] as { at: Date; title: string; event?: string; date?: string; kind?: string }[],
   /** The 1-based one-shot that throws (the OS refusing past its cap), or null. */
   failOnce: null as number | null,
   /** The 1-based monthly trigger that throws, or null. */
   failMonthly: null as number | null,
   /** How many times a reconcile asked the OS for the permission. */
   prompts: 0,
+  /** The lifter the headless reconcile reads, null before onboarding. */
+  userId: null as string | null,
+  /** What the diary read returns (`diaryActivity`). */
+  diary: {
+    foodDays: [] as string[],
+    waterDays: [] as string[],
+    marks: new Map<string, { food?: 'unknown' | 'fasted'; water?: 'unknown' }>(),
+    phaseStart: null as string | null,
+  },
+  presented: [] as { id: string; data: { event?: string; date?: string; missing?: string } }[],
+  dismissed: [] as string[],
 }));
 
 vi.mock('@/i18n', () => ({ resolveLocale: () => 'en' }));
+vi.mock('@/features/nutrition/day-marks.repo', () => ({
+  diaryActivity: () => mocks.diary,
+}));
 vi.mock('@/lib/storage', () => ({
+  session: { getUserId: () => mocks.userId },
   settings: {
     getNotificationsEnabled: () => mocks.masterOn,
     getEventConfig: (id: string, defaults: EventConfig) => ({
@@ -41,6 +56,10 @@ vi.mock('@/lib/storage', () => ({
 vi.mock('./service', () => ({
   cancelNotifications: async (ids: string[]) => {
     mocks.cancelled.push(...ids);
+  },
+  presentedNotifications: async () => mocks.presented,
+  dismissNotifications: async (ids: string[]) => {
+    mocks.dismissed.push(...ids);
   },
   ensureNotificationPermission: async () => {
     mocks.prompts += 1;
@@ -73,18 +92,19 @@ vi.mock('./service', () => ({
     return `os-${++mocks.next}`;
   },
   scheduleOnce: async (
-    _kind: string,
+    kind: string,
     at: Date,
-    c: { title: string; data?: { event?: string } },
+    c: { title: string; data?: { event?: string; date?: string } },
   ) => {
     if (mocks.once.length + 1 === mocks.failOnce) throw new Error('too many pending');
-    mocks.once.push({ at, title: c.title, event: c.data?.event });
+    mocks.once.push({ at, title: c.title, event: c.data?.event, date: c.data?.date, kind });
     return `os-${++mocks.next}`;
   },
 }));
 
 const { en } = await import('@/i18n/en');
-const { syncNotificationEvents, topUpNotificationEvents } = await import('./policies');
+const { refreshDiaryReminder, syncNotificationEvents, topUpNotificationEvents } =
+  await import('./policies');
 const { TIP_DAYS_AHEAD, TIP_WINDOW, tipForDate } = await import('./tips');
 
 const { NOTIFICATION_EVENTS } = await import('./events');
@@ -106,6 +126,10 @@ beforeEach(() => {
   mocks.failOnce = null;
   mocks.failMonthly = null;
   mocks.prompts = 0;
+  mocks.userId = null;
+  mocks.diary = { foodDays: [], waterDays: [], marks: new Map(), phaseStart: null };
+  mocks.presented = [];
+  mocks.dismissed = [];
   // Only the event under test speaks.
   mocks.configs.set('metri-tips', { enabled: false });
   mocks.configs.set('measurements', { enabled: false });
@@ -241,6 +265,7 @@ describe('daily tip', () => {
     vi.setSystemTime(new Date(2026, 11, 1, 6, 0));
     mocks.configs.set('metri-tips', { enabled: true });
     mocks.configs.set('weigh-in', { enabled: false });
+    mocks.configs.set('diary-evening', { enabled: false });
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -300,5 +325,114 @@ describe('daily tip', () => {
     mocks.failOnce = 4;
     await expect(syncNotificationEvents()).rejects.toThrow('too many pending');
     expect(mocks.ids.get('metri-tips')).toEqual(['os-1', 'os-2', 'os-3']);
+  });
+});
+
+// Owner's call, 2026-12-10: at 20:00, only on a day whose food or water is still unlogged.
+describe('the evening diary reminder', () => {
+  const FOOD_AND_WATER = en['notif.diaryBothTitle'];
+  const WATER = en['notif.diaryWaterTitle'];
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 10, 9, 0));
+    mocks.configs.set('weigh-in', { enabled: false });
+    mocks.userId = 'u-1';
+    // Keeps both: food and water logged yesterday.
+    mocks.diary = {
+      foodDays: ['2026-12-09'],
+      waterDays: ['2026-12-09'],
+      marks: new Map(),
+      phaseStart: null,
+    };
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('books 20:00 on each of the next seven days that lacks something, on its own channel', async () => {
+    await syncNotificationEvents();
+    expect(mocks.once.map((o) => o.date)).toEqual([
+      '2026-12-10',
+      '2026-12-11',
+      '2026-12-12',
+      '2026-12-13',
+      '2026-12-14',
+      '2026-12-15',
+      '2026-12-16',
+    ]);
+    expect(mocks.once[0]).toMatchObject({
+      title: FOOD_AND_WATER,
+      event: 'diary-evening',
+      kind: 'diary-v1',
+    });
+    expect(mocks.once[0].at).toEqual(new Date(2026, 11, 10, 20, 0));
+    expect(mocks.ids.get('diary-evening')).toHaveLength(7);
+  });
+
+  it('names only what is missing, and books nothing for a day logged or marked', async () => {
+    mocks.diary.foodDays.push('2026-12-10');
+    mocks.diary.marks.set('2026-12-11', { food: 'fasted', water: 'unknown' });
+    await syncNotificationEvents();
+    expect(mocks.once[0]).toMatchObject({ date: '2026-12-10', title: WATER });
+    expect(mocks.once.map((o) => o.date)).not.toContain('2026-12-11');
+  });
+
+  it("never asks about a kind the lifter doesn't keep, nor a lifter who keeps neither", async () => {
+    mocks.diary.waterDays = [];
+    await syncNotificationEvents();
+    expect(mocks.once[0].title).toBe(en['notif.diaryFoodTitle']);
+
+    mocks.once = [];
+    mocks.diary.foodDays = [];
+    await syncNotificationEvents();
+    expect(mocks.once).toEqual([]);
+  });
+
+  it('books today no more once 20:00 has passed', async () => {
+    vi.setSystemTime(new Date(2026, 11, 10, 20, 30));
+    await syncNotificationEvents();
+    expect(mocks.once[0].date).toBe('2026-12-11');
+  });
+
+  // A write to the diary books it again: the reminder goes the moment the day is logged.
+  it('cancels what it booked when the day is logged, and takes down the one in the shade', async () => {
+    await syncNotificationEvents();
+    const booked = mocks.ids.get('diary-evening')!;
+    mocks.presented = [
+      { id: 'shown-today', data: { event: 'diary-evening', date: '2026-12-10', missing: 'both' } },
+      { id: 'shown-before', data: { event: 'diary-evening', date: '2026-12-09', missing: 'food' } },
+      { id: 'a-tip', data: { event: 'metri-tips' } },
+    ];
+    mocks.once = [];
+    mocks.diary.foodDays.push('2026-12-10');
+    mocks.diary.marks.set('2026-12-10', { water: 'unknown' });
+
+    await refreshDiaryReminder();
+
+    expect(mocks.cancelled).toEqual(expect.arrayContaining(booked));
+    expect(mocks.once.map((o) => o.date)).not.toContain('2026-12-10');
+    expect(mocks.dismissed.sort()).toEqual(['shown-before', 'shown-today']);
+    // Never asks for the permission: nobody tapped anything.
+    expect(mocks.prompts).toBe(1);
+  });
+
+  it('keeps one in the shade while what it names is still missing', async () => {
+    mocks.presented = [
+      { id: 'water', data: { event: 'diary-evening', date: '2026-12-10', missing: 'water' } },
+    ];
+    mocks.diary.foodDays.push('2026-12-10');
+    await refreshDiaryReminder();
+    expect(mocks.dismissed).toEqual([]);
+  });
+
+  it('books nothing and takes every one down when switched off', async () => {
+    mocks.configs.set('diary-evening', { enabled: false });
+    mocks.presented = [
+      { id: 'shown', data: { event: 'diary-evening', date: '2026-12-10', missing: 'both' } },
+    ];
+    await syncNotificationEvents();
+    expect(mocks.once).toEqual([]);
+    expect(mocks.dismissed).toEqual(['shown']);
   });
 });

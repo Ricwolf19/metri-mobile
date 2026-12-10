@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 
-import { AppleIcon, BookIcon, SmartphoneIcon, SparksIcon, StarIcon } from '@/components/icons';
+import { BookIcon, SmartphoneIcon, SparksIcon, StarIcon } from '@/components/icons';
 import { Carousel, SCREEN_GUTTER, SectionLabel, type CarouselPage } from '@/components/ui';
 import type { BodyPhase } from '@/db/schema';
 import { ANNOUNCEMENT_ICON } from '@/features/announcements/AnnouncementModal';
@@ -21,10 +21,6 @@ import { CarouselCard } from './CarouselCard';
 
 type Props = {
   phase: BodyPhase | null;
-  loggedToday: boolean;
-  /** The lifter keeps the food diary (`usesDiary`): the evening nudge is theirs alone. */
-  usesDiary: boolean;
-  hour: number;
   /** A running day count (`dayNumber`): the guides and the tip move on once a day. */
   day: number;
 };
@@ -64,13 +60,13 @@ const GUIDE_KICKER: Record<BodyPhase | 'none', TranslationKey> = {
 
 /**
  * The end of Home: a carousel of what is worth a look today — an announcement,
- * the evening's empty diary, the promos that used to be banners (an account
+ * the promos that used to be banners (an account
  * for a device-only lifter, the widget, the knowledge base), the guides for
  * the phase running and a tip. Which cards, and in what order, is
  * `homeCards`'; this only draws them, under their "For you" heading, and runs
  * their actions.
  */
-export const HomeCarousel = ({ phase, loggedToday, usesDiary, hour, day }: Props) => {
+export const HomeCarousel = ({ phase, day }: Props) => {
   const t = useT();
   const { locale } = useI18n();
   const router = useRouter();
@@ -89,9 +85,6 @@ export const HomeCarousel = ({ phase, loggedToday, usesDiary, hour, day }: Props
 
   const cards = homeCards({
     announcements: ANNOUNCEMENTS,
-    hour,
-    loggedToday,
-    usesDiary,
     localOnly: isLocalOnly,
     widgetAbsent: widgetInstalled === false,
     snoozed: new Set([...snoozedStored, ...putAway]),
@@ -116,16 +109,6 @@ export const HomeCarousel = ({ phase, loggedToday, usesDiary, hour, day }: Props
           />
         );
       }
-      case 'calories':
-        return (
-          <CarouselCard
-            kicker={t('home.cardReminder')}
-            Icon={AppleIcon}
-            title={t('home.caloriesTitle')}
-            body={t('home.caloriesBody')}
-            action={{ label: t('home.caloriesCta'), onPress: () => router.navigate('/nutrition') }}
-          />
-        );
       case 'account':
         return (
           <CarouselCard

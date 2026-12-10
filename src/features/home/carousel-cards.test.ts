@@ -5,25 +5,16 @@ import { getDocById } from '@/features/docs';
 import { tipForDate, tipForDay } from '@/features/notifications/tips';
 import { dayNumber } from '@/lib/date';
 
-import {
-  EVENING_HOUR,
-  homeCards,
-  usesDiary,
-  type HomeCardInput,
-  type SnoozableCard,
-} from './carousel-cards';
+import { homeCards, type HomeCardInput, type SnoozableCard } from './carousel-cards';
 import { docTeaser } from './guides';
 
 const base: HomeCardInput = {
   announcements: [],
-  hour: 10,
-  loggedToday: false,
   localOnly: false,
   widgetAbsent: false,
   snoozed: new Set<SnoozableCard>(),
   phase: null,
   day: 0,
-  usesDiary: true,
 };
 
 const kinds = (input: Partial<HomeCardInput>) =>
@@ -41,37 +32,14 @@ describe("Home's carousel", () => {
     expect(kinds({})).toEqual(['guide', 'guide', 'tip', 'guides']);
   });
 
-  it('leads with what is news, then what is due, then the promos', () => {
+  it('leads with what is news, then the promos', () => {
     expect(
       kinds({
         announcements: [NEWS],
-        hour: EVENING_HOUR,
         localOnly: true,
         widgetAbsent: true,
       }),
-    ).toEqual(['announcement', 'calories', 'account', 'widget', 'guide', 'guide', 'tip', 'guides']);
-  });
-
-  // The Calories notification it replaces asked whatever the diary held.
-  // Owner's call, 2026-12-01: someone who never logs food is not asked about it every evening.
-  it('asks only a lifter who keeps the diary', () => {
-    expect(kinds({ hour: 23, usesDiary: false })).not.toContain('calories');
-    expect(kinds({ hour: 23, usesDiary: true })).toContain('calories');
-  });
-
-  it('counts a running phase, or food logged in the last two weeks, as keeping the diary', () => {
-    const today = '2026-12-15';
-    expect(usesDiary({ hasPhase: true, lastEntryDate: null, today })).toBe(true);
-    expect(usesDiary({ hasPhase: false, lastEntryDate: null, today })).toBe(false);
-    expect(usesDiary({ hasPhase: false, lastEntryDate: '2026-12-01', today })).toBe(true);
-    expect(usesDiary({ hasPhase: false, lastEntryDate: '2026-11-30', today })).toBe(false);
-  });
-
-  it('asks for the day’s food only in the evening, and only while the diary is empty', () => {
-    expect(kinds({ hour: EVENING_HOUR - 1 })).not.toContain('calories');
-    expect(kinds({ hour: EVENING_HOUR })).toContain('calories');
-    expect(kinds({ hour: 23 })).toContain('calories');
-    expect(kinds({ hour: 23, loggedToday: true })).not.toContain('calories');
+    ).toEqual(['announcement', 'account', 'widget', 'guide', 'guide', 'tip', 'guides']);
   });
 
   it('pitches an account to a device-only lifter alone', () => {
@@ -105,7 +73,6 @@ describe("Home's carousel", () => {
     const cards = homeCards({
       ...base,
       announcements: [NEWS, { ...NEWS, id: 'beta-3' }],
-      hour: 20,
       localOnly: true,
       widgetAbsent: true,
     });
@@ -113,12 +80,11 @@ describe("Home's carousel", () => {
   });
 });
 
-// The owner's "For you with nothing in it": whatever the phase, the hour, the day, the
-// diary and the promos put away, the carousel has a card, and every card it has draws
-// something in both languages (a guide that resolves, a tip with words).
+// The owner's "For you with nothing in it": whatever the phase, the day and the promos put
+// away, the carousel has a card, and every card it has draws something in both languages (a
+// guide that resolves, a tip with words).
 describe('never an empty carousel', () => {
   const PHASES = [null, 'cut', 'bulk', 'maintain', 'recomp'] as const;
-  const HOURS = [0, 7, EVENING_HOUR - 1, EVENING_HOUR, 23];
   const DAYS = [0, 1, 2, 3, 4, 5, 6, dayNumber('2026-12-03'), dayNumber('2027-02-28')];
   const FLAGS = [false, true];
   const PROMOS: SnoozableCard[] = ['account', 'widget', 'guides'];
@@ -131,41 +97,35 @@ describe('never an empty carousel', () => {
   it('always holds a card that draws something, in either language', () => {
     let checked = 0;
     for (const phase of PHASES)
-      for (const hour of HOURS)
-        for (const day of DAYS)
-          for (const diary of FLAGS)
-            for (const logged of FLAGS)
-              for (const local of FLAGS)
-                for (const snoozed of SNOOZES) {
-                  const cards = homeCards({
-                    ...base,
-                    phase,
-                    hour,
-                    day,
-                    usesDiary: diary,
-                    loggedToday: logged,
-                    localOnly: local,
-                    widgetAbsent: !local,
-                    snoozed,
-                  });
-                  const label = `${phase} ${hour}h day ${day} diary ${diary} logged ${logged}`;
-                  expect(cards.length, label).toBeGreaterThan(0);
-                  for (const locale of ['en', 'es'] as const) {
-                    for (const card of cards) {
-                      if (card.kind === 'guide') {
-                        const doc = getDocById(locale, card.docId);
-                        expect(doc?.title, `${label} ${locale} ${card.docId}`).toBeTruthy();
-                        expect(docTeaser(doc?.body ?? ''), `${label} ${locale}`).toBeTruthy();
-                      }
-                      if (card.kind === 'tip') {
-                        const tip = tipForDay(locale, day);
-                        expect(tip.title && tip.body, `${label} ${locale} tip`).toBeTruthy();
-                      }
-                    }
-                  }
-                  checked++;
+      for (const day of DAYS)
+        for (const local of FLAGS)
+          for (const snoozed of SNOOZES) {
+            const cards = homeCards({
+              ...base,
+              phase,
+              day,
+              localOnly: local,
+              widgetAbsent: !local,
+              snoozed,
+            });
+            const label = `${phase} day ${day} local ${local}`;
+            expect(cards.length, label).toBeGreaterThan(0);
+            for (const locale of ['en', 'es'] as const) {
+              for (const card of cards) {
+                if (card.kind === 'guide') {
+                  const doc = getDocById(locale, card.docId);
+                  expect(doc?.title, `${label} ${locale} ${card.docId}`).toBeTruthy();
+                  expect(docTeaser(doc?.body ?? ''), `${label} ${locale}`).toBeTruthy();
                 }
-    expect(checked).toBe(PHASES.length * HOURS.length * DAYS.length * 8 * SNOOZES.length);
+                if (card.kind === 'tip') {
+                  const tip = tipForDay(locale, day);
+                  expect(tip.title && tip.body, `${label} ${locale} tip`).toBeTruthy();
+                }
+              }
+            }
+            checked++;
+          }
+    expect(checked).toBe(PHASES.length * DAYS.length * FLAGS.length * SNOOZES.length);
   });
 });
 

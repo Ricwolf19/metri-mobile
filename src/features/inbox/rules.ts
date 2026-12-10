@@ -1,5 +1,6 @@
 import { addDays, daysBetween } from '@/features/body/weekly';
 import { setsThisWeek } from '@/features/metrics/muscle-week';
+import { isUnknownDay, type MarksByDate } from '@/features/nutrition/day-marks';
 import { weekReport, weekStartOf, type WeekReport } from '@/features/nutrition/reports';
 import { dateFromKey, weekdayOf } from '@/features/training/dates';
 import {
@@ -97,6 +98,9 @@ export type InboxInputs = {
   phase: { startDate: string; targetKcal: number; proteinG: number } | null;
   /** Diary entries of the seven days before today (today is still being eaten). */
   food: readonly FoodEntry[];
+  /** The lifter's day marks over those days (`day-marks.ts`): a fast counts, an unknown day
+   * does not. Absent reads as none. */
+  marks?: MarksByDate;
   /** The day of the last weigh-in; null with none. */
   lastWeighInOn: string | null;
 };
@@ -223,17 +227,24 @@ export const volumeNone = (inputs: InboxInputs): InboxMessage | null => {
 
 /**
  * The seven days before today as the Nutrition reports read them (logged days
- * only, none before the phase began), or null without a phase or with fewer
- * than `MIN_LOGGED_DAYS` logged.
+ * only — a fast at 0, a day marked unknown left out — none before the phase
+ * began), with how many of the phase's days were unknown, or null without a
+ * phase or with fewer than `MIN_LOGGED_DAYS` logged.
  */
-const loggedWeek = (inputs: InboxInputs): WeekReport | null => {
+const loggedWeek = (inputs: InboxInputs): (WeekReport & { unknownDays: number }) | null => {
   const { phase, today } = inputs;
   if (!phase) return null;
+  const inPhase = (date: string) => date >= phase.startDate;
+  const marks = new Map([...(inputs.marks ?? [])].filter(([date]) => inPhase(date)));
   const report = weekReport(
-    inputs.food.filter((e) => e.date >= phase.startDate),
+    inputs.food.filter((e) => inPhase(e.date)),
     addDays(today, -7),
+    today,
+    marks,
   );
-  return report.daysLogged >= MIN_LOGGED_DAYS ? report : null;
+  if (report.daysLogged < MIN_LOGGED_DAYS) return null;
+  const unknownDays = report.days.filter((d) => inPhase(d.date) && isUnknownDay(d.state)).length;
+  return { ...report, unknownDays };
 };
 
 /** The logged days' average energy more than `KCAL_TOLERANCE` off the phase's target. */
@@ -250,6 +261,7 @@ export const kcalOff = (inputs: InboxInputs): InboxMessage | null => {
     averageKcal,
     targetKcal: Math.round(target),
     days: report.daysLogged,
+    unknownDays: report.unknownDays,
   };
 };
 
@@ -268,6 +280,7 @@ export const proteinLow = (inputs: InboxInputs): InboxMessage | null => {
     shortDays,
     days: logged.length,
     targetG: Math.round(target),
+    unknownDays: report.unknownDays,
   };
 };
 

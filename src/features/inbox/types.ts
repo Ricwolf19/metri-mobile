@@ -64,8 +64,22 @@ export type InboxMessage = Base &
         muscles: MuscleHead[];
         days: number;
       }
-    | { rule: 'kcal-off'; averageKcal: number; targetKcal: number; days: number }
-    | { rule: 'protein-low'; shortDays: number; days: number; targetG: number }
+    // `unknownDays`: the week's days left out as unknown (`day-marks.ts`), said under the note;
+    // absent in a note an older build cached.
+    | {
+        rule: 'kcal-off';
+        averageKcal: number;
+        targetKcal: number;
+        days: number;
+        unknownDays?: number;
+      }
+    | {
+        rule: 'protein-low';
+        shortDays: number;
+        days: number;
+        targetG: number;
+        unknownDays?: number;
+      }
     | { rule: 'weigh-in'; days: number }
     | { rule: 'roadmap' }
     | { rule: 'quiz' }

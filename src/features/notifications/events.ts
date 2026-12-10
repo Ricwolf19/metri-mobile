@@ -1,11 +1,13 @@
 import type { TranslationKey } from '@/i18n/en';
 
+import { DIARY_REMINDER_HOUR } from './diary-reminder';
+
 /**
  * The fixed catalogue of app-scheduled notification events. Feature-owned: the
  * user tunes each one, and shipping a new feature adds its event HERE — the
  * settings screen picks it up and sections it by `group`.
  */
-type NotificationEventId = 'metri-tips' | 'weigh-in' | 'measurements';
+type NotificationEventId = 'metri-tips' | 'weigh-in' | 'measurements' | 'diary-evening';
 
 /**
  * Ids that shipped in an earlier build and no longer exist. Their OS
@@ -14,7 +16,8 @@ type NotificationEventId = 'metri-tips' | 'weigh-in' | 'measurements';
  *
  * Owner's call, 2026-12-01: the training-time reminder and the session check-in
  * went (the calendar marks the days itself, so asking was inconsistent), and the
- * calorie nudge moved to Home's rotating cards.
+ * calorie nudge moved to Home's rotating cards. Its id stays retired: the evening
+ * diary reminder (2026-12-10) is a new event, `diary-evening`.
  */
 export const RETIRED_EVENT_IDS = [
   'daily-checkin',
@@ -31,11 +34,13 @@ export const RETIRED_EVENT_IDS = [
  * - `monthly`      — how many times a month (1–4), the day of the month of the
  *   first (1–28, a day every month has; the rest spread evenly after it), and one
  *   time of day.
+ * - `evening`      — nothing: at 20:00, and only on a day whose food or water is
+ *   still unlogged (`diary-reminder.ts`).
  */
-type EventTuning = 'weekly' | 'daily-random' | 'monthly';
+type EventTuning = 'weekly' | 'daily-random' | 'monthly' | 'evening';
 
 /** Section of the settings screen: what the notification is about. */
-export type EventGroup = 'body' | 'learning';
+export type EventGroup = 'body' | 'nutrition' | 'learning';
 
 export type EventConfig = {
   enabled: boolean;
@@ -116,6 +121,26 @@ export const NOTIFICATION_EVENTS: NotificationEvent[] = [
     // four times (owner's call, 2026-12-01). The first of the month, at the weigh-in's hour.
     defaults: { enabled: true, hour: 7, minute: 30, weekdays: [], monthDay: 1, timesPerMonth: 1 },
   },
+  {
+    id: 'diary-evening',
+    group: 'nutrition',
+    titleKey: 'notifEvent.diaryTitle',
+    descKey: 'notifEvent.diaryDesc',
+    // The title names what is missing (`DIARY_REMINDER_TITLE`); this one is the fallback.
+    notifTitleKey: 'notif.diaryBothTitle',
+    notifBodyKey: 'notif.diaryBody',
+    tuning: 'evening',
+    // Owner's call, 2026-12-10: on by default, an opt-out. The time fields are not read: it lands
+    // at `DIARY_REMINDER_HOUR`, and only on a day that still lacks something.
+    defaults: {
+      enabled: true,
+      hour: DIARY_REMINDER_HOUR,
+      minute: 0,
+      weekdays: ALL_DAYS,
+      monthDay: 1,
+      timesPerMonth: 1,
+    },
+  },
 ];
 
 /** Render order of the settings sections, each a heading with a hint under it. */
@@ -125,5 +150,6 @@ export const EVENT_GROUPS: {
   hintKey: TranslationKey;
 }[] = [
   { group: 'body', labelKey: 'notifGroup.body', hintKey: 'notifGroup.bodyHint' },
+  { group: 'nutrition', labelKey: 'notifGroup.nutrition', hintKey: 'notifGroup.nutritionHint' },
   { group: 'learning', labelKey: 'notifGroup.learning', hintKey: 'notifGroup.learningHint' },
 ];

@@ -52,6 +52,15 @@ const muscleNames = (heads: readonly MuscleHead[], t: TFunction): string =>
 
 const RANGE = { min: WEEKLY_SET_TARGET.min, max: WEEKLY_SET_TARGET.max };
 
+/** A food note's body with the week's unknown days said after it (owner's call, 2026-12-10):
+ * left out of the average, they may explain a result the lifter did not expect. */
+const withUnknown = (body: string, unknownDays: number | undefined, t: TFunction): string =>
+  !unknownDays
+    ? body
+    : `${body} ${
+        unknownDays === 1 ? t('inbox.unknownDaysOne') : t('inbox.unknownDays', { n: unknownDays })
+      }`;
+
 /** A note's title and body. */
 export const messageCopy = (m: InboxMessage, t: TFunction): { title: string; body: string } => {
   switch (m.rule) {
@@ -94,17 +103,21 @@ export const messageCopy = (m: InboxMessage, t: TFunction): { title: string; bod
           m.averageKcal > m.targetKcal ? 'inbox.kcalOff.titleOver' : 'inbox.kcalOff.titleUnder',
           { percent },
         ),
-        body: t('inbox.kcalOff.body', {
-          kcal: m.averageKcal,
-          days: m.days,
-          target: m.targetKcal,
-        }),
+        body: withUnknown(
+          t('inbox.kcalOff.body', {
+            kcal: m.averageKcal,
+            days: m.days,
+            target: m.targetKcal,
+          }),
+          m.unknownDays,
+          t,
+        ),
       };
     }
     case 'protein-low':
       return {
         title: t('inbox.proteinLow.title', { short: m.shortDays, days: m.days }),
-        body: t('inbox.proteinLow.body', { target: m.targetG }),
+        body: withUnknown(t('inbox.proteinLow.body', { target: m.targetG }), m.unknownDays, t),
       };
     case 'weigh-in':
       return {

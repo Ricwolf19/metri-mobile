@@ -47,7 +47,9 @@ export type DayShareData = {
   /** Calories per meal, the day's entries summed (`byMeal`). */
   mealKcal: Record<Meal, number>;
   targets: Targets | null;
-  water: { ml: number; targetMl: number };
+  /** Null while the day's water is unknown (`day-marks.ts`): the card leaves it out rather than
+   * show a wrong 0. */
+  water: { ml: number; targetMl: number } | null;
   /** "Thursday · 3 Dec", the reports' long day label. */
   dayTitle: string;
   /** Today, a day gone by, or a day ahead: planned, not eaten. */
@@ -108,13 +110,17 @@ export const dayShareModel = (
     energy: targets ? progress(totals.kcal, targets.kcal) : undefined,
     gauges: [
       ...macroGauges(totals, targets, t, style),
-      {
-        label: t('water.title'),
-        value: `${numberText(litres(water.ml), style)} L`,
-        target: t('water.ofTarget', { n: litres(water.targetMl) }),
-        share: progress(water.ml, water.targetMl),
-        color: waterColor(),
-      },
+      ...(water
+        ? [
+            {
+              label: t('water.title'),
+              value: `${numberText(litres(water.ml), style)} L`,
+              target: t('water.ofTarget', { n: litres(water.targetMl) }),
+              share: progress(water.ml, water.targetMl),
+              color: waterColor(),
+            },
+          ]
+        : []),
     ],
     mealsLabel: t('nutritionShare.meals'),
     meals: eaten.slice(0, PANEL_FIT[format].meals).map((m, i) => ({
@@ -155,7 +161,10 @@ export const foodWeekShareModel = (
     look: 'foodWeek',
     eyebrow: t('nutritionShare.eyebrowWeek'),
     title: data.weekTitle,
-    subtitle: t('reports.daysLogged', { n: report.daysLogged }),
+    // The days left out are said, as the reports say them.
+    subtitle: report.daysUnknown
+      ? t('nutritionShare.daysUnknown', { n: report.daysLogged, unknown: report.daysUnknown })
+      : t('reports.daysLogged', { n: report.daysLogged }),
     footer: t('share.footer'),
     hero: {
       label: t('nutritionShare.dailyAverage'),

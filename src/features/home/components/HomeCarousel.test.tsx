@@ -25,9 +25,7 @@ const WIDTH = 340;
 const PAGE = WIDTH + SCREEN_GUTTER * 2;
 
 const show = async () => {
-  await renderWithProviders(
-    <HomeCarousel phase={null} loggedToday={false} usesDiary={false} hour={10} day={0} />,
-  );
+  await renderWithProviders(<HomeCarousel phase={null} day={0} />);
   await fireEvent(screen.getByTestId('carousel'), 'layout', {
     nativeEvent: { layout: { width: WIDTH, height: 200, x: 0, y: 0 } },
   });

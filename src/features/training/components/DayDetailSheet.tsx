@@ -150,7 +150,7 @@ export const DayDetailSheet = ({
   };
 
   return (
-    <Sheet visible={date !== null} onClose={onClose} snapPoints={['75%', '100%']}>
+    <Sheet visible={date !== null} onClose={onClose} snapPoints={['75%', '100%']} openFull>
       <ScrollArea inSheet>
         <Text className="text-lg font-sans-bold text-ink-50">{title}</Text>
 
@@ -298,7 +298,13 @@ export const DayDetailSheet = ({
           ) : null}
 
           {/* The day's food, under the training: every meal, Other included, and the water. */}
-          <DayFoodSummary entries={food.entries} drinks={food.drinks} />
+          <DayFoodSummary
+            entries={food.entries}
+            drinks={food.drinks}
+            marks={food.marks}
+            date={date ?? ''}
+            today={today}
+          />
 
           {empty ? (
             <Text className="mt-4 text-center text-sm text-ink-300">{t('dayDetail.empty')}</Text>

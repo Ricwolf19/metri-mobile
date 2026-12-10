@@ -9,6 +9,7 @@ import { useDialog } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { useCalendarSync } from '@/features/calendar/useCalendarSync';
 import { useInboxRefresh } from '@/features/inbox/useInboxRefresh';
+import { useDiaryReminder } from '@/features/notifications/useDiaryReminder';
 import { useQuickActions } from '@/features/quick-actions/useQuickActions';
 import { closeSession } from '@/features/training/close-session';
 import { isReopened } from '@/features/training/session-end';
@@ -42,6 +43,8 @@ const TabsLayout = () => {
   useRetiredBadgeNotes(user?.id);
   // The inbox's notes, worked out from the lifter's own data at most once a day.
   useInboxRefresh(user?.id);
+  // The evening food-and-water reminder, booked again on every write to the diary.
+  useDiaryReminder(user?.id);
 
   // Focus mode: an in-progress session owns the app. Fresh (today, <8h) →
   // jump straight into it on launch; stale → ask whether to save or discard.
