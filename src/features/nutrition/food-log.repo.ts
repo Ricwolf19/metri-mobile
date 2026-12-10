@@ -6,13 +6,17 @@ import {
   foodBarcodes,
   foodFavorites,
   foodLogs,
+  foodSources,
   type FoodLog,
   type Meal,
 } from '@/db/schema';
 import { recordDeletion } from '@/features/sync/tombstones';
 import { randomId } from '@/lib/crypto';
 
-import type { Totals } from './diary';
+import { clearFasted } from './day-marks.repo';
+import { scale, type Totals } from './diary';
+import type { Per100 } from './foods';
+import { joined, joinTarget, type DiaryEntry } from './food-merge';
 
 export type NewEntry = Totals & {
   date: string;
@@ -21,16 +25,87 @@ export type NewEntry = Totals & {
   foodId: string | null;
   name: string;
   grams: number | null;
+  /** The grams one of the amount's unit weighs (`food_logs.unit_g`); left out where nobody
+   * said — a meal idea's grams, an older saved meal's food — and then read from the weight. */
+  unitG?: number | null;
 };
 
-export const addEntry = (userId: string, entry: NewEntry): FoodLog => {
-  const [row] = db
+/** What logging did: the row written, and whether it was an entry already there that grew. */
+export type Logged = { row: FoodLog; joined: boolean };
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/**
+ * Write one entry inside `tx`: when its meal of that day already holds the same food in the same
+ * unit (`joins`), that entry GROWS — its amount and snapshot summed, `updatedAt` stamped — and no
+ * row is added (owner's report, 2026-12-10: two slices logged one at a time are one row); else a
+ * new row. `at` stamps a new row (a copy keeps its source's order). A quick add never joins.
+ * EVERY add goes through here, so here is where a fast marked on the day is cleared
+ * (`clearFasted`): the day holds food now.
+ */
+const writeEntry = (tx: Tx, userId: string, entry: NewEntry, at?: Date): Logged => {
+  clearFasted(tx, userId, [entry.date]);
+  const add = { ...entry, unitG: entry.unitG ?? null };
+  if (add.foodId != null && add.grams != null) {
+    const held = tx
+      .select()
+      .from(foodLogs)
+      .where(
+        and(
+          eq(foodLogs.userId, userId),
+          eq(foodLogs.date, add.date),
+          eq(foodLogs.meal, add.meal),
+          eq(foodLogs.foodId, add.foodId),
+        ),
+      )
+      .orderBy(asc(foodLogs.createdAt))
+      .all();
+    const target = joinTarget(held, add);
+    if (target) {
+      const [row] = tx
+        .update(foodLogs)
+        .set({ ...joined(target, add), updatedAt: new Date() })
+        .where(eq(foodLogs.id, target.id))
+        .returning()
+        .all();
+      return { row, joined: true };
+    }
+  }
+  const [row] = tx
     .insert(foodLogs)
-    .values({ id: randomId(), userId, ...entry })
+    .values({ id: randomId(), userId, ...add, ...(at ? { createdAt: at, updatedAt: at } : {}) })
     .returning()
     .all();
-  return row;
+  return { row, joined: false };
 };
+
+/** Log one entry: a new row, or the same food in the same unit already in that meal grown —
+ * and which of the two it was. */
+export const logEntry = (userId: string, entry: NewEntry): Logged =>
+  db.transaction((tx) => writeEntry(tx, userId, entry));
+
+/** Log one entry (`logEntry`): the row it landed in. */
+export const addEntry = (userId: string, entry: NewEntry): FoodLog => logEntry(userId, entry).row;
+
+/**
+ * Log an amount of a food — a search row's +, the detail's Add, a scanned package — counted in
+ * `unitG` (`amounts.ts`), its totals scaled from the food.
+ */
+export const logFood = (
+  userId: string,
+  to: { date: string; meal: Meal },
+  food: Per100 & { id: string; name: string },
+  grams: number,
+  unitG: number,
+): Logged =>
+  logEntry(userId, {
+    ...to,
+    foodId: food.id,
+    name: food.name,
+    grams,
+    unitG,
+    ...scale(food, grams),
+  });
 
 /**
  * Change a logged entry in place (the food detail's entry mode): its meal, or its amount with the
@@ -39,7 +114,7 @@ export const addEntry = (userId: string, entry: NewEntry): FoodLog => {
  */
 export const updateEntry = (
   id: string,
-  patch: Partial<Pick<NewEntry, 'meal' | 'name' | 'grams' | keyof Totals>>,
+  patch: Partial<Pick<NewEntry, 'meal' | 'name' | 'grams' | 'unitG' | keyof Totals>>,
 ): void => {
   db.update(foodLogs)
     .set({ ...patch, updatedAt: new Date() })
@@ -47,9 +122,41 @@ export const updateEntry = (
     .run();
 };
 
-export const deleteEntry = (id: string): void => {
-  db.delete(foodLogs).where(eq(foodLogs.id, id)).run();
-  recordDeletion('food_logs', id);
+/** The entry the diary shows, as `groupEntries` read it: a row, maybe with others read into it. */
+type Shown = Pick<FoodLog, 'id' | 'grams' | 'unitG' | keyof Totals> &
+  Partial<Pick<DiaryEntry, 'merged'>>;
+
+/**
+ * Save an entry the diary shows: the patch on its row — and when other rows were read into it
+ * (`groupEntries`), all of them written back as ONE: this row takes the amount shown and the
+ * patch, the others are deleted (tombstoned: `food_logs` syncs), in one transaction.
+ */
+export const saveEntry = (entry: Shown, patch: Parameters<typeof updateEntry>[1]): void => {
+  const merged = entry.merged ?? [];
+  if (!merged.length) {
+    updateEntry(entry.id, patch);
+    return;
+  }
+  const { grams, unitG, kcal, proteinG, carbsG, fatG, fiberG } = entry;
+  db.transaction((tx) => {
+    tx.update(foodLogs)
+      .set({ grams, unitG, kcal, proteinG, carbsG, fatG, fiberG, ...patch, updatedAt: new Date() })
+      .where(eq(foodLogs.id, entry.id))
+      .run();
+    for (const id of merged) tx.delete(foodLogs).where(eq(foodLogs.id, id)).run();
+  });
+  for (const id of merged) recordDeletion('food_logs', id);
+};
+
+/** Remove an entry the diary shows, with every row read into it. */
+export const removeEntry = (
+  entry: Pick<DiaryEntry, 'id'> & Partial<Pick<DiaryEntry, 'merged'>>,
+) => {
+  const ids = [entry.id, ...(entry.merged ?? [])];
+  db.transaction((tx) => {
+    for (const id of ids) tx.delete(foodLogs).where(eq(foodLogs.id, id)).run();
+  });
+  for (const id of ids) recordDeletion('food_logs', id);
 };
 
 /** Live query: one day's entries in the order they were logged. */
@@ -59,18 +166,6 @@ export const dayEntriesQuery = (userId: string, date: string) =>
     .from(foodLogs)
     .where(and(eq(foodLogs.userId, userId), eq(foodLogs.date, date)))
     .orderBy(asc(foodLogs.createdAt));
-
-/**
- * Live query: the day of the lifter's newest diary entry, as at most one row —
- * enough to tell whether they keep the diary (`usesDiary`).
- */
-export const lastEntryDateQuery = (userId: string) =>
-  db
-    .select({ date: foodLogs.date })
-    .from(foodLogs)
-    .where(eq(foodLogs.userId, userId))
-    .orderBy(desc(foodLogs.date))
-    .limit(1);
 
 /** Live query: the entries of a span of days ('YYYY-MM-DD', both ends in), for the reports. */
 export const entriesBetweenQuery = (userId: string, from: string, to: string) =>
@@ -93,7 +188,7 @@ export const entriesBetweenQuery = (userId: string, from: string, to: string) =>
  */
 export const recentEntriesQuery = (userId: string, limit: number) =>
   db
-    .select({ foodId: foodLogs.foodId, grams: foodLogs.grams })
+    .select({ foodId: foodLogs.foodId, grams: foodLogs.grams, unitG: foodLogs.unitG })
     .from(foodLogs)
     .where(and(eq(foodLogs.userId, userId), isNotNull(foodLogs.foodId)))
     .orderBy(desc(foodLogs.createdAt))
@@ -147,6 +242,7 @@ export const deleteCustomFood = (id: string): void => {
   db.transaction((tx) => {
     tx.delete(customFoods).where(eq(customFoods.id, id)).run();
     tx.delete(foodBarcodes).where(eq(foodBarcodes.customFoodId, id)).run();
+    tx.delete(foodSources).where(eq(foodSources.customFoodId, id)).run();
     tx.delete(foodFavorites).where(eq(foodFavorites.foodId, id)).run();
   });
   recordDeletion('custom_foods', id);
@@ -157,20 +253,22 @@ type MealEntries = { date: string; meal: Meal; items: Omit<NewEntry, 'date' | 'm
 /**
  * Log a meal idea as its INGREDIENT rows, not as one lump: the lifter can then
  * drop the avocado they skipped or change the rice without losing the rest.
- * `scaled` lets a plan or a portion tweak scale every ingredient at once.
+ * `scaled` lets a plan or a portion tweak scale every ingredient at once. A food the meal
+ * already holds in the same unit grows instead (`writeEntry`).
  */
 export const addMealEntries = (userId: string, meal: MealEntries): void =>
   addMealsEntries(userId, [meal]);
 
-/** Several meals' ingredient rows (a day plan's) in ONE transaction: all of them land, or none. */
+/** Several meals' ingredient rows (a day plan's) in ONE transaction: all of them land, or none.
+ * A fast marked on a day that gains food is cleared (`writeEntry`). */
 export const addMealsEntries = (userId: string, meals: readonly MealEntries[]): void => {
   db.transaction((tx) => {
     for (const { date, meal, items } of meals) {
-      for (const item of items) {
-        tx.insert(foodLogs)
-          .values({ id: randomId(), userId, ...item, date, meal })
-          .run();
-      }
+      for (const item of items) writeEntry(tx, userId, { ...item, date, meal });
     }
   });
 };
+
+/** One entry of a copy: written like any, so a food the day's meal already holds grows. */
+export const copyEntry = (tx: Tx, userId: string, entry: NewEntry, at: Date): Logged =>
+  writeEntry(tx, userId, entry, at);

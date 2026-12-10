@@ -1,6 +1,7 @@
 import type { LocaleCode } from '@/lib/storage';
 import { fold } from '@/lib/text';
 
+import { GRAM_UNIT, tenth } from './amounts';
 import { scale } from './diary';
 import { foodTitle } from './food-log';
 import type { NewEntry } from './food-log.repo';
@@ -204,8 +205,6 @@ const TOKEN = new RegExp(
 const GLYPH_FRACTIONS = new Map(
   Object.entries({ '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8' }),
 );
-
-const tenth = (n: number): number => Math.round(n * 10) / 10;
 
 const tokenize = (text: string): Token[] =>
   (text.replace(/[½¼¾⅓⅔⅛]/g, (c) => ` ${GLYPH_FRACTIONS.get(c)}`).match(TOKEN) ?? []).map(
@@ -710,11 +709,26 @@ export const draftEntries = (items: readonly MealTextItem[]): Omit<NewEntry, 'da
             foodId: item.food.id,
             name: item.food.name,
             grams: item.amount.grams,
+            unitG: unitSaid(item.food, item.amount),
             ...scale(item.food, item.amount.grams),
           },
         ]
       : [],
   );
+
+/**
+ * The unit a draft's amount was said in (`amounts.ts`), so "2 huevos" joins the eggs a + logged
+ * one at a time: grams for a weight; for a count, the food's own unit that many of make the
+ * grams — a household portion for a measure, else its serving — never a weight worked out.
+ */
+const unitSaid = (food: Food, amount: DraftAmount): number => {
+  if (amount.by === 'grams') return GRAM_UNIT;
+  const portions = amount.by === 'measure' ? (food.portions ?? []).map((p) => p.grams) : [];
+  const unit = [...portions, food.servingG].find(
+    (g) => g > 0 && tenth(amount.count * g) === amount.grams,
+  );
+  return unit ?? GRAM_UNIT;
+};
 
 /** Typed words as the search takes them (stemmed): the swap sheet's search, plurals and all. */
 export const lookupQuery = (text: string): string => queryOf(tokenize(text));

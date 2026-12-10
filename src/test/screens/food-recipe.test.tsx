@@ -82,7 +82,12 @@ describe('a recipe', () => {
     await fireEvent.changeText(screen.getByLabelText('Search for food'), 'oats');
     await waitFor(() => expect(screen.getByText('Oats (dry)')).toBeTruthy());
     await fireEvent.press(screen.getByText('Oats (dry)'));
-    await fireEvent.changeText(screen.getByLabelText('Grams'), '100');
+    // One of its serving to start with, in the household cup that weighs it.
+    expect(screen.getByLabelText('Amount').props.value).toBe('1');
+    expect(screen.getByRole('button', { name: '1 cup (81 g)', selected: true })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Grams' }));
+    expect(screen.getByLabelText('Amount').props.value).toBe('81');
+    await fireEvent.changeText(screen.getByLabelText('Amount'), '100');
     await fireEvent.press(screen.getByRole('button', { name: 'Add' }));
 
     // Two servings of a 100 g pot.
@@ -92,11 +97,90 @@ describe('a recipe', () => {
       name: 'Porridge',
       servings: 2,
       cookedG: null,
-      items: [{ foodId: 'oats-raw', name: 'Oats, dry', grams: 100, ...scale(OATS, 100) }],
+      items: [{ foodId: 'oats-raw', name: 'Oats, dry', grams: 100, unitG: 1, ...scale(OATS, 100) }],
     });
     expect(mockToast.success).toHaveBeenCalledWith(
       'Recipe saved. Find it under My foods, Recipes.',
     );
+  });
+
+  it('adds an ingredient counted in a household portion, its grams from the food', async () => {
+    await renderWithProviders(<RecipeScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Add an ingredient' }));
+    await fireEvent.changeText(screen.getByLabelText('Search for food'), 'oats');
+    await waitFor(() => expect(screen.getByText('Oats (dry)')).toBeTruthy());
+    await fireEvent.press(screen.getByText('Oats (dry)'));
+    await fireEvent.changeText(screen.getByLabelText('Amount'), '2');
+    expect(screen.getByText(/^162 g/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add' }));
+    expect(screen.getByLabelText('Amount of Oats, dry').props.value).toBe('2');
+    expect(screen.getByRole('button', { name: 'Unit for Oats, dry: 1 cup (81 g)' })).toBeTruthy();
+  });
+
+  // Owner's call, 2026-12-10: a recipe made for more or fewer people, every ingredient in
+  // proportion — and one serving unchanged.
+  it('makes more or less: every ingredient, the servings and the cooked weight in proportion', async () => {
+    mockParams = { id: 'r-1' };
+    mockReads = {
+      recipe: [
+        { id: 'r-1', userId: 'u1', name: 'Porridge', servings: 2, cookedG: 300, foodId: 'f' },
+      ],
+      recipeItems: [
+        {
+          recipeId: 'r-1',
+          foodId: 'oats-raw',
+          name: 'Oats, dry',
+          grams: 162,
+          unitG: 81,
+          ...scale(OATS, 162),
+          orderIndex: 0,
+        },
+      ],
+    };
+    await renderWithProviders(<RecipeScreen />);
+    expect(screen.getByLabelText('Amount of Oats, dry').props.value).toBe('2');
+    expect(screen.getByRole('button', { name: 'Adjust' })).toBeDisabled();
+    await fireEvent.changeText(screen.getByLabelText('Servings to make'), '3');
+    await fireEvent.press(screen.getByRole('button', { name: 'Adjust' }));
+    expect(screen.getByLabelText('Amount of Oats, dry').props.value).toBe('3');
+    // Each rescaled from its own snapshot, its unit kept.
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(mockSaveRecipe).toHaveBeenCalledWith('u1', expect.anything(), {
+      name: 'Porridge',
+      servings: 3,
+      cookedG: 450,
+      items: [expect.objectContaining({ grams: 243, unitG: 81, kcal: 921 })],
+    });
+  });
+
+  // A recipe is logged through its own food, which cannot be one of its ingredients.
+  it("never offers the recipe's own food as an ingredient", async () => {
+    const own = (id: string, name: string) => ({
+      id,
+      userId: 'u1',
+      name,
+      servingG: 150,
+      kcal: 100,
+      proteinG: 4,
+      carbsG: 18,
+      fatG: 2,
+      fiberG: 2,
+    });
+    mockParams = { id: 'r-1' };
+    mockReads = {
+      recipe: [
+        { id: 'r-1', userId: 'u1', name: 'Porridge', servings: 2, cookedG: null, foodId: 'f-1' },
+      ],
+      recipeItems: [],
+      custom: [own('f-1', 'Porridge'), own('f-2', 'Porridge pancakes')],
+    };
+    await renderWithProviders(<RecipeScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Add an ingredient' }));
+    await fireEvent.changeText(screen.getByLabelText('Search for food'), 'porridge');
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /^Porridge pancakes, / })).toBeTruthy(),
+    );
+    expect(screen.queryByRole('button', { name: /^Porridge, / })).toBeNull();
   });
 
   it('saves nothing without an ingredient', async () => {
@@ -150,7 +234,7 @@ describe('a saved meal', () => {
 
   it('changes an amount and drops a food, then saves the meal whole', async () => {
     await renderWithProviders(<SavedMealScreen />);
-    await fireEvent.changeText(screen.getByLabelText('Grams of Oats, dry'), '90');
+    await fireEvent.changeText(screen.getByLabelText('Amount of Oats, dry'), '90');
     await fireEvent.press(screen.getByRole('button', { name: 'Remove Coffee' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     expect(mockUpdateMeal).toHaveBeenCalledWith('u1', 'm-1', 'Usual', [
@@ -171,6 +255,39 @@ describe('a saved meal', () => {
     });
     expect(mockToast.success).toHaveBeenCalledWith('Added to Breakfast.');
     expect(mockBack).toHaveBeenCalled();
+  });
+
+  // Owner's call, 2026-12-10: a meal eaten at 1.5 of itself, every food in proportion.
+  it('logs as many portions of it as were eaten, every food in proportion', async () => {
+    await renderWithProviders(<SavedMealScreen />);
+    await fireEvent.changeText(screen.getByLabelText('Portions to add'), '1.5');
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to Breakfast' }));
+    expect(mockAddMeal).toHaveBeenCalledWith('u1', {
+      date: '2026-12-02',
+      meal: 'breakfast',
+      items: [
+        expect.objectContaining({ name: 'Oats', grams: 90, kcal: 342 }),
+        expect.objectContaining({ name: 'Coffee', grams: null, kcal: 8 }),
+      ],
+    });
+  });
+
+  it('logs nothing at a number of portions that is none', async () => {
+    await renderWithProviders(<SavedMealScreen />);
+    await fireEvent.changeText(screen.getByLabelText('Portions to add'), '0');
+    expect(screen.getByRole('button', { name: 'Add to Breakfast' })).toBeDisabled();
+  });
+
+  // Two cups saved stay two cups: a new amount is counted in them, its grams the food's.
+  it('changes a food counted in a household portion in that portion', async () => {
+    mockReads.savedItems = [{ ...ITEMS[0], grams: 162, unitG: 81 }];
+    await renderWithProviders(<SavedMealScreen />);
+    expect(screen.getByLabelText('Amount of Oats, dry').props.value).toBe('2');
+    await fireEvent.changeText(screen.getByLabelText('Amount of Oats, dry'), '3');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(mockUpdateMeal).toHaveBeenCalledWith('u1', 'm-1', 'Usual', [
+      expect.objectContaining({ grams: 243, unitG: 81 }),
+    ]);
   });
 
   // A double tap, or a second press before the screen is gone, logged the meal twice.

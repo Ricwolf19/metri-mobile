@@ -1,8 +1,9 @@
-import { and, asc, eq, gte, lte } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, lte } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import {
   customFoods,
+  dayMarks,
   foodBarcodes,
   foodFavorites,
   foodLogs,
@@ -15,11 +16,13 @@ import {
 import { dayStartMs } from '@/lib/date';
 import { randomId } from '@/lib/crypto';
 
+import { clearFasted } from './day-marks.repo';
 import { MEALS } from './diary';
 import type { DiaryRow, WaterRow } from './food-csv';
 import {
   dateSpan,
   entryKey,
+  markKey,
   mealKey,
   planFoodImport,
   recipeKey,
@@ -31,7 +34,7 @@ import {
 import { writeRecipe } from './recipes.repo';
 import { insertSavedMeal } from './saved-meals.repo';
 
-type Reader = Pick<typeof db, 'select'>;
+type Reader = Pick<typeof db, 'select' | 'selectDistinct'>;
 
 /** The plan against what `userId` holds now: the diary and the water over the file's days, and
  * their own foods. */
@@ -83,7 +86,8 @@ const planAgainst = (
   return planFoodImport(file, logged, own, newId, drunk, heldShortcuts(q, userId, file));
 };
 
-/** The recipes, saved meals and stars `userId` holds, read only when the file brings some. */
+/** The recipes, saved meals, stars and day marks `userId` holds, read only when the file brings
+ * some (and, for the file's marks, which of their days already hold food). */
 const heldShortcuts = (q: Reader, userId: string, file: FoodFile): HeldShortcuts => {
   const groups = <T extends { id: string }, I>(
     parents: T[],
@@ -128,6 +132,21 @@ const heldShortcuts = (q: Reader, userId: string, file: FoodFile): HeldShortcuts
       .all()
       .map((f) => f.foodId);
   }
+  const days = [...new Set((file.marks ?? []).map((m) => m.date))];
+  if (days.length) {
+    held.marks = q
+      .select({ date: dayMarks.date, kind: dayMarks.kind })
+      .from(dayMarks)
+      .where(and(eq(dayMarks.userId, userId), inArray(dayMarks.date, days)))
+      .all()
+      .map(markKey);
+    held.foodDays = q
+      .selectDistinct({ date: foodLogs.date })
+      .from(foodLogs)
+      .where(and(eq(foodLogs.userId, userId), inArray(foodLogs.date, days)))
+      .all()
+      .map((d) => d.date);
+  }
   return held;
 };
 
@@ -152,6 +171,7 @@ export const importFoodFile = (
   recipes: number;
   meals: number;
   favorites: number;
+  marks: number;
 } =>
   db.transaction((tx) => {
     const plan = planAgainst(tx, userId, file, randomId);
@@ -185,6 +205,7 @@ export const importFoodFile = (
           foodId: e.foodId,
           name: e.name,
           grams: e.grams,
+          unitG: e.unitG ?? null,
           kcal: e.kcal,
           proteinG: e.proteinG,
           carbsG: e.carbsG,
@@ -195,6 +216,12 @@ export const importFoodFile = (
         })
         .run();
     });
+    // A day the file fills with food is no fast.
+    clearFasted(
+      tx,
+      userId,
+      plan.entries.map((e) => e.date),
+    );
     plan.water.forEach((w, i) => {
       tx.insert(waterLogs)
         .values({
@@ -219,6 +246,21 @@ export const importFoodFile = (
         .onConflictDoNothing()
         .run();
     }
+    // One per (user, day, kind): a day the device already marked keeps its own mark.
+    for (const m of plan.marks ?? []) {
+      tx.insert(dayMarks)
+        .values({
+          id: randomId(),
+          userId,
+          date: m.date,
+          kind: m.kind,
+          status: m.status,
+          createdAt: now,
+          updatedAt: now,
+        })
+        .onConflictDoNothing()
+        .run();
+    }
     return {
       added: plan.entries.length,
       skipped: plan.skipped + plan.waterSkipped,
@@ -227,6 +269,7 @@ export const importFoodFile = (
       recipes: plan.recipes.length,
       meals: plan.meals.length,
       favorites: plan.favorites.length,
+      marks: plan.marks?.length ?? 0,
     };
   });
 

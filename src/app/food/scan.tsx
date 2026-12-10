@@ -17,8 +17,9 @@ import {
   type DetailTarget,
 } from '@/features/nutrition/components/FoodDetailSheet';
 import { OffCredit } from '@/features/nutrition/components/OffCredit';
-import { MEALS, scale } from '@/features/nutrition/diary';
-import { addEntry } from '@/features/nutrition/food-log.repo';
+import { MEALS } from '@/features/nutrition/diary';
+import { loggedText } from '@/features/nutrition/food-log';
+import { logFood } from '@/features/nutrition/food-log.repo';
 import type { Food } from '@/features/nutrition/foods';
 import { findPackaged } from '@/features/nutrition/packaged';
 import { scanResult } from '@/features/nutrition/scan';
@@ -118,18 +119,11 @@ const ScanFood = () => {
     router.push(href);
   };
 
-  const log = (food: Food, grams: number) => {
-    addEntry(user.id, {
-      date,
-      meal,
-      foodId: food.id,
-      name: food.name,
-      grams,
-      ...scale(food, grams),
-    });
+  const log = (food: Food, grams: number, unitG: number) => {
+    const { joined } = logFood(user.id, { date, meal }, food, grams, unitG);
     haptic('confirm');
     // Back on the diary or the search, which may not show the meal it went to.
-    announce(t('foodLog.addedTo', { meal: t(`diary.meal.${meal}`) }));
+    announce(loggedText(t, joined, food.name, t(`diary.meal.${meal}`)));
     router.back();
   };
 

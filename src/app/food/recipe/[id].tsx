@@ -9,6 +9,7 @@ import {
   Button,
   EmptyState,
   HoldButton,
+  Input,
   Screen,
   ScreenLead,
   SectionLabel,
@@ -26,6 +27,10 @@ import {
   draftFromLine,
   lineFromDraft,
   linesFromDrafts,
+  scaleDrafts,
+  settledDraft,
+  withAmount,
+  withUnit,
   type LineDraft,
 } from '@/features/nutrition/food-lines';
 import { dishWeight, perServing, RECIPE_LIMIT, servingGrams } from '@/features/nutrition/recipe';
@@ -36,6 +41,7 @@ import {
   recipeQuery,
   saveRecipe,
 } from '@/features/nutrition/recipes.repo';
+import { useFoodUnits } from '@/features/nutrition/useFoodUnits';
 import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { parseDecimal } from '@/lib/numbers';
@@ -57,9 +63,12 @@ const cookedOf = (raw: string): number | null | undefined => {
 
 /**
  * A recipe: its name, the servings the whole pot makes, its cooked weight when weighed, and its
- * ingredients at their raw weights (picked from the catalogue and the lifter's own foods). One
- * serving's calories and macros are worked out as it is typed (`recipe.ts`). Saving writes the
- * recipe and the own food it is logged through (`saveRecipe`); `id` is `new` for a new one.
+ * raw ingredients (picked from the catalogue and the lifter's own foods), each in grams, the
+ * food's serving or one of its household portions. One serving's calories and macros are worked
+ * out as it is typed (`recipe.ts`). "Make more or less" scales the pot to another number of
+ * servings: every ingredient and the cooked weight in proportion, one serving unchanged. Saving
+ * writes the recipe and the own food it is logged through (`saveRecipe`); `id` is `new` for a new
+ * one.
  */
 const RecipeScreen = () => {
   const t = useT();
@@ -108,6 +117,9 @@ const RecipeForm = ({
   const toast = useToast();
   const [picking, setPicking] = useState(false);
   const added = useRef(0);
+  const unitsOf = useFoodUnits(userId);
+  // The servings to scale the pot to: a tool, not a field of the recipe.
+  const [scaleRaw, setScaleRaw] = useState('');
 
   const form = useSaveForm<Draft>({
     kind: recipe ? 'edit' : 'create',
@@ -115,13 +127,15 @@ const RecipeForm = ({
       name: recipe?.name ?? '',
       servings: recipe ? String(recipe.servings) : '1',
       cooked: recipe?.cookedG != null ? String(recipe.cookedG) : '',
-      items: items.map((item, i) => draftFromLine(ingredientOf(item), `i${i}`)),
+      items: items.map((item, i) =>
+        draftFromLine(ingredientOf(item), `i${i}`, unitsOf(item.foodId)),
+      ),
     },
     // The row keys are the screen's, not the recipe's: a line removed and added back is no change.
     normalize: (v) => ({
       ...v,
       name: v.name.trim(),
-      items: v.items.map((d) => ({ ...d, key: '' })),
+      items: v.items.map(settledDraft),
     }),
     onSave: (v) => {
       const lines = linesFromDrafts(v.items);
@@ -161,6 +175,29 @@ const RecipeForm = ({
 
   const setLines = (next: LineDraft[]) =>
     form.setValue('items', next, { shouldDirty: true, shouldValidate: true });
+
+  // "Make more or less": every ingredient and the cooked weight times target / servings, so one
+  // serving holds what it did. Lands in the draft right here, so it is spoken, not toasted.
+  const scaleTarget = servingsOf(scaleRaw);
+  const scaled =
+    scaleTarget != null && servings != null && scaleTarget !== servings && cooked !== undefined
+      ? scaleDrafts(lines, scaleTarget / servings)
+      : null;
+  const scaleIt = () => {
+    if (!scaled || scaleTarget == null || servings == null) return;
+    const factor = scaleTarget / servings;
+    setLines(scaled);
+    form.setValue('servings', String(scaleTarget), { shouldDirty: true, shouldValidate: true });
+    if (cooked != null) {
+      const next = Math.round(cooked * factor * 10) / 10;
+      form.setValue('cooked', String(Math.min(next, RECIPE_LIMIT.cookedG)), {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    }
+    setScaleRaw('');
+    announce(t('recipe.scaled', { n: scaleTarget }));
+  };
 
   return (
     <Screen
@@ -221,9 +258,9 @@ const RecipeForm = ({
       {lines.length ? (
         <FoodLinesCard
           lines={lines}
-          onGrams={(i, text) =>
-            setLines(lines.map((d, j) => (j === i ? { ...d, grams: text } : d)))
-          }
+          unitsOf={unitsOf}
+          onAmount={(i, text) => setLines(lines.map((d, j) => (j === i ? withAmount(d, text) : d)))}
+          onUnit={(i, unitG) => setLines(lines.map((d, j) => (j === i ? withUnit(d, unitG) : d)))}
           onRemove={(i) => setLines(lines.filter((_, j) => j !== i))}
         />
       ) : (
@@ -237,6 +274,29 @@ const RecipeForm = ({
             onPress={() => setPicking(true)}
           />
         </View>
+      ) : null}
+
+      {lines.length ? (
+        <>
+          <SectionLabel label={t('recipe.scale')} hint={t('recipe.scaleHint')} />
+          <View className="flex-row items-end gap-2">
+            <View className="flex-1">
+              <Input
+                value={scaleRaw}
+                onChangeText={setScaleRaw}
+                label={t('recipe.scaleTo')}
+                keyboardType="number-pad"
+                maxLength={3}
+              />
+            </View>
+            <Button
+              label={t('recipe.scaleAction')}
+              variant="secondary"
+              disabled={!scaled}
+              onPress={scaleIt}
+            />
+          </View>
+        </>
       ) : null}
 
       <SectionLabel
@@ -277,7 +337,7 @@ const RecipeForm = ({
         exclude={recipe?.foodId ?? null}
         onAdd={(line) => {
           added.current += 1;
-          setLines([...lines, draftFromLine(line, `a${added.current}`)]);
+          setLines([...lines, draftFromLine(line, `a${added.current}`, unitsOf(line.foodId))]);
         }}
       />
     </Screen>

@@ -391,6 +391,8 @@ describe('draftEntries', () => {
         foodId: 'egg',
         name: 'Huevo entero',
         grams: 100,
+        // Two of its 50 g pieces: "2 huevos" joins the eggs logged one at a time.
+        unitG: 50,
         kcal: 143,
         proteinG: 10,
         carbsG: 10,
@@ -398,6 +400,25 @@ describe('draftEntries', () => {
         fiberG: 1,
       },
     ]);
+  });
+
+  // The unit a count was said in is the food's own: the household portion that many of make the
+  // grams, never a weight worked out; a weight said is grams.
+  it('keeps the unit each amount was said in', () => {
+    const rice = {
+      ...ES.find((f) => f.id === 'rice-cooked')!,
+      servingG: 100,
+      portions: [{ text: '1 cup', grams: 158 }],
+    };
+    const foods = [rice, ...ES.filter((f) => f.id !== 'rice-cooked')];
+    expect(draftEntries(es('2 tazas de arroz cocido', foods))[0]).toMatchObject({
+      grams: 316,
+      unitG: 158,
+    });
+    expect(draftEntries(es('200 g de arroz cocido', foods))[0]).toMatchObject({
+      grams: 200,
+      unitG: 1,
+    });
   });
 });
 

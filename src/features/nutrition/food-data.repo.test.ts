@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   customFoods,
+  dayMarks,
   foodBarcodes,
   foodLogs,
   programs,
@@ -21,6 +22,7 @@ const { diaryRows, importFoodFile, previewFoodImport, waterRows } =
 const { readFoodFile } = await import('./food-import');
 const { diaryCsv } = await import('./food-csv');
 const { buildExport } = await import('@/features/plan/export-data');
+const { setDayMark } = await import('./day-marks.repo');
 
 const A = 'u-a';
 const B = 'u-b';
@@ -50,6 +52,15 @@ const CSV = [
   '2026-03-03,lunch,"Rice, white",150,195,4,42,0.4',
 ].join('\n');
 
+const markedBy = (userId: string) =>
+  db
+    .select()
+    .from(dayMarks)
+    .where(eq(dayMarks.userId, userId))
+    .all()
+    .map((m) => `${m.date}|${m.kind}|${m.status}`)
+    .sort();
+
 const drunkBy = (userId: string) =>
   db
     .select({ date: waterLogs.date, ml: waterLogs.ml })
@@ -60,6 +71,7 @@ const drunkBy = (userId: string) =>
     .sort();
 
 beforeEach(() => {
+  db.delete(dayMarks).run();
   db.delete(foodLogs).run();
   db.delete(waterLogs).run();
   db.delete(customFoods).run();
@@ -82,6 +94,7 @@ describe('importFoodFile', () => {
       added: 3,
       skipped: 0,
       foods: 0,
+      marks: 0,
       water: 0,
       recipes: 0,
       meals: 0,
@@ -107,6 +120,7 @@ describe('importFoodFile', () => {
       added: 0,
       skipped: 3,
       foods: 0,
+      marks: 0,
       water: 0,
       recipes: 0,
       meals: 0,
@@ -141,6 +155,7 @@ describe('the diary out and back in', () => {
       added: 3,
       skipped: 0,
       foods: 0,
+      marks: 0,
       water: 0,
       recipes: 0,
       meals: 0,
@@ -168,6 +183,7 @@ describe('the diary out and back in', () => {
       added: 0,
       skipped: 0,
       foods: 0,
+      marks: 0,
       water: 2,
       recipes: 0,
       meals: 0,
@@ -179,6 +195,7 @@ describe('the diary out and back in', () => {
       added: 0,
       skipped: 0,
       foods: 0,
+      marks: 0,
       water: 2,
       recipes: 0,
       meals: 0,
@@ -189,6 +206,7 @@ describe('the diary out and back in', () => {
       added: 0,
       skipped: 2,
       foods: 0,
+      marks: 0,
       water: 0,
       recipes: 0,
       meals: 0,
@@ -245,6 +263,7 @@ describe('the diary out and back in', () => {
       added: 1,
       skipped: 0,
       foods: 1,
+      marks: 0,
       water: 0,
       recipes: 0,
       meals: 0,
@@ -259,6 +278,7 @@ describe('the diary out and back in', () => {
       added: 0,
       skipped: 1,
       foods: 0,
+      marks: 0,
       water: 0,
       recipes: 0,
       meals: 0,
@@ -290,6 +310,7 @@ describe('the diary out and back in', () => {
       added: 0,
       skipped: 1,
       foods: 0,
+      marks: 0,
       water: 0,
       recipes: 0,
       meals: 0,
@@ -388,5 +409,39 @@ describe('the diary out and back in', () => {
 
     expect(importFoodFile(B, fileOf(JSON.stringify(buildExport(A))))).toMatchObject({ added: 1 });
     expect(db.select().from(programs).where(eq(programs.userId, B)).all()).toEqual([]);
+  });
+});
+
+// Owner's call, 2026-12-10: the day marks travel with the food data (export v12).
+describe('day marks out and back in', () => {
+  it("carries the marks to another lifter, the device's own mark winning", () => {
+    setDayMark(A, '2026-03-01', 'food', 'unknown');
+    setDayMark(A, '2026-03-04', 'food', 'fasted');
+    setDayMark(A, '2026-03-04', 'water', 'unknown');
+    setDayMark(B, '2026-03-01', 'food', 'fasted');
+    const json = JSON.stringify(buildExport(A, 'food'));
+
+    expect(importFoodFile(B, fileOf(json))).toMatchObject({ marks: 2 });
+    expect(markedBy(B)).toEqual([
+      '2026-03-01|food|fasted',
+      '2026-03-04|food|fasted',
+      '2026-03-04|water|unknown',
+    ]);
+    // A repeat adds nothing.
+    expect(importFoodFile(B, fileOf(json))).toMatchObject({ marks: 0 });
+  });
+
+  it('never lands a fast on a day with food, and clears one the file fills', () => {
+    db.insert(foodLogs)
+      .values({ id: 'b1', userId: B, date: '2026-03-04', meal: 'lunch', name: 'Rice', kcal: 195 })
+      .run();
+    setDayMark(A, '2026-03-04', 'food', 'fasted');
+    setDayMark(B, '2026-03-02', 'food', 'fasted');
+    const fast = JSON.stringify(buildExport(A, 'food'));
+    expect(importFoodFile(B, fileOf(fast))).toMatchObject({ marks: 0 });
+
+    // Oats on 2 March land on B's fast, which goes.
+    importFoodFile(B, fileOf(CSV));
+    expect(markedBy(B)).toEqual([]);
   });
 });

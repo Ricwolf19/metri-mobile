@@ -25,6 +25,8 @@ jest.mock('expo-router', () => {
 });
 jest.mock('@/db/useLiveQuery', () => ({ useLiveQuery: () => ({ data: [] }) }));
 jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
+// The add sheet's online search asks whether the lifter has an account.
+jest.mock('@/features/auth/auth-context', () => ({ useAuth: () => ({ hasServerAccount: false }) }));
 const mockSuccess = jest.fn();
 jest.mock('@/components/ui', () => ({
   ...jest.requireActual<object>('@/components/ui'),
@@ -51,6 +53,7 @@ const entry = (over: Partial<FoodLog> = {}): FoodLog => ({
   foodId: null,
   name: 'Tacos',
   grams: null,
+  unitG: null,
   kcal: 520,
   proteinG: 30,
   carbsG: 50,

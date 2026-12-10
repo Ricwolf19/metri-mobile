@@ -2,6 +2,7 @@ import type { FoodLog } from '@/db/schema';
 import type { TFunction } from '@/i18n';
 import type { LocaleCode } from '@/lib/storage';
 
+import { GRAM_UNIT, sameWeight, tenth, type AmountReading, type UnitChoice } from './amounts';
 import type { LabelExtras, Per100, Portion } from './foods';
 import { portionText } from './portions';
 
@@ -25,16 +26,21 @@ export const foodTitle = (name: string): { name: string; variant: string | null 
 /**
  * Food ids most recently logged, newest first, each once at the amount last logged (100 g when
  * none was) — what people eat is mostly what they ate last week, so this list is the fastest path
- * to an entry. `rows` are `recentEntriesQuery`'s, newest first.
+ * to an entry. An entry counted in a serving or a household portion offers ONE of it (2026-12-10:
+ * the same food added twice to a meal is one entry, "2 slices", so its grams are no longer what
+ * one + logged; a second + makes it two again). `rows` are `recentEntriesQuery`'s, newest first.
  */
 export const recentFoods = (
-  rows: readonly { foodId: string | null; grams: number | null }[],
+  rows: readonly { foodId: string | null; grams: number | null; unitG?: number | null }[],
   limit: number,
 ): { foodId: string; grams: number }[] => {
   const seen = new Map<string, number>();
   for (const r of rows) {
     if (seen.size >= limit) break;
-    if (r.foodId && !seen.has(r.foodId)) seen.set(r.foodId, r.grams ?? 100);
+    if (!r.foodId || seen.has(r.foodId)) continue;
+    // Any unit but the gram, one lighter than a gram included ("1 nut", 0.5 g).
+    const unit = r.unitG != null && r.unitG > 0 && !sameWeight(r.unitG, GRAM_UNIT) ? r.unitG : null;
+    seen.set(r.foodId, unit ?? r.grams ?? 100);
   }
   return [...seen].map(([foodId, grams]) => ({ foodId, grams }));
 };
@@ -57,8 +63,6 @@ export const portionLabels = (
 
 /** How many household portions a row's ▾ cycles through; the detail lists them all. */
 const ROW_PORTIONS = 4;
-
-const tenth = (n: number): number => Math.round(n * 10) / 10;
 
 /**
  * The amounts a row cycles through, the first being its default: what was logged last time (the
@@ -90,6 +94,41 @@ export const servingText = (serving: Serving, t: TFunction): string =>
     : serving.named
       ? t('foodLog.oneServing', { g: serving.grams })
       : t('foodLog.gramsAmount', { g: serving.grams });
+
+/** A unit as a picker lists it: "Servings (158 g)", "1 cup (240 g)", "Grams". */
+export const unitLabel = (unit: UnitChoice, t: TFunction, locale: LocaleCode): string =>
+  unit.kind === 'grams'
+    ? t('foodLog.unitGrams')
+    : unit.kind === 'portion'
+      ? t('foodLog.portionAmount', { portion: portionText(unit.text, locale), g: unit.unitG })
+      : t('foodLog.unitServing', { g: unit.unitG });
+
+/**
+ * An entry's amount as a diary row reads it (`readAmount`): "214 g", "1 serving (158 g)",
+ * "2 servings (316 g)", "1 slice (107 g)", "2 × 1 slice (214 g)" — the grams whole, as the row
+ * always showed them.
+ */
+export const amountText = (amount: AmountReading, t: TFunction, locale: LocaleCode): string => {
+  const g = Math.round(amount.grams);
+  if (amount.kind === 'grams') return t('foodLog.gramsAmount', { g });
+  if (amount.kind === 'serving') {
+    return amount.count === 1
+      ? t('foodLog.oneServing', { g })
+      : t('foodLog.servingsAmount', { n: amount.count, g });
+  }
+  const portion = portionText(amount.text, locale);
+  return amount.count === 1
+    ? t('foodLog.portionAmount', { portion, g })
+    : t('foodLog.portionCount', { n: amount.count, portion, g });
+};
+
+/**
+ * What logging a food says, spoken behind the sheet that logged it: where it went — or, when the
+ * meal already held that food in that unit and the entry grew (`food-merge.ts`), that it joined
+ * it, so nobody looks for a second row.
+ */
+export const loggedText = (t: TFunction, joined: boolean, food: string, meal: string): string =>
+  joined ? t('foodLog.addedJoined', { food, meal }) : t('foodLog.addedTo', { meal });
 
 /**
  * A value's share of its daily target as a whole percent ("443 kcal (18%)"), or null with no

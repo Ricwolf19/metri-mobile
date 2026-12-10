@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useI18n } from '@/i18n';
 
-import { catalogFoodsFor } from './catalog';
+import { searchableFoods } from './catalog';
 import { customFoodsQuery } from './food-log.repo';
 import { fromCustom, searchFoods, type Food } from './foods';
 import { portionsOfFood, type MealTextCatalog } from './meal-text';
@@ -21,7 +21,8 @@ export const useMealTextCatalog = (userId: string): MealTextCatalog => {
   const { locale } = useI18n();
   const { data: custom } = useLiveQuery(customFoodsQuery(userId), [userId]);
   return useMemo(() => {
-    const foods: Food[] = [...custom.map(fromCustom), ...catalogFoodsFor(locale)];
+    // The add sheet's own list while the own foods are the same: one search index for both.
+    const foods = searchableFoods(custom.map(fromCustom), locale);
     const answers = new Map<string, readonly Food[]>();
     return {
       locale,

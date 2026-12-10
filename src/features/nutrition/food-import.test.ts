@@ -335,6 +335,30 @@ describe('readFoodFile — JSON', () => {
     expect(file.invalidRows).toEqual([5]);
   });
 
+  // "2 slices" goes out as 214 g counted in 107 g slices, and comes back as two slices.
+  it("keeps the unit an export's amount was counted in, while it is a real weight", () => {
+    const line = { name: 'Pizza', grams: 214, kcal: 570 };
+    const doc = {
+      app: 'metri',
+      exportVersion: 11,
+      data: {
+        foodLogs: [
+          { date: '2026-03-02', meal: 'lunch', ...line, unitG: 107 },
+          { date: '2026-03-02', meal: 'lunch', ...line, unitG: 'slice' },
+          { date: '2026-03-02', meal: 'lunch', name: 'Tacos', kcal: 500, unitG: 107 },
+        ],
+        savedMeals: [{ id: 'm', name: 'Friday' }],
+        savedMealItems: [{ savedMealId: 'm', ...line, unitG: 107 }],
+        recipes: [{ id: 'r', name: 'Pot', servings: 2 }],
+        recipeItems: [{ recipeId: 'r', ...line, unitG: 0 }],
+      },
+    };
+    const file = read(JSON.stringify(doc));
+    expect(file.entries.map((e) => e.unitG)).toEqual([107, null, null]);
+    expect(file.meals[0].items[0].unitG).toBe(107);
+    expect(file.recipes[0].items[0].unitG).toBeNull();
+  });
+
   it.each([2, 4, 8, 9])('reads a version %i export', (exportVersion) => {
     const doc = {
       app: 'metri',
@@ -405,6 +429,30 @@ describe('planFoodImport', () => {
     expect(planFoodImport(twice, [entryKey(entry())], [], counter()).entries).toHaveLength(1);
     const both = [entryKey(entry()), entryKey(entry())];
     expect(planFoodImport(twice, both, [], counter())).toMatchObject({ entries: [], skipped: 2 });
+  });
+
+  // The diary joins the same food in a meal into one entry (2026-12-10): an export taken while
+  // the two eggs were two rows meets one "2 eggs" row on its way back, and must add nothing.
+  it('skips what a meal holds joined into one entry, and lands only what it lacks', () => {
+    const twice = fileOf([entry(), entry({ row: 3 })]);
+    const joined = [entryKey(entry({ grams: 100, kcal: 144 }))];
+    expect(planFoodImport(twice, joined, [], counter())).toMatchObject({ entries: [], skipped: 2 });
+    // One egg in the meal: the second lands.
+    const thrice = fileOf([entry(), entry({ row: 3 }), entry({ row: 4 })]);
+    expect(planFoodImport(thrice, joined, [], counter())).toMatchObject({
+      entries: [{ row: 4 }],
+      skipped: 2,
+    });
+    // Another meal, or another food, holds none of it.
+    const lunch = [entryKey(entry({ meal: 'lunch', grams: 100, kcal: 144 }))];
+    expect(planFoodImport(twice, lunch, [], counter()).entries).toHaveLength(2);
+    const ham = [entryKey(entry({ name: 'Ham', grams: 100, kcal: 144 }))];
+    expect(planFoodImport(twice, ham, [], counter()).entries).toHaveLength(2);
+    // A quick add has no amount to hold more of.
+    const quick = fileOf([entry({ grams: null }), entry({ row: 3, grams: null })]);
+    expect(
+      planFoodImport(quick, [entryKey(entry({ grams: null, kcal: 144 }))], [], counter()).entries,
+    ).toHaveLength(2);
   });
 
   it('counts the water the same way: two glasses land once, then never again', () => {

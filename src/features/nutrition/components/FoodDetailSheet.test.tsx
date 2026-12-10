@@ -31,10 +31,16 @@ jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
 jest.mock('@/features/body/body-goals.repo', () => ({ activeGoalQuery: () => 'goal' }));
 const mockUpdate = jest.fn();
 const mockDelete = jest.fn();
+const mockSave = jest.fn();
 jest.mock('../food-log.repo', () => ({
   customFoodQuery: () => 'own',
   updateEntry: (...args: unknown[]) => mockUpdate(...args),
-  deleteEntry: (...args: unknown[]) => mockDelete(...args),
+  // An entry the diary shows is saved by its id with the patch; the rows read into it ride along.
+  saveEntry: (entry: { id: string }, patch: unknown) => {
+    mockSave(entry);
+    mockUpdate(entry.id, patch);
+  },
+  removeEntry: (entry: { id: string }) => mockDelete(entry),
 }));
 const mockAnnounce = jest.fn();
 jest.mock('@/lib/announce', () => ({ announce: (m: string) => mockAnnounce(m) }));
@@ -43,6 +49,8 @@ jest.mock('../packaged.data', () => ({
   packagedRows: () => ['7501055300846|Leche entera|Lala|1 l|250|ml|62|3.1|4.8|3.3'],
 }));
 const mockSetFavorite = jest.fn();
+// Where an own food came from (the online search's link): none here.
+jest.mock('../online-foods.repo', () => ({ foodSourceQuery: () => 'origin' }));
 jest.mock('../favorites.repo', () => ({
   favoriteQuery: () => 'star',
   setFavorite: (...args: unknown[]) => mockSetFavorite(...args),
@@ -64,6 +72,7 @@ const entry = (over: Partial<FoodLog> = {}): FoodLog => ({
   foodId: RICE.id,
   name: RICE.name,
   grams: 200,
+  unitG: null,
   ...scale(RICE, 200),
   createdAt: new Date(0),
   updatedAt: new Date(0),
@@ -155,7 +164,17 @@ describe('FoodDetailSheet', () => {
       await open({ kind: 'food', food: RICE, grams: 158 });
       await fireEvent.changeText(amountField(), '2');
       await fireEvent.press(screen.getByRole('button', { name: 'Add to Lunch' }));
-      expect(onLog).toHaveBeenCalledWith(RICE, 316);
+      // Counted in cups: a second cup added to the meal grows the same entry.
+      expect(onLog).toHaveBeenCalledWith(RICE, 316, 158);
+    });
+
+    it('hands back the grams as their unit when counted in grams', async () => {
+      await open({ kind: 'food', food: RICE, grams: 158 });
+      await fireEvent.press(screen.getByRole('button', { name: 'Counted in: 1 cup (158 g)' }));
+      await fireEvent.press(screen.getByText('Grams'));
+      await fireEvent.changeText(amountField(), '90');
+      await fireEvent.press(screen.getByRole('button', { name: 'Add to Lunch' }));
+      expect(onLog).toHaveBeenCalledWith(RICE, 90, 1);
     });
 
     // A described meal's draft only takes the amount: its button says so, and nothing is logged here.
@@ -174,7 +193,7 @@ describe('FoodDetailSheet', () => {
       expect(screen.queryByRole('button', { name: 'Add to Lunch' })).toBeNull();
       await fireEvent.changeText(amountField(), '2');
       await fireEvent.press(screen.getByRole('button', { name: 'Use this amount' }));
-      expect(onLog).toHaveBeenCalledWith(RICE, 316);
+      expect(onLog).toHaveBeenCalledWith(RICE, 316, 158);
     });
 
     // The USDA rows stay as published: a correction is the lifter's own copy.
@@ -215,7 +234,32 @@ describe('FoodDetailSheet', () => {
       expect(amountField().props.value).toBe('200');
       await fireEvent.changeText(amountField(), '100');
       await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
-      expect(mockUpdate).toHaveBeenCalledWith('e-1', { grams: 100, ...scale(RICE, 100) });
+      expect(mockUpdate).toHaveBeenCalledWith('e-1', { grams: 100, unitG: 1, ...scale(RICE, 100) });
+    });
+
+    // Two cups added one at a time are one entry of two: it opens as "2" cups, not 316 g.
+    it('opens in the unit it was counted in, and keeps it through a new amount', async () => {
+      await open({ kind: 'entry', entry: entry({ grams: 316, unitG: 158, ...scale(RICE, 316) }) });
+      expect(amountField().props.value).toBe('2');
+      expect(screen.getByRole('button', { name: 'Counted in: 1 cup (158 g)' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+      await fireEvent.changeText(amountField(), '3');
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+      expect(mockUpdate).toHaveBeenCalledWith('e-1', {
+        grams: 474,
+        unitG: 158,
+        ...scale(RICE, 474),
+      });
+    });
+
+    // Rows the diary read as one (`groupEntries`) are saved and removed as one.
+    it('saves an entry with the rows read into it, as one', async () => {
+      const shown = { ...entry({ grams: 316, unitG: 158 }), merged: ['e-2'] };
+      await open({ kind: 'entry', entry: shown });
+      await fireEvent.press(screen.getByRole('button', { name: 'Dinner' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+      expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ merged: ['e-2'] }));
+      expect(mockUpdate).toHaveBeenCalledWith('e-1', { meal: 'dinner' });
     });
 
     // A switch rounds: 100 g as 30 g servings is "3.33", and back in grams that read 99.9 g, the
@@ -252,7 +296,7 @@ describe('FoodDetailSheet', () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Servings (30 g)' }));
       await fireEvent.changeText(amountField(), '2');
       await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
-      expect(mockUpdate).toHaveBeenCalledWith('e-1', { grams: 60, ...scale(own, 60) });
+      expect(mockUpdate).toHaveBeenCalledWith('e-1', { grams: 60, unitG: 30, ...scale(own, 60) });
     });
 
     // Its own food deleted, an entry still rescales from what it logged.

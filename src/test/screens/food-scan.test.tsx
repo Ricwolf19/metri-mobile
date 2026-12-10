@@ -60,15 +60,18 @@ jest.mock('@/db/useLiveQuery', () => ({
   useLiveQuery: (query: unknown) => ({ data: query === mockOwnQuery ? mockOwn : [] }),
 }));
 jest.mock('@/features/body/body-goals.repo', () => ({ activeGoalQuery: () => 'goal' }));
+// Where an own food came from (the online search's link): none here.
+jest.mock('@/features/nutrition/online-foods.repo', () => ({ foodSourceQuery: () => 'origin' }));
 jest.mock('@/features/nutrition/barcode.repo', () => ({
   ownFoodByCodesQuery: () => mockOwnQuery,
 }));
-const mockAdd = jest.fn();
+const mockAdd = jest.fn((..._args: unknown[]) => ({ joined: false }));
 jest.mock('@/features/nutrition/food-log.repo', () => ({
   customFoodQuery: () => 'own',
-  addEntry: (...args: unknown[]) => mockAdd(...args),
+  logFood: (...args: unknown[]) => mockAdd(...args),
+  saveEntry: () => {},
   updateEntry: () => {},
-  deleteEntry: () => {},
+  removeEntry: () => {},
 }));
 jest.mock('@/features/nutrition/packaged.data', () => ({
   packagedRows: () => [
@@ -122,18 +125,14 @@ describe('scanning a barcode', () => {
     expect(screen.getByRole('button', { name: 'Servings (55.5 g)', selected: true })).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Add to Lunch' }));
-    expect(mockAdd).toHaveBeenCalledWith('u1', {
-      date: '2026-12-02',
-      meal: 'lunch',
-      foodId: 'off:7501030467090',
-      name: 'Pan Bimbo cero',
-      grams: 55.5,
-      kcal: 113,
-      proteinG: 5.9,
-      carbsG: 20.5,
-      fatG: 0.9,
-      fiberG: 3.4,
-    });
+    // Counted in the package's servings: a second scan of it grows the same entry.
+    expect(mockAdd).toHaveBeenCalledWith(
+      'u1',
+      { date: '2026-12-02', meal: 'lunch' },
+      expect.objectContaining({ id: 'off:7501030467090', name: 'Pan Bimbo cero' }),
+      55.5,
+      55.5,
+    );
     expect(mockBack).toHaveBeenCalled();
   });
 
@@ -147,7 +146,10 @@ describe('scanning a barcode', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Add to Lunch' }));
     expect(mockAdd).toHaveBeenCalledWith(
       'u1',
-      expect.objectContaining({ foodId: 'own-bread', grams: 60 }),
+      { date: '2026-12-02', meal: 'lunch' },
+      expect.objectContaining({ id: 'own-bread' }),
+      60,
+      60,
     );
   });
 

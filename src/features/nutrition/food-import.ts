@@ -1,4 +1,4 @@
-import type { CustomFood, Meal } from '@/db/schema';
+import type { CustomFood, DayMarkKind, DayMarkStatus, Meal } from '@/db/schema';
 import { validateImport } from '@/features/plan/validate-import';
 import { listSeparator, type NumberStyle } from '@/lib/number-format';
 import { fold } from '@/lib/text';
@@ -6,6 +6,7 @@ import { fold } from '@/lib/text';
 import { canonicalCode } from './barcode';
 import { isCatalogId } from './catalog';
 import { copyBounds } from './copy-days';
+import { canMark } from './day-marks';
 import {
   columnOf,
   headerKey,
@@ -42,6 +43,9 @@ import { MAX_WATER_ML } from './water';
  * `fat_100g`, `fiber_100g`, `serving_g`); a recipe is its `name`, `servings`, an optional
  * `cooked_g` and its `ingredients`, each a `food` with its `grams` and the totals of that amount
  * (the CSV's keys). A metri export (v11) carries the same, and the saved meals and favourites.
+ *
+ * A metri export (v12) also carries the day marks (`dayMarks`, `day-marks.ts`): a day's food or
+ * water marked unknown, or its food fasted, on a real day no later than today.
  */
 
 /** The foods and recipes file this build reads; a higher `version` is a newer metri's. */
@@ -61,7 +65,7 @@ const FIRST_YEAR = 1900;
 
 export type FoodEntry = {
   /** Its place in the file, 1-based: the spreadsheet's row (header = 1), or the entry's
-   * place in a JSON list. What the confirm names when a row cannot be read. */
+   * place in a JSON list. What the review names when a row cannot be read. */
   row: number;
   date: string;
   meal: Meal;
@@ -76,6 +80,9 @@ export type FoodEntry = {
   /** A metri export's link — a catalogue slug or one of the file's own foods; null
    * otherwise, so the entry is a snapshot like a quick add. */
   foodId: string | null;
+  /** The unit its amount was counted in (`food_logs.unit_g`), from a metri export only:
+   * anything else reads its unit from the weight, as a row from before units does. */
+  unitG?: number | null;
 };
 
 /** One of the lifter's own foods, as a metri export carries it (per 100 g). */
@@ -114,6 +121,9 @@ export type FileRecipe = {
 /** A saved meal as a metri export carries it. */
 export type FileSavedMeal = { row: number; name: string; items: FileLine[] };
 
+/** A day's mark as a metri export carries it (v12). */
+export type FileMark = { row: number; date: string; kind: DayMarkKind; status: DayMarkStatus };
+
 export type FoodFile = {
   entries: FoodEntry[];
   /** Rows that hold something but cannot be read, by number. */
@@ -126,6 +136,8 @@ export type FoodFile = {
   meals: FileSavedMeal[];
   /** Starred foods: catalogue slugs or the file's own foods' ids. */
   favorites: string[];
+  /** Only a metri export carries them (v12); absent reads as none. */
+  marks?: FileMark[];
 };
 
 export type FoodRead =
@@ -196,6 +208,11 @@ const amount = (raw: unknown): number | null => {
 };
 
 const within = (n: number | null, max: number): n is number => n != null && n >= 0 && n <= max;
+
+/** An export's unit (the grams one of it weighs, `amounts.ts`): kept on a weighed line while it
+ * is a real weight, else none. */
+const unitIn = (raw: unknown, grams: number | null): number | null =>
+  grams != null && typeof raw === 'number' && raw >= 1 && raw <= LIMIT.grams ? raw : null;
 
 const round1 = (n: number): number => Math.round(n * 10) / 10;
 
@@ -280,6 +297,17 @@ const toWater = (raw: RawEntry, row: number, today: string): WaterEntry | null |
   const ml = amount(raw.water_ml);
   if (!date || ml == null || !(ml >= 1) || ml > LIMIT.waterMl) return null;
   return { row, date, ml: Math.round(ml) };
+};
+
+/** A day's mark: a real day no later than today (a mark is about a day lived), a kind and a
+ * status it can carry (a fast is the food's alone); null otherwise. */
+const toMark = (item: Record<string, unknown>, row: number, today: string): FileMark | null => {
+  const date = dayOf(item.date, today);
+  const { kind, status } = item;
+  if (!date || date > today) return null;
+  if (kind !== 'food' && kind !== 'water') return null;
+  if (status !== 'unknown' && status !== 'fasted') return null;
+  return canMark(kind, status) ? { row, date, kind, status } : null;
 };
 
 /** One row of a CSV or a plain list into the file: an entry, a drink, or a row that cannot be read. */
@@ -415,9 +443,10 @@ const toRecipe = (
   if (!lines.length || lines.length > RECIPE_LIMIT.items) return null;
   const items: (FileLine & { grams: number })[] = [];
   for (const raw of lines) {
-    const line = isObject(raw) ? toLine(rawOf(raw), linkOf(raw.foodId, known)) : null;
+    if (!isObject(raw)) return null;
+    const line = toLine(rawOf(raw), linkOf(raw.foodId, known));
     if (!line || line.grams == null) return null;
-    items.push({ ...line, grams: line.grams });
+    items.push({ ...line, grams: line.grams, unitG: unitIn(raw.unitG, line.grams) });
   }
   return {
     row,
@@ -500,6 +529,7 @@ const fromExport = (data: Record<string, unknown>, today: string): FoodFile => {
         today,
         linkOf(item.foodId, known),
       );
+      if (entry) entry.unitG = unitIn(item.unitG, entry.grams);
     }
     if (entry) file.entries.push(entry);
     else file.invalidRows.push(i + 1);
@@ -537,9 +567,10 @@ const fromExport = (data: Record<string, unknown>, today: string): FoodFile => {
     row += 1;
     const name = isObject(item) ? nameOf(item.name) : null;
     const lines = isObject(item) ? childrenOf(mealItems, 'savedMealId', item.id) : [];
-    const items = lines.flatMap((l) =>
-      isObject(l) ? (toLine(rawOf(l), linkOf(l.foodId, known)) ?? []) : [],
-    );
+    const items = lines.flatMap((l) => {
+      const line = isObject(l) ? toLine(rawOf(l), linkOf(l.foodId, known)) : null;
+      return line && isObject(l) ? [{ ...line, unitG: unitIn(l.unitG, line.grams) }] : [];
+    });
     if (name && items.length && items.length === lines.length) {
       file.meals.push({ row, name, items });
     } else file.invalidRows.push(row);
@@ -548,6 +579,15 @@ const fromExport = (data: Record<string, unknown>, today: string): FoodFile => {
     const link = isObject(item) ? linkOf(item.foodId, known) : null;
     if (link && !file.favorites.includes(link)) file.favorites.push(link);
   }
+  // The day marks (v12), numbered after the saved meals.
+  const marks: FileMark[] = [];
+  list(data.dayMarks).forEach((item) => {
+    row += 1;
+    const mark = isObject(item) ? toMark(item, row, today) : null;
+    if (mark) marks.push(mark);
+    else file.invalidRows.push(row);
+  });
+  if (marks.length) file.marks = marks;
   return file;
 };
 
@@ -632,9 +672,16 @@ export type HeldShortcuts = {
   meals: readonly string[];
   /** The foods already starred. */
   favorites: readonly string[];
+  /** The days already marked, as `markKey`s: the device's mark wins. */
+  marks?: readonly string[];
+  /** The days, among the file's fasts, that already hold food: no fast lands there. */
+  foodDays?: readonly string[];
 };
 
 const NOTHING_HELD: HeldShortcuts = { recipes: [], meals: [], favorites: [] };
+
+/** A mark's duplicate test: one per day and kind. */
+export const markKey = (m: Pick<FileMark, 'date' | 'kind'>): string => `${m.date}|${m.kind}`;
 
 export type FoodImportPlan = {
   /** What lands, each with the id of the food it links to (if any) as it will be stored. */
@@ -656,6 +703,8 @@ export type FoodImportPlan = {
   meals: FileSavedMeal[];
   /** The foods to star. */
   favorites: string[];
+  /** The day marks to write; absent when the file has none. */
+  marks?: FileMark[];
 };
 
 /** What of `items` is new against `held` (keys, a copy each): COUNTED, never collapsed. */
@@ -680,15 +729,63 @@ const counted = <T>(
 };
 
 /**
+ * What of a file's entries is new against the diary's (`logged`, their `entryKey`s). An exact
+ * copy first, COUNTED, never collapsed: two eggs logged one by one both land the first time. Then,
+ * since the diary keeps the same food in the same unit as ONE entry (`food-merge.ts`, 2026-12-10:
+ * one "2 eggs" where an older export holds two of one), what is left of a weighed food in that
+ * meal by name: an entry is skipped while the meal's remaining amount of it — its grams and its
+ * kcal — still covers it. So an export taken before two entries joined re-imports as nothing, and
+ * a meal holding less of the food than the file takes the rest.
+ */
+const countedEntries = (
+  entries: readonly FoodEntry[],
+  logged: readonly string[],
+): { fresh: FoodEntry[]; skipped: number } => {
+  const exact = counted(entries, logged, entryKey);
+  const used = counted(logged, entries.map(entryKey), (k) => k).fresh;
+  // What the diary holds past the exact copies, per day, meal and food: an `entryKey` read back
+  // (a name may hold the separator, so its amount is read from the end).
+  const held = new Map<string, { grams: number; kcal: number }>();
+  for (const key of used) {
+    const parts = key.split('|');
+    const grams = parts[parts.length - 2];
+    if (grams === '') continue;
+    const group = parts.slice(0, -2).join('|');
+    const room = held.get(group) ?? { grams: 0, kcal: 0 };
+    held.set(group, {
+      grams: room.grams + Number(grams),
+      kcal: room.kcal + Number(parts[parts.length - 1]),
+    });
+  }
+  const fresh: FoodEntry[] = [];
+  let skipped = exact.skipped;
+  for (const e of exact.fresh) {
+    const group = [e.date, e.meal, nameKey(e.name)].join('|');
+    const room = e.grams == null ? undefined : held.get(group);
+    const grams = e.grams == null ? 0 : round1(e.grams);
+    const kcal = Math.round(e.kcal);
+    // The sums run in floating point: a twentieth of a gram and a kcal of slack.
+    if (room && room.grams + 0.05 >= grams && room.kcal + 1 >= kcal) {
+      held.set(group, { grams: room.grams - grams, kcal: room.kcal - kcal });
+      skipped += 1;
+    } else fresh.push(e);
+  }
+  return { fresh, skipped };
+};
+
+/**
  * What an import of `file` writes against what is already there. An entry is skipped while
  * the diary holds as many copies of it as the file does — COUNTED, not collapsed: importing
  * the same file twice adds nothing, and two identical entries in one file (two eggs logged
  * one by one) both land the first time instead of one being lost on the way through an
- * export. The file's own foods are reused when the lifter already has one with the same
+ * export — or while that meal still holds as much of the food, joined into one entry
+ * (`countedEntries`). The file's own foods are reused when the lifter already has one with the same
  * name and values (and the file's twins collapse), so a re-import never doubles "My foods".
  * Water is counted the same way against what was drunk (`drunk`, `waterKey`s). Recipes and
  * saved meals are reused when the lifter already has one with the same name and foods (`held`),
- * a recipe bringing its food with it; a star already on a food is kept, not doubled.
+ * a recipe bringing its food with it; a star already on a food is kept, not doubled. A day
+ * already marked keeps its mark (one per day and kind, the device's winning), and a fast never
+ * lands on a day that holds food, the device's or the file's (logging a food clears a fast).
  */
 export const planFoodImport = (
   file: FoodFile,
@@ -732,7 +829,7 @@ export const planFoodImport = (
   const link = (id: string | null): string | null => id && (foodIds.get(id) ?? id);
   const mapLine = <L extends FileLine>(l: L): L => ({ ...l, foodId: link(l.foodId) });
 
-  const food = counted(file.entries, logged, entryKey);
+  const food = countedEntries(file.entries, logged);
   const entries = food.fresh.map(mapLine);
   const water = counted(file.water, drunk, waterKey);
   const codes = (file.codes ?? []).flatMap((c) => {
@@ -758,6 +855,16 @@ export const planFoodImport = (
     favorites.push(to);
   }
 
+  const markedKeys = new Set(held.marks ?? []);
+  const fed = new Set([...(held.foodDays ?? []), ...file.entries.map((e) => e.date)]);
+  const marks: FileMark[] = [];
+  for (const m of file.marks ?? []) {
+    const key = markKey(m);
+    if (markedKeys.has(key) || (m.status === 'fasted' && fed.has(m.date))) continue;
+    markedKeys.add(key);
+    marks.push(m);
+  }
+
   return {
     entries,
     skipped: food.skipped,
@@ -772,6 +879,7 @@ export const planFoodImport = (
     })),
     meals,
     favorites,
+    ...(marks.length ? { marks } : null),
   };
 };
 
@@ -779,13 +887,16 @@ export const planFoodImport = (
 export const fileHasContent = (file: FoodFile): boolean =>
   [file.entries, file.invalidRows, file.foods, file.water, file.recipes, file.meals].some(
     (l) => l.length > 0,
-  ) || file.favorites.length > 0;
+  ) ||
+  file.favorites.length > 0 ||
+  (file.marks?.length ?? 0) > 0;
 
-/** Whether a plan writes anything: a new own food, recipe, saved meal or star is news by itself. */
+/** Whether a plan writes anything: a new own food, recipe, saved meal, star or day mark is news
+ * by itself. */
 export const planWrites = (plan: FoodImportPlan): boolean =>
   [plan.entries, plan.foods, plan.water, plan.recipes, plan.meals, plan.favorites].some(
     (l) => l.length > 0,
-  );
+  ) || (plan.marks?.length ?? 0) > 0;
 
 /** First and last day of a set of entries ('YYYY-MM-DD' sorts as text); null when empty. */
 export const dateSpan = (
@@ -796,8 +907,8 @@ export const dateSpan = (
   return { from: days[0], to: days[days.length - 1] };
 };
 
-/** "4, 9–12, 17": the unreadable rows as the confirm names them, a run of rows as one span.
- * Past `max` spans the rest is a count, so a broken file never floods the dialog. The spans
+/** "4, 9–12, 17": the unreadable rows as the review names them, a run of rows as one span.
+ * Past `max` spans the rest is a count, so a broken file never floods the review. The spans
  * are split by the style's `listSeparator` ("4; 9–12; 17" where the decimal is a comma), and
  * a row stays as the spreadsheet numbers it, never grouped. */
 export const rowSpans = (

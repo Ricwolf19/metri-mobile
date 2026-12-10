@@ -9,6 +9,7 @@ import {
   Button,
   EmptyState,
   HoldButton,
+  Input,
   Screen,
   ScreenLead,
   SectionLabel,
@@ -28,6 +29,10 @@ import {
   draftFromLine,
   lineFromDraft,
   linesFromDrafts,
+  scaleLines,
+  settledDraft,
+  withAmount,
+  withUnit,
   type LineDraft,
 } from '@/features/nutrition/food-lines';
 import {
@@ -38,17 +43,30 @@ import {
   savedMealQuery,
   updateSavedMeal,
 } from '@/features/nutrition/saved-meals.repo';
+import { useFoodUnits } from '@/features/nutrition/useFoodUnits';
 import { useOnePress } from '@/features/nutrition/useOnePress';
 import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { haptic } from '@/lib/haptics';
+import { parseDecimal } from '@/lib/numbers';
 
 type Draft = { name: string; items: LineDraft[] };
 
+/** Most portions of a meal logged at once: past it, a typo. */
+const MAX_PORTIONS = 20;
+
+/** Portions typed as a real amount (½ of the meal, 2 of it), or null. */
+const portionsOf = (raw: string): number | null => {
+  const n = parseDecimal(raw);
+  return n != null && n > 0 && n <= MAX_PORTIONS ? n : null;
+};
+
 /**
- * A saved meal: its name and its foods, each at the amount it is logged with — change one, drop
- * one, add one — and, opened from the add sheet (`date` and `meal`), the way to log what is shown
- * to that meal. What was logged from it before keeps its own entries.
+ * A saved meal: its name and its foods, each at the amount it is logged with, in its unit (grams,
+ * the food's serving or a household portion) — change one, drop one, add one, the totals moving
+ * with every change — and, opened from the add sheet (`date` and `meal`), the way to log what is
+ * shown to that meal, at as many portions of it as eaten (every food in proportion). What was
+ * logged from it before keeps its own entries.
  */
 const SavedMealScreen = () => {
   const t = useT();
@@ -99,14 +117,18 @@ const SavedMealForm = ({
   const [picking, setPicking] = useState(false);
   const added = useRef(0);
   const once = useOnePress();
+  const unitsOf = useFoodUnits(userId);
+  // How much of the meal is logged: a tool, not part of the meal (never saved with it).
+  const [portionsRaw, setPortionsRaw] = useState('1');
+  const portions = portionsOf(portionsRaw);
 
   const form = useSaveForm<Draft>({
     defaultValues: {
       name: saved.name,
-      items: items.map((item, i) => draftFromLine(lineOf(item), `i${i}`)),
+      items: items.map((item, i) => draftFromLine(lineOf(item), `i${i}`, unitsOf(item.foodId))),
     },
     // The row keys are the screen's: a food removed and added back is no change.
-    normalize: (v) => ({ name: v.name.trim(), items: v.items.map((d) => ({ ...d, key: '' })) }),
+    normalize: (v) => ({ name: v.name.trim(), items: v.items.map(settledDraft) }),
     onSave: (v) => {
       const lines = linesFromDrafts(v.items);
       if (!lines) return false;
@@ -122,12 +144,15 @@ const SavedMealForm = ({
   const setLines = (next: LineDraft[]) =>
     form.setValue('items', next, { shouldDirty: true, shouldValidate: true });
 
+  // What "Add to <meal>" logs: every food at its amount on screen, times the portions.
+  const logged = logTo && ready && portions != null ? scaleLines(ready, portions) : null;
+
   const logIt = () => {
-    if (!logTo || !ready) return;
+    if (!logged || !logTo) return;
     // Once per press (a double tap logged the meal twice). What is shown is what gets logged:
     // the foods at the amounts on screen.
     once(() => {
-      addMealEntries(userId, { date: logTo.date, meal: logTo.meal, items: ready });
+      addMealEntries(userId, { date: logTo.date, meal: logTo.meal, items: logged });
       haptic('confirm');
       // The diary it lands in is behind this screen.
       toast.success(t('foodLog.addedTo', { meal: t(`diary.meal.${logTo.meal}`) }));
@@ -147,7 +172,7 @@ const SavedMealForm = ({
               label={t('diary.addTo', { meal: t(`diary.meal.${logTo.meal}`) })}
               variant="brand"
               fullWidth
-              disabled={!ready}
+              disabled={!logged}
               onPress={logIt}
             />
           ) : null}
@@ -180,9 +205,9 @@ const SavedMealForm = ({
       {lines.length ? (
         <FoodLinesCard
           lines={lines}
-          onGrams={(i, text) =>
-            setLines(lines.map((d, j) => (j === i ? { ...d, grams: text } : d)))
-          }
+          unitsOf={unitsOf}
+          onAmount={(i, text) => setLines(lines.map((d, j) => (j === i ? withAmount(d, text) : d)))}
+          onUnit={(i, unitG) => setLines(lines.map((d, j) => (j === i ? withUnit(d, unitG) : d)))}
           onRemove={(i) => setLines(lines.filter((_, j) => j !== i))}
         />
       ) : (
@@ -198,7 +223,30 @@ const SavedMealForm = ({
         </View>
       ) : null}
 
-      <MacroStats className="mt-6" macros={lines.length ? totals : null} />
+      {logTo ? (
+        <>
+          <SectionLabel
+            label={t('savedMeal.portions')}
+            hint={t('savedMeal.portionsHint', { half: 0.5, double: 2 })}
+          />
+          <View className="w-28">
+            <Input
+              value={portionsRaw}
+              onChangeText={setPortionsRaw}
+              keyboardType="decimal-pad"
+              maxLength={5}
+              selectTextOnFocus
+              accessibilityLabel={t('savedMeal.portions')}
+            />
+          </View>
+        </>
+      ) : null}
+
+      {/* What gets logged when it is opened to log (the portions in), else the meal itself. */}
+      <MacroStats
+        className="mt-6"
+        macros={logged ? sumTotals(logged) : lines.length > 0 && !logTo ? totals : null}
+      />
 
       <Text className={`mt-6 ${LEAD_TEXT}`}>{t('foodLines.deleteNote')}</Text>
       <View className="mt-4">
@@ -219,7 +267,7 @@ const SavedMealForm = ({
         title={t('savedMeal.addFood')}
         onAdd={(line) => {
           added.current += 1;
-          setLines([...lines, draftFromLine(line, `a${added.current}`)]);
+          setLines([...lines, draftFromLine(line, `a${added.current}`, unitsOf(line.foodId))]);
         }}
       />
     </Screen>

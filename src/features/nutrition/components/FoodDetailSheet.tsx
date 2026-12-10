@@ -27,11 +27,13 @@ import { haptic } from '@/lib/haptics';
 import { parseDecimal, trimFloat } from '@/lib/numbers';
 import { useTheme } from '@/theme/theme-context';
 
+import { GRAM_UNIT, sameWeight } from '../amounts';
 import { catalogFood } from '../catalog';
 import { MEALS, mealOf, scale, type Totals } from '../diary';
 import { favoriteQuery, setFavorite } from '../favorites.repo';
 import { entryBasis, gramsFor, knownFiber, portionLabels, type AmountUnit } from '../food-log';
-import { customFoodQuery, deleteEntry, updateEntry } from '../food-log.repo';
+import { customFoodQuery, removeEntry, saveEntry, updateEntry } from '../food-log.repo';
+import type { DiaryEntry } from '../food-merge';
 import { entryLabel, fromCatalog, fromCustom, type Food } from '../foods';
 import { packagedFood, packagedProductById } from '../packaged';
 import { recipeForFoodQuery } from '../recipes.repo';
@@ -40,11 +42,14 @@ import { CopyEntriesSheet } from './CopyDaysSheet';
 import { MacroStats } from './MacroStats';
 import { NutritionLabel } from './NutritionLabel';
 import { OffCredit } from './OffCredit';
+import { OnlineSourceCredit } from './OnlineSourceCredit';
 import { QuickAddSheet } from './QuickAddSheet';
 
-/** What the detail shows: a food about to be logged, or an entry already in the diary. */
+/** What the detail shows: a food about to be logged, or an entry already in the diary — as the
+ * diary lists it, maybe with rows of the same food read into it (`groupEntries`). */
 export type DetailTarget =
-  { kind: 'food'; food: Food; grams: number } | { kind: 'entry'; entry: FoodLog };
+  | { kind: 'food'; food: Food; grams: number }
+  | { kind: 'entry'; entry: FoodLog & Partial<Pick<DiaryEntry, 'merged'>> };
 
 type Props = {
   userId: string;
@@ -53,8 +58,9 @@ type Props = {
   /** The meal a food is logged to (the picker's); an entry carries its own. */
   meal: Meal;
   onClose: () => void;
-  /** A food's Add: the host writes it, then closes. */
-  onLog?: (food: Food, grams: number) => void;
+  /** A food's Add: the host writes it, then closes. `unitG` is the unit it was counted in
+   * (`amounts.ts`): the same food added again in it joins the entry. */
+  onLog?: (food: Food, grams: number, unitG: number) => void;
   /**
    * A food's button, when it does not add to the meal: a described meal's draft only takes the
    * amount ("Use this amount"). Default "Add to <meal>".
@@ -140,13 +146,22 @@ const DetailForm = ({
   // The food's household portions ("1 cup (240 g)"), offered as units beside the serving.
   const portions = servingG != null ? portionLabels(food?.portions, locale) : [];
   const startGrams = target.kind === 'food' ? target.grams : (entry?.grams ?? null);
-  const startPortion = portions.findIndex((p) => p.grams === startGrams);
+  /** The unit a weight is one of: a household portion, else the serving; null for neither. */
+  const keyOfWeight = (w: number): UnitKey | null => {
+    const p = portions.findIndex((x) => sameWeight(x.grams, w));
+    return p >= 0 ? `p${p}` : servingG != null && sameWeight(servingG, w) ? 'serving' : null;
+  };
+  // An entry opens in the unit it was counted in ("2" of "1 slice (107 g)"); one that never said
+  // (logged before units were kept, imported), as a food does: the unit its weight is one of.
+  const stored = entry?.unitG ?? null;
   const startUnit: UnitKey =
-    startPortion >= 0
-      ? `p${startPortion}`
-      : servingG != null && startGrams === servingG
-        ? 'serving'
-        : 'g';
+    startGrams == null
+      ? 'g'
+      : stored != null
+        ? sameWeight(stored, GRAM_UNIT)
+          ? 'g'
+          : (keyOfWeight(stored) ?? 'g')
+        : (keyOfWeight(startGrams) ?? 'g');
   /** The grams one of a unit weighs; null for grams themselves. */
   const unitGrams = (unit: UnitKey): number | null =>
     unit === 'g'
@@ -154,11 +169,22 @@ const DetailForm = ({
       : unit === 'serving'
         ? (servingG ?? 100)
         : (portions[Number(unit.slice(1))]?.grams ?? null);
+  const startPer = unitGrams(startUnit);
+  const startAmount =
+    startGrams == null
+      ? ''
+      : startPer == null
+        ? String(startGrams)
+        : String(trimFloat(startGrams / startPer, 2));
 
   // The grams a unit switch wrote its amount from. A switch rounds (100 g as 30 g servings is
   // "3.33"), so while that amount stands untouched it means these grams exactly: switching back
-  // gives 100 g, not 99.9, and the form stays clean.
-  const [exact, setExact] = useState<{ unit: UnitKey; amount: string; grams: number } | null>(null);
+  // gives 100 g, not 99.9, and the form stays clean. An entry opened in its unit starts so.
+  const [exact, setExact] = useState<{ unit: UnitKey; amount: string; grams: number } | null>(() =>
+    startGrams != null && startPer != null
+      ? { unit: startUnit, amount: startAmount, grams: startGrams }
+      : null,
+  );
 
   const toGrams = (v: Draft): number | null => {
     if (exact && exact.unit === v.unit && exact.amount === v.amount) return exact.grams;
@@ -169,7 +195,7 @@ const DetailForm = ({
   const form = useSaveForm<Draft>({
     kind: target.kind === 'food' ? 'create' : 'edit',
     defaultValues: {
-      amount: startGrams == null ? '' : startUnit === 'g' ? String(startGrams) : '1',
+      amount: startAmount,
       unit: startUnit,
       meal: entry ? entry.meal : hostMeal,
     },
@@ -180,18 +206,21 @@ const DetailForm = ({
     },
     onSave: (v) => {
       const grams = basis ? parseDecimal(v.amount) : null;
+      // `v` is normalized to grams: the unit it was counted in is the field's own.
+      const unitG = unitGrams(form.getValues('unit')) ?? GRAM_UNIT;
       if (target.kind === 'food') {
         if (grams == null || !onLog) return false;
-        onLog(target.food, grams);
+        onLog(target.food, grams, unitG);
         return;
       }
       if (!entry) return false;
-      const patch: Parameters<typeof updateEntry>[1] = {};
+      const patch: Parameters<typeof saveEntry>[1] = {};
       if (v.meal !== entry.meal) patch.meal = v.meal;
       if (basis && grams != null && grams !== entry.grams) {
-        Object.assign(patch, { grams }, scale(basis, grams));
+        Object.assign(patch, { grams, unitG }, scale(basis, grams));
       }
-      updateEntry(entry.id, patch);
+      // Rows of this food read into the entry are written back as one with it.
+      saveEntry(entry, patch);
       announce(t('foodLog.saved'));
       onClose();
     },
@@ -252,7 +281,16 @@ const DetailForm = ({
 
   return (
     <>
-      <SheetForm>
+      <SheetForm
+        onApply={() => form.submit()}
+        applyLabel={
+          target.kind === 'food'
+            ? (confirmLabel ?? t('diary.addTo', { meal: mealName }))
+            : t('editor.save')
+        }
+        applyDisabled={!form.canSave}
+        dirty={form.isDirty}
+      >
         {source ? <Text className="text-sm text-ink-400">{source}</Text> : null}
         <View className="mt-0.5 flex-row items-start">
           <Text className="min-w-0 flex-1 pr-2 text-2xl font-sans-bold text-ink-50">{title}</Text>
@@ -356,30 +394,16 @@ const DetailForm = ({
           </View>
         ) : null}
 
-        <View className="mt-5">
-          <Button
-            label={
-              target.kind === 'food'
-                ? (confirmLabel ?? t('diary.addTo', { meal: mealName }))
-                : t('editor.save')
-            }
-            variant="brand"
-            size="lg"
-            fullWidth
-            disabled={!form.canSave}
-            onPress={() => form.submit()}
-          />
-          {entry ? (
-            <View className="mt-2">
-              <Button
-                label={t('foodCopy.action')}
-                variant="secondary"
-                fullWidth
-                onPress={() => setCopying(true)}
-              />
-            </View>
-          ) : null}
-        </View>
+        {entry ? (
+          <View className="mt-5">
+            <Button
+              label={t('foodCopy.action')}
+              variant="secondary"
+              fullWidth
+              onPress={() => setCopying(true)}
+            />
+          </View>
+        ) : null}
 
         <MacroStats className="mt-6" macros={totals} targets={targets} />
 
@@ -432,7 +456,7 @@ const DetailForm = ({
             <HoldButton
               label={t('foodLog.removeEntry')}
               onComplete={() => {
-                deleteEntry(entry.id);
+                removeEntry(entry);
                 announce(t('foodLog.removed'));
                 onClose();
               }}
@@ -446,6 +470,8 @@ const DetailForm = ({
           </Text>
         ) : food?.source === 'packaged' ? (
           <OffCredit className="mt-6" />
+        ) : food?.source === 'custom' && !recipeId ? (
+          <OnlineSourceCredit userId={userId} foodId={food.id} />
         ) : null}
       </SheetForm>
 

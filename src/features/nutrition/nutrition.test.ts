@@ -214,23 +214,119 @@ describe('food log repo', () => {
 
   it('tombstones a deleted entry for sync', () => {
     const row = repo.addEntry(U, entry());
-    repo.deleteEntry(row.id);
+    repo.removeEntry(row);
     expect(repo.dayEntriesQuery(U, '2026-09-20').all()).toEqual([]);
     expect(db.select().from(syncDeletions).all()).toMatchObject([
       { tableName: 'food_logs', rowId: row.id },
     ]);
   });
 
-  // Home's evening nudge reads it (`usesDiary`): sync can hold another account's rows.
-  it("reads the day of the lifter's own newest entry, and nobody else's", () => {
-    expect(repo.lastEntryDateQuery(U).all()).toEqual([]);
-    db.insert(users).values({ id: 'u-2', email: null, authKind: 'local' }).run();
-    repo.addEntry('u-2', entry({ date: '2026-09-25' }));
-    expect(repo.lastEntryDateQuery(U).all()).toEqual([]);
-    repo.addEntry(U, entry({ date: '2026-09-18' }));
-    repo.addEntry(U, entry({ date: '2026-09-20' }));
-    repo.addEntry(U, entry({ date: '2026-09-19' }));
-    expect(repo.lastEntryDateQuery(U).all()).toEqual([{ date: '2026-09-20' }]);
+  // Owner's report, 2026-12-10: two slices of pizza logged one at a time read as two rows.
+  describe('the same food twice in a meal', () => {
+    const slice = (over: Partial<Parameters<typeof repo.addEntry>[1]> = {}) =>
+      entry({
+        foodId: 'pizza',
+        name: 'Pizza',
+        grams: 107,
+        unitG: 107,
+        ...scale(RICE, 107),
+        ...over,
+      });
+
+    it('grows the entry the meal already holds, counted in the same unit', () => {
+      const first = repo.logEntry(U, slice());
+      db.update(foodLogs)
+        .set({ updatedAt: new Date(1_000) })
+        .where(eq(foodLogs.id, first.row.id))
+        .run();
+      const second = repo.logEntry(U, slice());
+
+      expect(first.joined).toBe(false);
+      expect(second.joined).toBe(true);
+      const rows = repo.dayEntriesQuery(U, '2026-09-20').all();
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        id: first.row.id,
+        grams: 214,
+        unitG: 107,
+        ...sumTotals([scale(RICE, 107), scale(RICE, 107)]),
+      });
+      // Stamped, so sync carries the larger amount.
+      expect(rows[0].updatedAt.getTime()).toBeGreaterThan(1_000);
+    });
+
+    it('keeps variants apart: another meal, day, unit or food, and every quick add', () => {
+      repo.addEntry(U, slice());
+      repo.addEntry(U, slice({ meal: 'dinner' }));
+      repo.addEntry(U, slice({ date: '2026-09-21' }));
+      repo.addEntry(U, slice({ grams: 100, unitG: 1 }));
+      repo.addEntry(U, slice({ foodId: 'pizza-pepperoni' }));
+      repo.addEntry(U, entry({ foodId: null, grams: null, name: 'Tacos' }));
+      repo.addEntry(U, entry({ foodId: null, grams: null, name: 'Tacos' }));
+      expect(repo.dayEntriesQuery(U, '2026-09-20').all()).toHaveLength(6);
+    });
+
+    // Nobody's row but the lifter's: sync can hold another account's.
+    it("never grows another lifter's entry", () => {
+      db.insert(users).values({ id: 'u-2', email: null, authKind: 'local' }).run();
+      repo.addEntry('u-2', slice());
+      expect(repo.logEntry(U, slice()).joined).toBe(false);
+    });
+
+    it('joins the foods a meal idea logs into what the meal holds, in one transaction', () => {
+      repo.addEntry(U, slice({ unitG: null }));
+      repo.addMealEntries(U, {
+        date: '2026-09-20',
+        meal: 'lunch',
+        items: [slice({ unitG: null }), slice({ foodId: 'salad', name: 'Salad', unitG: null })],
+      });
+      expect(
+        repo
+          .dayEntriesQuery(U, '2026-09-20')
+          .all()
+          .map((e) => [e.name, e.grams]),
+      ).toEqual([
+        ['Pizza', 214],
+        ['Salad', 107],
+      ]);
+    });
+
+    // Rows logged before entries joined read as one (`groupEntries`); saved, they become one.
+    it('saves rows read as one into one, tombstoning the rest', () => {
+      const a = repo.addEntry(U, slice());
+      // A second row of it, as an older build or another device wrote it.
+      db.insert(foodLogs)
+        .values({ ...a, id: 'legacy', unitG: null })
+        .run();
+
+      repo.saveEntry(
+        { ...a, grams: 214, ...sumTotals([a, a]), merged: ['legacy'] },
+        { meal: 'dinner' },
+      );
+      const rows = db.select().from(foodLogs).all();
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ id: a.id, meal: 'dinner', grams: 214, unitG: 107 });
+      expect(db.select().from(syncDeletions).all()).toMatchObject([
+        { tableName: 'food_logs', rowId: 'legacy' },
+      ]);
+    });
+
+    it('removes an entry with the rows read into it, each tombstoned', () => {
+      const a = repo.addEntry(U, slice());
+      db.insert(foodLogs)
+        .values({ ...a, id: 'legacy' })
+        .run();
+      repo.removeEntry({ id: a.id, merged: ['legacy'] });
+      expect(db.select().from(foodLogs).all()).toEqual([]);
+      expect(
+        db
+          .select()
+          .from(syncDeletions)
+          .all()
+          .map((d) => d.rowId)
+          .sort(),
+      ).toEqual([a.id, 'legacy'].sort());
+    });
   });
 
   it('lists recent foods once each, newest first, skipping quick-adds', () => {
@@ -243,6 +339,31 @@ describe('food log repo', () => {
     expect(recent.map((r) => r.foodId).sort()).toEqual(['banana', 'egg-whole']);
     // Never more foods than asked for.
     expect(recentFoods(repo.recentEntriesQuery(U, 1).all(), 1)).toHaveLength(1);
+  });
+
+  // Three slices in one entry: History offers ONE slice, so its + joins the same entry.
+  it('offers a food counted in a unit at one of that unit, else the grams last logged', () => {
+    expect(
+      recentFoods(
+        [
+          { foodId: 'pizza', grams: 321, unitG: 107 },
+          { foodId: 'rice', grams: 150, unitG: 1 },
+          { foodId: 'oats', grams: 60, unitG: null },
+        ],
+        12,
+      ),
+    ).toEqual([
+      { foodId: 'pizza', grams: 107 },
+      { foodId: 'rice', grams: 150 },
+      { foodId: 'oats', grams: 60 },
+    ]);
+  });
+
+  // Twenty nuts at 0.5 g each: History offered the whole 10 g, whose + never joined the nuts.
+  it('offers one of a unit lighter than a gram, not the whole amount', () => {
+    expect(recentFoods([{ foodId: 'pecans', grams: 10, unitG: 0.5 }], 12)).toEqual([
+      { foodId: 'pecans', grams: 0.5 },
+    ]);
   });
 
   it('changes an entry in place and stamps it for sync', () => {

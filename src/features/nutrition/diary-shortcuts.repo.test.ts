@@ -105,6 +105,20 @@ describe('copyEntries', () => {
     ]);
   });
 
+  // A day copied onto one that holds the same food in the same unit grows that entry
+  // (`food-merge.ts`): "Same as yesterday" twice is two of each, never two rows of each.
+  it('grows the entry a meal already holds of the same food in the same unit', () => {
+    const egg = { foodId: 'egg', name: 'Egg', grams: 50, unitG: 50, kcal: 72 };
+    const source = entry(egg);
+    entry({ ...egg, date: '2026-12-02' });
+    entry({ ...egg, date: '2026-12-02', grams: 30, unitG: 1, kcal: 43 });
+    copyEntries(A, [source], ['2026-12-02']);
+    expect(diaryOn('2026-12-02').map((e) => [e.grams, e.unitG, e.kcal])).toEqual([
+      [100, 50, 144],
+      [30, 1, 43],
+    ]);
+  });
+
   it('writes nothing for no days or no entries, and a day picked twice once', () => {
     expect(copyEntries(A, [entry()], [])).toBe(0);
     expect(copyEntries(A, [], ['2026-12-02'])).toBe(0);
@@ -172,6 +186,7 @@ describe('saved meals', () => {
         foodId: e.foodId,
         name: e.name,
         grams: e.grams,
+        unitG: e.unitG,
         kcal: e.kcal,
         proteinG: e.proteinG,
         carbsG: e.carbsG,

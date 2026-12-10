@@ -15,10 +15,13 @@ import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
 
+import { readAmount } from '../amounts';
+import { catalogUnits, useCatalogLookup } from '../catalog';
 import { mealColor } from '../colors';
 import { sumTotals } from '../diary';
-import { useCatalogLookup } from '../catalog';
 import { copyEntries } from '../food-copy.repo';
+import { amountText } from '../food-log';
+import type { DiaryEntry } from '../food-merge';
 import { entryLabel } from '../foods';
 import { AddFoodSheet } from './AddFoodSheet';
 import { FoodDetailSheet, type DetailTarget } from './FoodDetailSheet';
@@ -26,7 +29,9 @@ import { MealMenuSheet } from './MealMenuSheet';
 
 type Props = {
   meal: Meal;
-  entries: FoodLog[];
+  /** As the diary lists them (`useDiary`, `groupEntries`): the same food in the same unit is one
+   * entry, whose `merged` rows its detail writes back as one. */
+  entries: (FoodLog & Partial<Pick<DiaryEntry, 'merged'>>)[];
   userId: string;
   date: string;
   /** The same meal the day before: offered as one tap while this one is still empty. */
@@ -34,10 +39,12 @@ type Props = {
 };
 
 /** One meal: its running calories, what was logged, and the way to add more. Its dot is the
- * meal's colour in the week's split by meal. The + opens the food search over the diary
- * (`AddFoodSheet`); an entry opens its own detail — its label, its amount and meal to change,
- * and the hold that removes it. A logged meal's ⋯ (or a long press on its name) copies it to
- * other days or saves it as a meal; an empty one offers the day before's in one tap. */
+ * meal's colour in the week's split by meal. An entry reads its amount in the unit it was
+ * counted in ("2 × 1 slice (214 g)", `readAmount`): the same food added twice is one row. The +
+ * opens the food search over the diary (`AddFoodSheet`); an entry opens its own detail — its
+ * label, its amount and meal to change, and the hold that removes it. A logged meal's ⋯ (or a
+ * long press on its name) copies it to other days or saves it as a meal; an empty one offers the
+ * day before's in one tap. */
 export const MealBlock = ({ meal, entries, userId, date, previous = [] }: Props) => {
   const t = useT();
   const { locale } = useI18n();
@@ -109,6 +116,7 @@ export const MealBlock = ({ meal, entries, userId, date, previous = [] }: Props)
       {entries.map((e) => {
         const name = entryLabel(e, lookup, locale);
         const kcalText = num(Math.round(e.kcal));
+        const amount = readAmount(e, e.foodId ? catalogUnits(lookup, e.foodId) : null);
         return (
           <Pressable
             key={e.id}
@@ -122,7 +130,7 @@ export const MealBlock = ({ meal, entries, userId, date, previous = [] }: Props)
                 {name}
               </Text>
               <Text className={META_TEXT}>
-                {e.grams != null ? `${num(Math.round(e.grams))} g · ` : ''}
+                {amount ? `${amountText(amount, t, locale)} · ` : ''}
                 {t('diary.macroLine', {
                   p: Math.round(e.proteinG),
                   c: Math.round(e.carbsG),
