@@ -7,12 +7,15 @@ import {
   bodyMetrics,
   calculationHistory,
   customFoods,
+  dayMarks,
   exerciseNotes,
   exerciseSettings,
   foodBarcodes,
   foodFavorites,
   foodLogs,
   exercises,
+  injuries,
+  injuryUpdates,
   programs,
   progressCheckins,
   progressPhotos,
@@ -41,7 +44,20 @@ vi.mock('@/db/client', async () => ({ db: await createTestDb() }));
 vi.mock('@/lib/crypto', () => ({ randomId: () => crypto.randomUUID() }));
 
 const { db } = await import('@/db/client');
-const { importJsonText, importUserData } = await import('./import');
+const { importUserData, previewJsonImport, readJsonImport } = await import('./import');
+
+/** A picked file's text in, as the card runs it once its review's Import is pressed: read and
+ * validated (`readJsonImport`), then written (`importUserData`), with the rows it wrote. */
+const importJsonText = (
+  userId: string,
+  text: string,
+  tables?: readonly ImportTable[],
+): { ok: true; rows: number } | { ok: false; reason: 'invalid' | 'version' | 'empty' } => {
+  const read = readJsonImport(text, tables);
+  if (!read.ok) return read;
+  const summary = importUserData(userId, read.doc, tables);
+  return { ok: true, rows: Object.values(summary).reduce((sum, n) => sum + n, 0) };
+};
 const { FOOD_TABLES, IMPORT_TABLES, TIMESTAMPS, TRAINING_TABLES, validateImport } =
   await import('./validate-import');
 const { buildExport } = await import('./export-data');
@@ -185,7 +201,7 @@ describe('buildExport — data freedom guarantees', () => {
 
     const doc = JSON.parse(JSON.stringify(buildExport(U1)));
 
-    expect(doc.exportVersion).toBe(11);
+    expect(doc.exportVersion).toBe(12);
     expect(doc.data.progressPhotos).toHaveLength(1);
     const [photo] = doc.data.progressPhotos;
     // The weight/date timeline is extractable...
@@ -467,6 +483,49 @@ describe('importUserData — food tables', () => {
     const [log] = db.select().from(foodLogs).where(eq(foodLogs.userId, U2)).all();
     expect(log.meal).toBe('other');
   });
+
+  // Owner's call, 2026-12-10 (v12): the day marks ride the food scope.
+  it("carries the day marks, the device's own winning and no fast beside food", () => {
+    db.delete(dayMarks).run();
+    const mark = (id: string, userId: string, date: string, kind: string, status: string) =>
+      db
+        .insert(dayMarks)
+        .values({ id, userId, date, kind: kind as 'food', status: status as 'unknown' })
+        .run();
+    mark('m1', U1, '2026-09-18', 'food', 'unknown');
+    mark('m2', U1, '2026-09-19', 'food', 'fasted');
+    mark('m3', U1, '2026-09-21', 'food', 'fasted');
+    mark('m4', U1, '2026-09-21', 'water', 'unknown');
+    mark('m5', U2, '2026-09-18', 'food', 'fasted');
+    // The importer fasted the 22nd; the file's entry on it ends the fast.
+    mark('m6', U2, '2026-09-22', 'food', 'fasted');
+    // The importer ate on the 21st: the file's fast never lands beside it.
+    db.insert(foodLogs)
+      .values({ id: 'l-b', userId: U2, date: '2026-09-21', meal: 'lunch', name: 'Rice', kcal: 195 })
+      .run();
+    db.insert(foodLogs)
+      .values({ id: 'l-a', userId: U1, date: '2026-09-22', meal: 'lunch', name: 'Eggs', kcal: 150 })
+      .run();
+
+    const doc = JSON.parse(JSON.stringify(buildExport(U1)));
+    expect(doc.data.dayMarks).toHaveLength(4);
+    // A hand-written water fast is no mark at all.
+    doc.data.dayMarks.push({ id: 'x', date: '2026-09-23', kind: 'water', status: 'fasted' });
+    importUserData(U2, doc);
+
+    const held = db
+      .select()
+      .from(dayMarks)
+      .where(eq(dayMarks.userId, U2))
+      .all()
+      .map((m) => `${m.date}|${m.kind}|${m.status}`)
+      .sort();
+    expect(held).toEqual([
+      '2026-09-18|food|fasted',
+      '2026-09-19|food|fasted',
+      '2026-09-21|water|unknown',
+    ]);
+  });
 });
 
 describe('importUserData — local-only tables (v5)', () => {
@@ -547,7 +606,7 @@ describe('importUserData — local-only tables (v5)', () => {
       ])
       .run();
     const doc = JSON.parse(JSON.stringify(buildExport(U1)));
-    expect(doc.exportVersion).toBe(11);
+    expect(doc.exportVersion).toBe(12);
     expect(validateImport(doc)).toEqual({ ok: true });
 
     const summary = importUserData(U2, doc);
@@ -652,6 +711,101 @@ describe('warm-up routines (v8)', () => {
     });
     const [row] = db.select().from(warmupRoutines).where(eq(warmupRoutines.name, 'Fake')).all();
     expect(row).toMatchObject({ userId: U2, isCustom: true });
+  });
+});
+
+describe('injuries and their updates (v12)', () => {
+  beforeEach(() => {
+    wipe();
+    db.delete(injuryUpdates).run();
+    db.delete(injuries).run();
+    seedWorld(U1);
+    db.insert(users).values({ id: U2, email: null, authKind: 'local' }).run();
+    db.insert(injuries)
+      .values({
+        id: 'inj-1',
+        userId: U1,
+        region: 'lumbar',
+        startedOn: '2026-11-20',
+        pain: 6,
+        triggers: 'Bending over',
+        adaptations: [
+          {
+            fromExerciseId: `${U1}-custom`,
+            toExerciseId: 'barbell-back-squat',
+            slots: [{ slotId: `${U1}-s`, restSeconds: 120, weekRests: [] }],
+            at: 1,
+          },
+        ],
+      })
+      .run();
+    db.insert(injuryUpdates)
+      .values({
+        id: 'upd-1',
+        userId: U1,
+        injuryId: 'inj-1',
+        date: '2026-11-27',
+        trend: 'better',
+        pain: 3,
+      })
+      .run();
+  });
+
+  it('travels in the training file, landing as the importer’s with every link remapped', () => {
+    const file = JSON.stringify(buildExport(U1, 'training'));
+    expect(importJsonText(U2, file, TRAINING_TABLES)).toMatchObject({ ok: true });
+
+    const [problem] = db.select().from(injuries).where(eq(injuries.userId, U2)).all();
+    expect(problem).toMatchObject({ region: 'lumbar', pain: 6, triggers: 'Bending over' });
+    expect(problem.id).not.toBe('inj-1');
+    const [slot] = db
+      .select()
+      .from(workoutDayExercises)
+      .where(eq(workoutDayExercises.exerciseId, problem.adaptations![0].fromExerciseId))
+      .all();
+    // The adaptation names the importer's own copy of the slot and of the custom exercise.
+    expect(problem.adaptations![0].slots[0].slotId).toBe(slot.id);
+    expect(slot.id).not.toBe(`${U1}-s`);
+    expect(problem.adaptations![0].toExerciseId).toBe('barbell-back-squat');
+    const [update] = db.select().from(injuryUpdates).where(eq(injuryUpdates.userId, U2)).all();
+    expect(update).toMatchObject({ injuryId: problem.id, trend: 'better', pain: 3 });
+  });
+
+  it('leaves out an update whose problem the file does not carry, as its review says', () => {
+    const doc = JSON.parse(JSON.stringify(buildExport(U1, 'training')));
+    doc.data.injuryUpdates.push({ ...doc.data.injuryUpdates[0], id: 'stray', injuryId: 'gone' });
+    const read = readJsonImport(JSON.stringify(doc), TRAINING_TABLES);
+    if (!read.ok) throw new Error(read.reason);
+    const plan = previewJsonImport(U2, read.doc, TRAINING_TABLES, () => null);
+    // The review has no words for problems yet: they count among the training's other records.
+    const other = plan.sections.flatMap((s) => s.facts).find((f) => f.kind === 'other');
+    importUserData(U2, read.doc, TRAINING_TABLES);
+    const updates = db.select().from(injuryUpdates).where(eq(injuryUpdates.userId, U2)).all();
+    expect(updates).toHaveLength(1);
+    expect(updates[0].injuryId).not.toBe('gone');
+    // One problem and its one update: the stray one is in neither the review nor the write.
+    expect(other?.n).toBe(2);
+  });
+
+  it('lands a pain score out of 0–10, or not whole, as the nearest whole score', () => {
+    const doc = JSON.parse(JSON.stringify(buildExport(U1, 'training')));
+    doc.data.injuries[0].pain = 50;
+    doc.data.injuryUpdates[0].pain = 3.6;
+    expect(importJsonText(U2, JSON.stringify(doc), TRAINING_TABLES)).toMatchObject({ ok: true });
+    const [problem] = db.select().from(injuries).where(eq(injuries.userId, U2)).all();
+    const [update] = db.select().from(injuryUpdates).where(eq(injuryUpdates.userId, U2)).all();
+    expect(problem.pain).toBe(10);
+    expect(update.pain).toBe(4);
+  });
+
+  it('names a problem in a region this build does not know as a bad file', () => {
+    const doc = JSON.parse(JSON.stringify(buildExport(U1, 'training')));
+    doc.data.injuries[0].region = 'spleen';
+    expect(importJsonText(U2, JSON.stringify(doc), TRAINING_TABLES)).toEqual({
+      ok: false,
+      reason: 'invalid',
+    });
+    expect(db.select().from(injuries).where(eq(injuries.userId, U2)).all()).toEqual([]);
   });
 });
 
@@ -948,12 +1102,15 @@ describe('timestamps a file gets wrong', () => {
       exerciseSettings,
       calculationHistory,
       warmupRoutines,
+      injuries,
+      injuryUpdates,
       waterLogs,
       foodFavorites,
       savedMeals,
       savedMealItems,
       recipes,
       recipeItems,
+      dayMarks,
     };
     for (const table of IMPORT_TABLES) {
       const kept = Object.entries(getTableColumns(SCHEMA[table]))
@@ -965,5 +1122,182 @@ describe('timestamps a file gets wrong', () => {
         kept: TIMESTAMPS[table] ?? {},
       });
     }
+  });
+});
+
+// The review shows what Import will write (owner's call, 2026-12-10): its counts are the
+// importer's rules replayed against the device, so what it says lands is what lands.
+describe('the review before an import (previewJsonImport)', () => {
+  const OWNED = [
+    trainingDays,
+    bodyMeasurements,
+    bodyGoals,
+    exerciseNotes,
+    foodFavorites,
+    userPrograms,
+    workoutLogs,
+  ] as const;
+
+  const goalOf = (id: string, userId: string) => ({
+    id,
+    userId,
+    phase: 'cut' as const,
+    startDate: '2026-09-01',
+    startWeightKg: 80,
+    rateKgPerWeek: -0.4,
+    durationWeeks: 12,
+    checkinWeekday: 2,
+    targetKcal: 2200,
+    proteinG: 150,
+    fatG: 60,
+    carbsG: 265,
+  });
+
+  beforeEach(() => {
+    wipe();
+    for (const table of [
+      bodyMetrics,
+      bodyMeasurements,
+      bodyGoals,
+      exerciseNotes,
+      foodFavorites,
+      dayMarks,
+      foodLogs,
+    ]) {
+      db.delete(table).run();
+    }
+    seedWorld(U1);
+    db.insert(users).values({ id: U2, email: null, authKind: 'local' }).run();
+
+    // The file's: a second tape site, a note on the catalogue squat and one on its own
+    // exercise, a star on a catalogue food and a running phase.
+    db.insert(bodyMeasurements)
+      .values([
+        { id: 'm-waist', userId: U1, date: '2026-09-01', site: 'waist', valueCm: 90 },
+        { id: 'm-hips', userId: U1, date: '2026-09-01', site: 'hips', valueCm: 100 },
+      ])
+      .run();
+    db.insert(exerciseNotes)
+      .values([
+        { id: 'n-squat', userId: U1, exerciseId: 'barbell-back-squat', note: 'Knees out' },
+        { id: 'n-own', userId: U1, exerciseId: `${U1}-custom`, note: 'Slow' },
+      ])
+      .run();
+    db.insert(foodFavorites).values({ id: 'star', userId: U1, foodId: 'egg-whole' }).run();
+    db.insert(bodyGoals).values(goalOf('g-src', U1)).run();
+
+    // The device's: the same day marked, the same site measured, a note on the squat, the
+    // same star, and a program and a phase running.
+    db.insert(trainingDays)
+      .values({ id: 'own-day', userId: U2, date: '2026-09-01', status: 'rest' })
+      .run();
+    db.insert(bodyMeasurements)
+      .values({ id: 'own-waist', userId: U2, date: '2026-09-01', site: 'waist', valueCm: 84 })
+      .run();
+    db.insert(exerciseNotes)
+      .values({ id: 'own-note', userId: U2, exerciseId: 'barbell-back-squat', note: 'Mine' })
+      .run();
+    db.insert(foodFavorites).values({ id: 'own-star', userId: U2, foodId: 'egg-whole' }).run();
+    db.insert(userPrograms)
+      .values({ id: 'own-up', userId: U2, programId: `${U1}-p`, status: 'active' })
+      .run();
+    db.insert(bodyGoals).values(goalOf('g-own', U2)).run();
+  });
+
+  const fileOf = () => {
+    const read = readJsonImport(JSON.stringify(buildExport(U1)));
+    if (!read.ok) throw new Error(read.reason);
+    return read.doc;
+  };
+
+  const countsOf = () =>
+    OWNED.map((table) => db.select().from(table).where(eq(table.userId, U2)).all().length);
+
+  it('counts what lands and what the device keeps exactly as the import then writes', () => {
+    const doc = fileOf();
+    const plan = previewJsonImport(U2, doc, IMPORT_TABLES, () => null);
+    const landing = (kind: string) =>
+      plan.sections.flatMap((s) => s.facts).find((f) => f.kind === kind)?.n ?? 0;
+
+    expect(plan.skipped).toEqual([
+      { kind: 'calendar', n: 1 },
+      { kind: 'measurements', n: 1 },
+      { kind: 'notes', n: 1 },
+      { kind: 'favorites', n: 1 },
+    ]);
+    expect(plan.notes).toEqual([
+      { kind: 'abandoned', n: 1 },
+      { kind: 'ended', n: 1 },
+    ]);
+    const facts = [
+      landing('calendar'),
+      landing('measurements'),
+      landing('phases'),
+      landing('notes'),
+      landing('favorites'),
+      landing('followed'),
+      landing('sessions'),
+    ];
+    expect(facts).toEqual([0, 1, 1, 1, 0, 1, 1]);
+
+    const before = countsOf();
+    importUserData(U2, doc);
+    const after = countsOf();
+    expect(after.map((n, i) => n - before[i])).toEqual(facts);
+
+    const goals = db.select().from(bodyGoals).where(eq(bodyGoals.userId, U2)).all();
+    expect(goals.filter((g) => g.endedAt == null).map((g) => g.id)).toEqual(['g-own']);
+  });
+
+  // v12's day marks: the device's mark wins, a water fast is no mark, and no fast stays beside
+  // food — so what the review says lands is what lands.
+  it('counts the day marks as the import then writes them', () => {
+    const mark = (id: string, userId: string, date: string, kind: string, status: string) =>
+      db
+        .insert(dayMarks)
+        .values({ id, userId, date, kind: kind as 'food', status: status as 'unknown' })
+        .run();
+    mark('f1', U1, '2026-09-18', 'food', 'unknown');
+    // The device already marked the 19th's food: its own mark stays.
+    mark('f2', U1, '2026-09-19', 'food', 'fasted');
+    mark('own', U2, '2026-09-19', 'food', 'unknown');
+    // The device ate on the 21st: the file's fast never stays there.
+    mark('f3', U1, '2026-09-21', 'food', 'fasted');
+    mark('f4', U1, '2026-09-21', 'water', 'unknown');
+    db.insert(foodLogs)
+      .values({
+        id: 'l-own',
+        userId: U2,
+        date: '2026-09-21',
+        meal: 'lunch',
+        name: 'Rice',
+        kcal: 195,
+      })
+      .run();
+    const doc = fileOf();
+    doc.data.dayMarks?.push({ id: 'x', date: '2026-09-23', kind: 'water', status: 'fasted' });
+
+    const plan = previewJsonImport(U2, doc, FOOD_TABLES, () => null);
+    expect(plan.sections.flatMap((s) => s.facts).find((f) => f.kind === 'marks')).toEqual({
+      kind: 'marks',
+      n: 2,
+      span: { from: '2026-09-18', to: '2026-09-21' },
+    });
+    expect(plan.skipped).toContainEqual({ kind: 'marks', n: 2 });
+
+    const marksOf = () => db.select().from(dayMarks).where(eq(dayMarks.userId, U2)).all();
+    const before = marksOf().length;
+    importUserData(U2, doc, FOOD_TABLES);
+    expect(marksOf().length - before).toBe(2);
+  });
+
+  it('writes nothing while it reviews, and reads only the scope it is given', () => {
+    const before = countsOf();
+    const plan = previewJsonImport(U2, fileOf(), TRAINING_TABLES, () => null);
+
+    expect(countsOf()).toEqual(before);
+    expect(plan.sections.map((s) => s.module)).toEqual(['training']);
+    expect(plan.skipped.map((s) => s.kind)).toEqual(['calendar', 'notes']);
+    expect(plan.notes).toEqual([{ kind: 'abandoned', n: 1 }]);
   });
 });

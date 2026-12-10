@@ -23,30 +23,10 @@ jest.mock('@/lib/haptics', () => ({ haptic: jest.fn() }));
 // starts a timer at load that keeps the Jest worker alive after the run.
 jest.mock('@/lib/telemetry', () => ({ captureError: jest.fn() }));
 // The sheets' surface (a Modal driven by gestures and the keyboard) is not
-// under test, only what they hold: each renders its title (the header's) and
-// its children while visible.
-jest.mock('@/components/ui/Sheet', () => {
-  const { createElement, Fragment } = jest.requireActual<typeof import('react')>('react');
-  const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
-  return {
-    PICKER_STOPS: [],
-    Sheet: ({
-      visible,
-      title,
-      children,
-    }: {
-      visible: boolean;
-      title?: string;
-      children: React.ReactNode;
-    }) =>
-      visible
-        ? createElement(Fragment, null, title ? createElement(Text, null, title) : null, children)
-        : null,
-  };
-});
-jest.mock('@/components/ui/SheetForm', () => ({
-  SheetForm: ({ children }: { children: React.ReactNode }) => children,
-}));
+// under test, only what they hold: each renders its header (the title, the X
+// and the ✓) and its children while visible.
+jest.mock('@/components/ui/Sheet', () => jest.requireActual('@/test/sheet-stub'));
+jest.mock('@/components/ui/SheetForm', () => jest.requireActual('@/test/sheet-stub'));
 jest.mock('@/components/ui/Dialog', () => ({
   DialogProvider: ({ children }: { children: React.ReactNode }) => children,
   useDialog: () => mockDialog,
@@ -63,6 +43,7 @@ jest.mock('../session.repo', () => ({
   skipSnapshotSet: jest.fn(),
   skipSnapshotExercise: jest.fn(),
   applySwap: jest.fn(),
+  overrideSnapshotLock: (...args: unknown[]) => mockOverrideLock(...args),
 }));
 jest.mock('../exercises.repo', () => ({
   getExercise: () => null,
@@ -82,7 +63,8 @@ const mockHistory: { current: SuggestionHistory } = {
   current: { sessions: [], lastEver: null },
 };
 
-const mockDialog = { confirm: jest.fn() };
+const mockDialog = { confirm: jest.fn(), show: jest.fn() };
+const mockOverrideLock = jest.fn();
 const mockToast = { error: jest.fn(), success: jest.fn(), show: jest.fn() };
 const mockLogSet = jest.fn((input: unknown) => ({ ...(input as object), id: 'new-set' }));
 const mockUpdateSet = jest.fn();
@@ -461,6 +443,12 @@ describe('ExerciseCard', () => {
       // Opened on an exercise already done: drawn still, the scroll left alone.
       await fireEvent(screen.getByTestId('exercise-done'), 'layout', {});
       expect(onDoneShown).not.toHaveBeenCalled();
+      // A card: its front names the exercise and says every number to a
+      // screen reader; a tap turns it over to them (owner's call, 2026-12-10).
+      const front = screen.getByRole('button', { name: /^Exercise complete: Test press\. / });
+      expect(front.props.accessibilityLabel).toContain('Sets: 3/3');
+      expect(front.props.accessibilityLabel).toContain('Best set: 2 × 22.5 kg × 8');
+      await fireEvent.press(front);
       expect(screen.getByRole('header', { name: 'Exercise complete' })).toBeTruthy();
       expect(screen.getByLabelText('Sets: 3/3')).toBeTruthy();
       expect(screen.getByLabelText('Best set: 2 × 22.5 kg × 8')).toBeTruthy();
@@ -796,5 +784,85 @@ describe('ExerciseCard', () => {
         expect.objectContaining({ weightKg: 13.37, reps: 10 }),
       );
     });
+  });
+});
+
+describe('a locked exercise (owner’s call, 2026-12-10)', () => {
+  const LUMBAR = { id: 'p1', region: 'lumbar' as const, side: null, startedOn: '2026-12-01' };
+  const locks = {
+    active: [LUMBAR],
+    lockOf: (id: string) => (id === 'test-press' ? { problems: [LUMBAR] } : null),
+  };
+  type Shown = {
+    title: string;
+    actions: { label: string; style?: string; onPress?: () => void }[];
+  };
+  const BODYWEIGHT = { equipment: 'bodyweight' as const, unilateral: false };
+
+  beforeEach(() => {
+    settings.setLocale('en');
+    mockLogSet.mockClear();
+    mockDialog.show.mockClear();
+    mockOverrideLock.mockClear();
+  });
+  afterEach(async () => {
+    await cleanup();
+    clearSessionDrafts(LOG);
+  });
+
+  const logTen = async () => {
+    await fireEvent.changeText(screen.getByLabelText('Reps'), '10');
+    await fireEvent.press(screen.getByRole('button', { name: 'Add set' }));
+  };
+
+  it('says so on its page and asks before the set is logged; held, it logs and keeps the choice', async () => {
+    await card({ facts: BODYWEIGHT, sets: [], locks });
+    expect(screen.getByText('Loads a problem you reported: Lower back')).toBeTruthy();
+    await logTen();
+    expect(mockLogSet).not.toHaveBeenCalled();
+    const shown = mockDialog.show.mock.calls.at(-1)?.[0] as Shown;
+    expect(shown.title).toBe('Test press loads a problem area');
+    expect(shown.actions.map((a) => [a.label, a.style])).toEqual([
+      ['Swap it', 'confirm'],
+      ['Do it anyway', 'destructive'],
+      ['Cancel', 'cancel'],
+    ]);
+    // The destructive action is the dialog's hold (`InjuryWarning.test.tsx` holds it).
+    await act(async () => shown.actions[1].onPress?.());
+    expect(mockOverrideLock).toHaveBeenCalledWith(LOG, 'slot-1', 'test-press');
+    expect(mockLogSet).toHaveBeenCalledWith(expect.objectContaining({ reps: 10 }));
+  });
+
+  it('logs at once once "Do it anyway" was held for it today', async () => {
+    await card({
+      facts: BODYWEIGHT,
+      sets: [],
+      locks,
+      planned: { ...PLANNED, lockOverride: { at: 1, exerciseId: 'test-press' } },
+    });
+    expect(screen.getByText('You chose to do it anyway today.')).toBeTruthy();
+    await logTen();
+    expect(mockDialog.show).not.toHaveBeenCalled();
+    expect(mockLogSet).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks again for a variant swapped in: the choice was for the other exercise', async () => {
+    await card({
+      facts: BODYWEIGHT,
+      sets: [],
+      locks,
+      planned: { ...PLANNED, lockOverride: { at: 1, exerciseId: 'another-press' } },
+    });
+    await logTen();
+    expect(mockDialog.show).toHaveBeenCalledTimes(1);
+    expect(mockLogSet).not.toHaveBeenCalled();
+  });
+
+  it('asks nothing of an exercise no problem locks', async () => {
+    await card({ facts: BODYWEIGHT, sets: [] });
+    expect(screen.queryByText(/Loads a problem you reported/)).toBeNull();
+    await logTen();
+    expect(mockDialog.show).not.toHaveBeenCalled();
+    expect(mockLogSet).toHaveBeenCalledTimes(1);
   });
 });

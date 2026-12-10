@@ -5,6 +5,7 @@ import {
   bodyGoals,
   bodyMeasurements,
   bodyMetrics,
+  dayMarks,
   exercises,
   foodLogs,
   programs,
@@ -16,6 +17,7 @@ import {
   workoutLogs,
 } from '@/db/schema';
 import { localDateKey } from '@/features/training/dates';
+import { firstInjuryDay } from '@/features/training/injuries/injuries.repo';
 import { exerciseDisplayName } from '@/features/training/labels';
 import { seriesRecords } from '@/features/training/records';
 import { groupByExercise } from '@/features/training/stats.repo';
@@ -271,6 +273,20 @@ export const firstRecordedDay = (userId: string): string | null => {
         .where(eq(foodLogs.userId, userId))
         .all()[0]?.v,
     ),
+    // A day marked fasted is a food day of its own, with nothing logged in it.
+    firstOf(
+      db
+        .select({ v: min(dayMarks.date) })
+        .from(dayMarks)
+        .where(
+          and(
+            eq(dayMarks.userId, userId),
+            eq(dayMarks.kind, 'food'),
+            eq(dayMarks.status, 'fasted'),
+          ),
+        )
+        .all()[0]?.v,
+    ),
     firstOf(
       db
         .select({ v: min(bodyGoals.startDate) })
@@ -285,6 +301,7 @@ export const firstRecordedDay = (userId: string): string | null => {
         .where(eq(userPrograms.userId, userId))
         .all()[0]?.v,
     ),
+    firstInjuryDay(userId),
   ].filter((d): d is string => d != null);
   return candidates.length ? candidates.sort()[0] : null;
 };

@@ -9,7 +9,13 @@ import {
 import { useCallback, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { ActivityIcon, ChevronRightIcon, EditIcon, SparksIcon } from '@/components/icons';
+import {
+  ActivityIcon,
+  ChevronRightIcon,
+  EditIcon,
+  SparksIcon,
+  WarningIcon,
+} from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
@@ -44,6 +50,9 @@ import { deleteProgramTree } from '@/features/training/authoring.repo';
 import type { EffortMode } from '@/db/schema';
 import { EFFORT_MODES, effortModeFor } from '@/features/training/effort-mode';
 import { activeEnrollmentQuery, setEffortMode } from '@/features/training/enroll';
+import { exerciseIdsOn } from '@/features/training/injuries/adapt.repo';
+import { LOCK_HEX } from '@/features/training/injuries/locks';
+import { useInjuryLocks } from '@/features/training/injuries/useInjuryLocks';
 import {
   dayDisplayName,
   EFFORT_MODE_COPY,
@@ -89,6 +98,8 @@ const ProgramDetail = () => {
   const { data: enrollments } = useLiveQuery(activeEnrollmentQuery(user?.id ?? ''), [user?.id]);
   const enrollment = enrollments[0] ?? null;
   const enrolledHere = enrollment?.programId === programId;
+  // Its exercises that load a problem the lifter reported (owner's call, 2026-12-10).
+  const locks = useInjuryLocks(user?.id ?? '');
 
   const [program, setProgram] = useState(() => (programId ? getProgram(programId) : null));
   const [tree, setTree] = useState(() => getProgramTree(programId, null));
@@ -117,6 +128,13 @@ const ProgramDetail = () => {
   );
 
   if (!program || !user) return <Redirect href="/training" />;
+
+  // Read only while a problem is active: the tree's exercises, each once.
+  const lockedHere = locks.active.length
+    ? exerciseIdsOn(tree.routines.flatMap((r) => r.days.map((d) => d.id))).filter((exerciseId) =>
+        locks.lockOf(exerciseId),
+      ).length
+    : 0;
 
   const preset = presetProgramCopy(program.id, locale);
   // Effort logging belongs to the enrollment (a preset is not editable), so it
@@ -218,6 +236,32 @@ const ProgramDetail = () => {
         ) : null}
       </FadeInUp>
 
+      {lockedHere ? (
+        // Glyph and words, never the colour alone: the splits say which in the quick view.
+        <View className="mb-5">
+          <View className="flex-row items-start gap-2">
+            <View className="pt-0.5">
+              <WarningIcon color={LOCK_HEX} size={16} />
+            </View>
+            <Text className="min-w-0 flex-1 text-sm font-sans-semibold text-red-400">
+              {t('injury.programNotice', { n: lockedHere })}
+            </Text>
+          </View>
+          {enrolledHere ? (
+            <View className="mt-3 flex-row">
+              <Button
+                label={t('injury.adaptCta')}
+                size="sm"
+                variant="secondary"
+                onPress={() => router.push('/training/injury/adapt')}
+              />
+            </View>
+          ) : (
+            <Text className={`mt-1 ${HINT_TEXT}`}>{t('injury.programNoticeHint')}</Text>
+          )}
+        </View>
+      ) : null}
+
       <SectionLabel label={t('editor.phases')} className="mt-0" />
       <View className="gap-3">
         {tree.routines.map((routine, i) => (
@@ -297,6 +341,7 @@ const ProgramDetail = () => {
             : null
         }
         onClose={() => setQuick(null)}
+        locks={locks}
         onOpenExercise={(at) => {
           resumeAt.current = at;
           setQuick(null);

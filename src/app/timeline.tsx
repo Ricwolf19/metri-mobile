@@ -55,6 +55,10 @@ const TimelineContent = ({
           ? () =>
               router.push({ pathname: '/training/program/[id]', params: { id: event.programId } })
           : null;
+      case 'injury':
+        // Read from the problem's own row: a deleted one has no events left.
+        return () =>
+          router.push({ pathname: '/training/injury/[id]', params: { id: event.injuryId } });
     }
   };
 

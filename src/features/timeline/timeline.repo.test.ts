@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   bodyMeasurements,
+  dayMarks,
   exercises,
   foodLogs,
   setLogs,
@@ -37,6 +38,7 @@ const wipe = () => {
     users,
     bodyMeasurements,
     foodLogs,
+    dayMarks,
   ])
     db.delete(table).run();
   db.insert(users).values({ id: U, email: null, authKind: 'local' }).run();
@@ -223,5 +225,20 @@ describe('firstRecordedDay', () => {
     // Another account's older row does not move the start of this one's history.
     logSession(day(1), [{ weightKg: 100, reps: 5 }], { userId: OTHER });
     expect(firstRecordedDay(U)).toBe('2026-10-04');
+  });
+
+  // A fasted day is a food day of 0 on the rail: "Load earlier" must reach it. An unknown mark
+  // draws nothing alone, and a water mark is no food day.
+  it('reaches back to a day marked fasted, and only to one', () => {
+    db.insert(foodLogs)
+      .values({ id: 'f', userId: U, date: '2026-10-04', meal: 'lunch', name: 'x', kcal: 1 })
+      .run();
+    const mark = (id: string, date: string, kind: 'food' | 'water', status: 'unknown' | 'fasted') =>
+      db.insert(dayMarks).values({ id, userId: U, date, kind, status }).run();
+    mark('u', '2026-09-01', 'food', 'unknown');
+    mark('w', '2026-09-02', 'water', 'unknown');
+    expect(firstRecordedDay(U)).toBe('2026-10-04');
+    mark('fast', '2026-09-20', 'food', 'fasted');
+    expect(firstRecordedDay(U)).toBe('2026-09-20');
   });
 });

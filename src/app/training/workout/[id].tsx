@@ -55,6 +55,8 @@ import { isExerciseDone } from '@/features/training/exercise-done';
 import { notedExercisesQuery } from '@/features/training/exercise-notes.repo';
 import { exerciseSettingsQuery } from '@/features/training/exercise-settings.repo';
 import { exerciseFactsQuery } from '@/features/training/exercises.repo';
+import { lockNames } from '@/features/training/injuries/locks';
+import { useInjuryLocks } from '@/features/training/injuries/useInjuryLocks';
 import {
   dayDisplayName,
   exerciseDisplayName,
@@ -279,6 +281,12 @@ const WorkoutSession = () => {
     prefillKey,
   ]);
   const notedIds = new Set(notedRows.map((r) => r.exerciseId));
+  // The lifter's active problems: a locked exercise's chip and page say so (owner's call, 2026-12-10).
+  const locks = useInjuryLocks(user?.id ?? '');
+  const chipLock = (p: PlannedSlot): Pick<SessionChip, 'locked'> => {
+    const lock = locks.lockOf(p.exerciseId);
+    return lock ? { locked: t('injury.lockedChip', { problems: lockNames(lock, t) }) } : {};
+  };
   // What the session already holds — the planned exercise of a swapped slot too —
   // so neither the add sheet nor a swap offers a second copy of it.
   const sessionExerciseIds = useMemo(
@@ -743,6 +751,7 @@ const WorkoutSession = () => {
     });
   };
   const chipOf = (p: PlannedSlot): SessionChip => ({
+    ...chipLock(p),
     slotId: p.slotId,
     label: `${ordered.indexOf(p) + 1}. ${p.name}`,
     shortLabel: `${ordered.indexOf(p) + 1}. ${exerciseShortName({ id: p.exerciseId, name: p.name }, locale)}`,
@@ -938,8 +947,10 @@ const WorkoutSession = () => {
               facts={factsById.get(current.exerciseId) ?? null}
               loadSetting={settingById.get(current.exerciseId) ?? null}
               userId={user.id}
+              sex={user.sex ?? null}
               hasNote={notedIds.has(current.exerciseId)}
               sessionExerciseIds={sessionExerciseIds}
+              locks={locks}
               guardOrder={guardOrder(current.slotId)}
               requestEffort={requestEffort}
               onSkipped={onSkipped}

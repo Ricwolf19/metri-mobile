@@ -31,6 +31,7 @@ import { SummaryVsLast } from '@/features/training/components/SummaryVsLast';
 import { effortModeFor } from '@/features/training/effort-mode';
 import { enrollmentQuery } from '@/features/training/enroll';
 import { dayDisplayName } from '@/features/training/labels';
+import { PainCheck } from '@/features/training/injuries/components/PainCheck';
 import { getWorkoutDay } from '@/features/training/programs.repo';
 import { fromKgHalf } from '@/features/training/progression';
 import { canReopenFromSummary } from '@/features/training/session-end';
@@ -225,6 +226,9 @@ const SessionSummaryScreen = () => {
           </View>
         ) : null}
       </Card>
+
+      {/* Right after a finish only: any pain? Quick, and skippable (owner's call, 2026-12-10). */}
+      {fromFinish ? <PainCheck userId={user.id} /> : null}
 
       {summary.top ? <SummaryTopExercise top={summary.top} unit={unit} /> : null}
 

@@ -28,6 +28,7 @@ import type {
   ExerciseSetting,
   PlannedSlot,
   SetLog,
+  Sex,
   SwapReason,
 } from '@/db/schema';
 import { lbToKg } from '@/features/bmr/calc';
@@ -71,7 +72,6 @@ import {
 import { sheetMode, typedMode } from '../load-sheet';
 import { loadSummary } from '../load-summary';
 import type { MuscleIndex } from '../muscle-load';
-import { exerciseHeads, muscleHeadKey } from '../muscles';
 import { sideFieldFromTotal, sideStep, totalFromSide } from '../plate-math';
 import { badgeDetail, badgeLabel } from '../programs/badge-copy';
 import { takeRestBefore } from '../rest-taken';
@@ -79,10 +79,14 @@ import { seedRow } from '../row-seed';
 import { DEFAULT_REST } from '../slot-draft';
 import { bumpAnnouncement, setLoggedAnnouncement } from '../session-a11y';
 import { sessionBadges } from '../session-badges';
+import { LockBanner } from '../injuries/components/LockBanner';
+import { NO_LOCKS, spareLocked, type LockIndex } from '../injuries/locks';
+import { useInjuryWarning } from '../injuries/useInjuryWarning';
 import {
   applySwap,
   deleteSet,
   logSet,
+  overrideSnapshotLock,
   skipSnapshotExercise,
   skipSnapshotSet,
   updateSet,
@@ -123,7 +127,7 @@ import type { FocusedRow, RowControls } from './SessionControlBar';
 import { SessionNotes } from './SessionNotes';
 import { LoggedRow, PendingRow, SkippedRow } from './SetRows';
 import { SwapScopeSheet } from './SwapScopeSheet';
-import { SwapSheet, type SwapOption } from './SwapSheet';
+import { SwapSheet, swapOptionFor, type SwapOption } from './SwapSheet';
 import { WeekObjectiveLine } from './WeekObjectiveLine';
 import { WeightCalculatorSheet } from './WeightCalculatorSheet';
 
@@ -217,6 +221,14 @@ type CardProps = {
   onNext: () => void;
   /** The finish card landed as the plan was settled: the screen scrolls it into view. */
   onDoneShown?: () => void;
+  /** The lifter's, for the finish card's figure of the muscles (no still); unknown draws the default. */
+  sex?: Sex | null;
+  /**
+   * The lifter's active problems (`useInjuryLocks`, owner's call 2026-12-10): an
+   * exercise that loads one says so on the page, its first set asks once (a swap
+   * or "Do it anyway", held), and the swap never offers one that loads it.
+   */
+  locks?: LockIndex;
 };
 
 /**
@@ -256,6 +268,8 @@ export const ExerciseCard = ({
   next,
   onNext,
   onDoneShown,
+  sex = null,
+  locks = NO_LOCKS,
 }: CardProps) => {
   const t = useT();
   const { locale } = useI18n();
@@ -263,7 +277,12 @@ export const ExerciseCard = ({
   const router = useRouter();
   const toast = useToast();
   const dialog = useDialog();
+  const warnLocked = useInjuryWarning();
   const { brand, muted, info } = useTheme();
+  // A soft lock: the page says so, and the first set asks until "Do it anyway"
+  // is held for this exercise (kept on the snapshot, so a swap asks again).
+  const lock = locks.lockOf(planned.exerciseId);
+  const lockOverridden = planned.lockOverride?.exerciseId === planned.exerciseId;
   // The swap sheet's lists, read when it opens (never per render: the card
   // re-renders on every keystroke in the live row). Kept after closing, so
   // the sheet stays mounted and plays its fall.
@@ -673,10 +692,32 @@ export const ExerciseCard = ({
     if (correcting || !liveKey || liveIndex == null) return;
     const key = liveKey;
     const index = liveIndex;
-    const extra = index >= rows.length;
     // Checked before the order question: an incomplete row never asks to move.
     const read = await readWithEffort(key, wantsEffortAt(index));
     if (!read) return;
+    // The exercise loads a problem the lifter reported: ask once before loading it.
+    if (lock && !lockOverridden) {
+      warnLocked({
+        exerciseName: planned.name,
+        lock,
+        onSwap: facts ? openSwap : undefined,
+        onProceed: () => {
+          overrideSnapshotLock(workoutLogId, planned.slotId, planned.exerciseId);
+          logRow(key, index, read);
+        },
+      });
+      return;
+    }
+    logRow(key, index, read);
+  };
+
+  /** The live row's set, read and complete, written once the order allows it. */
+  const logRow = (
+    key: DraftKey,
+    index: number,
+    read: NonNullable<Awaited<ReturnType<typeof readWithEffort>>>,
+  ) => {
+    const extra = index >= rows.length;
     guardOrder(() => {
       const logged = logSet({
         workoutLogId,
@@ -805,30 +846,32 @@ export const ExerciseCard = ({
   // The swap sheet lists the exercise on the card, then its variants (the
   // plan's movement on other kit), then — set apart — other movements for the
   // same muscles. Picking one asks for the scope before the snapshot changes.
-  const optionFor = (e: Exercise): SwapOption => ({
-    id: e.id,
-    label: exerciseDisplayName(e, locale),
-    hint: exerciseHeads(e)
-      .slice(0, 3)
-      .map((h) => t(muscleHeadKey(h)))
-      .join(' · '),
-  });
+  const optionFor = (e: Exercise): SwapOption => swapOptionFor(e, locale, t);
   const openSwap = () => {
     const onCard = correcting ? null : getExercise(planned.exerciseId);
     if (!onCard) return;
     // Swapping back to the planned exercise is always offered; another one
-    // already in the session is not, or the swap would repeat it.
-    const variants = swapOptions(planned)
-      .filter((id) => id === planned.originalExerciseId || !sessionExerciseIds.has(id))
-      .flatMap((id) => {
-        const e = getExercise(id);
-        return e ? [optionFor(e)] : [];
-      });
+    // already in the session is not, or the swap would repeat it. Nothing that
+    // loads an active problem is offered (owner's call, 2026-12-10).
+    const variants = spareLocked(
+      swapOptions(planned).filter(
+        (id) => id === planned.originalExerciseId || !sessionExerciseIds.has(id),
+      ),
+      (id) => id,
+      locks,
+    ).flatMap((id) => {
+      const e = getExercise(id);
+      return e ? [optionFor(e)] : [];
+    });
     const taken = new Set([...sessionExerciseIds, ...variants.map((o) => o.id)]);
     setSwap({
       current: optionFor(onCard),
       variants,
-      others: similarExercises(onCard, exercisesQuery(userId).all(), taken).map(optionFor),
+      others: similarExercises(
+        onCard,
+        spareLocked(exercisesQuery(userId).all(), (e) => e.id, locks),
+        taken,
+      ).map(optionFor),
     });
     setSwapOpen(true);
   };
@@ -1009,6 +1052,13 @@ export const ExerciseCard = ({
       >
         {planned.name}
       </Text>
+      {lock ? (
+        <LockBanner
+          lock={lock}
+          overridden={lockOverridden}
+          onSwap={facts && !correcting ? openSwap : undefined}
+        />
+      ) : null}
       {/* The movement first, as a still: what to do reads faster than its name. */}
       {visualId ? (
         <View className="mb-3">
@@ -1247,6 +1297,12 @@ export const ExerciseCard = ({
         // set's own way in while it shows) and "Next exercise".
         <ExerciseDoneCard
           stats={doneStats}
+          exercise={{
+            name: planned.name,
+            visualId,
+            muscles: muscles.get(planned.exerciseId) ?? null,
+            sex,
+          }}
           unit={unit}
           next={next}
           onNext={onNext}
@@ -1304,7 +1360,6 @@ export const ExerciseCard = ({
         initialLoad={calcSeed ?? calcDraft?.load ?? loadSetting?.load ?? null}
         equipment={facts?.equipment ?? null}
         hands={hands}
-        workoutLogId={workoutLogId}
         preferMode={preferMode}
         onApply={({ row, save }) => {
           // `side` is dropped on purpose: the sheet may have changed the base,

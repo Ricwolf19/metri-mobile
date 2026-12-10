@@ -53,6 +53,9 @@ jest.mock('@/features/training/authoring.repo', () => ({ deleteProgramTree: () =
 jest.mock('@/features/training/components/ProgramQuickView', () => ({
   ProgramQuickView: () => null,
 }));
+jest.mock('@/features/training/injuries/useInjuryLocks', () => ({
+  useInjuryLocks: () => ({ active: [], lockOf: () => null }),
+}));
 jest.mock('@/features/print/usePdfActions', () => ({
   usePdfActions: () => ({ open: () => {}, overlay: null }),
 }));

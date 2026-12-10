@@ -3,10 +3,25 @@ import { Pressable, Text, View } from 'react-native';
 import { CheckIcon } from '@/components/icons';
 import { PICKER_STOPS, ScrollArea, Sheet } from '@/components/ui';
 import { LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
+import type { Exercise } from '@/db/schema';
+import type { Locale, TFunction } from '@/i18n';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
+import { exerciseDisplayName } from '../labels';
+import { exerciseHeads, muscleHeadKey } from '../muscles';
+
 export type SwapOption = { id: string; label: string; hint?: string };
+
+/** An exercise as the sheet lists it: its name, and up to three muscles it trains. */
+export const swapOptionFor = (e: Exercise, locale: Locale, t: TFunction): SwapOption => ({
+  id: e.id,
+  label: exerciseDisplayName(e, locale),
+  hint: exerciseHeads(e)
+    .slice(0, 3)
+    .map((h) => t(muscleHeadKey(h)))
+    .join(' · '),
+});
 
 type Props = {
   visible: boolean;

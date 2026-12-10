@@ -1,6 +1,11 @@
 import type {
   BodyGoal,
   BodyPhase,
+  DayMarkKind,
+  DayMarkStatus,
+  InjuryRegion,
+  InjurySide,
+  InjuryTrend,
   Meal,
   ProgressMediaKind,
   ProgressPose,
@@ -104,6 +109,9 @@ export type FoodEvent = Dated & {
   /** Meals holding an entry, in `MEALS` order, with their calories. */
   meals: { meal: Meal; kcal: number }[];
   entries: number;
+  /** The day's food mark (`nutrition/day-marks.ts`): a day marked unknown is never read against
+   * the target; a fast is a day of 0 with no entries (beside food it reads as logged). */
+  mark: DayMarkStatus | null;
 };
 
 export type PhaseEvent = Dated & {
@@ -130,8 +138,30 @@ export type ProgramEvent = Dated & {
   edge: 'start' | 'finish';
 };
 
+/** A problem recorded, an update on how it goes, or its resolution (owner's call, 2026-12-10). */
+export type InjuryEvent = Dated & {
+  kind: 'injury';
+  injuryId: string;
+  region: InjuryRegion;
+  side: InjurySide | null;
+  edge: 'start' | 'update' | 'resolved';
+  /** The pain then (a start), the pain said with an update; null when none was. */
+  pain: number | null;
+  /** An update's better / same / worse. */
+  trend: InjuryTrend | null;
+  /** How a resolved problem was handled, as written. */
+  resolution: string | null;
+};
+
 export type TimelineEvent =
-  SessionEvent | WeighInEvent | TapeEvent | CheckinEvent | FoodEvent | PhaseEvent | ProgramEvent;
+  | SessionEvent
+  | WeighInEvent
+  | TapeEvent
+  | CheckinEvent
+  | FoodEvent
+  | PhaseEvent
+  | ProgramEvent
+  | InjuryEvent;
 
 /** What the repos read for one window, in plain shapes. */
 export type TimelineSources = {
@@ -169,6 +199,8 @@ export type TimelineSources = {
   }[];
   /** The diary summed per day and meal. */
   food: readonly { date: string; meal: string; kcal: number; entries: number }[];
+  /** The lifter's day marks (`marksBetweenQuery`); absent reads as none. */
+  marks?: readonly { date: string; kind: DayMarkKind; status: DayMarkStatus }[];
   goals: readonly Pick<
     BodyGoal,
     | 'id'
@@ -188,6 +220,29 @@ export type TimelineSources = {
     status: UserProgramStatus;
     startedAt: Date | null;
     completedAt: Date | null;
+  }[];
+  /** Problems that started or were resolved in the window. */
+  injuries: readonly {
+    id: string;
+    region: InjuryRegion;
+    side: InjurySide | null;
+    startedOn: string;
+    pain: number;
+    resolvedOn: string | null;
+    resolution: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  }[];
+  /** The window's updates, each with its problem's region and side. */
+  injuryUpdates: readonly {
+    id: string;
+    injuryId: string;
+    region: InjuryRegion;
+    side: InjurySide | null;
+    date: string;
+    trend: InjuryTrend;
+    pain: number | null;
+    createdAt: Date;
   }[];
 };
 
@@ -222,6 +277,9 @@ const rankOf = (e: TimelineEvent): number => {
       return 7;
     case 'food':
       return 8;
+    case 'injury':
+      // Beside the work it bears on: after the session, before the readings.
+      return e.edge === 'resolved' ? 4.5 : e.edge === 'start' ? 4.6 : 4.7;
   }
 };
 
@@ -379,20 +437,34 @@ const foodEvents = (s: TimelineSources): FoodEvent[] => {
     day.set(meal, { kcal: sum.kcal + row.kcal, entries: sum.entries + row.entries });
     byDay.set(row.date, day);
   }
+  const marks = new Map<string, DayMarkStatus>();
+  for (const m of s.marks ?? []) {
+    if (m.kind === 'food' && m.date >= s.from && m.date <= s.today) marks.set(m.date, m.status);
+  }
+  // A fast is a day recorded too: one of 0, with nothing in it.
+  for (const [date, status] of marks) {
+    if (status === 'fasted' && !byDay.has(date)) byDay.set(date, new Map());
+  }
   return [...byDay].map(([date, day]) => {
     const meals = MEALS.flatMap((meal) => {
       const sum = day.get(meal);
       return sum ? [{ meal, kcal: sum.kcal }] : [];
     });
+    const entries = [...day.values()].reduce((total, m) => total + m.entries, 0);
+    const marked = marks.get(date) ?? null;
+    // Beside food a fast is no fast (`foodDayState`): the day reads as logged.
+    const mark = marked === 'fasted' && entries > 0 ? null : marked;
     return {
       kind: 'food',
       key: `food:${date}`,
       date,
       at: 0,
       kcal: meals.reduce((total, m) => total + m.kcal, 0),
-      targetKcal: targetKcalOn(s.goals, date),
+      // An unknown day is never judged (owner's call, 2026-12-10).
+      targetKcal: mark === 'unknown' ? null : targetKcalOn(s.goals, date),
       meals,
-      entries: [...day.values()].reduce((total, m) => total + m.entries, 0),
+      entries,
+      mark,
     };
   });
 };
@@ -464,6 +536,55 @@ const programEvents = (s: TimelineSources): ProgramEvent[] =>
     return out;
   });
 
+const injuryEvents = (s: TimelineSources): InjuryEvent[] => [
+  ...s.injuries.flatMap((p) => {
+    const base = {
+      kind: 'injury' as const,
+      injuryId: p.id,
+      region: p.region,
+      side: p.side,
+      trend: null,
+    };
+    const out: InjuryEvent[] = [];
+    if (p.startedOn >= s.from) {
+      out.push({
+        ...base,
+        key: `injury:${p.id}:start`,
+        date: p.startedOn,
+        at: p.createdAt.getTime(),
+        edge: 'start',
+        pain: p.pain,
+        resolution: null,
+      });
+    }
+    if (p.resolvedOn && p.resolvedOn >= s.from) {
+      out.push({
+        ...base,
+        key: `injury:${p.id}:resolved`,
+        date: p.resolvedOn,
+        at: p.updatedAt.getTime(),
+        edge: 'resolved',
+        pain: null,
+        resolution: p.resolution,
+      });
+    }
+    return out;
+  }),
+  ...s.injuryUpdates.map((u) => ({
+    kind: 'injury' as const,
+    key: `injury-update:${u.id}`,
+    date: u.date,
+    at: u.createdAt.getTime(),
+    injuryId: u.injuryId,
+    region: u.region,
+    side: u.side,
+    edge: 'update' as const,
+    pain: u.pain,
+    trend: u.trend,
+    resolution: null,
+  })),
+];
+
 /** Every event of the window, newest first (`compareEvents`). Nothing after today. */
 export const buildTimeline = (s: TimelineSources): TimelineEvent[] =>
   [
@@ -474,21 +595,30 @@ export const buildTimeline = (s: TimelineSources): TimelineEvent[] =>
     ...foodEvents(s),
     ...phaseEvents(s),
     ...programEvents(s),
+    ...injuryEvents(s),
   ]
     .filter((e) => e.date >= s.from && e.date <= s.today)
     .sort(compareEvents);
 
-/** Whether a chip keeps an event. A phase is the body's and the diary's: it sets both. */
+/**
+ * Whether a chip keeps an event. A phase is the body's and the diary's: it sets
+ * both; a problem is the training's and the body's.
+ */
 export const matchesFilter = (event: TimelineEvent, filter: TimelineFilter): boolean => {
   switch (filter) {
     case 'all':
       return true;
     case 'training':
-      return event.kind === 'session' || event.kind === 'program';
+      return event.kind === 'session' || event.kind === 'program' || event.kind === 'injury';
     case 'records':
       return event.kind === 'session' && event.records.length > 0;
     case 'body':
-      return event.kind === 'weighIn' || event.kind === 'tape' || event.kind === 'phase';
+      return (
+        event.kind === 'weighIn' ||
+        event.kind === 'tape' ||
+        event.kind === 'phase' ||
+        event.kind === 'injury'
+      );
     case 'nutrition':
       return event.kind === 'food' || event.kind === 'phase';
     case 'photos':

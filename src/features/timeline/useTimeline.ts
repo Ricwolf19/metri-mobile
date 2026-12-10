@@ -5,7 +5,12 @@ import { goalsQuery } from '@/features/body/body-goals.repo';
 import { measurementsQuery } from '@/features/body/body-measurements.repo';
 import { bodyMetricsQuery } from '@/features/body/body-metrics.repo';
 import { addDays } from '@/features/body/weekly';
+import { marksBetweenQuery } from '@/features/nutrition/day-marks.repo';
 import { dateFromKey } from '@/features/training/dates';
+import {
+  timelineInjuriesQuery,
+  timelineInjuryUpdatesQuery,
+} from '@/features/training/injuries/injuries.repo';
 import { useI18n } from '@/i18n';
 import { useTodayKey } from '@/lib/useTodayKey';
 
@@ -65,8 +70,18 @@ export const useTimeline = (userId: string): Timeline => {
   const { data: checkins } = useLiveQuery(checkinsSinceQuery(userId, from), [userId, from]);
   const { data: media } = useLiveQuery(checkinMediaSinceQuery(userId, from), [userId, from]);
   const { data: food } = useLiveQuery(foodDaysQuery(userId, from), [userId, from]);
+  const { data: marks } = useLiveQuery(marksBetweenQuery(userId, from, today), [
+    userId,
+    from,
+    today,
+  ]);
   const { data: goals } = useLiveQuery(goalsQuery(userId), [userId]);
   const { data: programs } = useLiveQuery(enrollmentsQuery(userId), [userId]);
+  const { data: injuries } = useLiveQuery(timelineInjuriesQuery(userId, from), [userId, from]);
+  const { data: injuryUpdates } = useLiveQuery(timelineInjuryUpdatesQuery(userId, from), [
+    userId,
+    from,
+  ]);
 
   // Records read each exercise's whole history: only when the window's sessions change (a new
   // array whenever one is finished, reopened or deleted).
@@ -95,8 +110,11 @@ export const useTimeline = (userId: string): Timeline => {
         checkins,
         media,
         food,
+        marks,
         goals,
         programs,
+        injuries,
+        injuryUpdates,
       }),
     [
       from,
@@ -109,8 +127,11 @@ export const useTimeline = (userId: string): Timeline => {
       checkins,
       media,
       food,
+      marks,
       goals,
       programs,
+      injuries,
+      injuryUpdates,
     ],
   );
 

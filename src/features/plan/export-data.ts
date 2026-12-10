@@ -7,12 +7,15 @@ import {
   bodyMetrics,
   calculationHistory,
   customFoods,
+  dayMarks,
   exerciseNotes,
   exerciseSettings,
   exercises,
   foodBarcodes,
   foodFavorites,
   foodLogs,
+  injuries,
+  injuryUpdates,
   programs,
   progressCheckins,
   progressPhotos,
@@ -34,7 +37,7 @@ import {
   workoutLogs,
 } from '@/db/schema';
 
-export const EXPORT_VERSION = 11;
+export const EXPORT_VERSION = 12;
 
 /** What a file carries: everything (the full backup on /plan), or one module's tables —
  * @see TRAINING_TABLES / FOOD_TABLES in validate-import.ts, which the export tests hold these to. */
@@ -109,11 +112,15 @@ const trainingData = (userId: string) => {
       .from(warmupRoutines)
       .where(and(eq(warmupRoutines.userId, userId), eq(warmupRoutines.isCustom, true)))
       .all(),
+    // Local only (sync never carries them): the file is how a problem and its history travel.
+    injuries: db.select().from(injuries).where(eq(injuries.userId, userId)).all(),
+    injuryUpdates: db.select().from(injuryUpdates).where(eq(injuryUpdates.userId, userId)).all(),
   };
 };
 
-/** The Nutrition tab's tables: the lifter's own foods, every diary entry and every drink, and
- * the diary's shortcuts — the stars, the saved meals and the recipes, each with its foods. */
+/** The Nutrition tab's tables: the lifter's own foods, every diary entry and every drink, the
+ * diary's shortcuts — the stars, the saved meals and the recipes, each with its foods — and the
+ * days marked unknown or fasted. */
 const foodData = (userId: string) => ({
   customFoods: db.select().from(customFoods).where(eq(customFoods.userId, userId)).all(),
   // Local only (sync never carries them): the file is how the codes on those foods travel.
@@ -125,6 +132,8 @@ const foodData = (userId: string) => ({
   savedMealItems: db.select().from(savedMealItems).where(eq(savedMealItems.userId, userId)).all(),
   recipes: db.select().from(recipes).where(eq(recipes.userId, userId)).all(),
   recipeItems: db.select().from(recipeItems).where(eq(recipeItems.userId, userId)).all(),
+  // Local only (sync never carries them), like the codes: the file is how the marks travel.
+  dayMarks: db.select().from(dayMarks).where(eq(dayMarks.userId, userId)).all(),
 });
 
 /** What only the full backup carries: body, reminders, calculator runs and the photo metadata. */
@@ -201,7 +210,10 @@ const profileOf = (userId: string) => {
  * scope: the package codes on the lifter's own foods, local only like the notes. v11 adds the
  * diary's local-only shortcuts to the food scope: `foodFavorites`, `savedMeals` +
  * `savedMealItems` and `recipes` + `recipeItems` (a recipe's `foodId` is one of the
- * `customFoods`). */
+ * `customFoods`). v12 adds, all local only, `injuries` and `injuryUpdates` to the training scope
+ * (each problem's program adaptations ride on it as ids the import remaps) and `dayMarks` to the
+ * food scope: the days whose food or water the lifter marked unknown, or whose food they marked
+ * fasted. */
 export const buildExport = (userId: string, scope: ExportScope = 'all') => ({
   app: 'metri',
   exportVersion: EXPORT_VERSION,

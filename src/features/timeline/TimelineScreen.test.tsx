@@ -148,6 +148,7 @@ const EVENTS: TimelineEvent[] = [
       { meal: 'dinner', kcal: 1500 },
     ],
     entries: 6,
+    mark: null,
   },
 ];
 

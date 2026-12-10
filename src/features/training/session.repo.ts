@@ -782,7 +782,7 @@ const getExerciseRow = (id: string): Exercise | null =>
   db.select().from(exercises).where(eq(exercises.id, id)).all()[0] ?? null;
 
 /** Whether a split already plans this exercise. */
-const dayPlans = (workoutDayId: string, exerciseId: string): boolean =>
+export const dayPlans = (workoutDayId: string, exerciseId: string): boolean =>
   db
     .select({ id: workoutDayExercises.id })
     .from(workoutDayExercises)
@@ -1034,35 +1034,60 @@ export const applySwap = (input: {
         .run();
     }
   } else if (scope.kind === 'cycle' && slot.exerciseId !== exerciseId) {
-    const restSeconds = exerciseRestSeconds(log.userId, exerciseId);
-    const now = new Date();
-    for (const target of targets) {
-      const alternatives = [...(target.alternativeExerciseIds ?? []), target.exerciseId].filter(
-        (id, i, all) => id !== exerciseId && all.indexOf(id) === i,
-      );
-      db.update(workoutDayExercises)
-        .set({
-          exerciseId,
-          alternativeExerciseIds: alternatives,
-          swap: null,
-          defaultRestSeconds: restSeconds,
-          userProgramId: target.userProgramId ?? userProgramId,
-          updatedAt: now,
-        })
-        .where(eq(workoutDayExercises.id, target.id))
-        .run();
-      // A week's rest override wins over the slot default, and it was written
-      // for the exercise that just left. Only rows holding one are stamped:
-      // `updatedAt` is what sync pushes.
-      db.update(weekConfigs)
-        .set({ restSeconds: null, updatedAt: now })
-        .where(
-          and(eq(weekConfigs.workoutDayExerciseId, target.id), isNotNull(weekConfigs.restSeconds)),
-        )
-        .run();
-    }
+    swapSlotsTo(targets, exerciseId, log.userId, userProgramId);
   }
 };
+
+/**
+ * Rewrite enrolled slots to another exercise for the rest of the cycle: the
+ * swap's longest scope, and a problem's adaptation of the program
+ * (`injuries/adapt.repo.ts`). The exercise that leaves joins the slot's
+ * alternatives (to swap back), a countdown clears, the rest follows the new
+ * exercise and a week's rest override, written for the one that left, is
+ * dropped. `userProgramId` backfills a copy enrolled before that column.
+ */
+export const swapSlotsTo = (
+  targets: readonly WorkoutDayExercise[],
+  exerciseId: string,
+  userId: string,
+  userProgramId: string,
+): void => {
+  const restSeconds = exerciseRestSeconds(userId, exerciseId);
+  const now = new Date();
+  for (const target of targets) {
+    const alternatives = [...(target.alternativeExerciseIds ?? []), target.exerciseId].filter(
+      (id, i, all) => id !== exerciseId && all.indexOf(id) === i,
+    );
+    db.update(workoutDayExercises)
+      .set({
+        exerciseId,
+        alternativeExerciseIds: alternatives,
+        swap: null,
+        defaultRestSeconds: restSeconds,
+        userProgramId: target.userProgramId ?? userProgramId,
+        updatedAt: now,
+      })
+      .where(eq(workoutDayExercises.id, target.id))
+      .run();
+    // A week's rest override wins over the slot default, and it was written
+    // for the exercise that just left. Only rows holding one are stamped:
+    // `updatedAt` is what sync pushes.
+    db.update(weekConfigs)
+      .set({ restSeconds: null, updatedAt: now })
+      .where(
+        and(eq(weekConfigs.workoutDayExerciseId, target.id), isNotNull(weekConfigs.restSeconds)),
+      )
+      .run();
+  }
+};
+
+/**
+ * The lifter held "Do it anyway" on the injury warning (`useInjuryWarning`): the
+ * session stops asking before this exercise's sets. Tied to the exercise on
+ * the slot, so a swap to another locked one asks again.
+ */
+export const overrideSnapshotLock = (logId: string, slotId: string, exerciseId: string): void =>
+  patchSnapshotSlot(logId, slotId, (p) => ({ ...p, lockOverride: { at: Date.now(), exerciseId } }));
 
 /** Skip (or restore) a whole exercise this session: its planned sets count as missed. */
 export const skipSnapshotExercise = (logId: string, slotId: string, skipped: boolean): void =>

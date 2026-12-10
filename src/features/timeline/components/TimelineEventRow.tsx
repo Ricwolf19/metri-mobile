@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import {
+  ActivityIcon,
   CameraIcon,
   CheckCircleIcon,
   CutleryIcon,
@@ -11,6 +12,7 @@ import {
   StarIcon,
   TapeIcon,
   TrophyIcon,
+  WarningIcon,
 } from '@/components/icons';
 import { PressableScale } from '@/components/ui';
 import { HINT_TEXT, ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
@@ -19,6 +21,7 @@ import { fromCm, lengthUnitFor } from '@/features/body/units';
 import { MIN_WEIGH_INS } from '@/features/body/weekly';
 import { mealColor } from '@/features/nutrition/colors';
 import { MediaThumb } from '@/features/photos/components/MediaThumb';
+import { problemName } from '@/features/training/injuries/locks';
 import { dayDisplayName, weeksText } from '@/features/training/labels';
 import { presetProgramCopy } from '@/features/training/programs';
 import { fromKg, fromKgHalf } from '@/features/training/progression';
@@ -35,6 +38,7 @@ import { tokenHex } from '@/theme/tokens';
 import type {
   CheckinEvent,
   FoodEvent,
+  InjuryEvent,
   PhaseEvent,
   ProgramEvent,
   SessionEvent,
@@ -52,8 +56,9 @@ const GLYPH = 13;
  * Each event's colour on the rail: training's backbone neutral, the body's
  * readings and the phases informational (sky, never a state), a photo
  * check-in quiet; a RECORD is the one lime, and a food day wears its meals'
- * colours (`nutrition/colors.ts`). Never colour alone: every disc carries its
- * glyph, and the row its words.
+ * colours (`nutrition/colors.ts`); a problem (recorded, updated, resolved) the
+ * lock's red-400. Never colour alone: every disc carries its glyph, and the row
+ * its words.
  */
 const TONE: Record<Exclude<TimelineEvent['kind'], 'food'>, string> = {
   session: '--ink-100',
@@ -62,6 +67,7 @@ const TONE: Record<Exclude<TimelineEvent['kind'], 'food'>, string> = {
   tape: '--info',
   phase: '--info',
   checkin: '--ink-300',
+  injury: '--red-400',
 };
 
 /** The event's glyph, drawn in `color`. */
@@ -82,6 +88,14 @@ const Glyph = ({ event, color }: { event: TimelineEvent; color: string }) => {
       return <CameraIcon {...props} />;
     case 'food':
       return <CutleryIcon {...props} />;
+    case 'injury':
+      return event.edge === 'start' ? (
+        <WarningIcon {...props} />
+      ) : event.edge === 'resolved' ? (
+        <CheckCircleIcon {...props} />
+      ) : (
+        <ActivityIcon {...props} />
+      );
   }
 };
 
@@ -288,7 +302,12 @@ const FoodBody = ({ event, fmt }: { event: FoodEvent; fmt: Fmt }) => {
           target: Math.round(event.targetKcal),
         })
       : null,
-    meals === 1 ? t('timeline.mealsOne') : t('timeline.meals', { n: meals }),
+    event.mark === 'fasted'
+      ? t('dayMarks.fastedShort')
+      : meals === 1
+        ? t('timeline.mealsOne')
+        : t('timeline.meals', { n: meals }),
+    event.mark === 'unknown' ? t('dayMarks.unknownShort') : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -297,14 +316,16 @@ const FoodBody = ({ event, fmt }: { event: FoodEvent; fmt: Fmt }) => {
       <Text className={ITEM_TITLE}>{t('timeline.food', { kcal: Math.round(event.kcal) })}</Text>
       <Text className={`mt-0.5 ${META_TEXT}`}>{line}</Text>
       {/* Where the day's calories came from, in the meals' own colours (as the week's split). */}
-      <View className="mt-2 h-1.5 flex-row overflow-hidden rounded-full bg-ink-700">
-        {event.meals.map((m) => (
-          <View
-            key={m.meal}
-            style={{ width: shareOf(m.kcal, event.kcal), backgroundColor: mealColor(m.meal) }}
-          />
-        ))}
-      </View>
+      {meals ? (
+        <View className="mt-2 h-1.5 flex-row overflow-hidden rounded-full bg-ink-700">
+          {event.meals.map((m) => (
+            <View
+              key={m.meal}
+              style={{ width: shareOf(m.kcal, event.kcal), backgroundColor: mealColor(m.meal) }}
+            />
+          ))}
+        </View>
+      ) : null}
     </>
   );
 };
@@ -345,6 +366,35 @@ const ProgramBody = ({ event, fmt }: { event: ProgramEvent; fmt: Fmt }) => {
     <Text className={ITEM_TITLE} numberOfLines={2}>
       {t(event.edge === 'finish' ? 'timeline.programFinish' : 'timeline.programStart', { name })}
     </Text>
+  );
+};
+
+const InjuryBody = ({ event, fmt }: { event: InjuryEvent; fmt: Fmt }) => {
+  const { t } = fmt;
+  const problem = problemName(event, t);
+  const title =
+    event.edge === 'start'
+      ? t('injury.tlStart', { problem })
+      : event.edge === 'resolved'
+        ? t('injury.tlResolved', { problem })
+        : t('injury.tlUpdate', {
+            problem,
+            trend: event.trend ? t(`injury.trend.${event.trend}`) : '',
+          });
+  return (
+    <>
+      <Text className={ITEM_TITLE} numberOfLines={2}>
+        {title}
+      </Text>
+      {event.pain != null ? (
+        <Text className={`mt-0.5 ${META_TEXT}`}>{t('injury.painOf', { n: event.pain })}</Text>
+      ) : null}
+      {event.resolution ? (
+        <Text className={`mt-0.5 ${HINT_TEXT}`} numberOfLines={3}>
+          {event.resolution}
+        </Text>
+      ) : null}
+    </>
   );
 };
 
@@ -389,6 +439,8 @@ export const TimelineEventRow = ({
         return <PhaseBody event={event} fmt={fmt} />;
       case 'program':
         return <ProgramBody event={event} fmt={fmt} />;
+      case 'injury':
+        return <InjuryBody event={event} fmt={fmt} />;
     }
   })();
   const card = [

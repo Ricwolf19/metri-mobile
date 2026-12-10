@@ -1,3 +1,5 @@
+import { INJURY_REGIONS, INJURY_TRENDS } from '@/db/schema';
+
 /** Shallow, hand-rolled validation (no zod for a small device-local schema): presence, primitive
  * types, key enums, and the timestamps the importer keeps. Unknown fields/ids are harmless — the
  * importer whitelists columns and regenerates ids. */
@@ -11,9 +13,10 @@ export type ImportValidation =
  * `progressPhotos` metadata; v4: the body and food tables; v5: exercise notes and calculator
  * history; v6: exercise settings; v7: export-only `progressCheckins` and the media rows' pose,
  * kind and check-in; v8: the lifter's own warm-up routines; v9: water and the `other` meal; v10:
- * the package codes on the lifter's own foods; v11: favorites, saved meals and recipes),
- * so an older file is a valid newer one minus those keys — they all import identically. */
-const SUPPORTED_IMPORT_VERSIONS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as const;
+ * the package codes on the lifter's own foods; v11: favorites, saved meals and recipes; v12: the
+ * lifter's injuries and their updates, and the day marks), so an older file is a valid newer one
+ * minus those keys — they all import identically. */
+const SUPPORTED_IMPORT_VERSIONS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 
 export const IMPORT_TABLES = [
   'exercises',
@@ -37,12 +40,15 @@ export const IMPORT_TABLES = [
   'exerciseSettings',
   'calculationHistory',
   'warmupRoutines',
+  'injuries',
+  'injuryUpdates',
   'waterLogs',
   'foodFavorites',
   'savedMeals',
   'savedMealItems',
   'recipes',
   'recipeItems',
+  'dayMarks',
 ] as const;
 
 export type ImportTable = (typeof IMPORT_TABLES)[number];
@@ -51,7 +57,8 @@ export type ImportTable = (typeof IMPORT_TABLES)[number];
  * The Train tab's share of a file: what its export writes and the ONLY tables its import
  * reads, whatever the file holds (a full backup included) — programs and their trees, the
  * enrollments, sessions and sets, adherence, the lifter's own exercises with their notes and
- * settings, and their warm-ups. Body, food, reminders and calculator runs are not training.
+ * settings, their warm-ups, and their injuries with their updates. Body, food, reminders and
+ * calculator runs are not training.
  */
 export const TRAINING_TABLES: readonly ImportTable[] = [
   'exercises',
@@ -67,10 +74,13 @@ export const TRAINING_TABLES: readonly ImportTable[] = [
   'exerciseNotes',
   'exerciseSettings',
   'warmupRoutines',
+  'injuries',
+  'injuryUpdates',
 ];
 
 /** The Nutrition tab's share: the lifter's own foods with their package codes, the diary and its
- * water, the stars, the saved meals and the recipes (@see nutrition/food-import.ts). */
+ * water, the stars, the saved meals, the recipes and the day marks (@see
+ * nutrition/food-import.ts). */
 export const FOOD_TABLES: readonly ImportTable[] = [
   'customFoods',
   'foodBarcodes',
@@ -81,6 +91,7 @@ export const FOOD_TABLES: readonly ImportTable[] = [
   'savedMealItems',
   'recipes',
   'recipeItems',
+  'dayMarks',
 ];
 
 /** `object` is a JSON object, never an array or null (a json column like `inputs`). */
@@ -142,12 +153,16 @@ const REQUIRED: Record<ImportTable, FieldSpec> = {
   exerciseSettings: { exerciseId: 'string' },
   calculationHistory: { calcId: 'string', inputs: 'object', primaryValue: 'string' },
   warmupRoutines: { kind: ['warmup', 'mobility'], name: 'string', steps: 'array' },
+  injuries: { region: INJURY_REGIONS, startedOn: 'string', pain: 'number' },
+  injuryUpdates: { injuryId: 'string', date: 'string', trend: INJURY_TRENDS },
   waterLogs: { date: 'string', ml: 'number' },
   foodFavorites: { foodId: 'string' },
   savedMeals: { name: 'string' },
   savedMealItems: { savedMealId: 'string', name: 'string', kcal: 'number' },
   recipes: { name: 'string' },
   recipeItems: { recipeId: 'string', name: 'string', grams: 'number', kcal: 'number' },
+  // A fast is the food's alone: the full backup's importer skips a water `fasted` (`import.ts`).
+  dayMarks: { date: 'string', kind: ['food', 'water'], status: ['unknown', 'fasted'] },
 };
 
 /**

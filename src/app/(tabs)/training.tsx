@@ -35,6 +35,8 @@ import { isHomePreset, presetProgramCopy } from '@/features/training/programs';
 import { SplitPreviewSheet } from '@/features/training/components/SplitPreviewSheet';
 import { SplitRow } from '@/features/training/components/SplitRow';
 import { abandonEnrollment } from '@/features/training/enroll';
+import { InjuriesSection } from '@/features/training/injuries/components/InjuriesSection';
+import { useInjuryLocks } from '@/features/training/injuries/useInjuryLocks';
 import { trainingJumps } from '@/features/training/jumps';
 import {
   WEEKDAY_KEY,
@@ -99,6 +101,8 @@ const Training = () => {
   const blocking = useBlockingTask<'abandoning'>();
   // A split opened to read (the ones not up yet, and the ones already done).
   const [preview, setPreview] = useState<ScheduledDay | null>(null);
+  // Its exercises that load a problem the lifter reported say so (owner's call, 2026-12-10).
+  const locks = useInjuryLocks(userId);
   // The plan as a card: built when asked for, from the current phase's splits.
   // Snapshot on focus: an overnight tab shows the right day without a clock read in render.
   const [now, setNow] = useState(() => new Date());
@@ -368,6 +372,9 @@ const Training = () => {
         </View>
       </PressableScale>
 
+      {/* Injuries & pain after the work around the session (owner's call, 2026-12-10). */}
+      <InjuriesSection userId={user.id} />
+
       {/* The lifter's training in and out, LAST and one row (owner's call, 2026-12-03): its
           export, import and AI prompt open in a sheet. */}
       <TrainingDataCard userId={user.id} anchor="trainingData" />
@@ -384,6 +391,7 @@ const Training = () => {
         }
         swap={preview ? swapFor(preview) : null}
         onClose={() => setPreview(null)}
+        locks={locks}
       />
       <BlockingOverlay
         visible={starter.starting || blocking.busy !== null || !settled}

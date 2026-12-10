@@ -7,12 +7,15 @@ import {
   bodyMetrics,
   calculationHistory,
   customFoods,
+  dayMarks,
   exerciseNotes,
   exerciseSettings,
   exercises,
   foodBarcodes,
   foodFavorites,
   foodLogs,
+  injuries,
+  injuryUpdates,
   programs,
   recipeItems,
   recipes,
@@ -30,8 +33,19 @@ import {
   workoutDays,
   workoutLogs,
 } from '@/db/schema';
+import { clearFasted } from '@/features/nutrition/day-marks.repo';
+import { markKey } from '@/features/nutrition/food-import';
+import { clampPain } from '@/features/training/injuries/injuries.repo';
 import { randomId } from '@/lib/crypto';
 
+import {
+  isRunning,
+  measurementKey,
+  planJsonImport,
+  type HeldKeys,
+  type ImportData,
+  type ReviewPlan,
+} from './import-review';
 import { IMPORT_TABLES, validateImport, type ImportTable } from './validate-import';
 
 // Parent-first (FK direction), same discipline as SYNC_TABLES.
@@ -57,12 +71,15 @@ const TABLES: Record<ImportTable, Parameters<typeof getTableColumns>[0]> = {
   exerciseSettings,
   calculationHistory,
   warmupRoutines,
+  injuries,
+  injuryUpdates,
   waterLogs,
   foodFavorites,
   savedMeals,
   savedMealItems,
   recipes,
   recipeItems,
+  dayMarks,
 };
 
 type Row = Record<string, unknown>;
@@ -78,10 +95,6 @@ const remapDeep = (value: unknown, ids: Map<string, string>): unknown => {
   }
   return value;
 };
-
-/** A program a lifter can be running: the Train tab shows one, and only one may exist. */
-const isRunning = (status: unknown): boolean =>
-  status == null || status === 'active' || status === 'paused';
 
 export type ImportSummary = Record<ImportTable, number>;
 
@@ -145,6 +158,10 @@ export const importRows = (
         // A package code rides on one of the file's own foods; one whose food is not in the
         // file would point at nothing.
         if (table === 'foodBarcodes' && !ids.has(String(raw.customFoodId))) continue;
+        // So does an update on one of the file's problems: without it, it would be no one's.
+        if (table === 'injuryUpdates' && !ids.has(String(raw.injuryId))) continue;
+        // A fast is the food's alone; water has none.
+        if (table === 'dayMarks' && raw.kind === 'water' && raw.status === 'fasted') continue;
         const row = remapDeep(raw, ids) as Row;
         const value: Row = {};
         for (const [name, col] of Object.entries(columns)) {
@@ -159,6 +176,11 @@ export const importRows = (
             v = Number.isNaN(d.getTime()) ? null : d;
           }
           value[name] = v;
+        }
+        // A pain score is a whole number from 0 to 10 wherever it is written: an AI-written
+        // "7.5" or "50" lands as 8 or 10, never read back as "50/10".
+        if ((table === 'injuries' || table === 'injuryUpdates') && value.pain != null) {
+          value.pain = clampPain(Number(value.pain));
         }
         // Ownership is never trusted from the file, nor left to it: a required owner is the
         // importer even when the file omits it. A nullable NULL stays NULL (an enrolled
@@ -199,7 +221,9 @@ export const importRows = (
         // map, so one on an imported custom exercise lands on the fresh copy (no conflict).
         // A package code is one per (user, code): the food the device already finds it by wins.
         // A star is one per (user, food): one already on a catalogue food stays as it is.
+        // A day mark is one per (user, day, kind): the device's mark wins.
         if (
+          table === 'dayMarks' ||
           table === 'foodFavorites' ||
           table === 'trainingDays' ||
           table === 'bodyMetrics' ||
@@ -213,25 +237,45 @@ export const importRows = (
         summary[table] += 1;
       }
     }
+
+    // A fast never stands beside food (`nutrition/day-marks.ts`): one the file's entries fill,
+    // or one the file brings to a day the lifter already logged, goes.
+    const dates = (['foodLogs', 'dayMarks'] as const)
+      .filter((t) => scope.includes(t))
+      .flatMap((t) => (data[t] ?? []).map((r) => String(r.date)));
+    if (dates.length) {
+      const eaten = tx
+        .selectDistinct({ date: foodLogs.date })
+        .from(foodLogs)
+        .where(and(eq(foodLogs.userId, userId), inArray(foodLogs.date, [...new Set(dates)])))
+        .all();
+      clearFasted(
+        tx,
+        userId,
+        eaten.map((e) => e.date),
+      );
+    }
   });
 
   return { summary, ids };
 };
 
-export type JsonImportOutcome =
-  { ok: true; rows: number } | { ok: false; reason: 'invalid' | 'version' | 'empty' };
+/** A file as `readJsonImport` passed it: its rows, by table. */
+export type ImportDoc = { data: ImportData };
+
+export type JsonRead =
+  { ok: true; doc: ImportDoc } | { ok: false; reason: 'invalid' | 'version' | 'empty' };
 
 /**
- * A picked .json file's text into `userId`, scoped to `tables`: parsed (a UTF-8 BOM some
- * editors write is not the file's fault), validated over the rows it will write, then
- * imported. `empty` is a valid file with nothing in scope — a food export picked on the
- * Train tab. Throws only when the write itself fails.
+ * A picked .json file's text, scoped to `tables`: parsed (a UTF-8 BOM some editors write is not
+ * the file's fault) and validated over the rows it would write. Nothing is written: the review
+ * shows what it brings first (`previewJsonImport`), and Import writes it (`importUserData`).
+ * `empty` is a valid file with nothing in scope — a food export picked on the Train tab.
  */
-export const importJsonText = (
-  userId: string,
+export const readJsonImport = (
   text: string,
   tables: readonly ImportTable[] = IMPORT_TABLES,
-): JsonImportOutcome => {
+): JsonRead => {
   let raw: unknown;
   try {
     raw = JSON.parse(text.replace(/^\uFEFF/, ''));
@@ -240,8 +284,122 @@ export const importJsonText = (
   }
   const check = validateImport(raw, tables);
   if (!check.ok) return { ok: false, reason: check.reason };
-  const doc = raw as { data: Partial<Record<ImportTable, Row[]>> };
+  const doc = raw as ImportDoc;
   if (!tables.some((table) => doc.data[table]?.length)) return { ok: false, reason: 'empty' };
-  const summary = importUserData(userId, doc, tables);
-  return { ok: true, rows: Object.values(summary).reduce((sum, n) => sum + n, 0) };
+  return { ok: true, doc };
 };
+
+/** What `userId` already holds that importing `data` would meet (`HeldKeys`): read only for the
+ * tables in scope that the file has rows in. */
+const heldForImport = (
+  userId: string,
+  data: ImportData,
+  tables: readonly ImportTable[],
+): HeldKeys => {
+  const wants = (table: ImportTable) => tables.includes(table) && !!data[table]?.length;
+  const keys: HeldKeys['keys'] = {};
+  if (wants('trainingDays')) {
+    keys.trainingDays = db
+      .select({ date: trainingDays.date })
+      .from(trainingDays)
+      .where(eq(trainingDays.userId, userId))
+      .all()
+      .map((r) => r.date);
+  }
+  if (wants('bodyMetrics')) {
+    keys.bodyMetrics = db
+      .select({ date: bodyMetrics.date })
+      .from(bodyMetrics)
+      .where(eq(bodyMetrics.userId, userId))
+      .all()
+      .map((r) => r.date);
+  }
+  if (wants('bodyMeasurements')) {
+    keys.bodyMeasurements = db
+      .select({ date: bodyMeasurements.date, site: bodyMeasurements.site })
+      .from(bodyMeasurements)
+      .where(eq(bodyMeasurements.userId, userId))
+      .all()
+      .map((r) => measurementKey(r.date, r.site));
+  }
+  if (wants('exerciseNotes')) {
+    keys.exerciseNotes = db
+      .select({ exerciseId: exerciseNotes.exerciseId })
+      .from(exerciseNotes)
+      .where(eq(exerciseNotes.userId, userId))
+      .all()
+      .map((r) => r.exerciseId);
+  }
+  if (wants('exerciseSettings')) {
+    keys.exerciseSettings = db
+      .select({ exerciseId: exerciseSettings.exerciseId })
+      .from(exerciseSettings)
+      .where(eq(exerciseSettings.userId, userId))
+      .all()
+      .map((r) => r.exerciseId);
+  }
+  if (wants('foodBarcodes')) {
+    keys.foodBarcodes = db
+      .select({ code: foodBarcodes.code })
+      .from(foodBarcodes)
+      .where(eq(foodBarcodes.userId, userId))
+      .all()
+      .map((r) => r.code);
+  }
+  if (wants('foodFavorites')) {
+    keys.foodFavorites = db
+      .select({ foodId: foodFavorites.foodId })
+      .from(foodFavorites)
+      .where(eq(foodFavorites.userId, userId))
+      .all()
+      .map((r) => r.foodId);
+  }
+  // The marks: the device's own per day and kind, and which of the file's days already hold
+  // food (no fast stays beside it).
+  let foodDays: string[] | undefined;
+  if (wants('dayMarks')) {
+    keys.dayMarks = db
+      .select({ date: dayMarks.date, kind: dayMarks.kind })
+      .from(dayMarks)
+      .where(eq(dayMarks.userId, userId))
+      .all()
+      .map(markKey);
+    const days = [...new Set((data.dayMarks ?? []).map((r) => String(r.date)))];
+    foodDays = db
+      .selectDistinct({ date: foodLogs.date })
+      .from(foodLogs)
+      .where(and(eq(foodLogs.userId, userId), inArray(foodLogs.date, days)))
+      .all()
+      .map((r) => r.date);
+  }
+  return {
+    keys,
+    foodDays,
+    runningProgram:
+      wants('userPrograms') &&
+      db
+        .select({ id: userPrograms.id })
+        .from(userPrograms)
+        .where(
+          and(eq(userPrograms.userId, userId), inArray(userPrograms.status, ['active', 'paused'])),
+        )
+        .all().length > 0,
+    activePhase:
+      wants('bodyGoals') &&
+      db
+        .select({ id: bodyGoals.id })
+        .from(bodyGoals)
+        .where(and(eq(bodyGoals.userId, userId), isNull(bodyGoals.endedAt)))
+        .all().length > 0,
+  };
+};
+
+/** What importing `doc` into `userId` would do right now — the review's plan — without writing.
+ * `foodName` names a star on a food the file does not carry. */
+export const previewJsonImport = (
+  userId: string,
+  doc: ImportDoc,
+  tables: readonly ImportTable[],
+  foodName: (id: string) => string | null,
+): ReviewPlan =>
+  planJsonImport(doc.data, tables, heldForImport(userId, doc.data, tables), foodName);

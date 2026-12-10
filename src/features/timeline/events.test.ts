@@ -33,6 +33,8 @@ const empty = (over: Partial<TimelineSources> = {}): TimelineSources => ({
   food: [],
   goals: [],
   programs: [],
+  injuries: [],
+  injuryUpdates: [],
   ...over,
 });
 
@@ -255,6 +257,31 @@ describe('food days', () => {
     expect(targetKcalOn(goals, '2026-10-01')).toBeNull();
     expect(targetKcalOn([goal({ endedAt: at('2026-10-10') })], '2026-10-11')).toBeNull();
   });
+
+  // Owner's call, 2026-12-10: an unknown day is never judged, and a fast is a day recorded.
+  it('never reads a day marked unknown against the phase, and shows a fast as a day of 0', () => {
+    const days = buildTimeline(
+      empty({
+        goals: [goal()],
+        food: [
+          { date: '2026-11-02', meal: 'lunch', kcal: 700, entries: 2 },
+          { date: '2026-11-04', meal: 'lunch', kcal: 600, entries: 1 },
+        ],
+        marks: [
+          { date: '2026-11-02', kind: 'food', status: 'unknown' },
+          { date: '2026-11-03', kind: 'food', status: 'fasted' },
+          // A fast beside food is no fast; water marks are not food days.
+          { date: '2026-11-04', kind: 'food', status: 'fasted' },
+          { date: '2026-11-05', kind: 'water', status: 'unknown' },
+        ],
+      }),
+    ).filter((e): e is FoodEvent => e.kind === 'food');
+    expect(days.map((d) => [d.date, d.mark, d.targetKcal, d.kcal])).toEqual([
+      ['2026-11-04', null, 2200, 600],
+      ['2026-11-03', 'fasted', 2200, 0],
+      ['2026-11-02', 'unknown', null, 700],
+    ]);
+  });
 });
 
 describe('milestones', () => {
@@ -387,5 +414,85 @@ describe('filters and grouping', () => {
       'phase:g1:start (last)',
     ]);
     expect(timelineItems(events, 'photos')).toEqual([]);
+  });
+});
+
+describe('injuries & pain (owner’s call, 2026-12-10)', () => {
+  const problem = (over: Partial<TimelineSources['injuries'][number]> = {}) => ({
+    id: 'p1',
+    region: 'knee' as const,
+    side: 'left' as const,
+    startedOn: '2026-11-01',
+    pain: 6,
+    resolvedOn: null,
+    resolution: null,
+    createdAt: at('2026-11-01'),
+    updatedAt: at('2026-11-01'),
+    ...over,
+  });
+
+  it('dates a problem on the day it started, each update on its day, and the resolution', () => {
+    const events = buildTimeline(
+      empty({
+        injuries: [
+          problem({
+            resolvedOn: '2026-11-20',
+            resolution: 'Physio, three weeks of exercises',
+            updatedAt: at('2026-11-20', 18),
+          }),
+        ],
+        injuryUpdates: [
+          {
+            id: 'u1',
+            injuryId: 'p1',
+            region: 'knee',
+            side: 'left',
+            date: '2026-11-08',
+            trend: 'better',
+            pain: 3,
+            createdAt: at('2026-11-08'),
+          },
+        ],
+      }),
+    );
+    expect(events.map((e) => [e.key, e.date])).toEqual([
+      ['injury:p1:resolved', '2026-11-20'],
+      ['injury-update:u1', '2026-11-08'],
+      ['injury:p1:start', '2026-11-01'],
+    ]);
+    expect(events[2]).toMatchObject({ edge: 'start', pain: 6, region: 'knee', side: 'left' });
+    expect(events[1]).toMatchObject({ edge: 'update', trend: 'better', pain: 3 });
+    expect(events[0]).toMatchObject({
+      edge: 'resolved',
+      pain: null,
+      resolution: 'Physio, three weeks of exercises',
+    });
+  });
+
+  it('keeps a start from before the window out, its resolution in', () => {
+    const events = buildTimeline(
+      empty({ injuries: [problem({ startedOn: '2026-09-10', resolvedOn: '2026-10-03' })] }),
+    );
+    expect(events.map((e) => e.key)).toEqual(['injury:p1:resolved']);
+  });
+
+  it('sits after the session it bears on and before the readings, under Training and Body', () => {
+    const events = buildTimeline(
+      empty({
+        sessions: [session('s1', at('2026-11-01', 10))],
+        weighIns: [{ date: '2026-11-01', weightKg: 80 }],
+        injuries: [problem()],
+      }),
+    );
+    expect(events.map((e) => e.key)).toEqual([
+      'session:s1',
+      'injury:p1:start',
+      'weighIn:2026-11-01',
+    ]);
+    const injury = events[1];
+    expect(matchesFilter(injury, 'training')).toBe(true);
+    expect(matchesFilter(injury, 'body')).toBe(true);
+    expect(matchesFilter(injury, 'nutrition')).toBe(false);
+    expect(matchesFilter(injury, 'records')).toBe(false);
   });
 });

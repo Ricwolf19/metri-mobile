@@ -5,6 +5,7 @@ import { PICKER_STOPS, ScrollArea, Sheet } from '@/components/ui';
 import { LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useI18n, useT } from '@/i18n';
 
+import type { LockIndex } from '../injuries/locks';
 import { splitPreview } from '../session.repo';
 import type { ScheduledDay } from '../schedule';
 
@@ -26,6 +27,8 @@ type Props = {
   /** Offered for a split of the week not trained yet while another is up next; absent elsewhere. */
   swap?: SplitSwap | null;
   onClose: () => void;
+  /** The lifter's active problems: a locked exercise says so (`SplitExercises`). */
+  locks?: LockIndex;
 };
 
 /**
@@ -33,7 +36,7 @@ type Props = {
  * the others stay visible; one not trained yet can be trained TODAY instead of
  * the split up next (`swap`), its Start at the top beside what the swap does.
  */
-export const SplitPreviewSheet = ({ split, swap = null, onClose }: Props) => {
+export const SplitPreviewSheet = ({ split, swap = null, onClose, locks }: Props) => {
   const t = useT();
   const { locale } = useI18n();
   // Keyed on the id and week, not the object: the tab rebuilds `split` every render.
@@ -44,7 +47,7 @@ export const SplitPreviewSheet = ({ split, swap = null, onClose }: Props) => {
     [dayId, weekNumber, locale],
   );
   return (
-    <Sheet visible={split !== null} onClose={onClose} snapPoints={PICKER_STOPS}>
+    <Sheet visible={split !== null} onClose={onClose} snapPoints={PICKER_STOPS} openFull>
       <ScrollArea inSheet>
         <Text className="text-lg font-sans-bold text-ink-50">{split?.title ?? ''}</Text>
         {split?.subtitle ? (
@@ -64,7 +67,7 @@ export const SplitPreviewSheet = ({ split, swap = null, onClose }: Props) => {
           </View>
         ) : null}
         <View className="mt-4">
-          <SplitExercises rows={rows} onOpenExercise={onClose} />
+          <SplitExercises rows={rows} onOpenExercise={onClose} locks={locks} />
         </View>
       </ScrollArea>
     </Sheet>

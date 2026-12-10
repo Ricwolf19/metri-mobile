@@ -17,6 +17,8 @@ import { CARD_TITLE, META_TEXT } from '@/components/ui/typography';
 import type { Exercise } from '@/db/schema';
 import { ExerciseDocButton } from '@/features/training/components/ExerciseDocButton';
 import { exercisesQuery } from '@/features/training/exercises.repo';
+import { LockTag } from '@/features/training/injuries/components/LockTag';
+import { useInjuryLocks } from '@/features/training/injuries/useInjuryLocks';
 import { exerciseDisplayName } from '@/features/training/labels';
 import {
   MUSCLE_HEADS,
@@ -78,6 +80,8 @@ export const ExerciseList = ({
   const [search, setSearch] = useState('');
   const [head, setHead] = useState<MuscleHead | undefined>();
   const { data: exercises } = useLiveQuery(exercisesQuery(userId), [userId]);
+  // An exercise that loads a problem the lifter reported says so (owner's call, 2026-12-10).
+  const locks = useInjuryLocks(userId);
   const { inset: bleed } = useSheetBleed(inSheet);
 
   const filtered = useMemo(() => {
@@ -132,27 +136,31 @@ export const ExerciseList = ({
         }
         ListEmptyComponent={<EmptyState hint={t('editor.noMatches')} />}
         ItemSeparatorComponent={Gap}
-        renderItem={({ item: e }) => (
-          <PressableScale onPress={() => onPick(e)}>
-            <Card className="flex-row items-center py-3">
-              <View className="min-w-0 flex-1">
-                <Text className={CARD_TITLE} numberOfLines={2}>
-                  {exerciseDisplayName(e, locale)}
-                </Text>
-                <Text className={`mt-0.5 ${META_TEXT}`} numberOfLines={1}>
-                  {exerciseHeads(e)
-                    .slice(0, 3)
-                    .map((h) => t(muscleHeadKey(h)))
-                    .join(' · ')}
-                  {e.isCustom ? ` · ${t('editor.custom')}` : ''}
-                </Text>
-              </View>
-              {showDoc ? <ExerciseDocButton exerciseId={e.id} /> : null}
-              {trailing?.(e)}
-              {rowIcon}
-            </Card>
-          </PressableScale>
-        )}
+        renderItem={({ item: e }) => {
+          const lock = locks.lockOf(e.id);
+          return (
+            <PressableScale onPress={() => onPick(e)}>
+              <Card className="flex-row items-center py-3">
+                <View className="min-w-0 flex-1">
+                  <Text className={CARD_TITLE} numberOfLines={2}>
+                    {exerciseDisplayName(e, locale)}
+                  </Text>
+                  <Text className={`mt-0.5 ${META_TEXT}`} numberOfLines={1}>
+                    {exerciseHeads(e)
+                      .slice(0, 3)
+                      .map((h) => t(muscleHeadKey(h)))
+                      .join(' · ')}
+                    {e.isCustom ? ` · ${t('editor.custom')}` : ''}
+                  </Text>
+                  {lock ? <LockTag lock={lock} className="mt-1" /> : null}
+                </View>
+                {showDoc ? <ExerciseDocButton exerciseId={e.id} /> : null}
+                {trailing?.(e)}
+                {rowIcon}
+              </Card>
+            </PressableScale>
+          );
+        }}
       />
     </View>
   );

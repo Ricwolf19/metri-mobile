@@ -2,16 +2,22 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { PlaySolidIcon } from '@/components/icons';
+import { PlaySolidIcon, WarningIcon } from '@/components/icons';
 import { BlockingOverlay, Button, Card, SectionLabel, Skeleton } from '@/components/ui';
 import { CARD_TITLE, LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { dateFromKey } from '@/features/training/adherence.repo';
 import { SplitPreviewSheet } from '@/features/training/components/SplitPreviewSheet';
+import { LOCK_HEX } from '@/features/training/injuries/locks';
+import { useInjuryLocks } from '@/features/training/injuries/useInjuryLocks';
 import { dayDisplayName, scheduleLabel, WEEKDAY_KEY } from '@/features/training/labels';
 import { presetProgramCopy } from '@/features/training/programs';
 import { carriedOverFrom, weekdayOfDate, type ScheduledDay } from '@/features/training/schedule';
-import { activeWorkoutQuery, completedDaysQuery } from '@/features/training/session.repo';
+import {
+  activeWorkoutQuery,
+  completedDaysQuery,
+  splitPreview,
+} from '@/features/training/session.repo';
 import { useEnrollment } from '@/features/training/useEnrollment';
 import { useStartSplit } from '@/features/training/useStartSplit';
 import { useI18n, useT } from '@/i18n';
@@ -42,6 +48,8 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
   const starter = useStartSplit(userId);
   // The split opened to read; null when the sheet is closed.
   const [preview, setPreview] = useState<ScheduledDay | null>(null);
+  // The split's exercises that load a problem the lifter reported (owner's call, 2026-12-10).
+  const locks = useInjuryLocks(userId);
 
   const state = nextTraining({
     loaded,
@@ -100,12 +108,20 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
         const from = carriedOverFrom(day.weekday, weekday);
         const carried =
           from != null ? t('training.carriedOver', { day: t(WEEKDAY_KEY[from]) }) : null;
+        // Read only while a problem is active: a few indexed rows.
+        const lockedHere =
+          locks.active.length && enrollment
+            ? splitPreview(day.id, enrollment.currentWeek, locale).filter((r) =>
+                locks.lockOf(r.exerciseId),
+              ).length
+            : 0;
+        const lockedLine = lockedHere ? t('injury.programNotice', { n: lockedHere }) : null;
         return (
           <View className="flex-row items-center rounded-card border border-brand/30 bg-brand/10 p-4">
             <Pressable
               onPress={() => setPreview(day)}
               accessibilityRole="button"
-              accessibilityLabel={[name, program, carried].filter(Boolean).join('. ')}
+              accessibilityLabel={[name, program, carried, lockedLine].filter(Boolean).join('. ')}
               accessibilityHint={t('home.previewHint')}
               className="min-w-0 flex-1 pr-3"
             >
@@ -115,6 +131,14 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
               <Text className="mt-1 text-lg font-sans-bold text-ink-50">{name}</Text>
               {program ? <Text className={`mt-0.5 ${META_TEXT}`}>{program}</Text> : null}
               {carried ? <Text className="mt-0.5 text-xs text-info">{carried}</Text> : null}
+              {lockedLine ? (
+                <View className="mt-1 flex-row items-center gap-1.5">
+                  <WarningIcon color={LOCK_HEX} size={13} />
+                  <Text className="min-w-0 shrink text-xs font-sans-semibold text-red-400">
+                    {lockedLine}
+                  </Text>
+                </View>
+              ) : null}
             </Pressable>
             <View>
               <Button
@@ -173,6 +197,7 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
             : null
         }
         onClose={() => setPreview(null)}
+        locks={locks}
       />
       <BlockingOverlay
         visible={starter.starting}

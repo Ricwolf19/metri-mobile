@@ -7,6 +7,7 @@ import { LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useI18n, useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
+import type { LockIndex } from '../injuries/locks';
 import { dayDisplayName, phaseMeta, routineDisplayName, scheduleLabel } from '../labels';
 import { presetDayName, presetRoutineName } from '../programs';
 import type { TreeRoutine } from '../schedule';
@@ -20,7 +21,11 @@ export type QuickViewTarget = { routineId: string; dayId: string | null; week?: 
 
 type Nav = { routineId: string; dayId: string | null; week: number };
 
-/** One tall stop: the body holds its height while the lifter moves around. */
+/**
+ * One tall stop: the body holds its height while the lifter moves around. A
+ * program runs past it, so the sheet rises at the full screen (`openFull`,
+ * owner's call, 2026-12-10) and comes down to it from its chevron.
+ */
 const STOPS = ['88%'];
 
 type Props = {
@@ -35,6 +40,8 @@ type Props = {
   onEditDay?: (dayId: string) => void;
   /** An exercise's guide is opening: close, and reopen at `resumeAt` on the way back. */
   onOpenExercise: (resumeAt: QuickViewTarget) => void;
+  /** The lifter's active problems: a locked exercise says so (`SplitExercises`). */
+  locks?: LockIndex;
 };
 
 const navFor = (
@@ -66,6 +73,7 @@ export const ProgramQuickView = ({
   onClose,
   onEditDay,
   onOpenExercise,
+  locks,
 }: Props) => {
   const t = useT();
   const { locale } = useI18n();
@@ -112,7 +120,7 @@ export const ProgramQuickView = ({
   const schedule = day ? scheduleLabel(day, t) : null;
 
   return (
-    <Sheet visible={target !== null} onClose={onClose} snapPoints={STOPS}>
+    <Sheet visible={target !== null} onClose={onClose} snapPoints={STOPS} openFull>
       <View style={{ minHeight: height * 0.6, flexShrink: 1 }}>
         <View className="px-5">
           {routines.length > 1 ? (
@@ -183,6 +191,7 @@ export const ProgramQuickView = ({
           {day ? (
             <SplitExercises
               rows={rows}
+              locks={locks}
               onOpenExercise={() => onOpenExercise({ routineId: routine?.id ?? '', dayId, week })}
             />
           ) : (
