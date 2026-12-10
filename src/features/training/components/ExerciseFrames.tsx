@@ -547,6 +547,13 @@ export const ExerciseFrames = ({
   autoplay?: boolean;
 }) => <FramePlayer frames={EXERCISE_FRAMES[visualId]} {...player} />;
 
+/**
+ * One pose of an exercise as a still: the MIDDLE frame, the movement's moment
+ * (the finish card's art; the session's still above it shows the first).
+ */
+export const exerciseStill = (visualId: VisualId): ImageSourcePropType =>
+  EXERCISE_FRAMES[visualId][1];
+
 /** A warm-up step's demo: the same player, sized to sit inside a step row. */
 export const WarmupFrames = ({ visualId, label }: { visualId: WarmupVisualId; label: string }) => (
   <FramePlayer frames={WARMUP_FRAMES[visualId]} accessibilityLabel={label} height={150} />

@@ -64,6 +64,8 @@ import {
   ScanQrCode,
   ScanBarcode,
   RotateCameraRight,
+  // The exercise finish card's turn-over corner.
+  FlipReverse,
   ViewGrid,
   VideoCamera,
   MediaImage,
@@ -103,6 +105,7 @@ import {
   Bookmark,
   // A module's data in and out (the Train and Nutrition tabs' data row).
   Database,
+  WifiOff,
 } from 'iconoir-react-native';
 
 /** Square size in px (maps to width + height). */
@@ -190,6 +193,7 @@ export const ScanQrIcon = sized(ScanQrCode, 'ScanQrIcon');
 /** A food's barcode: the add sheet's scan tile. */
 export const ScanBarcodeIcon = sized(ScanBarcode, 'ScanBarcodeIcon');
 export const FlipCameraIcon = sized(RotateCameraRight, 'FlipCameraIcon');
+export const FlipIcon = sized(FlipReverse, 'FlipIcon');
 export const GridIcon = sized(ViewGrid, 'GridIcon');
 export const VideoIcon = sized(VideoCamera, 'VideoIcon');
 export const GalleryIcon = sized(MediaImage, 'GalleryIcon');
@@ -238,3 +242,5 @@ export const CopyIcon = sized(Copy, 'CopyIcon');
 export const BookmarkIcon = sized(Bookmark, 'BookmarkIcon');
 /** A module's own data — export, import, fill it with AI: the data row on Train and Nutrition. */
 export const DatabaseIcon = sized(Database, 'DatabaseIcon');
+/** The phone is offline: the tab header's badge (`TabHeader`), never sync's state (`SyncLine`). */
+export const WifiOffIcon = sized(WifiOff, 'WifiOffIcon');

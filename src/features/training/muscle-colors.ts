@@ -73,3 +73,15 @@ export const recencyFill = (theme: Theme, daysSince: number | null): string => {
   const freshness = 1 - daysSince / DETRAINED_DAYS;
   return withAlpha(theme.brand, Math.max(RECENCY_MIN_TINT, freshness));
 };
+
+/** A helper muscle's tint on an exercise's own figure: half the prime movers' density. */
+const HELPER_TINT = 0.5;
+
+/**
+ * An exercise's own figure (its finish card, when it has no still): what it
+ * trains, the prime movers in the brand and the helpers at half, so the two
+ * differ in density as well as hue. Drawn as the card's art beside its name,
+ * never read as a measurement, so it carries no legend.
+ */
+export const exerciseMuscleFill = (theme: Theme, primary: boolean): string =>
+  primary ? theme.brand : withAlpha(theme.brand, HELPER_TINT);
