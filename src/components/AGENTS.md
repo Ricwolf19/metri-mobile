@@ -103,8 +103,35 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   the header (a new sheet passes `title` instead, as the pickers do: `OptionSheet` and `TagPicker`
   head theirs with the field's name, which used to scroll away with the options); a caller's own
   Close button duplicates the X
-  and goes (the load preview's did). A form's Cancel beside its Apply stays: it is the form's
-  pair, not the sheet's.
+  and goes (the load preview's did).
+- **Apply and Cancel are the header's ✓ and X** (owner's call, 2026-12-10, replacing "a form's
+  Cancel beside its Apply stays": the pair scrolled away under a long form, and the session's
+  weight sheet cost a scroll before every Apply). A sheet that holds a form or applies a choice
+  ends its header in a ✓ — `IconButton tone="brand"`, the one accent disc, named by `applyLabel`
+  with the words its button used to show ("Save", "Add to Lunch", "Copy to 3 days") — and its X
+  moves to the LEADING end as the Cancel (spoken "Cancel"): the two opposite answers at opposite
+  ends, never side by side, as Material's full-screen dialog and iOS's sheets place them; the
+  chevron stays `gap-5` before the ✓. No Apply, Save, Add or Cancel button is left at the end of
+  a sheet's body — except in a sheet of one-tap choices with one typed option beside them (the
+  rest ± sheet's "Use 2:15"): a ✓ there would read as applying the whole sheet. The props (`SheetHeaderProps`, `sheet-header.tsx`): `onApply` + `applyLabel`
+  (required together), `applyDisabled` and `dirty`, plus `title`. The sheet's owner sets them on
+  `<Sheet>`; a form that lives INSIDE the sheet (keyed by `useOpenKey`) sets them on its
+  `<SheetForm>` — `onApply={() => form.submit()}`, `applyDisabled={!form.canSave}`,
+  `dirty={form.isDirty}` — and any other body through `useSheetHeader` (the copy calendar); the
+  body's wins, its title falling back to the sheet's, and its callback is read only on a press.
+  The ✓ goes through the form's own gate (`submit`), and the sheet adds its own: shut from the
+  press until the render after it, and for good while the sheet falls (a second tap there
+  applied twice). `dirty` makes every hand-made close — the X, the scrim, hardware back, a pull
+  down (which settles back) — ask first, `useUnsavedGuard`'s words: Save and leave (only while
+  the ✓ is open), Discard (held, as every irreversible action), Cancel. The question is asked
+  from INSIDE the sheet's Modal (`DialogView`, the provider's dialog without the provider): on
+  iOS a root Modal cannot present over a sheet's. What keeps its button in the body: an action
+  that is not the sheet's answer — a destructive hold (remove an entry), a Start that navigates
+  (the split preview), Share (the composers), Restart or Download (the update), a step back
+  inside the sheet (the food search's Back), an action opening another sheet (an entry's Copy to
+  other days) — and a picker whose tap IS the choice (`OptionSheet`, the effort sheet, the jump
+  sheet) has no ✓ at all. Tests that stub the sheet use `@/test/sheet-stub` (the header's X and
+  ✓ named and fed as the real one's).
 - The sheet's LAST scroll body (`ScrollArea inSheet`, so `SheetForm`, and `ExerciseList inSheet`) runs through the
   sheet's bottom safe area to the physical edge — ONE rule, `useSheetBleed` (`sheet-bottom.tsx`):
   a negative margin of the inset, a trailing spacer as tall after `SHEET_END`, the bottom fade
@@ -125,9 +152,16 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   `navigationBarTranslucent`, as is `BlockingOverlay`'s): short of the navigation bar, an older
   Android sat the sheet above the bar and could shift the screen behind at the end of its scroll.
   A sheet with no `snapPoints` fits its WHOLE content up to 92% of the screen
-  (a form must never hide its own buttons below the fold), and the full screen past it; option
+  (a form shows every field at once), and the full screen past it; option
   pickers pass `PICKER_STOPS` (half, and the full screen from the header's chevron when the list
-  is longer). The rise starts in a layout effect — a plain effect drew the first open
+  is longer). **A sheet that shows a lot rises as a screen of its own** (owner's call,
+  2026-12-10: "places that show a lot of content should take the full screen instead of
+  rendering half"): `openFull` on the details, the reading and the long lists — the weight
+  sheet, a day's detail, a split's preview, a program's quick view, a muscle's breakdown, a
+  section's manual, the guides' browser, the session's add-exercise list and the food search of
+  a recipe or a saved meal — so each opens at the full stop once its content runs past the
+  first, and its chevron takes it down; one that fits still opens small. Small pickers stay
+  small (`OptionSheet`, `TagPicker`, the swap and jump lists, a guide's headings). The rise starts in a layout effect — a plain effect drew the first open
   fully shown for a frame, then jumped away to rise. With the keyboard up a sheet rides it at its
   own height while that fits under the ceiling and shrinks only past it (`keyboardLimit`). A sheet
   holding a form uses `<SheetForm>` (not a bare `ScrollArea inSheet`): once the keyboard settles, a
@@ -233,8 +267,7 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   `button`, 44 dp through its slop. An in-place toggle passes `expanded`, so a screen reader hears
   the state; one that opens the rest elsewhere (a card's detail) leaves it out and keeps the plus.
   A list of them takes a spoken name that says which ("Read more about {name}"). `ClampedText`
-  draws it; never draw "Read more" as a `TextLink` or by hand. The load grid's "Show more +"
-  folds a grid, not copy, and keeps its own words in the same look.
+  draws it; never draw "Read more" as a `TextLink` or by hand.
 - **A number a tool moves up and down is `RangeField`** (`components/ui`, owner's call,
   2026-12-01: metrifitness.com's calculator field, ported): the label on the left with the value and its
   unit on the right (`useNumberFormat`), a − [field] + row (44 dp buttons, `haptic('tap')`,
@@ -261,7 +294,7 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   tried again. Calls are fire-and-forget and swallowed. Where it fires: the primitives' changes
   (`ChipRow`, `SegmentedControl`, `OptionSheet`, `Switch`, `Stepper`, a `RangeField` ± — never
   its slider's steps —, a `WheelPicker` row passing the band), a `HoldButton` (a tick as the fill starts, `heavy` as it fires), and the session —
-  ± steps (a tick as a hold opens the step strip, `confirm` as a preset is kept), a set logged or corrected, an effort picked, a chip lifted / moved / put down, the
+  ± steps (a tick as a hold opens the step strip, `confirm` as a preset is kept), a change to the rest (`tap`), a set logged or corrected, an effort picked, a chip lifted / moved / put down, the
   workout finished. Rest-over has none: the alarm's repeating buzz (`lib/sounds.ts`) already is
   one.
 
@@ -284,6 +317,13 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   | Meta                 | `META_TEXT` (xs)                  | 400 | a date, a unit, a count, a caption, an axis, a row's data line       |
   | Faint                | ink-500, no constant              | 500 | disabled, a state, a bullet or separator glyph                       |
 
+- **A heading that is a value holds one line** (2026-12-10: a long day's title wrapped under its
+  stepper and pushed the day down). `FitText` takes its forms LONGEST FIRST, each whole and
+  unambiguous, shrinks the line down to `FIT_MIN_SCALE` (0.8) and, where even that cannot hold
+  the longest, shows the first shorter form that fits (`fitIndex`, `fit-text.ts`), each measured
+  at its natural width in an unseen copy (hidden from touch and screen readers) — never an
+  ellipsis that could make "Nov 2…" another day. `SectionLabel`'s `fit` puts its title through it
+  (`true`, or the shorter forms), its "?" kept right after the text.
 - **A row is its name over a data line**: the name `ITEM_TITLE` / `CARD_TITLE` (ink-50: the
   sweep of 2026-12-02 lifted the names left in ink-100 and 200), the line under it `META_TEXT`
   when it is data ("3 sets · 2 min rest") and `LEAD_TEXT` / `HINT_TEXT` when it is a sentence.
@@ -337,7 +377,10 @@ when it is required"; the session's exercise card only cost room). So:
   appears like a phantom position"). An editor's list is `ReorderList` (`react-native-reorderable-list`
   under it) of `ReorderRow`s: a hold (500 ms, the grip at once) lifts the row — opaque, lime
   border — it follows the finger, the others slide aside on a timing, a dashed lime
-  `ReorderSlot` the row's size marks where it lands, the list auto-scrolls near its ends, and the
+  `ReorderSlot` the row's size marks where it lands, the list auto-scrolls near its ends (the
+  library's constant step, or one scaled by the finger's depth in the zone through
+  `autoscrollSpeedByDepth` — a prop our patch adds, `patches/`, which the session's chip strip
+  feeds `autoscrollSpeed`; the editors' lists keep the constant step), and the
   drop calls `onMove(from, to)`, which the editor persists at once (`moveItem`,
   `reorder-math.ts`). Lift, each new slot and the drop are felt (`reorder-haptics.ts`: `lift`,
   `tick`, `tap`). The gutter sits on each block (header, rows, footer), never on the list's
@@ -362,7 +405,9 @@ when it is required"; the session's exercise card only cost room). So:
   the bar read at rest (the last by default); `guides`, levels across the plot told apart by MARK
   (a goal dashed, an average solid) and named with their values in a legend of RN text, the y
   domain reaching the highest (`barDomainMax`); and `stack`, each bar's `parts` in their colours
-  with a legend. A pick belongs to the series as drawn (`seriesKey`: x and y, a stacked bar's parts
+  with a legend; and a plain bar's own `color` (2026-12-10: a day's calorie status), the unlit
+  ones drawn one dimmed `Bar` per colour (`barColorGroups`), never the colour alone — the
+  caption says it. A pick belongs to the series as drawn (`seriesKey`: x and y, a stacked bar's parts
   included — `barSeries`), so new data, or new values on the same bars, drops it. No entering animation: a chart's resting state is drawn. `victory-native` is
   pinned to 42.x — 43 imports a renamed `react-native-skia` package, not the
   `@shopify/react-native-skia` Expo SDK 57 ships.
@@ -454,23 +499,51 @@ when it is required"; the session's exercise card only cost room). So:
   `Screen` there. Each stop is the `anchor` of that section's `SectionLabel`; the lists live beside
   their feature (`metrics/jumps.ts`, `nutrition/jumps.ts`, `training/jumps.ts`, which lists only
   the Train sections on the page), and `manuals.test.ts` fails a stop whose `anchor` is in no
-  source. The row PINS once the title scrolls away (the scroll view's `stickyHeaderIndices`, the
-  content's second child — never hiding, root "Nothing hides on scroll"); its frame is a `style`,
-  not classes, because React Native moves a pinned child's style onto the wrapper that pins it,
-  which then spans the page's whole width on ink-900, with a hairline only while pinned. Pinned,
-  it lights the section being read (`sectionInView`: past a third of the page under the row, or
-  the last one in view at the end) and keeps that chip in view (`ScrollRow`'s `focusX`, a jump
-  rather than a glide under reduced motion); at rest
-  it lights nothing. Headings are measured against the scroll content ON DEMAND
-  (`measureLayout`, `getInnerViewRef`): a heading's own `onLayout` never fires when a block
-  above it grows. A tap on a section that has not mounted yet (`Deferred`) waits for its heading
-  and lands as it arrives; after a jump the row holds that section until a finger moves the page.
-  The bookkeeping is the module-scope `makeSectionJump` (`section-jump.ts`, vitest), fed by
-  `Screen`'s `scrollRef` and `scrollListener` (`scroll-relay.ts`: the screen's own handlers
-  first). The lit chip is the badge of where the page is (owner's call, 2026-12-03: "make it
-  tappable, to move between sections more easily"): it carries a chevron, is named "Section:
-  <name>", and tapped it lists every section in a sheet (`JumpSheet`, `PICKER_STOPS`, the one shown
-  checked) — picking another jumps there, picking the one shown only closes. The other chips
-  jump at once. No haptic (a jump is navigation, so not `OptionSheet`, which ticks), no
-  animation under reduced motion. Device check pending:
-  the pin rides React Native's own sticky header under keyboard-controller's scroll view.
+  source. Pinned, it lights the section being read (`sectionInView`: past a third of the page
+  under the row, or the last one in view at the end) and keeps that chip in view (`ScrollRow`'s
+  `focusX`, a jump rather than a glide under reduced motion); at rest it lights nothing.
+  Headings are measured against the scroll content ON DEMAND (`measureLayout`,
+  `getInnerViewRef`): a heading's own `onLayout` never fires when a block above it grows. A tap
+  on a section that has not mounted yet (`Deferred`) waits for its heading and lands as it
+  arrives; after a jump the row holds that stop until a finger moves the page. The bookkeeping
+  is the module-scope `makeSectionJump` (`section-jump.ts`, vitest), fed by `Screen`'s
+  `scrollRef` and `scrollListener` (`scroll-relay.ts`: the screen's own handlers first). The lit
+  chip is the badge of where the page is (owner's call, 2026-12-03: "make it tappable, to move
+  between sections more easily"): it carries a chevron, is named "Section: <name>", and tapped
+  it lists every section in a sheet (`JumpSheet`, `PICKER_STOPS`, the one shown checked) —
+  picking another jumps there, picking the one shown only closes. The other chips jump at once.
+  No haptic (a jump is navigation, so not `OptionSheet`, which ticks), no animation under
+  reduced motion.
+- **The pinned row is a copy OUTSIDE the scroll view** (owner's report, 2026-12-10: a chip
+  "doesn't jump, while scrolling or at any moment"). It used to pin as the scroll view's
+  `stickyHeaderIndices`, and React Native moves a sticky header with a native-driven translate
+  the Fabric shadow tree never hears of (its own listener for that never fired here): on the
+  emulator a pinned chip drawn at 67 dp measured at −547 dp. A press measures its rect from that
+  tree, so any drift of a real fingertip read as leaving the chip and cancelled the tap (a
+  zero-drift `adb` tap landed, so it looked intermittent), and a tap mid-fling only stopped the
+  fling. Never pin it inside the scroll view again. Now the row is drawn twice: in the content
+  under the title, and as `Screen`'s `overlay`, laid over the top of its frame (`PINNED_FRAME`,
+  ink-900, its hairline cutting the page off), where its layout is true and a touch is its own.
+  The UI thread shows the copy, and lets it be touched, on the very frame the in-flow row
+  reaches the top (`useScrollOffset` against the row's measured top, the worklet `isPinned`), so
+  the handover never flickers; both copies are one height, so nothing moves. Exactly one copy is
+  reachable at a time: the hidden one takes no touch and is out of the screen reader's reach
+  (the JS side's `pinned`, the same rule), and the copy on screen leads sideways while its twin
+  follows it without animating (`strip`), so the handover never jumps sideways either. A second
+  cause sat behind the first: the strip glided to the lit chip with the scroll view's animated
+  scroll, which reports momentum, and while momentum runs a React Native scroll view takes every
+  touch on its items (`_isAnimating`), so a chip tapped as the row followed the page only stopped
+  the row. `ScrollRow`'s `focusX` glides on the UI thread instead (a frame at a time, no
+  momentum; a drag takes the row back), for every strip that follows a focus. Checked on the
+  emulator on Train, Metrics and Nutrition: at rest, pinned, with the fingertip drifting, a
+  second chip 250 ms after the first, and mid-fling. The glide is ONE mechanism,
+  `useScrollGlide` (`scroll-glide.ts`): the session's chip strip slides to the chip in view
+  through it too, since its list's animated `scrollToOffset` is the same momentum-reporting
+  scroll (held by `SessionChipStrip.test.tsx`; not yet checked on the emulator).
+- **Subsections are listed in the sheet, never as chips** (owner's call, 2026-12-10). A
+  `JumpItem` may carry `subsections` in page order; the sheet lists them under their section,
+  indented on a hairline rail like a table of contents, each spoken with its section ("Water, in
+  Today", `jump.inSection`), and a tap goes straight there. A subsection's stop is a
+  `<JumpAnchor anchor>` around its block (its heading is the card's own title, not a
+  `SectionLabel`); jumping to one holds it like a section, checks it in the sheet, and lights
+  its section's chip (`sectionOf`). The row stays one chip per section.

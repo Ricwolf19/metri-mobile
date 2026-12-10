@@ -7,24 +7,30 @@ modules (MMKV, notifications) → runs on a **development build**, never Expo Go
 OPTIONAL: `users.authKind` separates device-only rows ('local') from Better Auth mirrors
 ('remote'); `src/app/index.tsx` gates on any user row existing. A later sign-in ADOPTS the local
 row in place (same id — `adoptLocalUser`); never create a second row for the same person.
-Local users must never hit the network (`revalidate`/`pushProfile` early-return). Export/import
+Local users never reach metri's server (`revalidate`/`pushProfile` early-return); the core is
+offline for everyone, and an OPT-IN online feature may reach a named third party straight from
+the phone, local users included (owner's call, 2026-12-10: `src/features/AGENTS.md`, "Online
+features" — the online food search asks Open Food Facts directly, and FatSecret only through
+metrifitness.com for an account). Export/import
 is **unconditional** — local users included — and each module carries its own as the LAST block
 of its tab, ONE row ("Export, import, fill it with AI", owner's call 2026-12-03: three cards took
 a screen) whose sheet holds every option (`plan/DataEntryRow`; an option runs once the sheet is
-gone, so its toast, picker, confirm and overlay show — `useSheetJob`): Train's "Your training
+gone, so its toast, picker, review and overlay show — `useSheetJob`): Train's "Your training
 data" (`plan/TrainingDataCard`) moves `TRAINING_TABLES` as ONE
 .json file, Nutrition's "Your food data" (`nutrition/components/FoodDataCard`) moves the diary,
-its water and the lifter's own foods, recipes, saved meals and favorites (JSON; the CSV is the
-diary and water — `src/features/nutrition/AGENTS.md`), and /plan keeps the full backup of every table (`DataCard`, a card of its own)
+its water, its days marked unknown or fasted and the lifter's own foods, recipes, saved meals and
+favorites (JSON; the CSV is the diary and water — `src/features/nutrition/AGENTS.md`), and /plan keeps the full backup of every table (`DataCard`, a card of its own)
 beside the body report; each module's import has its "Fill it with AI" prompt (`AiPromptCard`) in that sheet. Files only
 (`shareFile` out, the document picker in, both through `lib/file-transfer.ts` and behind
 `<BlockingOverlay>`; never pasted text, and never `Share.share` with a `message`, which put the
 whole export on Android's sheet as text). Sync is the only paid capability; nothing may ever gate
 a user out of their own data. **Scoped means scoped**: a module's import validates and writes only
 its own tables, whatever the file holds (a full backup included), and its export writes only them,
-with no profile.
-How a JSON import writes (fresh ids, the importer as owner, stamped timestamps) and what each
-`EXPORT_VERSION` added: `src/features/plan/AGENTS.md`.
+with no profile. **No import writes before the lifter has seen what it brings** (owner's call,
+2026-12-10): every one of the three shows ONE review of the picked file — what lands, what is
+already here, what cannot be read — and writes only on its Import.
+How a JSON import writes (fresh ids, the importer as owner, stamped timestamps), the review, and
+what each `EXPORT_VERSION` added: `src/features/plan/AGENTS.md`.
 Cloud sync is Premium-only and automatic, and PAUSED for maintenance since 2026-12-01
 (the note in `src/features/sync/AGENTS.md`). Premium itself is a WORK IN PROGRESS (owner's call,
 2026-12-01): `/plan` says there is nothing to request yet and that its first test phase will be
@@ -46,11 +52,11 @@ it; read it before working there.
 | Sign-in            | `src/features/auth/AGENTS.md`          | The rules mirrored from metrifitness.com, refusals and 429s, resend cooldowns, the reset path |
 | Notifications      | `src/features/notifications/AGENTS.md` | The training notification, the session service, the rest timer, channels, reminders           |
 | Sync               | `src/features/sync/AGENTS.md`          | The pause, the engine's non-negotiables, synced tables and columns, 401/403 and 503           |
-| Nutrition          | `src/features/nutrition/AGENTS.md`     | The food catalogue, the diary, water, the reports, the CSV/JSON food import, meal ideas       |
+| Nutrition          | `src/features/nutrition/AGENTS.md`     | The food catalogue, the diary, water, unknown and fasted days, the reports, the import, ideas |
 | Body               | `src/features/body/AGENTS.md`          | Weekly-average weight, tape sites, nutrition phases, planning a cut                           |
 | Progress photos    | `src/features/photos/AGENTS.md`        | Where media lives, check-ins, the camera, compare                                             |
 | Knowledge base     | `src/features/docs/AGENTS.md`          | `DocMarkdown`, the guides from metrifitness.com, Guides & tools, the knowledge check          |
-| Export, import, QR | `src/features/plan/AGENTS.md`          | How a JSON import writes, each `EXPORT_VERSION`, sharing a program by QR                      |
+| Export, import, QR | `src/features/plan/AGENTS.md`          | The review before an import, how a JSON import writes, each `EXPORT_VERSION`, a program by QR |
 | Print              | `src/features/print/AGENTS.md`         | The PDF format, paper that never cuts a word, the program sheet's grid                        |
 | Share cards        | `src/features/share/AGENTS.md`         | The session card's styles and formats, the progress card                                      |
 | Calculators        | `src/features/calculators/AGENTS.md`   | Their two units, parity with metrifitness.com, the prefill and its notice                     |
@@ -58,7 +64,7 @@ it; read it before working there.
 | Inbox              | `src/features/inbox/AGENTS.md`         | The bell, its notes and the rules behind them, what's new, Unread / Read / Deleted            |
 | Metrics            | `src/features/metrics/AGENTS.md`       | The Metrics tab, the week's sets, the body map's window, Health Connect                       |
 | Timeline           | `src/features/timeline/AGENTS.md`      | Everything recorded on one rail: the events, their order, records, paging, the photo lock     |
-| Smaller modules    | `src/features/AGENTS.md`               | Widget, app-icon shortcuts, phone calendar, privacy lock, release check, Near you             |
+| Smaller modules    | `src/features/AGENTS.md`               | Widget, shortcuts, phone calendar, privacy lock, release check, Near you, online features     |
 | UI primitives      | `src/components/AGENTS.md`             | `Screen` and the keyboard, sheets, holds, toasts, fades, `RangeField`, charts, spotlight      |
 | CI & release       | `.github/AGENTS.md`                    | EAS builds, the OTA channel, the fingerprint, the release workflows, `release.json`           |
 
@@ -81,7 +87,7 @@ src/features/    training (repos, schedule, editors' components, analytics engin
                  metrifitness.com's guides, plus app-only.ts; the topic browser), share (card models
                  + composer), spotlight (pull-at-top command palette), nearby ("near you" Maps searches),
                  inbox (the header's bell: notes worked out on the phone + what's new),
-                 manuals (a section's "?" half sheet), dev (demo seed)
+                 manuals (a section's "?" sheet), dev (demo seed)
 src/i18n/        en.ts + es.ts (flat keys), provider
 src/lib/         storage (MMKV), date helpers, telemetry, numbers (parse/snap), text (fold), file
                  transfer (a picked file in, a cache file out), small hooks (useDateFormat,
@@ -159,7 +165,8 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
 - **Entitlements**: gate with `can(plan, feature)` (`features/auth/entitlements.ts`), never
   `plan === 'premium'`.
 - **Privacy claims are code.** "Photos, clips and reminders never leave the device" — unless the
-  lifter shares one themselves through the OS share sheet — must stay true and in sync with
+  lifter shares one themselves through the OS share sheet, or exports them to a folder or zip of
+  their own (owner's call, 2026-12-10, `src/features/photos/AGENTS.md`) — must stay true and in sync with
   `src/features/legal/content.ts` whenever sync, telemetry or sharing changes (its cloud sync
   paragraph follows `SYNC_PAUSED`, so it never claims a sync that is paused). All Sentry access
   goes through `src/lib/telemetry.ts` (account id only, `sendDefaultPii: false`, empty DSN = off) —
@@ -202,7 +209,10 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   `--macro-*`, `--water` in `tokens.ts`, mapped once in `nutrition/colors.ts`, owner's call
   2026-12-01: a meal keeps one colour from Today to the week's split), Tailwind stock tones that
   clear 3:1 on the card and never a state colour (lime, sky, red); `colors.test.ts` holds them to
-  it. Icons come from the `@/components/icons` Iconoir barrel — add by mapping there, don't import
+  it. Over them sits Nutrition's STATUS layer (owner's call, 2026-12-10: a day over, short or in
+  range at a glance): `--status-good|caution|alert` (green, orange, the error red), mapped once
+  in the same file, always beside its words or a glyph (`src/features/nutrition/AGENTS.md`,
+  "Status colours"). Icons come from the `@/components/icons` Iconoir barrel — add by mapping there, don't import
   `iconoir-react-native` in screens.
 - **i18n**: flat dotted keys in `src/i18n/{en,es}.ts` — add to BOTH (tsc + `i18n:check` enforce).
 - **Server/technical strings never reach the UI.** A caught error shows a translated message and
@@ -210,7 +220,9 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
 - **Telemetry is for surprises only.** An expected refusal is an answer, not a defect, and must
   never reach `captureError`: rejected credentials (`AuthRejectedError`, 4xx only — a 5xx still
   reports), a dismissed share sheet, a refused or paused sync session, and anything
-  `isNetworkFailure` matches. The rule is enforced at five call sites; add the guard when you add the sixth. Every
+  `isNetworkFailure` matches. Every call site that can meet one guards it (auth's
+  `isExpectedRefusal`, sync, the update check, Health Connect, the online food search's
+  `isQuietFailure` in `features/nutrition/online/client.ts`): a new one adds the guard. Every
   file handed to the OS share sheet goes through `shareFile` (`lib/share-file.ts`, the only module
   importing `expo-sharing`): it resolves to `shared | dismissed | unavailable | failed`, never
   throws, reports only a real failure, and `shareFailed(outcome)` decides the toast. Nothing
@@ -250,7 +262,12 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   `syncLineTone`): a sky segment sweeping while a cycle runs, still red after a failure, NOTHING
   in every calm state (backed up, offline, paused, off) — useful, not annoying; with reduce
   motion the sweep stands still. It is decoration (hidden from screen readers): the menu's
-  Account & sync entry is the state in words, so it is never colour alone.
+  Account & sync entry is the state in words, so it is never colour alone. **The phone being
+  OFFLINE is not sync's state** and has its own sign (owner's call, 2026-12-10): a crossed-out
+  Wi-Fi badge on the gear's corner (`TabHeader`'s `OfflineBadge`, `useIsOffline` over
+  `expo-network`: ONE listener for every header), only while offline and nothing online, drawn
+  over the row so the title, bell, book and menu never move, with its words for a screen reader
+  ("Offline. Everything you log is still saved on this phone.").
   **Nested screens** pass `<TopBar showBack title subtitle? right? docId? />` as `Screen`'s `header`, which `TopBarFrame`
   holds FIXED in the layout above the content (never floating over it: the content starts under
   it after `TOP_BAR_GAP`, which scrolls away), and no `ScreenTitle`: the title takes up to two
@@ -287,7 +304,10 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   the baseline. `kind: 'create'` forms need only valid values and close after one success. Every
   press goes through `submit`/`saveNow`, which stay shut until the render after a save: a double
   tap or the keyboard's "go" beside the button wrote twice (two local users, two food entries). A
-  sheet's form is its own component keyed by `useOpenKey(visible)`. Nothing writes on keystroke;
+  sheet's form is its own component keyed by `useOpenKey(visible)`, and its Save and Cancel are
+  the sheet's header ✓ and X (owner's call, 2026-12-10), handed over on its `<SheetForm>` with
+  `dirty={form.isDirty}` so the X asks before discarding: `src/components/AGENTS.md`, "Overlays
+  and sheets". Nothing writes on keystroke;
   the live set rows, the calculators and the searches are inputs, not forms, and stay outside
   RHF. `ChipRow`, `OptionSheet` (so `Select`) and `ChoiceCarousel` never re-fire for the option
   already chosen (the load sheet's `LoadGrid`, whose pick may be empty, clears it instead), and
@@ -454,7 +474,9 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   `expo-camera`, `expo-print`, `expo-video`, `react-native-enriched-markdown`, `expo-mlkit-ocr` —
   the label scan's on-device text recognition, `src/features/nutrition/AGENTS.md`) changes the
   `runtimeVersion` fingerprint → needs a new APK; JS-only
-  libs (`react-native-reorderable-list`, `sql.js`, `react-native-body-highlighter` and
+  libs (`react-native-reorderable-list` — patched through bun's `patchedDependencies`
+  (`patches/`: the autoscroll speed by depth, its source and both builds), JS only, so the patch
+  ships over OTA too — `sql.js`, `react-native-body-highlighter` and
   `react-native-qrcode-svg` — both draw on the `react-native-svg` already bundled — `victory-native`
   on the bundled Skia, `@shopify/flash-list` v2, `fflate`) ship over OTA. Dev-only tools (`jest-expo`,
   Testing Library, `expo-atlas`) never reach the app. Nobody picks: each release is an APK or an

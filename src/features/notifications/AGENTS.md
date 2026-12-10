@@ -79,14 +79,15 @@ Read with the root `AGENTS.md`. The session these serve is in `src/features/trai
 ## Scheduled reminders
 
 - **Notification events** (`features/notifications/events.ts`) are a fixed catalogue the user
-  tunes but never extends. Each carries a `group` (`body` | `learning`, the settings sections) and
+  tunes but never extends. Each carries a `group` (`body` | `nutrition` | `learning`, the settings sections) and
   a `tuning` that decides its controls: `weekly` (the weekdays it fires on, at least one, and one
   time of day), `daily-random` (nothing but on/off), `monthly` (how many times a month, 1–4 —
   `timesPerMonthOf` — the day the spread starts from, 1–28 so no month skips it — `monthDayOf`
   clamps a stored value; named "Day of the month" while once and "Starting day" past that (owner's
   call, 2026-12-01: it is not the month's first reminder) — with the rest spread evenly over 28
   days from it, `monthDaysOf`: twice is the 1st and 15th, four times the 1st, 8th, 15th and 22nd,
-  twice from the 20th the 6th and 20th — and one time of day; one OS `MONTHLY` trigger per day).
+  twice from the 20th the 6th and 20th — and one time of day; one OS `MONTHLY` trigger per day),
+  `evening` (nothing but on/off: the diary reminder below).
   Every event defaults ON, like the master switch (owner's call, 2026-12-01); the OS permission is
   still asked only when one is first due. The weigh-in is `weekly`, Monday, Wednesday and Friday
   at 07:30 by default — three, the weigh-ins a week the weekly average needs to be judged (owner's
@@ -115,6 +116,24 @@ Read with the root `AGENTS.md`. The session these serve is in `src/features/trai
   `TIP_DAYS_AHEAD` entries, in the same order (`tips.test.ts` enforces it). The reconciler
   **records each OS id as it is created** (an id it forgets can never be cancelled again) and runs
   **one at a time** — two overlapping reconciles cancel ids the other has not stored yet.
+  **The evening diary reminder** (`diary-evening`, group Nutrition, owner's call 2026-12-10: an
+  unknown day never enters a metric, so the lifter is asked while the day can still be logged) is
+  on by default, an opt-out like every event. At `DIARY_REMINDER_HOUR` (20:00) on a day whose
+  food or water is still unlogged — no entry AND no mark, for a kind the lifter keeps
+  (`missingOn`, `src/features/nutrition/AGENTS.md`) — one notification names what is missing
+  ("Today's food and water aren't logged yet", or just the food or the water) and a tap opens
+  Nutrition on that day (`metri://nutrition?date=`). It is booked like the tips: one-shots
+  `DIARY_DAYS_AHEAD` (7) ahead from the reconcile (`reconcileDiary` in `policies.ts`, the pure
+  plan in `diary-reminder.ts`; the diary read headless through `session.getUserId()` and
+  `diaryActivity`), and booked AGAIN after every write to what it reads (`useDiaryReminder` in
+  the tabs layout: SQLite's change listener on `DIARY_TABLES`, coalesced one second,
+  `refreshDiaryReminder` in the same queue, never asking for the permission), so a day logged or
+  marked loses its reminder at once. One already in the shade is taken down
+  (`dismissNotifications`, `staleDiaryNotes`) once nothing it names is still missing, once its day
+  is over, or when the event or the master switch goes off. It posts on its own channel,
+  `diary-v1` ("Food and water", `showBadge: true`), so Android draws the app-icon dot while it
+  waits and drops it with the notification; no badge count is set (iOS shows none). The calorie
+  nudge's id stays retired: this is a new event.
   **Removing an event means adding its id to `RETIRED_EVENT_IDS`** — the OS keeps firing
   notifications the catalogue no longer knows how to cancel. Budget matters: iOS caps a process at
   64 pending requests, and tips alone take `TIP_DAYS_AHEAD`.

@@ -12,7 +12,8 @@ Read with the root `AGENTS.md`.
   `SplitPreviewSheet`), then **the due banner** when a body reading is owed (below), **Food
   today** (`FoodTodayCard`: the day's kcal from `useDiary` against the running phase's
   `targetKcal`, no red, and one button per `MEALS` entry into `/food/add` for that meal and
-  today — a meal the diary gains appears by itself), **Your history** (a compact "Timeline ›"
+  today — a meal the diary gains appears by itself; today's food marked unknown weighs against no
+  target and says so, a fast says "Fasted"), **Days to fill in** (below), **Your history** (a compact "Timeline ›"
   on its title line into `/timeline`, owner's call 2026-12-03, and `PhotosSection`, an ENTRY
   only: a thumbnail on Home would read photos from behind the privacy lock; one row, the
   heading's lone companion, so it sits on the page with no card — `src/components/AGENTS.md`
@@ -27,6 +28,17 @@ Read with the root `AGENTS.md`.
   hour through `useHomeClock`, on focus AND on foreground: it is the tab a phone is left on
   overnight (Metrics' calendar reads the same clock). The quick actions and `/home-customize`
   are gone (`settings.pinnedActions` is a retired MMKV id).
+- **Days to fill in** (`DiaryGapsCard` + `useDiaryGaps`, owner's call 2026-12-10: unknown days
+  never enter a metric, so the lifter is shown them while they can still be filled) sits right
+  under Food today and ONLY while a day wants something: the last seven days, today included
+  from `EVENING_HOUR` (18:00), whose food or water is not logged (a past day with nothing),
+  marked unknown, or — today — not logged yet (`daysToFill`, `nutrition/day-marks.ts`), newest
+  first, each kind only once the lifter keeps it (`followedSince`: logged or marked in the last
+  14 days, food also while a phase runs — someone who never logs water is never told it is
+  missing). Each row is the day ("Today", "Yesterday", else the date) and what it lacks in words
+  beside the kind's glyph, and a tap switches to Nutrition on that day (`router.navigate` with
+  `date` and an `at` nonce; the tab reads them through `askedDay`), where its marks are. Live: a
+  food, a drink or a mark written anywhere takes its row away.
 - **The due banner** (`DueBanner`, owner's call 2026-12-03: "the weigh-in and the check-in need
   to be an important part that we don't forget", for the fullest history) is the one standalone
   banner, right under the next training and ONLY while a reading is owed. `useBodyDue`
@@ -50,14 +62,12 @@ Read with the root `AGENTS.md`.
   view keeps its offset when its content shrinks, so putting away the card on screen (the last
   one — "Open the guides" does on its way out) left "For you" over an empty page (owner's
   report, 2026-12-03); a card set that changes starts a fresh row on its first page.
-  `carousel-cards.test.ts` walks every phase × hour × day × diary × promo put away and holds
+  `carousel-cards.test.ts` walks every phase × day × account × promo put away and holds
   each card to content in both languages. Its cards, in order: each shipped
-  announcement (the modal shows one once; the card stays while it ships), the evening nudge
-  (nothing logged by `EVENING_HOUR`, 18:00 — it replaces the Calories notification — and only
-  for a lifter who keeps the diary, `usesDiary`: a running phase or food logged in the last
-  `DIARY_RECENT_DAYS`, 14; owner's call 2026-12-01: no evening nag for someone who never logs
-  food), the account pitch for a local lifter, the widget pitch (only when the widget is KNOWN
+  announcement (the modal shows one once; the card stays while it ships), the account pitch for a local lifter, the widget pitch (only when the widget is KNOWN
   absent), two guides for the phase that move one along each day, the tip of the day
   (`tipForDay`, the whole pool in turn, always there) and "Learn before you lift". The three
   promos keep their banners' snoozes and MMKV ids, put away from their own cross. A card is a
-  way in, never a gate.
+  way in, never a gate. The evening nudge ("Log today's food", from 18:00 to a lifter who keeps
+  the diary) is RETIRED (2026-12-10): "Days to fill in" asks about today from the same hour, for
+  food and water both, so a card in the rotation would say it twice.

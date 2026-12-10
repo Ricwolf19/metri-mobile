@@ -38,19 +38,23 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
 - Repo delete sites for synced tables must call `recordDeletion` right after the hard delete.
 - **Local-only tables** (not in `SYNC_TABLES`): `calculation_history` and `exercise_notes` by
   design, and — local only FOR NOW, added while sync is paused (2026-12-02) — a package's
-  `food_barcodes` and the diary's shortcuts `food_favorites`, `saved_meals`, `saved_meal_items`,
-  `recipes` and `recipe_items` (`src/features/nutrition/AGENTS.md`). Their deletes record no tombstone (`recordDeletion` takes
+  `food_barcodes`, the diary's shortcuts `food_favorites`, `saved_meals`, `saved_meal_items`,
+  `recipes` and `recipe_items`, and (2026-12-10) the diary's day marks `day_marks`
+  (`src/features/nutrition/AGENTS.md`). Their deletes record no tombstone (`recordDeletion` takes
   a `SyncTable` only); the export files carry them. Syncing them later is a new synced table like
   any (web-first, `lib/sync/contract.ts`). Until then a recipe's own food, a `custom_foods` row,
-  syncs as a plain own food without its recipe.
+  syncs as a plain own food without its recipe. `food_sources` (2026-12-10, the online food
+  search's link from an own food to where it came from) is local only BY DESIGN and in no
+  export: the own food it points at syncs as any own food, without it.
 - Failures are silent by design — the line over the tab bar (`SyncLine`, red after a failure)
   is the only user-facing signal, and the menu's Account & sync entry says it in words (root
   "Screens").
 - **A new synced COLUMN needs no web change** — the mirror is opaque jsonb and the client
   intersects incoming keys against its live table (web `docs/sync.md`, "Schema drift"); only a
   new TABLE touches the web allow-list. `exercises.unilateral`, `exercise_settings.load`,
-  `set_logs.load`, `routines.rm_test_week`, `workout_logs.warmup_done` and
-  `user_programs.effort_mode` shipped this way.
+  `set_logs.load`, `routines.rm_test_week`, `workout_logs.warmup_done`,
+  `user_programs.effort_mode` and `food_logs.unit_g` (2026-12-10, the unit an amount was counted
+  in: a row from a build without it reads its unit from the weight) shipped this way.
 - **A 401/403 is an answer, not a retry.** `syncFailure` raises `SyncAuthError` (`sync/errors.ts`)
   and `useAutoSync` stops the loop instead of backing off into it. An empty
   `authClient.getCookie()` means the session is already gone, so `syncNow` refuses to send at all:

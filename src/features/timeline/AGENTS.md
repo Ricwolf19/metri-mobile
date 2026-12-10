@@ -9,8 +9,10 @@ in `src/features/nutrition/AGENTS.md`.
   records, the measurements of each body part, the photos — all of metri on one beautiful
   timeline") is everything recorded, newest first, on one rail: finished sessions (the split, the
   length through `recordedDurationSeconds`, working sets, volume, and the records they set),
-  weigh-ins, tape days, photo check-ins, food days, phase starts and ends, and program enrolments
-  and finishes. Its links in (Home, Metrics) are those screens'. It STORES NOTHING and writes
+  weigh-ins, tape days, photo check-ins, food days, phase starts and ends, program enrolments
+  and finishes, and a problem's start, updates and resolution (owner's call, 2026-12-10: read
+  from `injuries` and `injury_updates`; within a day after the session, before the readings;
+  under Training and Body; red-400 with a glyph per edge, a tap opens the problem). Its links in (Home, Metrics) are those screens'. It STORES NOTHING and writes
   nothing: every event is computed on read, so a correction or a deletion anywhere re-reads into
   the same list. Ideas grow here one event kind at a time.
 - **One pure model** (`events.ts`, vitest): `buildTimeline` turns what the repos read into one
@@ -24,7 +26,9 @@ in `src/features/nutrition/AGENTS.md`.
   (`tapeBeforeQuery`), and skips a site this build does not know. A food day is the diary summed
   by meal (never every food; `mealOf` for stored text), read against the phase running that day
   (`targetKcalOn`: the target now less the adjustments made after the day — a refresh keeps no
-  history). Nothing after today: a copied meal plan is planned, not history. A program's
+  history) — never a day whose food is marked unknown, which says so instead, and a day marked
+  fasted with nothing in it is a food day of 0 (owner's call, 2026-12-10,
+  `nutrition/day-marks.ts`). Nothing after today: a copied meal plan is planned, not history. A program's
   abandonment is not an event (only enrolment and finish).
 - **Records are `records.ts`'s, read the summary's way** (`sessionRecordsFor`): every earlier
   completed session of each exercise the window's sessions trained — the one read that reaches
@@ -47,7 +51,7 @@ in `src/features/nutrition/AGENTS.md`.
 - **A tap opens what exists**: a session its summary (read-only), a check-in its page (behind the
   lock), a weigh-in or a tape day the body check-in on that day (its `date` param, read by
   `checkinOpenDay`: a malformed or future one opens today), a food day the calendar's day sheet on that
-  date (`DayDetailSheet`: the diary and the water, read-only — the Nutrition tab takes no date),
+  date (`DayDetailSheet`: the diary, the water and the day's marks, read-only),
   a running phase its calendar, a program its page while the template exists. A phase long ended
   and a deleted program are plain rows.
 - **Photos stay behind the privacy lock**: a check-in row draws thumbnails only while

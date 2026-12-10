@@ -107,7 +107,8 @@ Read with the root `AGENTS.md`. This file also covers `/explore` ("Guides & tool
   (`features/explore/`: its glyph from `CALC_META`, the web's name — the calculator's `h1` — and
   the tagline of what it works out, both wrapping), the exercise library opening Training; the
   search finds a tool by its name or its tagline, accents folded. The bar's list
-  glyph opens `TopicBrowser`, every guide as a tree like the web's docs sidebar: a section folds
+  glyph opens `TopicBrowser` (a screen of its own once the tree runs past half, `openFull`,
+  owner's call 2026-12-10), every guide as a tree like the web's docs sidebar: a section folds
   open, a guide opens, its arrow lists the guide's `##` sections (`docOutline`) and a tap jumps
   there (the guide on screen scrolls instead). A guide's page has "On this page" under its
   title and, at its end, the guides before and after it IN ITS SECTION (`docNeighbours`; the

@@ -54,7 +54,7 @@ index lists them); these modules are each too small for one.
 
 - **The privacy lock** (`features/app-lock/`, `lock.ts` the only module importing
   `expo-local-authentication`) is optional per section — progress photos (every `/progress*`
-  route: the timeline, a check-in, the viewer, the camera, compare and share) and the
+  route: the timeline, a check-in, the viewer, the camera, the gallery import, compare and share) and the
   profile/settings screen — chosen in settings
   (`PrivacyLockCard`); either switch flips only after a successful authentication, and on only
   when the phone has a screen lock at all. `<LockGate section>` wraps the screen: locked, it draws a
@@ -62,11 +62,35 @@ index lists them); these modules are each too small for one.
   on arrival and offers Unlock after a cancel, and Back always works. The unlock is IN MEMORY:
   one success opens every locked section until the app goes to the background (never on iOS's
   'inactive', never during the prompt itself — Android's PIN screen is another activity), and a
-  process start begins locked. A system screen metri opens over a private section (the photo pickers, the camera permission dialog, the share sheet) goes through `keepUnlockedWhile`: Android reports it as
+  process start begins locked. A system screen metri opens over a private section (the photo pickers, the folder picker, the camera permission dialog, the share sheet) goes through `keepUnlockedWhile`: Android reports it as
   going to the background, and the relock unmounted the very screen waiting for the answer. Only
   the two booleans are stored; biometrics and PINs never reach
   metri. A phone whose screen lock was removed opens (removing one takes the old PIN, and a lock
   nothing can satisfy would shut the owner out).
+
+## Online features (`online/`)
+
+- **metri's core is offline; what reaches the internet for a lifter is OPT-IN, one feature at a
+  time** (owner's call, 2026-12-10: metri recommends them, and says so). `ONLINE_FEATURES`
+  (`online/features.ts`) lists each with its device switch (`SettingKeys`, absent until the
+  lifter decides), the services it reaches BY NAME and how, everything it sends, and what stays
+  on the phone; `useOnlineFeature(feature)` reads it live (`on`, `decided`). The first time a
+  lifter meets a feature it shows an invite where it would act, opening its consent sheet
+  (`OnlineConsentSheet`: why metri recommends it, the switch, what it reaches, what it sends);
+  closing that sheet undecided records "off", so the invite stops asking, and Settings
+  (`OnlineFeaturesCard`, after the privacy lock) holds the same switch and the same sheet. Off,
+  nothing of it leaves the phone and it shows nothing beyond its invite. A local lifter may turn
+  one on: it reaches the named third party straight from the phone and NEVER metri's server
+  (root, "What this is"); a part that needs metri's server (FatSecret through metrifitness.com)
+  is for account holders only and says so in place. Adding a feature means an entry here, its
+  copy in both dictionaries, `legal/content.ts`'s "Online features" and the web's privacy policy
+  in the same words; never a feature on by default, never a speculative one.
+- **Being offline** is read once for every screen (`lib/useIsOffline.ts`, a shared
+  `expo-network` listener; `lib/connectivity.ts` says offline only when the phone says so — an
+  unknown is not offline). The tab header's badge (root, "Screens") and the online food search
+  read it; nothing else gates on it.
+- **The online food search** (the only feature for now): `src/features/nutrition/AGENTS.md`,
+  "Online food search".
 
 ## The release check (`release/`)
 
@@ -123,7 +147,8 @@ index lists them); these modules are each too small for one.
 - **A section that takes reading carries a manual** (owner's request, 2026-12-02, after
   metrifitness.com's ⓘ explainers on its analytics cards): a ghost "?" right after its title
   (`SectionLabel`'s `info`, `ManualButton`, 44 dp, named "How to read this: <section>") opens a
-  half sheet (`ManualSheet`, `PICKER_STOPS`, mounted on the first tap): the section's name, What it
+  sheet (`ManualSheet`, `PICKER_STOPS` with `openFull`, mounted on the first tap: a screen of its
+  own once it runs past half, owner's call 2026-12-10, half from its chevron): the section's name, What it
   shows, How it is worked out (optional), How to read it (two to four short bullets), What to do
   with it, and the guide that goes deeper (`/docs/<id>`, the sheet closing first). The content is
   dictionary keys in a typed module beside each feature (`metrics/manuals.ts`,

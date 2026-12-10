@@ -13,8 +13,8 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   out — a two-word pill was forgotten by set three. Both presets were re-read against their sheets on 2026-11-09 (PB1 → Foundations, PB2 → Progression): the sheets print a pause length ONLY on Progression phase 2's bench (2 s), so every other pause is a plain "Pausa" (the old "Pausa 1s" was an invention); Foundations' false pyramids carry "Mismo peso" (one weight, the 8-rep max, across the sets). A cue that named a grip or kit is gone: the grip or the kit IS the exercise now.
 - **The Train tab is one `SectionLabel` per section**, in this order: the current program, the
   ready-made plans, train at home, your programs (create and scan close it, so it shows even
-  empty), warm-ups, then your training data as ONE row at the end (`plan/DataEntryRow`, owner's
-  call 2026-12-03). Its start action is `StartButton`
+  empty), warm-ups, injuries & pain (owner's call, 2026-12-10: below), then your training data
+  as ONE row at the end (`plan/DataEntryRow`, owner's call 2026-12-03). Its start action is `StartButton`
   (`training/components`), the compact lime button inline beside what it starts — the split up
   next, a program's name, a split trained in its place from its preview — never a full-width block or a large Play (owner's call, 2026-12-01:
   they pulled the eye from the plan). A program of the lifter's own clamps its description to
@@ -295,13 +295,20 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   misses (`DumbbellRack.extras`: "a 12 lb on a rack that goes up by 5"), added and removed at
   once from the sheet's "Add a dumbbell" while Apply writes only the ladder, an older build reading
   the ladder alone; `rackWeights` is THE list the grid, `rungOf` and the row's ± read. The pickers'
-  grid (`LoadGrid`) is 5 fixed columns: past three rows it folds into a short WINDOW that scrolls
-  through every load (owner's call 2026-11-24: flick to any weight without laying them all out),
-  nested in the sheet's scroll (`nestedScrollEnabled`), opened on the two rows around the pick
-  (`gridRows`, `windowOffset`) with half a row peeking in above and below under ScrollArea's fades;
-  a pick made outside it (typed, a dumbbell added) scrolls it into view, a tap inside never moves
-  it (`rowInSight`); "Show more" / "Show less" lays every load out — kept for the session per grid kind, rack or pins
-  (`useGridExpanded` in the drafts store, cleared with them), local and folded with no session.
+  grid (`LoadGrid`) is 5 fixed columns and lays EVERY load out (owner's call, 2026-12-10: "Show
+  more" was one more tap before the pick; it replaced the folded window of 2026-11-24 and the
+  session's memory of which grids were open). **The sheet is laid out for the fewest taps**
+  (owner's call, 2026-12-10: open, pick, ✓): Cancel and Apply are its header's X and ✓ (Apply
+  named "Save machine" for a described stack with no pin), the title the header's too; under the
+  header, never scrolled away, the mode chooser where the kit leaves one open (with its
+  `load.sheetHint`, the only place that hint shows), the total the set will log and the exact
+  weight (or a typed mode's number); then the sheet's own scroll to its bottom edge (`SheetForm`,
+  with its fades) holds the picks — the bar's picture and its plates, the pins, the rack's
+  dumbbells, a typed number's loose plates — and UNDER them the base they go on, which changes
+  least: the bar chips, a plate-loaded machine's sled and per side / one post, a stack's base,
+  plate and step changes, the rack's "Edit rack" and "Add a dumbbell". A stack not described
+  yet shows the pins' hint with its fields right under it. With changes, the X asks before it
+  discards them (the sheet's `dirty`); the odd dumbbells it added are kept either way.
   **The pick tapped again clears it** (owner's call, 2026-12-01: "tapping it again unselects it
   and leaves it empty"): a pin or a rack dumbbell is let go (`onSelect(null)`), the picked pill's
   screen-reader hint says a second tap clears it (`load.clearPickHint`), and the sheet is left
@@ -490,7 +497,7 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   exercise gets `abbreviateName`); a tap on another chip only focuses it (the screen pages there) and
   keeps the short name; a tap on the chip already in view spells it out in full and the next
   shortens it again; focus moving on (a tap, or a finish card's "Next exercise") shortens it, derived
-  in render from `focused`, never an effect; screen readers always hear the full name. The page is tracked by slot id, not index. An exercise left half done is settled first: a set on another one asks to go back or mark its open sets missed (`pendingElsewhere`). A first set on an exercise while an EARLIER one has not begun asks to move it up to be next (`chronologyMove`): the session records the order it was trained in. **Nothing pages on by itself** (owner's call, 2026-12-03: it used to leave an exercise the moment its last set was logged): once a plan is settled with a set logged (`isExerciseDone`, `exercise-done.ts` — a skip that settles it too; an exercise skipped outright, or with every set skipped, still moves on), the page closes on its finish card (`ExerciseDoneCard`): a check, the sets as a meter (done, skipped, extra), sets vs planned, the top set, the volume (reps on body weight), the change against "Last training" in neutral numbers (`comparableGain` for the estimate) and the record the summary will name (`sessionRecord` against `ratedSessionsOf`, read once the card shows). "Add a set" opens an extra row (the card gives way to it and comes back once it is logged or dropped) and "Next exercise", lime with its arrow, pages to `sessionNext` — named under the stats, absent when nothing else is open. The rest timer runs on in the dock meanwhile; the session's last set still finishes at once. It enters only when the plan settled in view (a rise, the check, the meter filling set by set — `entering` animations, timing only, `ReduceMotion.System`, so at rest it is drawn whole), scrolls itself into view, and the set's announcement says "Exercise complete" in the same breath; a page opened on an exercise already done draws it still. An extra set (effort required unless the mode is `free`, its row spent on logging) or an exercise added today stays on the page too. A set whose prescription measures effort and has none yet opens the effort sheet — in the session's mode — from the check, and the pick logs it (`readWithEffort`; never in `free`, where `effortRequired` is false) — the check used to refuse with a toast. A small pencil marks an
+  in render from `focused`, never an effect; screen readers always hear the full name. The page is tracked by slot id, not index. An exercise left half done is settled first: a set on another one asks to go back or mark its open sets missed (`pendingElsewhere`). A first set on an exercise while an EARLIER one has not begun asks to move it up to be next (`chronologyMove`): the session records the order it was trained in. **Nothing pages on by itself** (owner's call, 2026-12-03: it used to leave an exercise the moment its last set was logged): once a plan is settled with a set logged (`isExerciseDone`, `exercise-done.ts` — a skip that settles it too; an exercise skipped outright, or with every set skipped, still moves on), the page closes on its finish card (`ExerciseDoneCard`), a CARD MOMENT (owner's call, 2026-12-10: a collectible card, its design our own — no game's card art or layout copied). Its FRONT says only that the exercise is done — a lime seal in the top-right corner and "Exercise complete" in the accent at the foot — with the exercise's name and its art: the MIDDLE pose of its frames (`exerciseStill`, the session's still above shows the first), else a figure of the muscles it trains (`doneArt`, `done-card-art.ts`: the prime movers in the brand, the helpers at half, `exerciseMuscleFill`; the side showing more of the work, `figureSide`; the lifter's figure through the screen's `sex`). Under them a split: the corner above a diagonal tinted, the line running from the bottom-left corner (the turn-over mark) to the top-right one (the seal), drawn by a stretched SVG view box so nothing is measured. A tap turns it over to the BACK: the sets as a meter (done, skipped, extra) filling as the back lands, sets vs planned, the top set, the volume (reps on body weight), the record the summary will name (`sessionRecord` against `ratedSessionsOf`, read once the card shows), the change against "Last training" in neutral numbers (`comparableGain` for the estimate) and "Up next"; a tap there, or its turn-over glyph, turns it back. The turn is ONE shared value driven from an effect (a Y rotation with perspective and a slight lift, 460 ms in-out, timing only, `ReduceMotion.System`, so reduced motion cuts): each face is drawn only on its own half of the turn, so the swap happens edge-on and nothing relies on Android hiding a back face; at rest (0 or 1) the face up sits flat and whole. Both faces share ONE box — a row of two full-width faces, the back pulled over the front by a −100 % margin — so the box is as tall as the taller face and turning it never moves the page; the face down takes no touch and is hidden from screen readers. A screen reader hears the front as one button whose name carries every number on the back, so nothing needs turning to be read. "Add a set" and "Next exercise" sit UNDER the card on either face, never behind the turn: "Add a set" opens an extra row (the card gives way to it and comes back, front up, once it is logged or dropped) and "Next exercise", lime with its arrow, pages to `sessionNext` — absent when nothing else is open. The rest timer runs on in the dock meanwhile; the session's last set still finishes at once. It enters only when the plan settled in view (a rise, the seal, the split drawn in — `entering` animations, timing only, `ReduceMotion.System`, so at rest it is drawn whole), scrolls itself into view, and the set's announcement says "Exercise complete" in the same breath; a page opened on an exercise already done draws it still. An extra set (effort required unless the mode is `free`, its row spent on logging) or an exercise added today stays on the page too. A set whose prescription measures effort and has none yet opens the effort sheet — in the session's mode — from the check, and the pick logs it (`readWithEffort`; never in `free`, where `effortRequired` is false) — the check used to refuse with a toast. A small pencil marks an
   exercise with a personal note; the page's pencil (with a "+" until there is a note)
   opens the editor. **The page is no card and has no title** (owner's call, 2026-12-03): it sits
   straight in the screen's gutter (`SCREEN_GUTTER` bleeds), so the sets get the width the card's
@@ -502,10 +509,18 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   flow read as guesswork about left and right, and its caption sat off). The strip is a
   horizontal `ReorderableList`: a hold lifts a chip still in play (lime border), it follows the
   finger, the others slide aside, a dashed phantom chip (`ReorderSlot`) holds the place it will
-  land, the strip scrolls itself near its ends, and the drop writes `reorderSnapshot` at once —
+  land, the strip scrolls itself from a zone at each end — 30 % of the strip, and faster the
+  deeper the finger sits in it, ×1 at its inner border to ×5 near the edge (`autoscrollSpeed`,
+  `components/ui/autoscroll-speed.ts`, through our patch of the library; owner's report,
+  2026-12-10: it crawled, from a zone too narrow to reach) — a chip lifts after a 250 ms hold
+  (`CHIP_HOLD_MS`, half Pressable's default: the drag was slow to start; a tap is shorter and a
+  sideways swipe still scrolls, since a press that moves is cancelled first), and the drop
+  writes `reorderSnapshot` at once —
   the strip shows the dropped order until the live query catches up (`shownOrder`,
   `components/ui/reorder-math.ts`), and it never re-centres on the focused chip because of a
-  drop. Haptics: lift, each new place, drop (`reorder-haptics.ts`). A screen reader moves a chip
+  drop. It slides to the chip in view a frame at a time on the UI thread (`useScrollGlide`,
+  shared with `ScrollRow`), never the list's animated scroll: Android reads that as momentum,
+  and a chip tapped mid-slide only stopped the strip (2026-12-10, the jump row's bug). Haptics: lift, each new place, drop (`reorder-haptics.ts`). A screen reader moves a chip
   one place through its "Move earlier" / "Move later" actions, which say where it landed. Every
   drop or move asks once whether the order is today's or from now on (`reorderSplitFromNowOn`: the
   enrolled day AND every split of the phase holding EXACTLY the same exercises — a full body
@@ -526,7 +541,7 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   owner's call, 2026-12-01): a tap moves by the preset; a HOLD lays a strip of values
   (`StepStrip`: a close, then one scrolling line, the preset tinted and dotted) in the controls'
   place at their height, where a TAP applies a value ONCE and leaves the preset alone and a HOLD
-  keeps it as the preset — a device setting (`settings.weightStep`, `repsStep`, `restStep`;
+  keeps it as the preset — a device setting (`settings.weightStep`, `repsStep`;
   `useStepPreset` stores it and announces it). A screen reader cannot hold, so each − / + carries
   the same choices as named actions (`stepActions`: every other value once, then each as the
   preset). On the bar the strip spans the whole row (squeezed into one pair it showed two values
@@ -539,16 +554,27 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   publishes. No row to drive (a skipped exercise, nothing left open), no bar. The rest timer
   (`RestTimer`) sits ON it while a rest runs, as one unit: its progress line (what is left,
   `restLeft`) is the unit's top edge, then one line of three zones (owner's calls, 2026-12-02
-  and 2026-12-03): ONE "−" and ONE "+" together on the left, showing the rest preset (30 s
-  until changed; the strip offers 15 s–2 min), the countdown CENTRED on the bar — the two side
-  zones are equal `flex-1` and the clock takes its own width (capped at 36 %), so it keeps the
-  middle whatever they hold and nothing moves as it ticks — and Skip on the right as a glyph
+  and 2026-12-03): ONE ± on the left (owner's call, 2026-12-10: the "−" / "+" pair, each on a
+  rest preset with a hold for a strip of shifts, went, and `settings.restStep` is retired), the
+  countdown CENTRED on the bar — the two side zones are equal `flex-1` and the clock takes its
+  own width (capped at 36 %), so it keeps the middle whatever they hold and nothing moves as it
+  ticks — and Skip on the right as a glyph
   (`SkipNextIcon`, never the set's skip glyph; "Skip rest" to a screen
   reader). Once the rest is over, the countdown's zone says so in words, "Rest over" over an
   alarm glyph and the overrun counting up ("+0:12", as the notification counts it), and Ready,
-  filled, takes Skip's place; the "−", which could only end it, stays dimmed in its place. The
-  timer announces "Rest over" once per rest and nothing else. A hold's strip takes the pair's
-  and Skip's room, the clock beside it at its own width, with Ready after it once over. Under it the bar, and
+  filled, takes Skip's place. The ± opens ONE sheet (`RestAdjustSheet`, `rest-adjust.ts`)
+  holding every change: quick shifts (−30 s, −15 s, +15 s, +30 s, +1 min), "Set rest to"
+  presets (1:00, 1:30, 2:00, 3:00, 5:00, never past `MAX_REST_SECONDS`) and a custom time,
+  typed (minutes, seconds) or stepped along the quarter minutes, from 0:05 to the cap — out of
+  bounds it says so and waits, never clamped. A shift or a preset applies with ONE tap and the
+  sheet goes, so the clock shows the new time at once; the custom time takes its "Use 2:15".
+  One choice per opening (the sheet stays pressable through its fall). "Set rest to" makes the
+  countdown READ that time (`shiftToReach`, through `extendRest`: the rest keeps its start, one
+  already over restarts from now). Once over, the shortening shifts are disabled (they could
+  only end it, which Ready says). A screen reader gets the shifts and presets as the ±'s
+  actions (`restActions`), and every change is announced with the time it leaves ("Rest: 2:00
+  left", or "Rest ended" when a shift takes it past zero). The timer also announces "Rest over"
+  once per rest. The notification's "+30 s" / "+1 min" are unchanged. Under it the bar, and
   nothing else: a session finishes from the header's check (owner's call, 2026-12-01: the dock's
   Finish bar, shown only once a reopened session had every set settled, repeated it). The unit
   rides the keyboard in the screen's padding and is measured as one, so a focused field clears
@@ -668,6 +694,58 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   are never stamped. A preset's per-week rests still win in-session over the slot default. Live sessions re-resolve rest through `propagateSlotMeta` with
   `startWorkout`'s rule (week override, then slot default); a swapped variant keeps its slot's cues. Slot prescriptions save-block
   until every week has an effort method + sets + reps (`slot-draft.ts` owns that logic).
+
+## Injuries & pain (`injuries/`)
+
+- **A problem is recorded, followed and resolved, never diagnosed** (owner's call, 2026-12-10).
+  `injuries` (local only: not in `SYNC_TABLES`; it travels in the training file and the full
+  backup, `EXPORT_VERSION` 12) holds the region (`INJURY_REGIONS`: lumbar, upper back & neck,
+  shoulder, elbow, wrist & hand, hip, knee, ankle & foot — wire format), the side where the region
+  has two (`hasSides`; a lumbar problem keeps none), when it started, the pain then (0–10), what
+  sets it off and notes; `injury_updates` the follow-ups (better / same / worse, the pain now,
+  a note). Resolving writes when and how it was handled; the row and its updates stay, as the
+  history (`/training/injuries`: active, then past with dates and handling). "It came back"
+  reopens it. Deleting it takes its updates and leaves the program as it is. Every write is
+  owner-scoped (`injuries.repo.ts`). The copy never names a condition or a medicine, and every
+  warning recommends a physiotherapist or a specialist for a diagnosis.
+- **Which exercise loads which region is DATA** (`regions.ts`): `EXERCISE_REGIONS` decides
+  every catalog id by id — grouped by how the load reaches the body (a bar on the back loads the
+  lumbar spine, the hips, knees and ankles; a supported row or a leg press spares the low back),
+  `regions.test.ts` holds it to the catalog exactly (a new catalog exercise fails until it is
+  decided) and pins the owner's own case (a lumbar problem locks the deadlifts, the bent-over
+  rows, the back squat and the standing press; not the leg press, the hack squat, the supported
+  rows). A custom exercise falls back to its primary muscles (`exerciseRegions`, `HEAD_REGION`).
+- **The lock is SOFT, never a block, and always glyph + words** (`locks.ts`: `makeLockIndex`
+  over the active problems, `useInjuryLocks` live): the warning glyph in red-400 and "Locked ·
+  Lower back" (`LockTag`) on a split's exercises (`SplitExercises`: the Train tab's preview and
+  the program's quick view), in the exercise picker (`ExerciseList`), on the session chip (the
+  glyph, its words read with the name) and the page (`LockBanner`), a count on Home's next
+  training and on the program screen. Logging a locked exercise's set asks once
+  (`useInjuryWarning`): you reported this, this exercise loads that area, see a physiotherapist
+  or a specialist before loading it again — "Swap it" (the page's swap), "Do it anyway" as a
+  HOLD, Cancel. The hold is kept on the session's slot for that exercise
+  (`PlannedSlot.lockOverride`, additive JSON, `overrideSnapshotLock`), so it asks once per
+  session and again for a variant swapped in. Resolving the problem lifts every lock at once.
+  No swap anywhere (the session's, the adapt flow's) offers an exercise that loads an ACTIVE
+  problem (`spareLocked`, `sparingAlternatives`).
+- **Adapting the program** (`adapt.repo.ts`, `/training/injury/adapt`): what is left of the
+  running program from the current phase on (`remainingProgramSlots`, the enrolled copy only),
+  the exercises a problem locks there (`exposedExercises`), and per exercise ONE swap that reaches
+  every slot planning it at once — the swap sheet's "rest of the cycle" (`swapSlotsTo`, shared
+  with `applySwap`: the old exercise kept among the alternatives, week rest overrides cleared). A
+  split already planning the new exercise keeps its slot. Each swap is recorded on the problem
+  (`injuries.adaptations`: from, to, each slot with the rests it had, a stamp), read through
+  `validAdaptations` (a file may hold anything), and the problem's page changes it
+  (`changeAdaptation`; back to the original is an undo) or undoes it (`undoAdaptation`: only
+  slots still on the swapped exercise whose split does not plan the original already, rests and
+  week rests put back). Resolving keeps the swaps: the page says so and offers the undo. A
+  change or an undo only ever touches the lifter's OWN enrolled slots (and a week rest only of
+  that slot): the slot ids come from stored JSON a file may have written. With no program
+  running, a change moves nothing and leaves the record as it was.
+- **After a finish the summary asks "Any pain or discomfort?"** (`PainCheck`, never on a summary
+  read later): each active problem takes better / same / worse in one tap (an update for today;
+  a changed pick replaces it), "Something new hurts" opens the form, "All good" puts it away.
+  Skippable: nothing has to be answered.
 
 ## Warm-ups
 

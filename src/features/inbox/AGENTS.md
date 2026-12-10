@@ -92,7 +92,10 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   to alarm on), a planned primary mover with no set in `UNDER_TRAINED_DAYS` (the body map's
   `DETRAINED_DAYS`), calories off the phase target by more than `KCAL_TOLERANCE` and protein
   short (`PROTEIN_SHORT_SHARE`) on most days — both only with
-  `MIN_LOGGED_DAYS` logged, read through `weekReport` so an unlogged day stays unknown — no
+  `MIN_LOGGED_DAYS` logged, read through `weekReport` so an unlogged day stays unknown, a day
+  marked unknown is left out and a fast counts as 0 (the week's `day_marks`, none before the
+  phase), and the note says how many of the phase's days that week were unknown and that they may
+  explain the result (`unknownDays`, optional in the stored note, owner's call 2026-12-10) — no
   weigh-in for `WEIGH_IN_GAP_DAYS` while a phase runs, and once each the roadmap and (after a
   first session) the knowledge check on metrifitness.com (`roadmapUrl`, `quizUrl`). No red, no
   "failed": over or under is said in words, like the diary's.

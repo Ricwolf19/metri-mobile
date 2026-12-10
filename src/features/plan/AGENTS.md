@@ -13,11 +13,56 @@ Read with the root `AGENTS.md`, whose "What this is" holds the export/import pro
   and JSON exports and both prompts. **An option runs once the sheet is gone** (`useSheetJob` →
   `whenNoSheet`, `sheet-job.ts`, on the sheet count of `sheet-open.ts`): a toast is drawn in the
   root view under every Modal, so one told over the open sheet was never seen, and on iOS a Modal
-  presented while another is still up (the blocking overlay, the import's confirm) may never show
-  — the overlay's work starts only from its `onShow`. So the jobs, `useBlockingTask` and the
-  `BlockingOverlay` live in the card BESIDE the row, never in the sheet, which unmounts as it
-  closes; one option per open (a second tap during the fall is dropped). The full backup on
+  presented while another is still up (the blocking overlay, the import's review) may never show
+  — the overlay's work starts only from its `onShow`. So the jobs, the review, `useBlockingTask`
+  and the `BlockingOverlay` live in the card BESIDE the row, never in the sheet, which unmounts as
+  it closes; one option per open (a second tap during the fall is dropped). The full backup on
   `/plan` stays a card of its own (`DataCard`: one card, two buttons, nothing to fold).
+
+## The review before an import
+
+- **No import writes before the lifter has seen what it brings** (owner's call, 2026-12-10: a
+  picked file used to be restored at once, and a toast said "Imported N rows"). All three — the
+  Train tab's JSON, the Nutrition tab's CSV/JSON, the full backup — read and validate the picked
+  file first, writing NOTHING, and show ONE review (`ImportReviewSheet`). A file that is none,
+  too new, or holds nothing in the module's scope is still refused by a toast, before any
+  review. **It is a full-height sheet, not a screen**: a screen would need the parsed file
+  carried to it through a store (a backup is megabytes), and the write must run behind the
+  card's overlay, which lives beside the row; so the card hosts the sheet beside its overlay
+  (`useImportReview`), at its one full stop (`['100%']`, a screen of its own: square corners, no
+  scrim, closed by the X or back). It opens from the import's job, so after the data sheet is
+  gone (`useSheetJob`), and its **Import** — the sheet header's ✓ (`useSheetHeader`, claimed by
+  `ImportApply`) — closes it and runs the write through `useBlockingTask` once it is gone
+  (`whenNoSheet`), once per review (a second tap during the fall is dropped); the X is the
+  Cancel, and it and back write nothing. A file with nothing to write still opens the review,
+  saying why (everything is already here, or nothing could be read), with no ✓. The write
+  is SPOKEN once done (`announce`, "Import finished."), never toasted: the review already showed
+  what lands; a failed write still toasts.
+- **What it shows, in the lifter's words** (never a table's name): a block per module of what
+  LANDS — Training (the lifter's programs and the ones followed, by name; the sessions with
+  their span and the latest three by weekday, date and split; the sets; the lifter's exercises
+  and warm-ups by name; calendar days, exercise notes and settings), Body (weigh-ins with their
+  span, measurements, phases), Food (the lifter's foods, recipes, saved meals and stars by name —
+  a recipe's own food shows as the recipe; the diary's entries, days and span; the water's
+  entries, days and total; barcodes; the days marked unknown or fasted, with their span), Other
+  (reminders, calculator results) — then what is **already here and stays** (a calendar day, a
+  weigh-in day, a measurement, an exercise's note or settings, a star, a code, a day mark: the
+  device wins, and a fast never stays on a day that holds food; the food import's logged
+  entries, drinks, foods, recipes and meals), what **changes on the way in** (a running program lands abandoned, a
+  running phase ended, beside the one already running) and the rows that **cannot be read** (the
+  food import's, as spans split by the style's `listSeparator`, with what a row needs). A list
+  of names stops at five with "and N more", so a long file never freezes the sheet; a star on a
+  food nobody can name is counted there, not dropped. A table the review has no words for yet
+  (one added later) is counted in its module as "Other records", never left out — v12's
+  `injuries` and `injuryUpdates` are, for now, under Training. **Scoped means
+  scoped**: a module's review counts only its own tables, whatever the file holds.
+- **Two pure layers, the UI thin** (`import-review.ts`): a PLAN — `planJsonImport` replays the
+  importer's rules (the `onConflictDoNothing` keys, a file's own ids that never meet the device's,
+  a code without its food, one running program and phase) against what the device holds
+  (`heldForImport` in `import.ts`, read only for the tables in scope the file has rows in;
+  `previewJsonImport` joins the two), and the food import builds the same shape from its own plan
+  (`foodReviewPlan`, `nutrition/food-import-copy.ts`) — and its COPY, `reviewCopy`, the one the
+  sheet draws. The sql.js test holds the preview to what `importUserData` then writes.
 
 ## How a JSON import writes
 
@@ -44,7 +89,17 @@ Read with the root `AGENTS.md`, whose "What this is" holds the export/import pro
   link wins — `src/features/nutrition/AGENTS.md`); 11 adds the diary's local-only shortcuts to the
   food scope — `foodFavorites`, `savedMeals` + `savedMealItems`, `recipes` + `recipeItems` (a
   recipe's `foodId` is one of the file's `customFoods`, remapped like any id; a star already on
-  the device wins). Bumps only ever ADD keys, so `validate-import.ts` accepts 2–11.
+  the device wins); 12 (both owner's calls of 2026-12-10, in one version: neither shipped alone)
+  adds the local-only `injuries` and `injuryUpdates` to the training scope (a problem and its
+  history travel with the training; a region or a trend this build does not know refuses the
+  file, an update whose problem the file does not carry is left out like a code without its
+  food, and the swaps recorded on a problem, `injuries.adaptations`, name slots and exercises by
+  id, remapped like any id — an undo only ever reaches the lifter's own enrolled slots, whatever
+  a file wrote there) and the local-only `dayMarks` to the food scope (a day's food or
+  water marked unknown, or its food fasted — `src/features/nutrition/AGENTS.md`, "Unknown and
+  fasted days": the device's mark wins, a water fast is skipped, and no fast stays beside food —
+  the import clears one its entries fill). Bumps only ever ADD keys, so `validate-import.ts`
+  accepts 2–12.
 
 ## Sharing a program by QR
 
