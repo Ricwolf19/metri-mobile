@@ -6,7 +6,6 @@ import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
 import { TabScreen } from './TabScreen';
-import { JumpRow } from './ui/SectionJump';
 
 // Jest hoists `jest.mock` above the imports: only `mock`-prefixed names may be
 // captured by a factory, and only read lazily (inside the returned functions).
@@ -62,7 +61,7 @@ describe('TabScreen', () => {
     expect(screen.getByText('Body')).toBeTruthy();
   });
 
-  it('has no jump row, and pins nothing, when the tab names no sections', async () => {
+  it('has no jump row, and lays nothing over the page, when the tab names no sections', async () => {
     await renderWithProviders(
       <TabScreen title="Home">
         <Text>Body</Text>
@@ -70,13 +69,14 @@ describe('TabScreen', () => {
     );
     expect(screen.queryAllByRole('button')).toHaveLength(0);
     const props = mockScreen.mock.calls[0]?.[0] as Record<string, unknown>;
-    expect(props.stickyHeaderIndices).toBeUndefined();
+    expect(props.overlay).toBeUndefined();
     expect(props.scrollRef).toBeUndefined();
   });
 
-  // The row is the content's second child, after the title row: that is the one
-  // the scroll view pins, and it is handed the scroll view to move it.
-  it('puts the jump row under the title and pins it there', async () => {
+  // The row sits in the content under the title; its pinned copy is the
+  // screen's overlay, OUTSIDE the scroll view (owner's report, 2026-12-10: a
+  // sticky header's chips missed taps), and the screen hands it the scroll view.
+  it('puts the jump row under the title, and its pinned copy over the page', async () => {
     await renderWithProviders(
       <TabScreen
         title="Nutrition"
@@ -90,14 +90,14 @@ describe('TabScreen', () => {
     );
     expect(screen.getByText('Today')).toBeTruthy();
     expect(screen.getByText('Reports')).toBeTruthy();
-    expect(mockScreen).toHaveBeenCalledWith(
+    const props = mockScreen.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(props).toEqual(
       expect.objectContaining({
-        stickyHeaderIndices: [1],
-        scrollRef: expect.objectContaining({ current: null }),
+        scrollRef: expect.anything(),
         scrollListener: expect.objectContaining({ onScroll: expect.any(Function) }),
+        overlay: expect.anything(),
       }),
     );
-    const { children } = mockScreen.mock.calls[0]?.[0] as { children: React.ReactElement[] };
-    expect(children[1]?.type).toBe(JumpRow);
+    expect(props.stickyHeaderIndices).toBeUndefined();
   });
 });

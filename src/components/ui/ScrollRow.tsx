@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { useAnimatedRef, useReducedMotion } from 'react-native-reanimated';
 
 import { edgeRoom, type Surface } from './edge-fade';
 import { EdgeFade } from './EdgeFade';
+import { useScrollGlide } from './scroll-glide';
 
 type Props = {
   children: React.ReactNode;
@@ -43,6 +44,11 @@ type Props = {
    * their own width only once they overflow it.
    */
   fill?: boolean;
+  /** The strip's own scroll view, for a caller that scrolls it to match a twin
+   * strip (the jump row's in-flow and pinned copies). */
+  stripRef?: (node: ScrollView | null) => void;
+  /** Told the sideways offset of every scroll, a twin's following included. */
+  onScrollX?: (x: number) => void;
 };
 
 /**
@@ -76,14 +82,26 @@ export const ScrollRow = ({
   surface,
   bleed = 0,
   fill = false,
+  stripRef,
+  onScrollX,
 }: Props) => {
-  const ref = useRef<ScrollView>(null);
+  const ref = useAnimatedRef<ScrollView>();
   const [frame, setFrame] = useState(0);
   const [content, setContent] = useState(0);
   const [offset, setOffset] = useState(0);
+  // Where the row stands as its scroll events tell it, for a glide to start from.
+  const at = useRef(0);
   const centered = useRef(false);
   // Following the focus is motion: it jumps under the system's reduced motion.
   const reduced = useReducedMotion();
+  // The glide to a followed item, stepped on the UI thread (`scroll-glide.ts`).
+  const glide = useScrollGlide(ref);
+
+  // The strip's handle for a caller that moves it (the jump row's twin copies).
+  useEffect(() => {
+    stripRef?.(ref.current);
+    return () => stripRef?.(null);
+  }, [stripRef, ref]);
 
   // Once per mount, as soon as both sizes are known and the row overflows: the
   // row is a native scroll view, so the initial position is an imperative call,
@@ -96,12 +114,23 @@ export const ScrollRow = ({
     if (centered.current || centerX == null || !frame || content <= frame + 1) return;
     centered.current = true;
     ref.current?.scrollTo({ x: centredOn(bleed + centerX, frame, content), animated: false });
-  }, [centerX, frame, content, bleed]);
+  }, [centerX, frame, content, bleed, ref]);
 
+  // The glide is the row's own, a frame at a time, never the scroll view's
+  // animated scroll (owner's report, 2026-12-10): that one reports itself as
+  // momentum, and a React Native scroll view takes every touch on its items
+  // while momentum runs — a chip tapped as the jump row followed the section
+  // being read only stopped the row. A drag takes the row back (`onScrollBeginDrag`).
   useEffect(() => {
     if (focusX == null || !frame || !content) return;
-    ref.current?.scrollTo({ x: centredOn(bleed + focusX, frame, content), animated: !reduced });
-  }, [focusX, frame, content, bleed, reduced]);
+    const to = centredOn(bleed + focusX, frame, content);
+    if (reduced) {
+      glide.stop();
+      ref.current?.scrollTo({ x: to, animated: false });
+      return;
+    }
+    glide.glideTo(at.current, to);
+  }, [focusX, frame, content, bleed, reduced, glide, ref]);
 
   // What each end still hides. The row re-renders on every scroll event
   // already (it keeps the geometry for its centring), so its fades follow the
@@ -114,9 +143,11 @@ export const ScrollRow = ({
   // the edge cue sitting over the very item the user had just scrolled to.
   const track = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent;
+    at.current = contentOffset.x;
     setOffset(contentOffset.x);
     setFrame(layoutMeasurement.width);
     setContent(contentSize.width);
+    onScrollX?.(contentOffset.x);
   };
 
   return (
@@ -136,6 +167,7 @@ export const ScrollRow = ({
         // next touch, so a chip tapped right after a swipe hit the end was lost.
         overScrollMode="never"
         onScroll={track}
+        onScrollBeginDrag={glide.stop}
         onScrollEndDrag={track}
         onMomentumScrollEnd={track}
         scrollEventThrottle={16}

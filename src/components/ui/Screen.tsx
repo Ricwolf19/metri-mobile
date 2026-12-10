@@ -56,9 +56,10 @@ type Props = ViewProps & {
   scrollRef?: React.Ref<KeyboardAwareScrollViewRef>;
   /** Scroll screens only: told of every scroll after the screen's own handlers. */
   scrollListener?: ScrollListener;
-  /** Scroll screens only: the children that pin to the top as the page scrolls
-   * under them (a tab's jump row), counted as the scroll view counts them. */
-  stickyHeaderIndices?: number[];
+  /** Scroll screens only: drawn over the top of the scroll view's frame,
+   * outside the scroll view, so its layout is where it shows and a touch on it
+   * is its own, even mid-fling (a tab's pinned jump row, `SectionJump.tsx`). */
+  overlay?: React.ReactNode;
 };
 
 /**
@@ -89,7 +90,7 @@ export const Screen = ({
   scrollEdge,
   scrollRef,
   scrollListener,
-  stickyHeaderIndices,
+  overlay,
   children,
   ...rest
 }: Props) => {
@@ -158,7 +159,6 @@ export const Screen = ({
       // is the push itself, and the return mirrors it frame for frame.
       contentContainerStyle={FILLS_FRAME}
       contentContainerClassName={contentClassName}
-      stickyHeaderIndices={stickyHeaderIndices}
       onScroll={relay.onScroll}
       onScrollBeginDrag={relay.onScrollBeginDrag}
       onScrollEndDrag={relay.onScrollEndDrag}
@@ -223,6 +223,7 @@ export const Screen = ({
       {header ? <TopBarFrame under={edge.under}>{header}</TopBarFrame> : null}
       <View className="flex-1">
         {body}
+        {scroll ? overlay : null}
         {/* What the pull says, over the top of the content (a tab has no bar
             above it): nothing at rest. */}
         {onPullHold ? <PullIndicator shown={pullShown} armed={pullArmed} /> : null}

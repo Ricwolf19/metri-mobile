@@ -6,9 +6,6 @@ import { Screen } from './ui/Screen';
 import type { JumpItem } from './ui/section-jump';
 import { JumpScope, useSectionJump } from './ui/SectionJump';
 
-/** The jump row pins where it sits: the content's second child, after the title row. */
-const JUMP_ROW_INDEX = [1];
-
 type Props = {
   /** The tab's name, in its title row. */
   title: string;
@@ -26,8 +23,8 @@ type Props = {
  * the bottom inset), the screen gutter and the room after the last block, the
  * pull at the top that opens the spotlight (only tabs opt in, src/components/AGENTS.md "Spotlight"),
  * and its `TabHeader` title row as the first block. A tab that names its
- * sections (`jump`) gets the jump row under the title, pinned once the title
- * scrolls away (`SectionJump.tsx`).
+ * sections (`jump`) gets the jump row under the title, and its pinned copy over
+ * the page once the title has scrolled away (`SectionJump.tsx`).
  */
 export const TabScreen = ({ title, subtitle, jump, children }: Props) => {
   const spotlight = useSpotlight();
@@ -42,7 +39,6 @@ export const TabScreen = ({ title, subtitle, jump, children }: Props) => {
           edges={edges}
           contentClassName="px-5 pb-12"
           onPullHold={spotlight?.open}
-          stickyHeaderIndices={sections.row ? JUMP_ROW_INDEX : undefined}
           {...sections.screen}
         >
           <TabHeader title={title} subtitle={subtitle} />

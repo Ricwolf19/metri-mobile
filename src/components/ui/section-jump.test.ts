@@ -2,9 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   JUMP_GAP,
+  isPinned,
   jumpOffset,
   makeSectionJump,
   sectionInView,
+  sectionOf,
+  type JumpItem,
   type JumpNode,
   type JumpScroll,
 } from './section-jump';
@@ -39,11 +42,18 @@ const setup = () => {
   const scroll: JumpScroll = { scrollTo, getInnerViewRef: () => inner as never };
   const active = vi.fn();
   const pinned = vi.fn();
+  const rowTop = vi.fn();
   const jump = makeSectionJump();
-  jump.configure({ scroll: () => scroll, animate: true, onActive: active, onPinned: pinned });
+  jump.configure({
+    scroll: () => scroll,
+    animate: true,
+    onActive: active,
+    onPinned: pinned,
+    onRowTop: rowTop,
+  });
   // The title row above, the jump row 52 tall at y 100.
   jump.onRowLayout(rowAt(100, 52));
-  return { jump, scrollTo, active, pinned };
+  return { jump, scrollTo, active, pinned, rowTop };
 };
 
 describe('jumpOffset', () => {
@@ -54,6 +64,43 @@ describe('jumpOffset', () => {
   it('never scrolls above the top or past the end of the page', () => {
     expect(jumpOffset(30, 52)).toBe(0);
     expect(jumpOffset(2900, 52, 2400)).toBe(2400);
+  });
+});
+
+describe('isPinned', () => {
+  it('pins once the page has scrolled the row past its top', () => {
+    expect(isPinned(0, 100)).toBe(false);
+    expect(isPinned(100, 100)).toBe(false);
+    expect(isPinned(100.4, 100)).toBe(false);
+    expect(isPinned(101, 100)).toBe(true);
+  });
+
+  it('never pins a row not measured yet', () => {
+    expect(isPinned(5000, Number.POSITIVE_INFINITY)).toBe(false);
+  });
+});
+
+describe('sectionOf', () => {
+  const items: JumpItem[] = [
+    {
+      id: 'today',
+      label: 'diary.today',
+      subsections: [
+        { id: 'water', label: 'water.title' },
+        { id: 'meals', label: 'jump.meals' },
+      ],
+    },
+    { id: 'reports', label: 'reports.title' },
+  ];
+
+  it('is the section itself, or the one a subsection sits under', () => {
+    expect(sectionOf(items, 'reports')).toBe('reports');
+    expect(sectionOf(items, 'water')).toBe('today');
+  });
+
+  it('is nothing for no anchor, or one no chip names', () => {
+    expect(sectionOf(items, null)).toBeNull();
+    expect(sectionOf(items, 'energy')).toBeNull();
   });
 });
 
@@ -134,6 +181,7 @@ describe('makeSectionJump', () => {
       animate: false,
       onActive: () => {},
       onPinned: () => {},
+      onRowTop: () => {},
     });
     jump.register('phase', heading(900));
     jump.jumpTo('phase');
@@ -192,5 +240,59 @@ describe('makeSectionJump', () => {
     scrollTo.mockClear();
     jump.jumpTo('phase');
     expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  // A subsection is a stop like any other (owner's call, 2026-12-10): the jump
+  // lands on it and holds it, and the row lights the section it sits under.
+  it('lands on a subsection and holds it', () => {
+    const { jump, scrollTo, active } = setup();
+    jump.register('today', heading(170));
+    jump.register('water', heading(640));
+    jump.jumpTo('water');
+    expect(scrollTo).toHaveBeenCalledWith({ y: 640 - 52 - JUMP_GAP, animated: true });
+    expect(active).toHaveBeenLastCalledWith('water');
+  });
+
+  // The UI thread pins the copy from the row's top: it hears it as soon as the
+  // row is laid out, and again when configured after that.
+  it('tells where the row sits, whenever it is laid out or configured', () => {
+    const { jump, rowTop } = setup();
+    expect(rowTop).toHaveBeenLastCalledWith(100);
+    jump.onRowLayout(rowAt(140, 52));
+    expect(rowTop).toHaveBeenLastCalledWith(140);
+    const again = vi.fn();
+    jump.configure({
+      scroll: () => null,
+      animate: true,
+      onActive: () => {},
+      onPinned: () => {},
+      onRowTop: again,
+    });
+    expect(again).toHaveBeenCalledWith(140);
+  });
+
+  // Two copies of one strip: whichever is on screen leads, the other follows
+  // it sideways without animating, so the handover never jumps.
+  it('keeps the hidden strip where the shown one stands', () => {
+    const { jump } = setup();
+    const flow = { scrollTo: vi.fn() };
+    const pinnedStrip = { scrollTo: vi.fn() };
+    const inFlow = jump.strip('flow');
+    const over = jump.strip('pinned');
+    inFlow.attach(flow);
+    over.attach(pinnedStrip);
+
+    inFlow.onScrollX(40);
+    expect(pinnedStrip.scrollTo).toHaveBeenCalledWith({ x: 40, animated: false });
+    // The follower's own scroll, which that follow fires, is not heard.
+    over.onScrollX(40);
+    expect(flow.scrollTo).not.toHaveBeenCalled();
+
+    jump.onScroll(scrolled(400));
+    over.onScrollX(120);
+    expect(flow.scrollTo).toHaveBeenCalledWith({ x: 120, animated: false });
+    pinnedStrip.scrollTo.mockClear();
+    inFlow.onScrollX(120);
+    expect(pinnedStrip.scrollTo).not.toHaveBeenCalled();
   });
 });

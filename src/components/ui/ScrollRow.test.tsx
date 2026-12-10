@@ -11,9 +11,15 @@ import { ScrollRow } from './ScrollRow';
 type Host = { type: string; props: Record<string, unknown>; parent: Host | null };
 
 let mockReduced = false;
+// A followed item's glide: where it is headed (the mock lands at once).
+const mockGlide = jest.fn();
 jest.mock('react-native-reanimated', () => ({
   ...jest.requireActual<object>('react-native-reanimated/mock'),
   useReducedMotion: () => mockReduced,
+  withTiming: (to: number) => {
+    mockGlide(to);
+    return to;
+  },
 }));
 
 // React Native's Jest ScrollView keeps its instance methods on the prototype:
@@ -46,6 +52,7 @@ const Row = (props: { bleed?: number; focusX?: number }) => (
 describe('ScrollRow bleed', () => {
   beforeEach(() => {
     scrollTo.mockClear();
+    mockGlide.mockClear();
   });
   afterEach(() => {
     mockReduced = false;
@@ -74,7 +81,18 @@ describe('ScrollRow bleed', () => {
     await renderWithProviders(<Row bleed={SCREEN_GUTTER} focusX={300} />);
     await measure(435, 1000);
     // The item's centre sits at 17.5 + 300 in the content; the frame is 435 wide.
-    expect(scrollTo).toHaveBeenLastCalledWith({ x: 17.5 + 300 - 435 / 2, animated: true });
+    expect(mockGlide).toHaveBeenLastCalledWith(17.5 + 300 - 435 / 2);
+  });
+
+  // Owner's report, 2026-12-10: the scroll view's own animated scroll counts as
+  // momentum, and while momentum runs a React Native scroll view takes every
+  // touch on its items — a jump row chip tapped as the row followed the page
+  // only stopped the row. The glide is the row's own, a frame at a time.
+  it('never asks the scroll view for an animated scroll', async () => {
+    await renderWithProviders(<Row focusX={300} />);
+    await measure(400, 1000);
+    expect(mockGlide).toHaveBeenCalled();
+    expect(scrollTo).not.toHaveBeenCalledWith(expect.objectContaining({ animated: true }));
   });
 
   // Following the focus is motion: under reduced motion the row jumps there.
@@ -91,7 +109,7 @@ describe('ScrollRow bleed', () => {
     expect(flat(frame.parent?.props.style)).toEqual({});
     expect(flat(frame.props.contentContainerStyle)).toEqual({});
     await measure(400, 1000);
-    expect(scrollTo).toHaveBeenLastCalledWith({ x: 100, animated: true });
+    expect(mockGlide).toHaveBeenLastCalledWith(100);
   });
 });
 

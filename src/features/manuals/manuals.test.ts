@@ -74,9 +74,13 @@ describe("the tabs' jump rows", () => {
     nutrition: NUTRITION_JUMPS,
     training: trainingJumps({ program: true, recommended: true, atHome: true }),
   };
+  // Every place a jump lands: each section, then the subsections its sheet lists.
+  const stops = Object.entries(rows).map(
+    ([tab, items]) => [tab, items.flatMap((i) => [i, ...(i.subsections ?? [])])] as const,
+  );
 
   it('name each stop in both languages, once per tab', () => {
-    for (const [tab, items] of Object.entries(rows)) {
+    for (const [tab, items] of stops) {
       expect(new Set(items.map((i) => i.id)).size, tab).toBe(items.length);
       for (const { label } of items) {
         expect(en[label]?.trim(), `${tab} -> ${label}`).toBeTruthy();
@@ -90,7 +94,7 @@ describe("the tabs' jump rows", () => {
     const code = sources(SRC)
       .map((f) => readFileSync(f, 'utf8'))
       .join('\n');
-    for (const [tab, items] of Object.entries(rows)) {
+    for (const [tab, items] of stops) {
       for (const { id } of items)
         expect(code, `${tab} -> anchor="${id}"`).toContain(`anchor="${id}"`);
     }
@@ -100,6 +104,6 @@ describe("the tabs' jump rows", () => {
     const ids = trainingJumps({ program: false, recommended: true, atHome: false }).map(
       (i) => i.id,
     );
-    expect(ids).toEqual(['recommended', 'yourPrograms', 'warmups', 'trainingData']);
+    expect(ids).toEqual(['recommended', 'yourPrograms', 'warmups', 'injuries', 'trainingData']);
   });
 });
