@@ -1,2 +1,11 @@
-/** "Curl Araña" → "curl arana": lowercase, accents stripped (NFD, combining marks dropped) — the one matching key for every search in the app. */
-export const fold = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+/** Anything past 7-bit ASCII: without it, NFD leaves a string as it is and there is no accent to drop. */
+const NON_ASCII = /[\u0080-\uffff]/;
+
+/**
+ * "Curl Araña" → "curl arana": lowercase, accents stripped (NFD, combining marks dropped) — the
+ * one matching key for every search in the app. A plain ASCII string skips the normalisation,
+ * which leaves it unchanged anyway: the food search folds five thousand names when it opens, and
+ * `normalize` is the slow part on the phone.
+ */
+export const fold = (s: string): string =>
+  NON_ASCII.test(s) ? s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase() : s.toLowerCase();

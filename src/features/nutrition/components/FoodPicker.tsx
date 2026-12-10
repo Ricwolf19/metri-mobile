@@ -1,5 +1,5 @@
-import { FlashList } from '@shopify/flash-list';
-import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ChevronDownIcon, XIcon, type IconProps } from '@/components/icons';
@@ -23,12 +23,12 @@ import { fold } from '@/lib/text';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
 
-import { catalogFoodsFor } from '../catalog';
+import { searchableFoods } from '../catalog';
 import { MEALS } from '../diary';
 import { favoritesQuery } from '../favorites.repo';
 import { portionLabels, recentFoods, servingsFor } from '../food-log';
 import { customFoodsQuery, recentEntriesQuery } from '../food-log.repo';
-import { fromCustom, searchFoods, sortFoods, type Food } from '../foods';
+import { fromCustom, prepareSearch, searchFoods, sortFoods, type Food } from '../foods';
 import { packagedFoodById } from '../packaged';
 import { recipesQuery } from '../recipes.repo';
 import { lineOf, savedMealItemsQuery, savedMealsQuery, type FoodLine } from '../saved-meals.repo';
@@ -71,6 +71,11 @@ type Props = {
   /** New recipe, from My foods' recipes. */
   onNewRecipe: () => void;
   /**
+   * The opt-in online results for the settled query, drawn AFTER the offline ones on the Search
+   * tab while a word is typed (`OnlineFoodResults`, built by `FoodLogger`).
+   */
+  online?: (query: string) => ReactNode;
+  /**
    * Inside a `<Sheet fill>`, as its last child: the list runs through the sheet's bottom safe
    * area to the physical edge (`sheet-bottom.tsx`), as `ExerciseList inSheet` does.
    */
@@ -83,12 +88,27 @@ const HISTORY_SIZE = 30;
 const SEARCH_DEBOUNCE_MS = 150;
 /** How long a row's + reads as a check after logging. */
 const LOGGED_MS = 1500;
+/** The search's index is built this long after the picker mounts: once the sheet has risen, before
+ * the first word is typed. */
+const PREPARE_MS = 400;
 
 type Row =
   | { kind: 'food'; food: Food; last: number | null; favorite?: boolean }
   | { kind: 'meal'; meal: SavedMeal; items: FoodLine[] };
 
 const keyOf = (row: Row): string => (row.kind === 'food' ? row.food.id : `meal:${row.meal.id}`);
+
+/** A food's plain row, one per food object: a keystroke over thousands of hits makes no new rows. */
+const PLAIN_ROWS = new WeakMap<Food, Row>();
+const plainRow = (food: Food): Row => {
+  let row = PLAIN_ROWS.get(food);
+  if (!row) {
+    row = { kind: 'food', food, last: null };
+    PLAIN_ROWS.set(food, row);
+  }
+  return row;
+};
+const asRows = (list: readonly Food[]): Row[] => list.map(plainRow);
 
 /**
  * Choosing what was eaten, as a food diary's search does: the meal it goes to (▾ switches it),
@@ -112,6 +132,7 @@ export const FoodPicker = ({
   onLogMeal,
   onOpenMeal,
   onNewRecipe,
+  online,
   inSheet = false,
 }: Props) => {
   const t = useT();
@@ -132,10 +153,15 @@ export const FoodPicker = ({
 
   const mine = useMemo(() => custom.map(fromCustom), [custom]);
   const recipeFoods = useMemo(() => new Set(recipes.flatMap((r) => r.foodId ?? [])), [recipes]);
-  // The whole catalogue, loaded on the picker's first open and kept (`catalog.ts`).
-  const foods = useMemo<Food[]>(() => [...mine, ...catalogFoodsFor(locale)], [mine, locale]);
-  // A to Z once per list: re-sorting five thousand foods on every rows change stalled the tabs.
-  const az = useMemo(() => sortFoods(foods), [foods]);
+  // The whole catalogue, loaded on the picker's first open and kept, and the same list on the
+  // next opening while the lifter's own foods are unchanged (`searchableFoods`), so the search's
+  // index and the A to Z order are built once.
+  const foods = useMemo(() => searchableFoods(mine, locale), [mine, locale]);
+  // Ready before the first word: built after the sheet has risen, not on the first keystroke.
+  useEffect(() => {
+    const timer = setTimeout(() => prepareSearch(foods), PREPARE_MS);
+    return () => clearTimeout(timer);
+  }, [foods]);
   const history = useMemo<Row[]>(() => {
     const byId = new Map(foods.map((f) => [f.id, f]));
     // A scanned product (`off:<code>`) is in no list: the extract resolves it.
@@ -179,8 +205,6 @@ export const FoodPicker = ({
   );
 
   const rows = useMemo<Row[]>(() => {
-    const asRows = (list: Food[]): Row[] =>
-      list.map((food) => ({ kind: 'food', food, last: null }));
     if (tab === 'history') {
       if (!settled) return history;
       const pool = history.flatMap((r) => (r.kind === 'food' ? [r.food] : []));
@@ -198,8 +222,16 @@ export const FoodPicker = ({
       const pool = mine.filter((f) => recipeFoods.has(f.id) === (kind === 'recipes'));
       return asRows(settled ? searchFoods(pool, settled) : pool);
     }
-    return asRows(settled ? searchFoods(foods, settled) : az);
-  }, [tab, kind, settled, history, meals, mine, recipeFoods, foods, az]);
+    // A to Z until a word is typed: sorted once per list (`sortFoods`), not on every rows change.
+    return asRows(settled ? searchFoods(foods, settled) : sortFoods(foods));
+  }, [tab, kind, settled, history, meals, mine, recipeFoods, foods]);
+
+  // A new word, tab or chip is a new list: it starts at its first rows, wherever the last one
+  // was scrolled to (owner's call, 2026-12-10).
+  const list = useRef<FlashListRef<Row>>(null);
+  useEffect(() => {
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [settled, tab, kind]);
 
   const type = (text: string) => {
     // Typing is looking for something new: History holds only what was eaten before.
@@ -321,6 +353,7 @@ export const FoodPicker = ({
       ) : null}
 
       <FlashList
+        ref={list}
         data={rows}
         keyExtractor={keyOf}
         getItemType={(r) => r.kind}
@@ -366,11 +399,14 @@ export const FoodPicker = ({
         }
         ListEmptyComponent={empty()}
         ListFooterComponent={
-          tab !== 'mine' && rows.length ? (
-            <Text className="mt-6 text-center text-xs leading-4 text-ink-400">
-              {t('diary.dataCredit')}
-            </Text>
-          ) : null
+          <>
+            {tab !== 'mine' && rows.length ? (
+              <Text className="mt-6 text-center text-xs leading-4 text-ink-400">
+                {t('diary.dataCredit')}
+              </Text>
+            ) : null}
+            {online && tab === 'search' && searching ? online(settled) : null}
+          </>
         }
         renderItem={({ item, index }) => {
           const key = `${tab}:${keyOf(item)}`;
