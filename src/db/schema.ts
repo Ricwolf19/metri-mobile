@@ -157,6 +157,13 @@ export const progressPhotos = sqliteTable(
     height: integer('height'),
     /** Clips only. */
     durationMs: integer('duration_ms'),
+    /**
+     * What the item takes on this phone, in bytes: its file and its thumbnail together. NULL until
+     * measured — rows from before it was kept are measured on the next visit
+     * (`backfillMediaSizes`). The storage readouts sum it, and a future cloud uploader would
+     * count against a quota with it (`src/features/photos/AGENTS.md`, "Cloud media").
+     */
+    byteSize: integer('byte_size'),
     align: text('align', { mode: 'json' }).$type<MediaAlign>(),
     createdAt: tsMs('created_at').notNull().default(NOW_MS),
   },
@@ -436,6 +443,11 @@ export type PlannedSlot = {
   skippedSets?: number[];
   /** Added mid-session, not part of the plan (a short day, a gym without the kit). */
   added?: { at: number };
+  /**
+   * The lifter held "Do it anyway" on the injury warning for this exercise
+   * (`exerciseId`): the session no longer asks before its sets. Additive JSON.
+   */
+  lockOverride?: { at: number; exerciseId: string };
 };
 
 /**
@@ -744,6 +756,36 @@ export const foodBarcodes = sqliteTable(
 
 export type FoodBarcode = typeof foodBarcodes.$inferSelect;
 
+/** An online food search's source (`features/nutrition/online/`): Open Food Facts or FatSecret.
+ * Stored text: add, never rename. */
+export type FoodSource = 'off' | 'fatsecret';
+
+/**
+ * Where one of the lifter's own foods came from when the opt-in online food search saved it
+ * (`features/nutrition/online/`): its source and the source's own id (an Open Food Facts
+ * barcode, a FatSecret `food_id` — storable for good under FatSecret's terms). Picking the same
+ * food again finds this row instead of saving a copy, and the food's detail credits its source.
+ * LOCAL ONLY, never in `SYNC_TABLES` and in no export: it only says where a food came from, and
+ * after an import the next pick links it again by name and values. A food's rows go with it
+ * (`deleteCustomFood`); one left pointing at a food that is gone is read as no link.
+ */
+export const foodSources = sqliteTable(
+  'food_sources',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    customFoodId: text('custom_food_id').notNull(),
+    source: text('source').$type<FoodSource>().notNull(),
+    externalId: text('external_id').notNull(),
+    createdAt: tsMs('created_at').notNull().default(NOW_MS),
+    updatedAt: tsMs('updated_at').notNull().default(NOW_MS),
+  },
+  (t) => [
+    uniqueIndex('idx_food_sources_user_ref').on(t.userId, t.source, t.externalId),
+    index('idx_food_sources_food').on(t.customFoodId),
+  ],
+);
+
 /** Stored text, wire format: add, never rename. `other` (2026-12-01) is the catch-all for what
  * fits no meal — a pre-workout shake, a bite at midnight. */
 export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'other';
@@ -771,6 +813,14 @@ export const foodLogs = sqliteTable(
     name: text('name').notNull(),
     /** NULL for a quick-add, which has no weight. */
     grams: real('grams'),
+    /**
+     * The grams ONE of the amount's unit weighs (2026-12-10): 1 for an amount counted in grams,
+     * the food's serving or a household portion's weight otherwise ("2 slices" is 214 g of a
+     * 107 g unit). NULL where nobody said — a quick add, an import, a row logged before it —
+     * and then read from the weight (`nutrition/amounts.ts`). Same food, same meal, same unit is
+     * ONE entry (`nutrition/food-merge.ts`).
+     */
+    unitG: real('unit_g'),
     kcal: real('kcal').notNull(),
     proteinG: real('protein_g').notNull().default(0),
     carbsG: real('carbs_g').notNull().default(0),
@@ -806,6 +856,37 @@ export const waterLogs = sqliteTable(
 );
 
 export type WaterLog = typeof waterLogs.$inferSelect;
+
+/** Stored text, wire format: add, never rename. What a mark is about: the day's food or its water. */
+export type DayMarkKind = 'food' | 'water';
+
+/** Stored text, wire format: add, never rename. `fasted` is the food's alone (a real 0 kcal day). */
+export type DayMarkStatus = 'unknown' | 'fasted';
+
+/**
+ * A day the lifter MARKED (owner's call, 2026-12-10): its food or its water `unknown` — eaten or
+ * drunk but not (fully) recorded, so the day leaves every metric while its entries stay — or its
+ * food `fasted`, a real day of 0 kcal that counts as logged. A day needs no row to read as
+ * unknown: a past day with nothing logged already does (`features/nutrition/day-marks.ts`). One
+ * row per (user, date, kind). LOCAL ONLY, never in `SYNC_TABLES` (sync is paused, and a synced
+ * table ships web-first), so clearing one records no tombstone; the food export and the full
+ * backup carry it (`EXPORT_VERSION` 12).
+ */
+export const dayMarks = sqliteTable(
+  'day_marks',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    date: text('date').notNull(),
+    kind: text('kind').$type<DayMarkKind>().notNull(),
+    status: text('status').$type<DayMarkStatus>().notNull(),
+    createdAt: tsMs('created_at').notNull().default(NOW_MS),
+    updatedAt: tsMs('updated_at').notNull().default(NOW_MS),
+  },
+  (t) => [uniqueIndex('idx_day_marks_user_date_kind').on(t.userId, t.date, t.kind)],
+);
+
+export type DayMark = typeof dayMarks.$inferSelect;
 
 /*
  * The diary's shortcuts (2026-12-02): favourites, saved meals and recipes. LOCAL ONLY for now —
@@ -861,6 +942,8 @@ export const savedMealItems = sqliteTable(
     name: text('name').notNull(),
     /** NULL for a quick add. */
     grams: real('grams'),
+    /** The grams one of its amount's unit weighs, as `food_logs.unit_g` (2026-12-10). */
+    unitG: real('unit_g'),
     kcal: real('kcal').notNull(),
     proteinG: real('protein_g').notNull().default(0),
     carbsG: real('carbs_g').notNull().default(0),
@@ -909,6 +992,8 @@ export const recipeItems = sqliteTable(
     foodId: text('food_id'),
     name: text('name').notNull(),
     grams: real('grams').notNull(),
+    /** The grams one of its amount's unit weighs, as `food_logs.unit_g` (2026-12-10). */
+    unitG: real('unit_g'),
     kcal: real('kcal').notNull(),
     proteinG: real('protein_g').notNull().default(0),
     carbsG: real('carbs_g').notNull().default(0),
@@ -1025,6 +1110,102 @@ export const warmupRoutines = sqliteTable(
 );
 
 export type WarmupRoutine = typeof warmupRoutines.$inferSelect;
+
+/**
+ * Where a problem sits (owner's call, 2026-12-10: injuries and pain). Stored
+ * text: add a region, never rename one — a file, and every row, keeps the slug.
+ */
+export const INJURY_REGIONS = [
+  'lumbar',
+  'upper_back',
+  'shoulder',
+  'elbow',
+  'wrist',
+  'hip',
+  'knee',
+  'ankle',
+] as const;
+export type InjuryRegion = (typeof INJURY_REGIONS)[number];
+
+/** Which side, on a region that has two; null where it has one (the spine). */
+export const INJURY_SIDES = ['left', 'right', 'both'] as const;
+export type InjurySide = (typeof INJURY_SIDES)[number];
+
+/** How a problem has moved since the last word on it. */
+export const INJURY_TRENDS = ['better', 'same', 'worse'] as const;
+export type InjuryTrend = (typeof INJURY_TRENDS)[number];
+
+/**
+ * One exercise swapped across the running program because of a problem
+ * (`adaptProgram`): the slots it rewrote, each with the rest it had (the swap
+ * drops a week's rest override), so it can be undone or changed later. Ids
+ * only — an import remaps them with the rest of the file.
+ */
+export type InjuryAdaptation = {
+  fromExerciseId: string;
+  toExerciseId: string;
+  slots: {
+    slotId: string;
+    restSeconds: number | null;
+    /** The week configs that held a rest override, and that rest. */
+    weekRests: { id: string; restSeconds: number }[];
+  }[];
+  at: number;
+};
+
+/**
+ * A problem the lifter reported: pain or an injury in one region. Active while
+ * `resolvedOn` is NULL — every exercise loading its region is then marked as
+ * locked (a soft lock, never a block; `src/features/training/AGENTS.md`). Local
+ * only, like `exercise_notes`: sync never carries it (a synced table ships
+ * web-first), the training export does. Dates are local day keys.
+ */
+export const injuries = sqliteTable(
+  'injuries',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    region: text('region').$type<InjuryRegion>().notNull(),
+    side: text('side').$type<InjurySide>(),
+    /** 'YYYY-MM-DD': when it started. */
+    startedOn: text('started_on').notNull(),
+    /** 0–10 when it was recorded; each update carries its own. */
+    pain: integer('pain').notNull(),
+    /** What sets it off, in the lifter's words. */
+    triggers: text('triggers'),
+    notes: text('notes'),
+    /** 'YYYY-MM-DD' it was resolved; NULL = still active. */
+    resolvedOn: text('resolved_on'),
+    /** How it was handled ("seen by a physio, did X"). */
+    resolution: text('resolution'),
+    adaptations: text('adaptations', { mode: 'json' }).$type<InjuryAdaptation[]>(),
+    createdAt: tsMs('created_at').notNull().default(NOW_MS),
+    updatedAt: tsMs('updated_at').notNull().default(NOW_MS),
+  },
+  (t) => [index('idx_injuries_user').on(t.userId)],
+);
+
+export type Injury = typeof injuries.$inferSelect;
+
+/** A word on a problem over time: better, same or worse, the pain then, a note. Local only. */
+export const injuryUpdates = sqliteTable(
+  'injury_updates',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    injuryId: text('injury_id').notNull(),
+    /** 'YYYY-MM-DD'. */
+    date: text('date').notNull(),
+    trend: text('trend').$type<InjuryTrend>().notNull(),
+    pain: integer('pain'),
+    note: text('note'),
+    createdAt: tsMs('created_at').notNull().default(NOW_MS),
+    updatedAt: tsMs('updated_at').notNull().default(NOW_MS),
+  },
+  (t) => [index('idx_injury_updates_injury').on(t.injuryId)],
+);
+
+export type InjuryUpdate = typeof injuryUpdates.$inferSelect;
 
 /**
  * Tombstone log. Local deletes stay hard (reads never change), but each delete

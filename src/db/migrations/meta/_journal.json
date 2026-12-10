@@ -260,6 +260,13 @@
       "when": 1796244545868,
       "tag": "0036_fluffy_white_tiger",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "6",
+      "when": 1796932655804,
+      "tag": "0037_cheerful_blue_shield",
+      "breakpoints": true
     }
   ]
 }
