@@ -52,6 +52,15 @@ describe('SessionControlBar', () => {
     expect(screen.getByText('reps', { includeHiddenElements: true })).toBeTruthy();
   });
 
+  // Under the row's fields, in their order (owner's request, 2026-12-21): reps, then the load.
+  it('lays the reps pair before the weight pair, the effort last', async () => {
+    await mount();
+    const order = screen.container.queryAll(() => true);
+    const at = (name: string) => order.indexOf(button(name));
+    expect(at('Reps −1')).toBeLessThan(at('Weight (kg) −2.5'));
+    expect(at('Weight (kg) +2.5')).toBeLessThan(at('Effort: not set'));
+  });
+
   it('hands every press to the focused row’s handlers', async () => {
     const { controls } = await mount();
     await fireEvent.press(button('Weight (kg) +2.5'));

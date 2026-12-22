@@ -42,6 +42,16 @@ describe('ActiveSetRow', () => {
     expect(screen.getByLabelText('Reps').props.placeholder).toBeUndefined();
   });
 
+  // Owner's request (2026-12-21): the reps, typed after every set, lead; the load follows.
+  it('puts the reps field on the left and the load on its right', async () => {
+    await renderWithProviders(row());
+    const order = screen.container.queryAll(() => true);
+    const reps = order.indexOf(screen.getByLabelText('Reps'));
+    const weight = order.indexOf(screen.getByRole('button', { name: 'Weight (kg)' }));
+    expect(reps).toBeGreaterThanOrEqual(0);
+    expect(reps).toBeLessThan(weight);
+  });
+
   // Owner's call (2026-12-01): no keyboard in the row for the weight.
   it('opens the load sheet from the weight field, which takes no typing', async () => {
     const onOpenLoad = jest.fn();
@@ -64,10 +74,10 @@ describe('ActiveSetRow', () => {
       'Opens the keyboard to type it',
     );
     await renderWithProviders(
-      row({ typed: true, weightHint: 'Optional — leave it empty for body weight' }),
+      row({ typed: true, weightHint: 'Optional. Leave it empty for body weight.' }),
     );
     expect(screen.getByRole('button', { name: 'Weight (kg)' }).props.accessibilityHint).toBe(
-      'Optional — leave it empty for body weight',
+      'Optional. Leave it empty for body weight.',
     );
   });
 

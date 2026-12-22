@@ -2,6 +2,7 @@ import { useState, type RefObject } from 'react';
 import { View } from 'react-native';
 
 import type { EffortMode } from '@/db/schema';
+import { keepsKeyboard } from '@/components/ui';
 import { useT } from '@/i18n';
 import { settings, type Units } from '@/lib/storage';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -107,8 +108,11 @@ export const SessionControlBar = ({ row, controlsRef, unit, effortMode }: Props)
     );
   };
 
+  // The ± step the very field being typed in: a tap here keeps its keyboard
+  // (`KeyboardTapAway`). The effort chip opens a sheet, which waits for the
+  // keyboard to hide before it rises (`usePresentAfterKeyboard`).
   return (
-    <View className="px-4 py-1.5">
+    <View {...keepsKeyboard} className="px-4 py-1.5">
       {open ? (
         <StepStrip
           steps={pairs[open.field].steps}
@@ -123,9 +127,10 @@ export const SessionControlBar = ({ row, controlsRef, unit, effortMode }: Props)
         />
       ) : (
         <View className="flex-row items-center gap-2">
-          {group('weight')}
-          <View className="w-px self-stretch bg-ink-800" />
+          {/* Under the row's fields, in their order: reps, then the load. */}
           {group('reps')}
+          <View className="w-px self-stretch bg-ink-800" />
+          {group('weight')}
           <View className="w-px self-stretch bg-ink-800" />
           <EffortChip
             effort={row.effort}
