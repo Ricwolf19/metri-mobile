@@ -1182,7 +1182,9 @@ export const es: Record<TranslationKey, string> = {
   'plan.reviewMeasurements': 'Medidas',
   'plan.reviewPhases': 'Fases de nutrición',
   'plan.reviewFoods': 'Tus alimentos',
+  'plan.reviewFoodUpdates': 'Alimentos tuyos que cambian',
   'plan.reviewRecipes': 'Recetas',
+  'plan.reviewRecipeUpdates': 'Recetas que cambian',
   'plan.reviewMeals': 'Comidas guardadas',
   'plan.reviewFavorites': 'Favoritos',
   'plan.reviewCodes': 'Códigos de barras de tus alimentos',
@@ -3620,6 +3622,10 @@ export const es: Record<TranslationKey, string> = {
   'foodsFile.aiStepImport':
     'Guarda su respuesta como archivo .json y elígelo con «{button}», más arriba.',
   // Guides' live examples (features/docs/demos)
+  'foodsFile.editTitle': 'Edita todos tus alimentos y recetas a la vez',
+  'foodsFile.editBody':
+    'Expórtalos, cambia el archivo tú o con una IA y tráelo de vuelta con la importación de arriba. Lo que cambiaste se actualiza, lo nuevo se agrega y lo que no incluyas se queda.',
+  'foodsFile.export': 'Exportar alimentos y recetas (.json)',
   'demo.frameTitle': 'Pruébalo — no se guarda nada',
   'demo.reset': 'Reiniciar',
   'demo.resetA11y': 'Reiniciar el ejemplo',

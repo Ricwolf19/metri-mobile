@@ -1157,7 +1157,9 @@ export const en = {
   'plan.reviewMeasurements': 'Measurements',
   'plan.reviewPhases': 'Nutrition phases',
   'plan.reviewFoods': 'Your foods',
+  'plan.reviewFoodUpdates': 'Your foods that change',
   'plan.reviewRecipes': 'Recipes',
+  'plan.reviewRecipeUpdates': 'Recipes that change',
   'plan.reviewMeals': 'Saved meals',
   'plan.reviewFavorites': 'Favorites',
   'plan.reviewCodes': 'Barcodes on your foods',
@@ -3564,6 +3566,10 @@ export const en = {
     'Paste it into any AI chat, then paste your recipe, or the products with the numbers on their labels.',
   'foodsFile.aiStepImport': 'Save its answer as a .json file and pick it with “{button}” above.',
   // Guides' live examples (features/docs/demos)
+  'foodsFile.editTitle': 'Edit your foods and recipes all at once',
+  'foodsFile.editBody':
+    'Export them, change the file yourself or with an AI, and bring it back with the import above. What you changed is updated, what is new is added, and what you leave out stays.',
+  'foodsFile.export': 'Export foods and recipes (.json)',
   'demo.frameTitle': 'Try it — nothing is saved',
   'demo.reset': 'Reset',
   'demo.resetA11y': 'Reset the example',

@@ -9,3 +9,7 @@ const NON_ASCII = /[\u0080-\uffff]/;
  */
 export const fold = (s: string): string =>
   NON_ASCII.test(s) ? s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase() : s.toLowerCase();
+
+/** Two names that read the same: folded, their inner spaces collapsed (a stored name keeps the ones
+ * it was typed with). For telling whether a name IS another, where `fold` alone serves a search. */
+export const nameKey = (name: string): string => fold(name).trim().replace(/\s+/g, ' ');

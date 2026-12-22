@@ -23,8 +23,9 @@ const { favoriteQuery, favoritesQuery, setFavorite } = await import('./favorites
 const { createSavedMeal, deleteSavedMeal, lineOf, savedMealItemsQuery, updateSavedMeal } =
   await import('./saved-meals.repo');
 const { deleteRecipe, recipeItemsQuery, saveRecipe, writeRecipe } = await import('./recipes.repo');
-const { addEntry, createCustomFood, deleteCustomFood } = await import('./food-log.repo');
-const { importFoodFile } = await import('./food-data.repo');
+const { addEntry, createCustomFood, deleteCustomFood, replaceEntries } =
+  await import('./food-log.repo');
+const { foodsFileText, importFoodFile, previewFoodImport } = await import('./food-data.repo');
 const { readFoodFile } = await import('./food-import');
 const { FOODS_EXAMPLE } = await import('./foods-prompt');
 const { buildExport } = await import('@/features/plan/export-data');
@@ -46,6 +47,21 @@ const entry = (over: Partial<FoodLog> = {}) =>
     fiberG: 6,
     ...over,
   });
+
+/** A weighed line counted in a unit of `unitG`, its numbers made up. */
+const lineAt = (grams: number, unitG: number) => ({
+  foodId: null,
+  name: `Food at ${grams}`,
+  grams,
+  unitG,
+  kcal: 100,
+  proteinG: 1,
+  carbsG: 1,
+  fatG: 1,
+  fiberG: 0,
+});
+
+const BAR = { kcal: 400, proteinG: 30, carbsG: 40, fatG: 10, fiberG: 0, servingG: 60 };
 
 const diaryOn = (date: string) =>
   db
@@ -441,8 +457,159 @@ describe('the food data import and export', () => {
   it("imports the prompt's example as an own food and a recipe that logs", () => {
     expect(importFoodFile(A, fileOf(FOODS_EXAMPLE))).toMatchObject({ foods: 1, recipes: 1 });
     const foods = db.select().from(customFoods).all();
-    expect(foods.map((f) => f.name).sort()).toEqual(['Chicken tinga', 'Corn tortillas']);
+    expect(foods.map((f) => f.name).sort()).toEqual(['Corn tortillas', 'Turkey tacos']);
     const [recipe] = db.select().from(recipes).all();
-    expect(foods.find((f) => f.name === 'Chicken tinga')?.id).toBe(recipe.foodId);
+    expect(foods.find((f) => f.name === 'Turkey tacos')?.id).toBe(recipe.foodId);
+    // The pieces are tied to the file's own food, so the recipe counts them in its servings.
+    const tortillas = db.select().from(recipeItems).all()[0];
+    expect(tortillas).toMatchObject({
+      foodId: foods.find((f) => f.name === 'Corn tortillas')?.id,
+      grams: 150,
+      unitG: 30,
+    });
+  });
+
+  describe('the foods and recipes file, edited and brought back', () => {
+    type File = {
+      foods: Record<string, unknown>[];
+      recipes: { ingredients: Record<string, unknown>[]; [key: string]: unknown }[];
+    };
+    const exported = (userId = A): File => JSON.parse(foodsFileText(userId)) as File;
+    const bring = (file: File, userId = A) => importFoodFile(userId, fileOf(JSON.stringify(file)));
+    const changes = (file: File, userId = A) => {
+      const plan = previewFoodImport(userId, fileOf(JSON.stringify(file)));
+      return {
+        foods: plan.foods.length,
+        recipes: plan.recipes.length,
+        foodUpdates: plan.foodUpdates?.map((f) => f.name) ?? [],
+        recipeUpdates: plan.recipeUpdates?.map((r) => r.name) ?? [],
+      };
+    };
+    const NONE = { foods: 0, recipes: 0, foodUpdates: [], recipeUpdates: [] };
+
+    beforeEach(() => {
+      importFoodFile(A, fileOf(FOODS_EXAMPLE));
+    });
+
+    it('changes nothing as it was exported, however odd the amounts', () => {
+      saveRecipe(A, null, {
+        name: 'Odd pot',
+        servings: 3,
+        cookedG: 777.7,
+        items: [
+          { ...lineAt(7.3, 28.35), kcal: 13, proteinG: 0.1, carbsG: 3.3, fatG: 0, fiberG: 0.7 },
+          { ...lineAt(1333.3, 1), kcal: 2111, proteinG: 88.8, carbsG: 0.1, fatG: 9.9, fiberG: 0 },
+          // Over 1,000 kcal per 100 g: a label typed wrong is still the lifter's to bring back.
+          { ...lineAt(10, 1), kcal: 120 },
+        ],
+      });
+      createCustomFood(A, { ...BAR, name: 'Long decimals', kcal: 123.456789 });
+      const file = exported();
+      expect(fileOf(JSON.stringify(file)).invalidRows).toEqual([]);
+      expect(changes(file)).toEqual(NONE);
+    });
+
+    it('updates a recipe in place: its id, its food and what was logged stay', () => {
+      const [before] = db.select().from(recipes).all();
+      const logged = entry({ foodId: before.foodId, name: 'Turkey tacos', grams: 275, kcal: 406 });
+      const file = exported();
+      // More turkey, one tortilla fewer, no eggs: only the amounts are touched.
+      file.recipes[0].ingredients[0].count = 4;
+      file.recipes[0].ingredients[1].grams = 400;
+      file.recipes[0].ingredients.pop();
+      expect(changes(file)).toEqual({ ...NONE, recipeUpdates: ['Turkey tacos'] });
+      bring(file);
+
+      const [after, ...more] = db.select().from(recipes).all();
+      expect(more).toEqual([]);
+      expect([after.id, after.foodId]).toEqual([before.id, before.foodId]);
+      const items = db.select().from(recipeItems).all();
+      expect(items.map((i) => [i.name, i.grams, i.kcal])).toEqual([
+        ['Corn tortillas', 120, 262],
+        ['Turkey breast, raw', 400, 456],
+      ]);
+      // Its food is rewritten from them: half of 718 kcal a serving.
+      const food = db.select().from(customFoods).where(eq(customFoods.id, before.foodId!)).all()[0];
+      expect(Math.round((food.kcal * food.servingG) / 100)).toBe(359);
+      expect(db.select().from(foodLogs).where(eq(foodLogs.id, logged.id)).all()[0].kcal).toBe(406);
+      // The same file again is already here.
+      expect(changes(file)).toEqual(NONE);
+    });
+
+    it("updates by name with no id, so an assistant's own file never doubles a recipe", () => {
+      const file = JSON.parse(FOODS_EXAMPLE) as File;
+      file.foods[0].kcal_100g = 230;
+      file.recipes[0].servings = 3;
+      bring(file);
+      expect(db.select().from(recipes).all()).toHaveLength(1);
+      expect(db.select().from(customFoods).all()).toHaveLength(2);
+      expect(changes(file)).toEqual(NONE);
+    });
+
+    it('renames by id, and leaves out of a rename whatever the file leaves out', () => {
+      const file = exported();
+      file.recipes[0].name = 'Tacos de pavo';
+      file.foods = [];
+      bring(file);
+      expect(
+        db
+          .select()
+          .from(recipes)
+          .all()
+          .map((r) => r.name),
+      ).toEqual(['Tacos de pavo']);
+      expect(db.select().from(customFoods).all()).toHaveLength(2);
+    });
+
+    it("never guesses between two of the same name, nor touches another lifter's", () => {
+      const file = exported();
+      // B holds nothing: A's ids mean nothing there, so it is all new and A's stays.
+      file.recipes[0].servings = 9;
+      bring(file, B);
+      expect(owned(db.select().from(recipes).all(), A)[0].servings).toBe(2);
+      expect(owned(db.select().from(recipes).all(), B)[0].servings).toBe(9);
+
+      createCustomFood(A, { ...BAR, name: 'Bar' });
+      createCustomFood(A, { ...BAR, name: 'Bar', kcal: 401 });
+      const twins = { foods: [{ name: 'Bar', kcal_100g: 500 }], recipes: [] };
+      expect(changes(twins)).toMatchObject({ foods: 1, foodUpdates: [] });
+    });
+
+    it("does not edit a recipe's food as if it were a plain one", () => {
+      const file = { foods: [{ name: 'Turkey tacos', kcal_100g: 1 }], recipes: [] };
+      expect(changes(file)).toMatchObject({ foods: 1, foodUpdates: [] });
+      expect(exported().foods.map((f) => f.name)).toEqual(['Corn tortillas']);
+    });
+  });
+});
+
+describe('a recipe eaten differently', () => {
+  it('replaces its entry with the ingredients, in the same meal, in one go', () => {
+    const first = entry({ meal: 'lunch', foodId: 'r-food', name: 'Tacos', grams: 275, kcal: 400 });
+    entry({ meal: 'dinner', foodId: 'r-food', name: 'Tacos', grams: 100, kcal: 145 });
+    replaceEntries(A, [first.id], { date: first.date, meal: 'lunch' }, [
+      { ...lineAt(60, 30), name: 'Tortillas' },
+      { ...lineAt(200, 1), name: 'Turkey' },
+    ]);
+    const at = (meal: string) =>
+      diaryOn(first.date).flatMap((e) => (e.meal === meal ? [[e.name, e.grams]] : []));
+    expect(at('lunch')).toEqual([
+      ['Tortillas', 60],
+      ['Turkey', 200],
+    ]);
+    expect(at('dinner')).toEqual([['Tacos', 100]]);
+    expect(
+      db
+        .select()
+        .from(syncDeletions)
+        .all()
+        .map((d) => d.rowId),
+    ).toEqual([first.id]);
+  });
+
+  it("leaves another lifter's entry alone", () => {
+    const mine = entry({ name: 'Mine' });
+    replaceEntries(B, [mine.id], { date: mine.date, meal: 'lunch' }, []);
+    expect(diaryOn(mine.date).map((e) => e.id)).toEqual([mine.id]);
   });
 });

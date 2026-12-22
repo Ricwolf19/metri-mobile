@@ -16,7 +16,8 @@ and logged as one food; a **saved meal** is a set of foods logged together, each
   this build does not know reads as Other (`mealOf`).
 - **Tab order** (owner): the phase to start (only while none runs, and then all the tab says about
   phases), Today, Phase & targets (only while one runs), Reports, Your food data in ONE row
-  (`src/test/screens/nutrition.test.tsx` holds it). In Today, water comes first. A block added or
+  (`src/test/screens/nutrition.test.tsx` holds it). In Today the calories come first and the water
+  right under them. A block added or
   moved updates `nutrition/jumps.ts`.
 - **An unlogged day is unknown, not zero**: it draws no bar and joins no average or goal. A day after
   today is planned, never eaten, whatever was copied onto it.
@@ -42,6 +43,11 @@ and logged as one food; a **saved meal** is a set of foods logged together, each
 
 ## The catalogue
 
+- **The base is clean** (owner): `useBuiltInFoods` is off by default, so the lists hold only the
+  lifter's own foods, and metri's foods and meal ideas wait for its switch. Off means not LISTED,
+  never gone: logged entries, stars, a barcode, a described meal and a file's ingredients still
+  resolve through the data (`phoneFood`). So a clean base is never an empty screen: it names every way
+  to fill it.
 - **Read it only through `catalog.ts`.** `fndds.data.ts` (about 5,200 foods) is built on first need;
   importing it elsewhere builds it at launch, since every tab mounts then. A screen that only names
   entries uses `useCatalogLookup()`.
@@ -64,6 +70,7 @@ and logged as one food; a **saved meal** is a set of foods logged together, each
 - **The search must stay fast on every keystroke** over the whole catalogue: names are folded once and
   the index is kept per list object, so hand every search the same `searchableFoods` list.
   `catalog.test.ts` holds its ranking to a full-scan reference.
+- **One question less** (owner): a recipe opens at the amount last logged instead of asking each time.
 - A list whose data a query replaces uses `FRESH_LIST`: FlashList's anchoring otherwise scrolls back
   behind the reset.
 - Every row names its source with a glyph and a word (`food-sources.ts`).
@@ -78,12 +85,17 @@ and logged as one food; a **saved meal** is a set of foods logged together, each
   features"). Every state speaks: off, too few letters, offline, nothing found, unavailable.
 - An expected failure is an answer (`isQuietFailure`); any status outside the proxy's contract is
   reported (`online/client.ts`).
-- **USDA goes through metrifitness.com for every lifter**, account or not: the words or the food id,
-  no session, no cookie. The contract is metri-web's `lib/foods/AGENTS.md`. Fixtures
-  `online/fixtures/app-*.json` are byte-for-byte copies of the web's: refresh them by copying.
-- Open Food Facts is asked straight from the phone, kept under its rate limit by `rate-gate.ts`.
+- **One service is asked, metrifitness.com** (owner), so a word finds here what it finds on the site,
+  account or not: its food library (`online/library.ts`) and, through it, USDA FoodData Central. The
+  words, the app's language and a picked USDA food's id go out, with no session and no cookie. The
+  contract is metri-web's `lib/foods/AGENTS.md`; USDA's fixtures (`online/fixtures/app-*.json`) are
+  byte-for-byte copies of the web's: refresh them by copying.
+- **The library's ids are the phone's**, so a pick it knows opens that food and saves nothing
+  (`phoneId`). With the built-in foods listed, its foods are left out: they are already above.
+- USDA answers 503 `food_search_off` while the web has no `FDC_API_KEY`. Its failure stays silent when
+  the library answered.
 - A macro the source leaves out reads "—", never 0. A food without its energy or a macro is refused.
-- **A pick becomes one of the lifter's own foods** (`saveOnlineFood`), so it works offline from then
+- **Any other pick becomes one of the lifter's own foods** (`saveOnlineFood`), so it works offline from then
   on; the same pick finds it again by its link, its barcode, or its name and label.
 - `food_sources` is local only and in no export. `source` is stored text: `fatsecret` is no longer
   searched, but its saved foods keep their link and their untranslated credit.
@@ -128,8 +140,15 @@ and logged as one food; a **saved meal** is a set of foods logged together, each
   moves the grams of a serving, never the calories. Deleting it deletes that food and its star.
 - Amounts in saved meals and recipes are counted in each food's own units, from its own weights and
   never a guess; scaling keeps every proportion.
-- The foods and recipes file is versioned (`FOODS_FILE_VERSION`); a newer one is answered "update
-  metri".
+- **"I ate it differently" never writes the recipe** (owner; `/food/adjust/[id]`): the dish lands as its
+  ingredients, each an entry, replacing the logged one in one transaction (`replaceEntries`), so
+  tomorrow any of them can still be corrected.
+- **The foods and recipes file is the bulk edit** (owner): `foods-export.ts` writes it, and importing it
+  UPDATES what it names, by `id`, else by the only one of that name. The same file twice changes
+  nothing, what it leaves out stays, and the review lists what changes. An amount is said once (grams,
+  or a count of a weighed unit) with values per 100 g, so an edited amount never leaves stale totals.
+  Every other import only adds. It is versioned (`FOODS_FILE_VERSION`), and a newer one is answered
+  "update metri".
 
 ## Meal ideas and day plans
 

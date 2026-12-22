@@ -44,19 +44,49 @@ describe('the foods and recipes file', () => {
       },
     ]);
     expect(file.recipes).toHaveLength(1);
-    expect(file.recipes[0]).toMatchObject({
-      row: 2,
-      name: 'Chicken tinga',
-      servings: 4,
-      cookedG: 800,
-    });
-    expect(file.recipes[0].items.map((i) => [i.name, i.grams, i.kcal])).toEqual([
-      ['Chicken breast, raw', 500, 600],
-      ['Tomato', 300, 54],
-      ['Onion', 100, 40],
-      ['Chipotle in adobo', 30, 25],
-      ['Vegetable oil', 15, 133],
+    expect(file.recipes[0]).toMatchObject({ row: 2, name: 'Turkey tacos', servings: 2 });
+    // Five tortillas take their values from the file's own food; two eggs from their own.
+    expect(file.recipes[0].items.map((i) => [i.name, i.grams, i.unitG, i.kcal])).toEqual([
+      ['Corn tortillas', 150, 30, 327],
+      ['Turkey breast, raw', 300, null, 342],
+      ['Eggs', 100, 50, 143],
     ]);
+  });
+
+  it('reads an amount said one way, and refuses two that disagree', () => {
+    const oats = { food: 'Oats', kcal_100g: 379 };
+    const recipe = (name: string, more: object) => ({
+      name,
+      servings: 1,
+      ingredients: [{ ...oats, ...more }],
+    });
+    const file = read({
+      recipes: [
+        recipe('Counted', { count: 2, unit_g: 40 }),
+        recipe('Weighed pieces', { count: 2, grams: 90 }),
+        recipe('Both agree', { count: 3, unit_g: 33.3, grams: 100 }),
+        recipe('Both disagree', { count: 2, unit_g: 40, grams: 200 }),
+        recipe('Nobody weighed it', { count: 2 }),
+      ],
+    });
+    expect(file.recipes.map((r) => [r.name, r.items[0].grams, r.items[0].unitG])).toEqual([
+      ['Counted', 80, 40],
+      ['Weighed pieces', 90, 45],
+      ['Both agree', 99.9, 33.3],
+    ]);
+    expect(file.invalidRows).toEqual([4, 5]);
+  });
+
+  it('takes the values of a catalogue food named exactly, and never of a near one', () => {
+    const file = read({
+      recipes: [
+        { name: 'Known', servings: 1, ingredients: [{ food: 'white rice, RAW', grams: 100 }] },
+        { name: 'Near', servings: 1, ingredients: [{ food: 'White rice', grams: 100 }] },
+      ],
+    });
+    expect(file.recipes.map((r) => r.name)).toEqual(['Known']);
+    expect(file.recipes[0].items[0].kcal).toBeGreaterThan(300);
+    expect(file.invalidRows).toEqual([2]);
   });
 
   it('reads a food whatever the label calls its keys, its serving 100 g when unsaid', () => {

@@ -106,7 +106,8 @@ eaten, the next training with its Start, the week, your progress photos and a fe
 - **Describe your meal**, typed or dictated ("two eggs and a tortilla"), and check each food
   before it is logged.
 - **Recipes and saved meals**: a recipe counts per serving from its raw ingredients (or the cooked
-  dish, if you weigh it); a saved meal logs again in one tap.
+  dish, if you weigh it); a saved meal logs again in one tap. Ate it differently? Change it
+  for that day only. Export them all, edit the file, and import it back to update them.
 - **Copy** an entry, a meal or a whole day to any other days.
 - **Favorites and a habit line**: starred foods lead your history, and the week shows the days you
   logged food, with your streak.

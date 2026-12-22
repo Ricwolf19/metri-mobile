@@ -19,25 +19,27 @@ import { useBlockingTask } from '@/lib/useBlockingTask';
 
 import { useBuiltInFoods } from '../built-in';
 import { diaryCsv, foodCsvTemplate } from '../food-csv';
-import { diaryRows, waterRows } from '../food-data.repo';
+import { diaryRows, foodsFileText, waterRows } from '../food-data.repo';
 import { buildFoodPrompt } from '../food-prompt';
 import { buildFoodsPrompt } from '../foods-prompt';
 import { useFoodImport } from '../useFoodImport';
 
 const TEMPLATE_FILE = 'metri-food-template.csv';
+const FOODS_FILE = 'metri-foods.json';
 
 type Jobs = {
   onImport: () => void;
   shareTemplate: () => void;
   exportCsv: () => void;
   exportJson: () => void;
+  exportFoods: () => void;
 };
 
 /**
  * The sheet's first card: bring a history in, take the diary out, and the CSV's columns for a
  * file filled by hand. Every button runs once the sheet is gone (`useSheetJob`).
  */
-const FoodFiles = ({ onImport, shareTemplate, exportCsv, exportJson }: Jobs) => {
+const FoodFiles = ({ onImport, shareTemplate, exportCsv, exportJson, exportFoods }: Jobs) => {
   const t = useT();
   const run = useSheetJob();
   return (
@@ -70,6 +72,19 @@ const FoodFiles = ({ onImport, shareTemplate, exportCsv, exportJson }: Jobs) => 
             onPress={() => run(exportJson)}
           />
         </View>
+      </View>
+
+      <View className="my-5 h-px bg-ink-700" />
+
+      {/* The bulk edit (owner): out as a file, changed anywhere, back in with the same import. */}
+      <Text className={CARD_TITLE}>{t('foodsFile.editTitle')}</Text>
+      <Text className={`mt-1 ${BODY_TEXT}`}>{t('foodsFile.editBody')}</Text>
+      <View className="mt-3">
+        <Button
+          label={t('foodsFile.export')}
+          variant="secondary"
+          onPress={() => run(exportFoods)}
+        />
       </View>
 
       <View className="my-5 h-px bg-ink-700" />
@@ -122,6 +137,16 @@ export const FoodDataCard = ({ userId, anchor }: { userId: string; anchor?: stri
       shareExport(() => writeExportFile(userId, 'food'), 'json', t('foodData.exportJson')),
     );
 
+  const exportFoods = () =>
+    blocking.start(
+      'exporting',
+      shareExport(
+        () => writeCacheFile(FOODS_FILE, foodsFileText(userId)),
+        'json',
+        t('foodsFile.export'),
+      ),
+    );
+
   const shareTemplate = () =>
     blocking.start(
       'exporting',
@@ -149,6 +174,7 @@ export const FoodDataCard = ({ userId, anchor }: { userId: string; anchor?: stri
           shareTemplate={shareTemplate}
           exportCsv={exportCsv}
           exportJson={exportJson}
+          exportFoods={exportFoods}
         />
         <AiPromptCard
           tell={t('foodData.aiStepTell')}

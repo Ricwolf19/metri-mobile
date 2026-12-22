@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import type { LocaleCode } from '@/lib/storage';
+import { nameKey } from '@/lib/text';
 
 import { fnddsRows } from './fndds.data';
 import { fromCatalog, type CatalogFood, type Food, type FoodCategory } from './foods';
@@ -93,6 +94,20 @@ export const catalogUnits = (
 
 /** Whether an id names a catalogue food (an import keeps such a link). */
 export const isCatalogId = (id: string): boolean => catalogFood(id) != null;
+
+let byName: ReadonlyMap<string, CatalogFood> | null = null;
+
+/** The catalogue food whose name, in either language, IS `name` (accents and case aside); a staple
+ * wins a shared one. Never a near match: what reads it ties a file's ingredient to a food. */
+export const catalogFoodNamed = (name: string): CatalogFood | undefined => {
+  if (!byName) {
+    const names = new Map<string, CatalogFood>();
+    for (const f of catalogFoods())
+      for (const n of [f.en, f.es]) if (!names.has(nameKey(n))) names.set(nameKey(n), f);
+    byName = names;
+  }
+  return byName.get(nameKey(name));
+};
 
 /** A catalogue food by id, as far as it is loaded: never pays for the load itself. */
 const loadedFood = (id: string): CatalogFood | undefined =>

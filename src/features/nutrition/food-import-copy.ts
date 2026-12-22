@@ -4,7 +4,7 @@ import { dateSpan, planWrites, type FoodFile, type FoodImportPlan } from './food
 
 /**
  * The food import's review (the one every import shows, `plan/import-review.ts`): what lands —
- * the lifter's own foods, recipes, saved meals and stars by name, the diary's entries with their
+ * the lifter's own foods and recipes, new or changed, saved meals and stars by name, the diary's entries with their
  * days, the water with its total, the days marked unknown or fasted (v12) — what is already here
  * and stays (entries and drinks already logged, foods, recipes and meals the lifter already has,
  * stars already given, a day the device already marked, a fast on a day that holds food), and the
@@ -20,13 +20,17 @@ export const foodReviewPlan = (
   // A recipe's food is the recipe's (written from its ingredients), never a plain food.
   const recipeFoods = new Set(file.recipes.flatMap((r) => r.foodId ?? []));
   const marks = plan.marks ?? [];
+  const foodUpdates = plan.foodUpdates ?? [];
+  const recipeUpdates = plan.recipeUpdates ?? [];
   const names = new Map<string, string>([
     ...plan.foods.map((f): [string, string] => [f.id, f.name]),
     ...plan.recipes.map((r): [string, string] => [r.foodId, r.name]),
   ]);
   const lands: ReviewFact[] = [
     { kind: 'foods', n: plan.foods.length, names: plan.foods.map((f) => f.name) },
+    { kind: 'foodUpdates', n: foodUpdates.length, names: foodUpdates.map((f) => f.name) },
     { kind: 'recipes', n: plan.recipes.length, names: plan.recipes.map((r) => r.name) },
+    { kind: 'recipeUpdates', n: recipeUpdates.length, names: recipeUpdates.map((r) => r.name) },
     { kind: 'meals', n: plan.meals.length, names: plan.meals.map((m) => m.name) },
     {
       kind: 'favorites',
@@ -53,9 +57,12 @@ export const foodReviewPlan = (
     { kind: 'water', n: plan.waterSkipped },
     {
       kind: 'foods',
-      n: file.foods.filter((f) => !recipeFoods.has(f.id)).length - plan.foods.length,
+      n:
+        file.foods.filter((f) => !recipeFoods.has(f.id)).length -
+        plan.foods.length -
+        foodUpdates.length,
     },
-    { kind: 'recipes', n: file.recipes.length - plan.recipes.length },
+    { kind: 'recipes', n: file.recipes.length - plan.recipes.length - recipeUpdates.length },
     { kind: 'meals', n: file.meals.length - plan.meals.length },
     { kind: 'favorites', n: file.favorites.length - plan.favorites.length },
     { kind: 'marks', n: (file.marks?.length ?? 0) - marks.length },

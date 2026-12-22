@@ -25,7 +25,16 @@ type ReviewModule = 'training' | 'body' | 'food' | 'other';
 type DaySpan = { from: string; to: string };
 
 type NamedKind =
-  'programs' | 'followed' | 'exercises' | 'warmups' | 'foods' | 'recipes' | 'meals' | 'favorites';
+  | 'programs'
+  | 'followed'
+  | 'exercises'
+  | 'warmups'
+  | 'foods'
+  | 'foodUpdates'
+  | 'recipes'
+  | 'recipeUpdates'
+  | 'meals'
+  | 'favorites';
 
 type CountKind =
   | 'sets'
@@ -471,7 +480,9 @@ const FACT_LABEL: Record<ReviewFact['kind'], TranslationKey> = {
   measurements: 'plan.reviewMeasurements',
   phases: 'plan.reviewPhases',
   foods: 'plan.reviewFoods',
+  foodUpdates: 'plan.reviewFoodUpdates',
   recipes: 'plan.reviewRecipes',
+  recipeUpdates: 'plan.reviewRecipeUpdates',
   meals: 'plan.reviewMeals',
   favorites: 'plan.reviewFavorites',
   codes: 'plan.reviewCodes',
@@ -560,7 +571,9 @@ const lineOf = (fact: ReviewFact, copy: ReviewCopy): ReviewLine => {
     case 'exercises':
     case 'warmups':
     case 'foods':
+    case 'foodUpdates':
     case 'recipes':
+    case 'recipeUpdates':
     case 'meals':
     case 'favorites': {
       line.names = fact.names.slice(0, NAMES_SHOWN);

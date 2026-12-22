@@ -31,6 +31,7 @@ import {
   type FoodImportPlan,
   type HeldShortcuts,
 } from './food-import';
+import { foodsFile } from './foods-export';
 import { writeRecipe } from './recipes.repo';
 import { insertSavedMeal } from './saved-meals.repo';
 
@@ -80,9 +81,10 @@ const planAgainst = (
         .all()
         .map(entryKey)
     : [];
-  const own = file.foods.length
-    ? q.select().from(customFoods).where(eq(customFoods.userId, userId)).all()
-    : [];
+  const own =
+    file.foods.length || file.upsert
+      ? q.select().from(customFoods).where(eq(customFoods.userId, userId)).all()
+      : [];
   return planFoodImport(file, logged, own, newId, drunk, heldShortcuts(q, userId, file));
 };
 
@@ -99,7 +101,8 @@ const heldShortcuts = (q: Reader, userId: string, file: FoodFile): HeldShortcuts
       items: items.filter((item) => parentOf(item) === parent.id),
     }));
   const held: HeldShortcuts = { recipes: [], meals: [], favorites: [] };
-  if (file.recipes.length) {
+  // The foods file reads them for its foods too: a recipe's food is never edited as a plain one.
+  if (file.recipes.length || file.upsert) {
     const rows = q.select().from(recipes).where(eq(recipes.userId, userId)).all();
     const items = q
       .select()
@@ -110,6 +113,8 @@ const heldShortcuts = (q: Reader, userId: string, file: FoodFile): HeldShortcuts
     held.recipes = groups(rows, items, (i) => i.recipeId).map(({ parent, items: lines }) => ({
       key: recipeKey({ ...parent, items: lines }),
       foodId: parent.foodId,
+      id: parent.id,
+      recipe: { ...parent, items: lines },
     }));
   }
   if (file.meals.length) {
@@ -181,6 +186,12 @@ export const importFoodFile = (
         .values({ ...food, userId, createdAt: now, updatedAt: now })
         .run();
     }
+    for (const { id, ...food } of plan.foodUpdates ?? []) {
+      tx.update(customFoods)
+        .set({ ...food, updatedAt: now })
+        .where(and(eq(customFoods.userId, userId), eq(customFoods.id, id)))
+        .run();
+    }
     // A code the lifter already finds a food by keeps that food: one per (user, code).
     for (const c of plan.codes ?? []) {
       tx.insert(foodBarcodes)
@@ -238,6 +249,9 @@ export const importFoodFile = (
     // entries and stars that link to it land on it.
     for (const recipe of plan.recipes) {
       writeRecipe(tx, userId, recipe, { id: null, foodId: recipe.foodId }, now);
+    }
+    for (const recipe of plan.recipeUpdates ?? []) {
+      writeRecipe(tx, userId, recipe, { id: recipe.id, foodId: recipe.foodId }, now);
     }
     for (const meal of plan.meals) insertSavedMeal(tx, userId, meal.name, meal.items, now);
     for (const foodId of plan.favorites) {
@@ -308,3 +322,32 @@ export const waterRows = (userId: string): WaterRow[] =>
     .where(eq(waterLogs.userId, userId))
     .orderBy(asc(waterLogs.date), asc(waterLogs.createdAt))
     .all();
+
+/** The lifter's own foods and recipes as the file that edits them all at once (`foods-export.ts`).
+ * A recipe's food is the recipe's, so it is no food of the list. */
+export const foodsFileText = (userId: string): string => {
+  const rows = db
+    .select()
+    .from(recipes)
+    .where(eq(recipes.userId, userId))
+    .orderBy(asc(recipes.name))
+    .all();
+  const items = db
+    .select()
+    .from(recipeItems)
+    .where(eq(recipeItems.userId, userId))
+    .orderBy(asc(recipeItems.orderIndex))
+    .all();
+  const recipeFoods = new Set(rows.map((r) => r.foodId));
+  const foods = db
+    .select()
+    .from(customFoods)
+    .where(eq(customFoods.userId, userId))
+    .orderBy(asc(customFoods.name))
+    .all()
+    .filter((f) => !recipeFoods.has(f.id));
+  return foodsFile(
+    foods,
+    rows.map((r) => ({ ...r, items: items.filter((i) => i.recipeId === r.id) })),
+  );
+};

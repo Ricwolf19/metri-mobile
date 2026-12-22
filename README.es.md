@@ -113,6 +113,8 @@ fotos de progreso y unas tarjetas para ti.
   antes de registrarlo.
 - **Recetas y comidas guardadas**: una receta cuenta por porción desde sus ingredientes en crudo (o
   el platillo cocinado, si lo pesas); una comida guardada se vuelve a registrar con un toque.
+  ¿Lo comiste diferente? Cámbialo solo por ese día. Expórtalas todas, edita el archivo e impórtalo para
+  actualizarlas.
 - **Copia** un registro, una comida o un día completo a los días que quieras.
 - **Favoritos y una línea de constancia**: los alimentos con estrella encabezan tu historial, y la
   semana muestra los días que registraste comida, con tu racha.
