@@ -1,9 +1,9 @@
 import { useLiveQuery } from '@/db/useLiveQuery';
-import { Redirect, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { Redirect, useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { ChevronRightIcon, PlusIcon, ScanQrIcon, SparksIcon } from '@/components/icons';
+import { ChevronRightIcon, TrophyIcon, PlusIcon, ScanQrIcon, SparksIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   Card,
@@ -21,8 +21,10 @@ import { ProgramRow } from '@/features/training/components/ProgramRow';
 import { ProgramSection } from '@/features/training/components/ProgramSection';
 import { activeEnrollmentQuery } from '@/features/training/enroll';
 import { isHomePreset, presetProgramCopy } from '@/features/training/programs';
+import { isAnswered, programFit, readFitAnswers } from '@/features/training/programs/program-fit';
 import { ownProgramsQuery, recommendedProgramsQuery } from '@/features/training/programs.repo';
 import { useI18n, useT } from '@/i18n';
+import { settings } from '@/lib/storage';
 import { fold } from '@/lib/text';
 import { useTheme } from '@/theme/theme-context';
 
@@ -48,9 +50,13 @@ const Programs = () => {
   const { data: own } = useLiveQuery(ownProgramsQuery(userId), [userId]);
   const { data: enrollments } = useLiveQuery(activeEnrollmentQuery(userId), [userId]);
   const [query, setQuery] = useState('');
+  // Read again on every return: the answers change on their own screen.
+  const [answers, setAnswers] = useState(() => readFitAnswers(settings.getProgramFit()));
+  useFocusEffect(useCallback(() => setAnswers(readFitAnswers(settings.getProgramFit())), []));
 
   if (!user) return <Redirect href="/" />;
 
+  const fit = isAnswered(answers) ? programFit(answers) : null;
   const runningId = enrollments[0]?.programId ?? null;
   const nameOf = (p: Program) => presetProgramCopy(p.id, locale)?.name ?? p.name;
   const needle = fold(query.trim());
@@ -69,6 +75,28 @@ const Programs = () => {
       header={<TopBar showBack title={t('programs.title')} />}
     >
       <ScreenLead text={t('programs.lead')} />
+      {/* Before the plans: which one fits (owner). Once answered, it names the answer. */}
+      {needle ? null : (
+        <PressableScale onPress={() => router.push('/training/fit')} className="mb-6">
+          <Card className="flex-row items-center border-brand/30 bg-brand/10">
+            <View className="mr-4 h-11 w-11 items-center justify-center rounded-field bg-brand/15">
+              <TrophyIcon color={brand} size={22} />
+            </View>
+            <View className="min-w-0 flex-1 pr-2">
+              <Text className={CARD_TITLE}>{t('fit.title')}</Text>
+              <Text className={`mt-0.5 ${LEAD_TEXT}`}>
+                {fit
+                  ? t('fit.entryDone', {
+                      level: t(`fit.level.${fit.level}`),
+                      plan: presetProgramCopy(fit.programId, locale)?.name ?? '',
+                    })
+                  : t('fit.entry')}
+              </Text>
+            </View>
+            <ChevronRightIcon color={brand} />
+          </Card>
+        </PressableScale>
+      )}
       {listed >= SEARCH_FROM ? (
         <Input
           value={query}

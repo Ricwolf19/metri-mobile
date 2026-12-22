@@ -24,6 +24,8 @@ import {
 } from '@/features/training/enroll';
 import { db } from '@/db/client';
 import { WEEKDAY_KEY, dayDisplayName, routineDisplayName } from '@/features/training/labels';
+import { fitAdvice, readFitAnswers } from '@/features/training/programs/program-fit';
+import { isBeginnerPreset, presetProgramCopy } from '@/features/training/programs';
 import { getProgram, getProgramTree } from '@/features/training/programs.repo';
 import {
   isPickComplete,
@@ -36,6 +38,7 @@ import {
 } from '@/features/training/schedule';
 import { useI18n, useT, type TFunction } from '@/i18n';
 import { announce } from '@/lib/announce';
+import { settings } from '@/lib/storage';
 import { captureError } from '@/lib/telemetry';
 import { useBlockingTask } from '@/lib/useBlockingTask';
 
@@ -153,6 +156,34 @@ const StartProgram = () => {
         toast.error(t('start.failed'));
       }
     });
+  // Before a ready-made plan starts (owner): once, whether the lifter wants to check their level;
+  // and, when their answers point elsewhere, which plan. Advice, never a gate: one tap goes on.
+  const start = () => {
+    const advice = fitAdvice(programId, readFitAnswers(settings.getProgramFit()));
+    if (!advice || (advice.kind === 'ask' && settings.hasAskedProgramFit())) {
+      confirm();
+      return;
+    }
+    settings.setProgramFitAsked();
+    const other =
+      advice.kind === 'other' ? presetProgramCopy(advice.fit.programId, locale)?.name : null;
+    dialog.show({
+      title: other ? t('fit.otherTitle', { plan: other }) : t('fit.askTitle'),
+      message:
+        advice.kind === 'other'
+          ? t('fit.otherBody', { level: t(`fit.level.${advice.fit.level}`) })
+          : t(isBeginnerPreset(programId) ? 'fit.askBeginner' : 'fit.askTrained'),
+      actions: [
+        {
+          label: t(advice.kind === 'other' ? 'fit.seeWhy' : 'fit.askYes'),
+          style: 'confirm',
+          onPress: () => router.push('/training/fit'),
+        },
+        { label: t('fit.startAnyway'), onPress: confirm },
+        { label: t('common.cancel'), style: 'cancel' },
+      ],
+    });
+  };
   const confirm = () => {
     if (enrollment && (switching === '1' || enrollment.programId !== programId)) {
       dialog.confirm({
@@ -201,7 +232,7 @@ const StartProgram = () => {
       contentClassName="px-5 pb-10"
       header={header}
       footer={
-        <Button variant="brand" label={t('start.confirm')} disabled={!complete} onPress={confirm} />
+        <Button variant="brand" label={t('start.confirm')} disabled={!complete} onPress={start} />
       }
     >
       <ScreenLead text={t('start.scheduleBody')} />

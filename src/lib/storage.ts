@@ -68,6 +68,10 @@ export const SettingKeys = {
   activeRest: 'training.activeRest',
   // The last rest the lifter ended, until the next set records it (see features/training/rest-taken).
   restTaken: 'training.restTaken',
+  // The six answers that suggest a program, as JSON, and whether the popup that offers them before
+  // a first start was shown (see features/training/programs/program-fit).
+  programFit: 'training.programFit',
+  programFitAsked: 'training.programFitAsked',
   // In-flight workout session (see features/training/session-state).
   activeSession: 'training.activeSession',
   // `notif.checkinHold` and `notif.trainingHold` are retired (the session check-in and the
@@ -257,6 +261,19 @@ export const settings = {
     storage.set(SettingKeys.releaseDismissed, version);
   },
   /** The id of the downloaded OTA update the popup was last shown for (once per update). */
+  /** Unvalidated: read through `readFitAnswers`. */
+  getProgramFit(): unknown {
+    return parseJson<unknown>(storage.getString(SettingKeys.programFit), null);
+  },
+  setProgramFit(answers: unknown) {
+    storage.set(SettingKeys.programFit, JSON.stringify(answers));
+  },
+  hasAskedProgramFit(): boolean {
+    return storage.getBoolean(SettingKeys.programFitAsked) ?? false;
+  },
+  setProgramFitAsked() {
+    storage.set(SettingKeys.programFitAsked, true);
+  },
   getUpdatePrompted(): string | null {
     return storage.getString(SettingKeys.updatePrompted) ?? null;
   },

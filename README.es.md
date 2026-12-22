@@ -67,6 +67,7 @@ fotos de progreso y unas tarjetas para ti.
 - **Cinco programas listos**: Cimientos (para tu primer programa) y Progresión para el gym, y
   Metri Casa de 3, 4 o 5 días con un par de mancuernas, un banco, una barra de dominadas para
   puerta y bandas elásticas. O arma el tuyo con fases, splits y lo que toca cada semana.
+- **Encuentra tu plan**: seis preguntas para saber tu nivel y el programa listo que te queda.
 - **Eliges tus días de entreno una vez.** Los splits se desbloquean en orden y el calendario
   marca solo los días entrenados, de descanso y perdidos.
 - **El entrenamiento**: un ejercicio por página, tu último entreno a la vista y una barra de ± fija

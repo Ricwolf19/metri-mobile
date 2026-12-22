@@ -2564,6 +2564,89 @@ export const es: Record<TranslationKey, string> = {
   'resume.gone': 'Este programa ya no se puede continuar.',
   'resume.done': 'Programa retomado.',
   'resume.continuing': 'Retomando tu programa…',
+  'fit.title': 'Encuentra tu plan',
+  'fit.lead':
+    'Seis preguntas sobre lo que ya has entrenado. Te decimos tu nivel, por qué, y qué plan listo te queda. Tus respuestas se quedan en este teléfono.',
+  'fit.entry': 'Seis preguntas para saber tu nivel y el plan que te queda.',
+  'fit.entryDone': '{level}. El que mejor te queda es {plan}.',
+  'fit.q.place': '¿Dónde entrenas?',
+  'fit.a.place.gym': 'En un gimnasio',
+  'fit.a.place.home': 'En casa',
+  'fit.q.days': 'Días a la semana que puedes entrenar',
+  'fit.a.days.3': '3',
+  'fit.a.days.4': '4',
+  'fit.a.days.5': '5 o más',
+  'fit.q.trained': 'Entrenamiento constante que llevas',
+  'fit.a.trained.never': 'Nada',
+  'fit.a.trained.months': 'Menos de 6 meses',
+  'fit.a.trained.year': 'De 6 meses a 2 años',
+  'fit.a.trained.years': 'Más de 2 años',
+  'fit.q.pause': 'Desde tus últimas semanas constantes',
+  'fit.a.pause.none': 'Entreno ahora',
+  'fit.a.pause.weeks': 'Menos de 3 meses',
+  'fit.a.pause.months': '3 meses o más',
+  'fit.q.lifts': 'Sentadilla, press de banca y peso muerto',
+  'fit.a.lifts.new': 'Son nuevos para mí',
+  'fit.a.lifts.some': 'Sé lo básico',
+  'fit.a.lifts.solid': 'Buena técnica',
+  'fit.q.reserve': '¿Sabes cuántas repeticiones te quedaban?',
+  'fit.a.reserve.no': 'Todavía no',
+  'fit.a.reserve.roughly': 'Más o menos',
+  'fit.a.reserve.yes': 'Sí, casi exacto',
+  'fit.yourLevel': 'Tu nivel',
+  'fit.levelIs': 'Tu nivel: {level}. Tu plan está debajo de las preguntas.',
+  'fit.level.beginner': 'Principiante',
+  'fit.level.intermediate': 'Intermedio',
+  'fit.level.advanced': 'Avanzado',
+  'fit.why.never':
+    'Estás empezando. Casi cualquier plan constante te hace más fuerte ahora, así que el más simple que puedas mantener es el mejor.',
+  'fit.why.short':
+    'Estás en tus primeros meses. Todavía mejoras de una sesión a la siguiente y un plan simple lo aprovecha al máximo.',
+  'fit.why.pause':
+    'Ya entrenaste antes y una pausa larga se lleva una parte. Regresa más rápido de lo que llegó, así que pronto vas a avanzar.',
+  'fit.why.lifts':
+    'Llevas tiempo entrenando, pero los ejercicios grandes son nuevos para ti. Aprenderlos bien ahora vale más que un plan más difícil.',
+  'fit.why.steady':
+    'Llevas meses de trabajo constante y conoces los ejercicios. El progreso ahora llega semana a semana, con un plan que sube y baja el esfuerzo.',
+  'fit.why.advanced':
+    'Llevas años, tienes buena técnica y lees bien tu esfuerzo. Aquí el progreso es lento y lo deciden los detalles.',
+  'fit.yourPlan': 'El plan que te queda',
+  'fit.plan.failure':
+    'No te pide adivinar. Cada serie efectiva va al fallo técnico, con cargas y ejercicios elegidos para eso, así que aprendes qué es una serie dura.',
+  'fit.plan.reserve':
+    'Mide el esfuerzo en repeticiones en reserva, que ya sabes calcular, y sube por bloques de cuatro semanas.',
+  'fit.plan.reserveFirst':
+    'Ya pasaste lo básico, pero los planes que siguen miden el esfuerzo en repeticiones en reserva. Este te lo enseña sin pedirte que lo calcules.',
+  'fit.plan.noAdvanced':
+    'Ningún plan listo de aquí está escrito para nivel avanzado. Este es el más cercano y quizá te convenga más tu propio programa.',
+  'fit.needsDays':
+    'Pide {n} días a la semana, más de los que tienes. También funciona en una semana más larga, porque los splits te esperan en orden.',
+  'fit.first': 'Trabaja esto primero',
+  'fit.firstHint': 'Detalles que hacen que cualquier plan funcione mejor.',
+  'fit.tip.pause': 'Regresa con menos peso',
+  'fit.tipBody.pause':
+    'Empieza por debajo de los pesos que recuerdas y sube un poco cada semana. Tu fuerza regresa rápido, así que no hay prisa.',
+  'fit.tip.lifts': 'Aprende los ejercicios grandes',
+  'fit.tipBody.lifts': 'Grábate de lado, usa poco peso y repite el mismo movimiento cada vez.',
+  'fit.tip.reserve': 'Aprende a leer tu esfuerzo',
+  'fit.tipBody.reserve':
+    'Después de cada serie, di cuántas repeticiones limpias te quedaban. De vez en cuando, lleva un ejercicio seguro al fallo y mira qué tan cerca estabas.',
+  'fit.readGuide': 'Leer la guía',
+  'fit.knowledge': 'Y lo que sabes',
+  'fit.knowledgeBody':
+    'La prueba de conocimientos de metrifitness.com encuentra tu nivel en entrenamiento, nutrición y más, y te dice qué guías te ayudan.',
+  'fit.knowledgeOpen': 'Abrir la prueba de conocimientos',
+  'fit.askTitle': '¿Este plan es para tu nivel?',
+  'fit.askBeginner':
+    'Este es para principiantes. Seis preguntas rápidas te dicen si te queda, o cuál sí.',
+  'fit.askTrained':
+    'Este es para quien ya entrena y sabe calcular sus repeticiones en reserva. Seis preguntas rápidas te dicen si te queda.',
+  'fit.askYes': 'Encontrar mi plan',
+  'fit.startAnyway': 'Empezar este',
+  'fit.otherTitle': 'Quizá te quede mejor {plan}',
+  'fit.otherBody':
+    'Según tus respuestas, este es tu nivel: {level}. De todos modos puedes empezar este plan.',
+  'fit.seeWhy': 'Ver por qué',
   'programs.title': 'Programas',
   'programs.lead': 'Planes listos, planes para entrenar en casa y los tuyos.',
   'programs.entry': 'Todos los programas',

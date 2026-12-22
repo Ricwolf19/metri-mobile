@@ -2523,6 +2523,89 @@ export const en = {
   'resume.gone': 'This program can no longer be continued.',
   'resume.done': 'Program continued.',
   'resume.continuing': 'Picking up your program…',
+  'fit.title': 'Find your plan',
+  'fit.lead':
+    'Six questions about the training behind you. You get your level, why, and the ready-made plan that fits it. Your answers stay on this phone.',
+  'fit.entry': 'Six questions for your level and the plan that fits it.',
+  'fit.entryDone': '{level}. {plan} fits you best.',
+  'fit.q.place': 'Where do you train?',
+  'fit.a.place.gym': 'A gym',
+  'fit.a.place.home': 'At home',
+  'fit.q.days': 'Days a week you can train',
+  'fit.a.days.3': '3',
+  'fit.a.days.4': '4',
+  'fit.a.days.5': '5 or more',
+  'fit.q.trained': 'Steady training behind you',
+  'fit.a.trained.never': 'None',
+  'fit.a.trained.months': 'Under 6 months',
+  'fit.a.trained.year': '6 months to 2 years',
+  'fit.a.trained.years': 'Over 2 years',
+  'fit.q.pause': 'Since your last steady weeks',
+  'fit.a.pause.none': 'I train now',
+  'fit.a.pause.weeks': 'Under 3 months',
+  'fit.a.pause.months': '3 months or more',
+  'fit.q.lifts': 'Squat, bench press and deadlift',
+  'fit.a.lifts.new': 'New to me',
+  'fit.a.lifts.some': 'I know the basics',
+  'fit.a.lifts.solid': 'Solid technique',
+  'fit.q.reserve': 'Can you tell how many reps you had left?',
+  'fit.a.reserve.no': 'Not yet',
+  'fit.a.reserve.roughly': 'Roughly',
+  'fit.a.reserve.yes': 'Yes, within one',
+  'fit.yourLevel': 'Your level',
+  'fit.levelIs': 'Your level: {level}. Your plan is below the questions.',
+  'fit.level.beginner': 'Beginner',
+  'fit.level.intermediate': 'Intermediate',
+  'fit.level.advanced': 'Advanced',
+  'fit.why.never':
+    'You are starting out. Almost any steady plan makes you stronger now, so the simplest one you can keep is the best one.',
+  'fit.why.short':
+    'You are in your first months. You still get stronger from one session to the next, and a simple plan makes the most of it.',
+  'fit.why.pause':
+    'You trained before, and a long pause takes some of it back. It returns faster than it came, so expect to move up soon.',
+  'fit.why.lifts':
+    'You have trained for a while, but the big lifts are new to you. Learning them well now is worth more than a harder plan.',
+  'fit.why.steady':
+    'You have months of steady work and you know your way around the lifts. Progress now comes week by week, with a plan that waves the effort.',
+  'fit.why.advanced':
+    'You have years behind you, solid lifts and a good read of your effort. Progress is slow here, and small details decide it.',
+  'fit.yourPlan': 'The plan that fits',
+  'fit.plan.failure':
+    'It asks for no guessing. Every working set goes to technical failure, on loads and exercises chosen for it, so you learn what hard means.',
+  'fit.plan.reserve':
+    'It sets the effort by reps in reserve, which you can already judge, and builds up over blocks of four weeks.',
+  'fit.plan.reserveFirst':
+    'You are past the basics, but the next plans set the effort by reps in reserve. This one teaches it without asking you to judge it.',
+  'fit.plan.noAdvanced':
+    'No ready-made plan here is written for advanced lifters. This is the closest one, and your own program may suit you better.',
+  'fit.needsDays':
+    'It takes {n} days a week, more than you have. It still works over a longer week, because splits wait for you in order.',
+  'fit.first': 'Work on this first',
+  'fit.firstHint': 'Small things that make any plan work better.',
+  'fit.tip.pause': 'Come back lighter',
+  'fit.tipBody.pause':
+    'Start under the weights you remember and add a little each week. Your strength returns quickly, so there is no rush.',
+  'fit.tip.lifts': 'Learn the big lifts',
+  'fit.tipBody.lifts':
+    'Film a set from the side, keep the weight light and repeat the same movement every time.',
+  'fit.tip.reserve': 'Learn to read your effort',
+  'fit.tipBody.reserve':
+    'After each set, say how many clean reps you had left. Now and then, take a safe exercise to failure and see how close you were.',
+  'fit.readGuide': 'Read the guide',
+  'fit.knowledge': 'And what you know',
+  'fit.knowledgeBody':
+    'The knowledge check on metrifitness.com finds your level in training, nutrition and more, and points to the guides that help.',
+  'fit.knowledgeOpen': 'Open the knowledge check',
+  'fit.askTitle': 'Is this plan for your level?',
+  'fit.askBeginner':
+    'This one is for beginners. Six quick questions tell you if it fits you, or which plan does.',
+  'fit.askTrained':
+    'This one is for people who already train and can judge their reps in reserve. Six quick questions tell you if it fits you.',
+  'fit.askYes': 'Find my plan',
+  'fit.startAnyway': 'Start this one',
+  'fit.otherTitle': '{plan} may fit you better',
+  'fit.otherBody': 'Your answers put you at this level: {level}. You can start this plan anyway.',
+  'fit.seeWhy': 'See why',
   'programs.title': 'Programs',
   'programs.lead': 'Ready-made plans, plans for training at home, and your own.',
   'programs.entry': 'All programs',

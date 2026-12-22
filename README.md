@@ -64,6 +64,7 @@ eaten, the next training with its Start, the week, your progress photos and a fe
 - **Five ready-made programs**: Foundations (a first program) and Progression for the gym, and
   Metri Home in 3, 4 or 5 days for a pair of dumbbells, a bench, a doorway bar and bands. Or
   build your own from phases, splits and week-by-week prescriptions.
+- **Find your plan**: six questions for your level and the ready-made program that fits it.
 - **Pick your training days once.** Splits unlock in order, and the calendar marks trained, rest
   and missed days by itself.
 - **The workout**: one exercise per page, last time's sets beside it, and a docked ± bar for
