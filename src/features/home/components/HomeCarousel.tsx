@@ -201,7 +201,8 @@ export const HomeCarousel = ({ phase, day }: Props) => {
 
   return (
     <>
-      <SectionLabel label={t('home.forYou')} />
+      {/* Ruled: it follows History's lone row on the bare page. */}
+      <SectionLabel label={t('home.forYou')} rule />
       {/* Keyed by its cards: a set that changes (a card put away, the evening's nudge,
           a new day's guides) starts a fresh row on its first page. Android's horizontal
           scroll view keeps its offset when its content shrinks, so putting away the

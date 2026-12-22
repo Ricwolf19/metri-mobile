@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   AccessibilityInfo,
   ScrollView,
+  useWindowDimensions,
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -53,7 +54,12 @@ const useScreenReader = (): boolean => {
  */
 export const Carousel = ({ pages, bleed = 0 }: Props) => {
   const ref = useRef<ScrollView>(null);
-  const [width, setWidth] = useState(0);
+  // Until its own layout lands, the carousel spans the window less its bleed — the box it
+  // is drawn in on Home. Started at 0, a page was `bleed * 2` wide on the first frame (and
+  // the first after every remount: Home keys it by its cards), its content no width at all.
+  const { width: windowWidth } = useWindowDimensions();
+  const [measured, setMeasured] = useState<number | null>(null);
+  const width = measured ?? Math.max(0, windowWidth - bleed * 2);
   const [index, setIndex] = useState(0);
   const [held, setHeld] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -93,7 +99,7 @@ export const Carousel = ({ pages, bleed = 0 }: Props) => {
   if (!count) return null;
 
   return (
-    <View testID="carousel" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <View testID="carousel" onLayout={(e) => setMeasured(e.nativeEvent.layout.width)}>
       {pageWidth > 0 ? (
         <ScrollView
           ref={ref}
@@ -113,7 +119,11 @@ export const Carousel = ({ pages, bleed = 0 }: Props) => {
           onMomentumScrollEnd={settle}
         >
           {pages.map((page) => (
-            <View key={page.key} style={{ width: pageWidth, paddingHorizontal: bleed }}>
+            <View
+              key={page.key}
+              testID="carousel-page"
+              style={{ width: pageWidth, paddingHorizontal: bleed }}
+            >
               {page.node}
             </View>
           ))}
@@ -122,7 +132,7 @@ export const Carousel = ({ pages, bleed = 0 }: Props) => {
       {count > 1 ? (
         // Where the carousel is, for the eye: a reader hears each page where it sits.
         <View
-          className="mt-3 flex-row items-center justify-center gap-1.5"
+          className="mt-3 flex-row items-center justify-center gap-2"
           importantForAccessibility="no-hide-descendants"
           accessibilityElementsHidden
         >
@@ -131,8 +141,8 @@ export const Carousel = ({ pages, bleed = 0 }: Props) => {
               key={page.key}
               testID={i === current ? 'carousel-dot-current' : 'carousel-dot'}
               className={[
-                'h-1.5 rounded-full',
-                i === current ? 'w-4 bg-brand' : 'w-1.5 bg-ink-600',
+                'h-2 rounded-full',
+                i === current ? 'w-5 bg-brand' : 'w-2 bg-ink-500',
               ].join(' ')}
             />
           ))}

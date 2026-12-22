@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { SCREEN_GUTTER } from '@/components/ui';
 import { settings, storage } from '@/lib/storage';
@@ -49,6 +50,19 @@ describe("Home's carousel", () => {
     expect(screen.getByRole('header', { name: 'For you' })).toBeTruthy();
     // Two guides, the tip and the knowledge base.
     expect(screen.getAllByTestId(/^carousel-dot/, { includeHiddenElements: true })).toHaveLength(4);
+  });
+
+  // Owner's report, 2026-12-21: "For you" looked broken. Until its own layout landed (and
+  // again after every remount — the row is keyed by its cards) a page was the gutter twice
+  // over, 35 dp, so each card's text had no width at all. Every card is on the phone.
+  it('draws its cards a screen wide on the first frame, with no layout and no network', async () => {
+    await renderWithProviders(<HomeCarousel phase={null} day={0} />);
+    const pages = screen.getAllByTestId('carousel-page');
+    expect(pages).toHaveLength(4);
+    for (const page of pages)
+      expect(StyleSheet.flatten(page.props.style).width).toBe(Dimensions.get('window').width);
+    expect(screen.getAllByRole('button', { name: /^Guide · To start\./ })).toHaveLength(2);
+    expect(screen.getByText('metri tip')).toBeTruthy();
   });
 
   // The owner's "For you with nothing under it": Android's horizontal scroll view keeps its

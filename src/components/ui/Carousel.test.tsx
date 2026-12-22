@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, Text } from 'react-native';
+import { AccessibilityInfo, Dimensions, StyleSheet, Text } from 'react-native';
 
 import { renderWithProviders } from '@/test/render';
 
@@ -109,6 +109,18 @@ describe('Carousel', () => {
       (n) => n.props.accessibilityLiveRegion != null || n.props['aria-live'] != null,
     );
     expect(live).toHaveLength(0);
+  });
+
+  // Gated on its own layout, the first frame — and the first after every remount (Home keys
+  // it by its cards) — drew the dots over nothing: "For you" looked broken (2026-12-21).
+  // Before, a page was `bleed * 2` wide until then: its content had no width at all.
+  it('draws its pages a window wide on the first frame, before its layout lands', async () => {
+    await renderWithProviders(<Carousel pages={PAGES} bleed={10} />);
+    const [page] = screen.getAllByTestId('carousel-page');
+    expect(StyleSheet.flatten(page.props.style)).toMatchObject({
+      width: Dimensions.get('window').width,
+      paddingHorizontal: 10,
+    });
   });
 
   it('shows one page alone, with no dots and no timer', async () => {

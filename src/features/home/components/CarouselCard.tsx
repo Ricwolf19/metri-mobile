@@ -31,9 +31,9 @@ export const CarouselCard = ({ kicker, Icon, title, body, action, onDismiss }: P
 
   const content = (
     <>
-      <View className={['flex-row items-center gap-2', onDismiss ? 'pr-8' : ''].join(' ')}>
-        <View className="h-8 w-8 items-center justify-center rounded-full bg-brand/15">
-          <Icon color={brand} size={16} />
+      <View className={['flex-row items-center gap-3', onDismiss ? 'pr-8' : ''].join(' ')}>
+        <View className="h-10 w-10 items-center justify-center rounded-full bg-brand/15">
+          <Icon color={brand} size={20} />
         </View>
         <Text
           numberOfLines={1}
@@ -60,20 +60,22 @@ export const CarouselCard = ({ kicker, Icon, title, body, action, onDismiss }: P
     </>
   );
 
+  // `grow`, not `flex-1`: the page sizes from its content first (min-h, never h), then
+  // stretches to the row's tallest page, so every card in the row is one height.
   return (
-    <Card padded={false} className="flex-1">
+    <Card padded={false} className="min-h-40 grow">
       {action ? (
         <Pressable
           onPress={action.onPress}
           accessibilityRole="button"
           accessibilityLabel={[kicker, title, body].filter(Boolean).join('. ')}
           accessibilityHint={action.label}
-          className="flex-1 p-5"
+          className="grow p-5"
         >
           {content}
         </Pressable>
       ) : (
-        <View accessible className="flex-1 p-5">
+        <View accessible className="grow p-5">
           {content}
         </View>
       )}
