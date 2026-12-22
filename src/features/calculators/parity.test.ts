@@ -93,7 +93,7 @@ describe("the calculators against metrifitness.com's", () => {
       strengthConfigs,
       unitConfigs,
     ].flatMap((module) => Object.values(module));
-    expect(configs).toHaveLength(17);
+    expect(configs).toHaveLength(18);
     const offGrid: string[] = [];
     for (const config of configs)
       for (const field of config.fields) {
@@ -107,6 +107,22 @@ describe("the calculators against metrifitness.com's", () => {
           }
       }
     expect(offGrid).toEqual([]);
+  });
+
+  // metrifitness.com's `unitsConfig`: the same amount scale, chips and opening units.
+  it('opens the unit converter on 100 g to ounces, over the web scale', () => {
+    expect(unitConfigs.unitsConfig.fields.map((f) => f.name)).toEqual(['value', 'from', 'to']);
+    const value = numberField(unitConfigs.unitsConfig, 'value');
+    expect([value.min, value.max, value.step, value.default]).toEqual([0, 10000, 0.5, 100]);
+    expect(value.presets).toEqual([1, 5, 10, 100, 250, 500, 1000]);
+    const selects = unitConfigs.unitsConfig.fields.flatMap((f) =>
+      f.kind === 'select' ? [[f.default, f.options.map((o) => o.value)]] : [],
+    );
+    const all = ['kg', 'g', 'lb', 'oz', 'l', 'ml', 'floz', 'cup', 'tbsp', 'tsp'];
+    expect(selects).toEqual([
+      ['g', all],
+      ['oz', all],
+    ]);
   });
 
   it('points from the fields to what finds their value', () => {

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { CALC_IDS } from '@/features/calculators/types';
+import { en } from '@/features/docs/content/en';
+import { es } from '@/features/docs/content/es';
 import { DOC_CATEGORIES } from '@/features/docs/types';
 
+import { HOW_IT_WORKS } from './how-it-works';
 import { CATEGORY_LABEL, TOOL_GROUPS } from './topics';
 
 describe('Guides & tools sections', () => {
@@ -27,5 +30,15 @@ describe('Guides & tools sections', () => {
 
   it("names every docs section and keeps the web's order", () => {
     expect(Object.keys(CATEGORY_LABEL).sort()).toEqual([...DOC_CATEGORIES].sort());
+  });
+
+  // "How metri works": every how-* guide of getting started, once, in its order.
+  it('lists every "How metri works" guide once, in the web\'s order', () => {
+    for (const docs of [en, es]) {
+      const how = docs
+        .filter((d) => d.category === 'getting-started' && d.id.startsWith('how-'))
+        .map((d) => d.id);
+      expect(HOW_IT_WORKS.flatMap((g) => g.ids)).toEqual(how);
+    }
   });
 });

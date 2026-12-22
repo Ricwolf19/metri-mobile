@@ -24,7 +24,7 @@ import { bmiConfig, bodyfat, ffmiConfig, idealweight, leanmass, whtr } from './c
 import { heartrate, water } from './configs/cardio';
 import { calsburned, deficit, macrosConfig, protein, tdeeConfig } from './configs/energy';
 import { onerm, plates, wilks } from './configs/strength';
-import { lbkgConfig } from './configs/units';
+import { lbkgConfig, unitsConfig } from './configs/units';
 import { CALC_CONTENT } from './content';
 import type { CalcConfig, CalcId } from './types';
 
@@ -46,6 +46,7 @@ export const CALCULATORS: Record<CalcId, CalcConfig> = {
   wilks,
   calsburned,
   lbkg: lbkgConfig,
+  units: unitsConfig,
 };
 
 /**
@@ -53,7 +54,8 @@ export const CALCULATORS: Record<CalcId, CalcConfig> = {
  * from CALC_CONTENT[id][locale].h1 / .tagline). Ordered popular-first. The icons
  * are metrifitness.com's (`calcIcons.ts`) except where the web repeats one inside a
  * group: body fat reads as a percentage, the waist as a tape, protein as an egg,
- * a deficit as a trend down and the converter as a two-way swap.
+ * a deficit as a trend down, the lb ↔ kg converter as a two-way swap and the
+ * unit converter as a kitchen scale (the web's droplets are the water calculator's here).
  */
 export type CalcMeta = { id: CalcId; icon: ComponentType<IconProps> };
 
@@ -78,6 +80,7 @@ export const CALC_DOC: Partial<Record<CalcId, string>> = {
   wilks: 'one-rep-max-guide',
   water: 'hydration-calculator-guide',
   lbkg: 'lb-kg-conversion',
+  units: 'tracking-food',
 };
 
 export const CALC_META: CalcMeta[] = [
@@ -98,6 +101,7 @@ export const CALC_META: CalcMeta[] = [
   { id: 'plates', icon: CalculatorIcon },
   { id: 'wilks', icon: TrophyIcon },
   { id: 'lbkg', icon: SwapIcon },
+  { id: 'units', icon: ScaleIcon },
 ];
 
 /** Short display name: drops the "X calculator" boilerplate the H1s carry. */

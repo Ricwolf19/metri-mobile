@@ -56,6 +56,7 @@ export const CALC_WEB_PATHS: Record<CalcId, Record<Locale, string>> = {
     es: '/es/herramientas/calculadora-calorias-quemadas',
   },
   lbkg: { en: '/tools/lb-to-kg-converter', es: '/es/herramientas/conversor-libras-kilos' },
+  units: { en: '/tools/unit-converter', es: '/es/herramientas/conversor-de-unidades' },
 };
 
 /**

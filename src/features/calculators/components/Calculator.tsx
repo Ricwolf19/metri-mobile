@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   ChipRow,
+  ClampedText,
   EmptyState,
   RangeField,
   Screen,
@@ -227,16 +228,25 @@ const Field = ({
   );
 };
 
-const Section = ({ title, paragraphs }: { title: string; paragraphs: string[] }) => {
+/** Ruled by default: the reading runs paragraph after paragraph, and the line parts its sections. */
+const Section = ({
+  title,
+  paragraphs,
+  rule = true,
+}: {
+  title: string;
+  paragraphs: string[];
+  rule?: boolean;
+}) => {
   if (!paragraphs.length) return null;
   return (
     <View>
-      <SectionLabel label={title} />
+      <SectionLabel label={title} rule={rule} />
       <View className="gap-2">
         {paragraphs.map((p, i) => (
-          <Text key={i} className={BODY_TEXT}>
+          <ClampedText key={i} lines={4} className={BODY_TEXT}>
             {p}
-          </Text>
+          </ClampedText>
         ))}
       </View>
     </View>
@@ -402,9 +412,9 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
             ) : null}
           </View>
           {result.noteKey ? (
-            <View className="mt-3 flex-row self-start items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-2.5 py-1">
-              <View className="h-1.5 w-1.5 rounded-full bg-brand" />
-              <Text className="shrink text-xs font-sans-semibold text-brand">
+            <View className="mt-3 flex-row items-start gap-2 self-start rounded-field border border-brand/30 bg-brand/10 px-3 py-2">
+              <View className="mt-2 h-1.5 w-1.5 rounded-full bg-brand" />
+              <Text className="shrink text-xs font-sans-semibold leading-5 text-brand">
                 {t(result.noteKey, result.noteVars)}
               </Text>
             </View>
@@ -465,7 +475,7 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
 
       {history?.length ? (
         <View>
-          <SectionLabel label={t('calc.history')} />
+          <SectionLabel label={t('calc.history')} rule />
           <Card className="gap-3">
             {history.map((h) => (
               <View key={h.id} className="flex-row items-center justify-between">
@@ -480,12 +490,13 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
       ) : null}
 
       {/* Educational content */}
-      <Section title={t('calc.overviewTitle')} paragraphs={content.about} />
+      {/* The reading starts with a line after the inputs; under the history's card, its edge. */}
+      <Section title={t('calc.overviewTitle')} paragraphs={content.about} rule={!history?.length} />
       {content.formula ? (
         <View>
-          <SectionLabel label={t('calc.formula')} />
+          <SectionLabel label={t('calc.formula')} rule />
           <Card padded surface="sunken">
-            <Text className="font-mono text-[13px] leading-5 text-ink-100">{content.formula}</Text>
+            <Text className="font-mono text-[13px] leading-5 text-ink-50">{content.formula}</Text>
           </Card>
           {docId ? (
             <TextLink
@@ -501,13 +512,15 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
 
       {content.faq.length > 0 ? (
         <View>
-          <SectionLabel label={t('calc.faqTitle')} />
+          <SectionLabel label={t('calc.faqTitle')} rule />
           {/* Questions and answers to read, none to open: rows on the surface between
               hairlines, never a card each (owner's call, 2026-12-03). */}
           {content.faq.map((item, i) => (
             <View key={i} className={i > 0 ? 'mt-4 border-t border-ink-700 pt-4' : ''}>
               <Text className={ITEM_TITLE}>{item.q}</Text>
-              <Text className={`mt-1.5 ${BODY_TEXT}`}>{item.a}</Text>
+              <ClampedText lines={4} className={`mt-1.5 ${BODY_TEXT}`}>
+                {item.a}
+              </ClampedText>
             </View>
           ))}
         </View>

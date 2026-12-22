@@ -1,5 +1,5 @@
 /**
- * Pure calculation logic for the 17 calculators — no framework or i18n deps so
+ * Pure calculation logic for the 18 calculators — no framework or i18n deps so
  * it can be shared/tested anywhere. Mirrors metrifitness.com's lib/calculations. All
  * inputs metric (kg, cm, years); callers handle units and labels.
  */
@@ -46,4 +46,12 @@ export {
 } from './body';
 
 export { HR_ZONES, heartRateZones, hydration } from './cardio';
-export { KG_PER_LB, kgToLb, lbToKg } from './units';
+export {
+  AMOUNT_UNITS,
+  type AmountUnit,
+  KG_PER_LB,
+  convertAmount,
+  crossesDimension,
+  kgToLb,
+  lbToKg,
+} from './units';

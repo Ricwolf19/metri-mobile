@@ -10,7 +10,7 @@ import { bmiConfig, bodyfat, ffmiConfig, idealweight, leanmass, whtr } from './c
 import { heartrate, water } from './configs/cardio';
 import { calsburned, deficit, macrosConfig, protein, tdeeConfig } from './configs/energy';
 import { onerm, plates, wilks } from './configs/strength';
-import { lbkgConfig } from './configs/units';
+import { lbkgConfig, unitsConfig } from './configs/units';
 import { KG_PER_LB, bmi, dotsScore, healthyWeightRange, oneRm } from './math';
 import { type CalcUnits, metricValue, scaleOf, shownValue, valuesIn } from './measures';
 import { initialCalcValues } from './prefill';
@@ -38,6 +38,7 @@ const ALL: CalcConfig[] = [
   wilks,
   calsburned,
   lbkgConfig,
+  unitsConfig,
 ];
 
 const numberField = (config: CalcConfig, name: string): NumberField => {

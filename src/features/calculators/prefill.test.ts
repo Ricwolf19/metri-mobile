@@ -5,7 +5,7 @@ import { bmiConfig, bodyfat, ffmiConfig, idealweight, leanmass, whtr } from './c
 import { heartrate, water } from './configs/cardio';
 import { calsburned, deficit, macrosConfig, protein, tdeeConfig } from './configs/energy';
 import { onerm, plates, wilks } from './configs/strength';
-import { lbkgConfig } from './configs/units';
+import { lbkgConfig, unitsConfig } from './configs/units';
 import { waterTarget } from '@/features/nutrition/water';
 
 import { buildCalcFacts, type SavedCalc } from './facts';
@@ -43,6 +43,7 @@ const CALCULATORS: Record<CalcId, CalcConfig> = {
   wilks,
   calsburned,
   lbkg: lbkgConfig,
+  units: unitsConfig,
 };
 
 const NONE: CalcFacts = {

@@ -186,8 +186,8 @@ export const CalcChart = ({ chart, size = 'md' }: { chart: Chart; size?: Size })
           />
         </View>
         <View className="mt-1 flex-row justify-between">
-          <Text className="font-mono text-[10px] text-ink-400">{num(min)}</Text>
-          <Text className="font-mono text-[10px] text-ink-400">{num(max)}</Text>
+          <Text className="font-mono text-xs text-ink-400">{num(min)}</Text>
+          <Text className="font-mono text-xs text-ink-400">{num(max)}</Text>
         </View>
       </View>
     </View>

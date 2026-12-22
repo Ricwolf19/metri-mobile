@@ -47,7 +47,7 @@ export const TOOL_GROUPS: {
   {
     key: 'explore.groupTraining',
     hint: 'explore.groupTrainingBody',
-    calcs: ['onerm', 'plates', 'wilks', 'heartrate', 'lbkg'],
+    calcs: ['onerm', 'plates', 'wilks', 'heartrate', 'lbkg', 'units'],
     library: true,
   },
 ];

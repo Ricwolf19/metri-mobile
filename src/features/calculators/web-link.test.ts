@@ -51,6 +51,7 @@ const WEB_PARAMS: Record<string, string[]> = {
   wilks: ['sex', 'bodyweight', 'total'],
   calsburned: ['activity', 'weight', 'minutes'],
   lbkg: ['value', 'direction'],
+  units: ['value', 'from', 'to'],
 };
 
 const KG = { body: 'kg', equipment: 'kg' } as const;

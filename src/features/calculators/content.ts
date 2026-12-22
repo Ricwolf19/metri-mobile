@@ -91,7 +91,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
         `Enter your stats and activity level. Mifflin-St Jeor is the modern default; Harris-Benedict is the classic; Katch-McArdle uses your body-fat % (most accurate if you know it). Your BMR is multiplied by an activity factor from 1.2 (sedentary) to 1.9 (very active).`,
       ],
       interpret: [
-        `Maintenance is a starting estimate, not a fixed truth — track weight for 2–3 weeks and adjust. The result also shows a ~500 kcal deficit (mild fat loss) and a ~300 kcal surplus (lean gain). Feed your target into the macro calculator to split it.`,
+        `Maintenance is a starting estimate, not a fixed truth. Track your weight for 2–3 weeks and adjust. The result also shows a cut 10% under maintenance and a lean bulk 10% over it. Feed your target into the macro calculator to split it.`,
       ],
       faq: [
         {
@@ -110,7 +110,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
     },
     es: {
       seoTitle: `Calculadora de TDEE — Calorías diarias y TMB`,
-      seoDescription: `Calculadora de TDEE gratis. Estima tus calorías de mantenimiento y TMB con Mifflin-St Jeor, Harris-Benedict o Katch-McArdle, con objetivos de déficit y volumen.`,
+      seoDescription: `Calculadora de TDEE gratis. Estima tus calorías de mantenimiento y TMB con Mifflin-St Jeor, Harris-Benedict o Katch-McArdle, con metas de déficit y volumen.`,
       h1: `Calculadora de TDEE`,
       tagline: `Encuentra tus calorías de mantenimiento, la base de cualquier plan.`,
       about: [
@@ -121,7 +121,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
         `Ingresa tus datos y nivel de actividad. Mifflin-St Jeor es la opción moderna por defecto; Harris-Benedict la clásica; Katch-McArdle usa tu % de grasa (la más precisa si lo conoces). Tu TMB se multiplica por un factor de 1.2 (sedentario) a 1.9 (muy activo).`,
       ],
       interpret: [
-        `El mantenimiento es una estimación inicial, no una verdad fija — sigue tu peso 2–3 semanas y ajusta. El resultado también muestra un déficit de ~500 kcal (pérdida suave) y un superávit de ~300 kcal (ganancia limpia). Pasa tu objetivo a la calculadora de macros.`,
+        `El mantenimiento es una estimación inicial, no una verdad fija. Sigue tu peso 2–3 semanas y ajusta. El resultado también muestra una definición 10% por debajo del mantenimiento y un volumen limpio 10% por encima. Pasa tu meta a la calculadora de macros.`,
       ],
       faq: [
         {
@@ -173,7 +173,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
     },
     es: {
       seoTitle: `Calculadora de Macros — Proteína, carbohidratos y grasa`,
-      seoDescription: `Calculadora de macros gratis. Convierte tus calorías diarias en objetivos de proteína, carbohidratos y grasa según tu meta y peso, con la matemática explicada.`,
+      seoDescription: `Calculadora de macros gratis. Convierte tus calorías diarias en metas de proteína, carbohidratos y grasa según tu meta y peso, con la matemática explicada.`,
       h1: `Calculadora de Macros`,
       tagline: `Reparte tus calorías en proteína, carbohidratos y grasa según tu meta.`,
       about: [
@@ -429,7 +429,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       h1: `Calculadora de Agua`,
       tagline: `Cuánta agua beber al día, según tu peso y actividad.`,
       about: [
-        `La hidratación afecta al rendimiento, la concentración y la recuperación. Esta calculadora estima un objetivo diario de agua a partir de tu peso más un extra según lo activo que seas.`,
+        `La hidratación afecta al rendimiento, la concentración y la recuperación. Esta calculadora estima una meta diaria de agua a partir de tu peso más un extra según lo activo que seas.`,
       ],
       formula: `ml = peso(kg) × 35 + extra por actividad`,
       how: [
@@ -441,14 +441,14 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       faq: [
         {
           q: `¿Cuenta el café o el té?`,
-          a: `Sí — los líquidos de bebidas y alimentos ricos en agua suman. El objetivo es el líquido total diario, no solo agua pura.`,
+          a: `Sí — los líquidos de bebidas y alimentos ricos en agua suman. La meta es el líquido total diario, no solo agua pura.`,
         },
         {
           q: `¿Se puede beber demasiada agua?`,
           a: `Rara vez, pero beber muchísimo en poco tiempo puede diluir el sodio. Reparte la ingesta a lo largo del día.`,
         },
         {
-          q: `¿Debo beber más los días de entreno?`,
+          q: `¿Debo beber más los días de entrenamiento?`,
           a: `Sí — eso refleja el extra por actividad. Agrega más para reponer el sudor en sesiones calurosas.`,
         },
       ],
@@ -677,15 +677,15 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
     },
     es: {
       seoTitle: `Calculadora de Proteína — Ingesta diaria de proteína`,
-      seoDescription: `Calculadora de proteína gratis. Obtén tu objetivo diario de proteína en gramos según tu peso y meta, con las calorías de la proteína y el reparto por comida.`,
+      seoDescription: `Calculadora de proteína gratis. Obtén tu meta diaria de proteína en gramos según tu peso y meta, con las calorías de la proteína y el reparto por comida.`,
       h1: `Calculadora de Proteína`,
       tagline: `Cuánta proteína comer al día según tu peso y tu meta.`,
       about: [
-        `La proteína construye y preserva el músculo, sacia y tiene el mayor efecto térmico de los macros. Esta calculadora fija un objetivo diario según tu peso, ajustado a si estás en definición, mantenimiento o volumen.`,
+        `La proteína construye y preserva el músculo, sacia y tiene el mayor efecto térmico de los macros. Esta calculadora fija una meta diaria según tu peso, ajustado a si estás en definición, mantenimiento o volumen.`,
       ],
       formula: `proteína g/día = peso × factor\ndefinición 2.2 · mantenimiento 2.0 · volumen 1.8 g/kg`,
       how: [
-        `Ingresa tu peso y tu meta. Multiplicamos por 2.2 g/kg en definición (para proteger el músculo en déficit), 2.0 en mantenimiento y 1.8 en volumen, y mostramos las calorías que aporta la proteína y un objetivo por comida en cuatro comidas.`,
+        `Ingresa tu peso y tu meta. Multiplicamos por 2.2 g/kg en definición (para proteger el músculo en déficit), 2.0 en mantenimiento y 1.8 en volumen, y mostramos las calorías que aporta la proteína y una meta por comida en cuatro comidas.`,
       ],
       interpret: [
         `Repartir la proteína en 3–5 comidas de 0.3–0.5 g/kg cada una maximiza la síntesis de proteína muscular. Lo que más importa es cumplir el total diario — la cifra por comida es una forma práctica de lograrlo.`,
@@ -1095,6 +1095,78 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
         {
           q: `¿Libra y libra-fuerza son lo mismo aquí?`,
           a: `Este conversor trabaja con masa, que es lo que miden las básculas y los discos. La libra-fuerza es una unidad de fuerza y es otra magnitud; no la necesitas para tus números de entrenamiento.`,
+        },
+      ],
+    },
+  },
+  units: {
+    en: {
+      seoTitle: `Unit Converter · Grams, Ounces, Litres, mL and Cups`,
+      seoDescription: `Free kitchen and gym unit converter. Convert grams, kilos, ounces and pounds, or litres, millilitres, fluid ounces, cups and spoons, with exact factors and every unit at once.`,
+      h1: `Unit Converter`,
+      tagline: `Grams, ounces, pounds, litres, mL, cups and spoons: any amount, every unit at once.`,
+      about: [
+        `Nutrition labels, recipes, shakers and scales all speak different units: a label lists grams, a US recipe asks for cups, a protein scoop is measured in ounces and a bottle in millilitres. This converter moves any amount between mass units (kilos, grams, pounds, ounces) and volume units (litres, millilitres, US fluid ounces, cups, tablespoons and teaspoons), and lists the same amount in every unit of its kind so one entry answers several questions.`,
+      ],
+      formula: `1 lb = 16 oz = 453.59237 g\n1 oz = 28.349523125 g\n1 US cup = 8 fl oz = 236.5882365 mL\n1 tbsp = 3 tsp ≈ 14.79 mL`,
+      how: [
+        `Enter an amount, pick the unit it's in and the unit you want. Every factor is the legal definition, not a rounded one: the 1959 international pound and ounce, and the US customary fluid ounce, cup and spoons. The result rounds to two decimals, or three significant digits under 1, so a teaspoon in litres still shows.`,
+        `Going from a mass to a volume (grams to millilitres, say) reads the amount as water, where 1 mL weighs 1 g. That holds for water and close enough for milk or a thin shake, but not for most foods: weigh those instead.`,
+      ],
+      interpret: [
+        `For tracking food, a kitchen scale in grams beats any cup: a cup of flour can weigh 110 g or 150 g depending on how it's packed, and a gram is a gram. Use volume for liquids, and convert to grams when a label gives its serving by weight.`,
+      ],
+      faq: [
+        {
+          q: `How many grams is an ounce?`,
+          a: `Exactly 28.349523125 g (an avoirdupois ounce, 1/16 of a pound). A fluid ounce is a volume, not a weight: 29.57 mL in the US.`,
+        },
+        {
+          q: `Why does my nutrition label say a cup is 240 mL?`,
+          a: `US labelling rules round a cup to 240 mL and a fluid ounce to 30 mL. The kitchen cup is 236.59 mL, so the two differ by about 1.5%, which doesn't matter for a serving. A metric cup (Australia, Canada and others) is 250 mL.`,
+        },
+        {
+          q: `Can I convert grams to cups?`,
+          a: `Only for water and liquids close to it. Everything else has its own density: a US cup of olive oil weighs about 215 g, of all-purpose flour about 125 g, of honey about 340 g. For those, use the weight on the label or a scale.`,
+        },
+        {
+          q: `Is a UK fluid ounce the same?`,
+          a: `No: an imperial fluid ounce is 28.41 mL, about 4% less than the US one, and an imperial pint holds 20 of them. This converter uses US measures, which most recipes and labels online follow.`,
+        },
+      ],
+    },
+    es: {
+      seoTitle: `Conversor de unidades · Gramos, onzas, litros, mL y tazas`,
+      seoDescription: `Conversor de unidades gratis para la cocina y el gimnasio. Convierte gramos, kilos, onzas y libras, o litros, mililitros, onzas líquidas, tazas y cucharadas, con factores exactos y todas las unidades a la vez.`,
+      h1: `Conversor de unidades`,
+      tagline: `Gramos, onzas, libras, litros, mL, tazas y cucharadas: cualquier cantidad, en todas las unidades a la vez.`,
+      about: [
+        `Las etiquetas nutricionales, las recetas, los shakers y las básculas no hablan las mismas unidades: una etiqueta viene en gramos, una receta de EE. UU. pide tazas, un scoop de proteína se mide en onzas y una botella en mililitros. Este conversor pasa cualquier cantidad entre unidades de masa (kilos, gramos, libras, onzas) y de volumen (litros, mililitros, onzas líquidas de EE. UU., tazas, cucharadas y cucharaditas), y muestra la misma cantidad en todas las unidades de su tipo para que un solo dato responda varias preguntas.`,
+      ],
+      formula: `1 lb = 16 oz = 453.59237 g\n1 oz = 28.349523125 g\n1 taza EE. UU. = 8 fl oz = 236.5882365 mL\n1 cda = 3 cdta ≈ 14.79 mL`,
+      how: [
+        `Ingresa una cantidad, elige su unidad y la unidad que quieres. Cada factor es la definición legal, no uno redondeado: la libra y la onza internacionales de 1959, y la onza líquida, la taza y las cucharadas de EE. UU. El resultado se redondea a dos decimales, o a tres cifras significativas por debajo de 1, para que una cucharadita en litros siga viéndose.`,
+        `Pasar de masa a volumen (de gramos a mililitros, por ejemplo) toma la cantidad como agua, en la que 1 mL pesa 1 g. Vale para el agua y casi para la leche o un batido ligero, pero no para la mayoría de los alimentos: esos, pésalos.`,
+      ],
+      interpret: [
+        `Para registrar comida, una báscula de cocina en gramos gana a cualquier taza: una taza de harina puede pesar 110 g o 150 g según cuánto la aprietes, y un gramo siempre es un gramo. Usa el volumen para los líquidos y convierte a gramos cuando la etiqueta da la porción en peso.`,
+      ],
+      faq: [
+        {
+          q: `¿Cuántos gramos tiene una onza?`,
+          a: `Exactamente 28.349523125 g (la onza avoirdupois, 1/16 de libra). La onza líquida es un volumen, no un peso: 29.57 mL en EE. UU.`,
+        },
+        {
+          q: `¿Por qué mi etiqueta dice que una taza son 240 mL?`,
+          a: `Las normas de etiquetado de EE. UU. redondean la taza a 240 mL y la onza líquida a 30 mL. La taza de cocina mide 236.59 mL, así que difieren en torno a un 1.5%, que no importa en una porción. La taza métrica (Australia, Canadá y otros) es de 250 mL.`,
+        },
+        {
+          q: `¿Puedo convertir gramos a tazas?`,
+          a: `Solo para el agua y los líquidos parecidos. Todo lo demás tiene su propia densidad: una taza de EE. UU. de aceite de oliva pesa unos 215 g, de harina de trigo unos 125 g y de miel unos 340 g. Para esos, usa el peso de la etiqueta o una báscula.`,
+        },
+        {
+          q: `¿La onza líquida del Reino Unido es igual?`,
+          a: `No: la onza líquida imperial mide 28.41 mL, cerca de un 4% menos que la de EE. UU., y una pinta imperial lleva 20. Este conversor usa las medidas de EE. UU., las que siguen la mayoría de las recetas y etiquetas en internet.`,
         },
       ],
     },

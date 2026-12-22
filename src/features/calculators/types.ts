@@ -5,7 +5,7 @@ import type { Units } from '@/lib/storage';
 import type { CalcUnits, Measure } from './measures';
 
 /**
- * Every calculator the app has: all seventeen of metrifitness.com's, by its own ids
+ * Every calculator the app has: all eighteen of metrifitness.com's, by its own ids
  * (its `CALC_IDS`), so `scripts/sync-docs.ts` turns every guide's link to a web
  * calculator into the in-app one.
  */
@@ -27,6 +27,7 @@ export const CALC_IDS = [
   'wilks',
   'calsburned',
   'lbkg',
+  'units',
 ] as const;
 
 export type CalcId = (typeof CALC_IDS)[number];
