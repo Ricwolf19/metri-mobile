@@ -7,6 +7,7 @@ import { Pressable, Text, View } from 'react-native';
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { TopBar } from '@/components/TopBar';
 import {
+  BulletList,
   Button,
   Card,
   DatePicker,
@@ -321,14 +322,7 @@ const BodyCheckin = () => {
         <Text accessibilityRole="header" className={ITEM_TITLE}>
           {t('body.beforeTitle')}
         </Text>
-        {BEFORE_KEYS.map((key) => (
-          <View key={key} className="flex-row gap-2.5">
-            <Text importantForAccessibility="no" className="text-sm leading-6 text-ink-400">
-              •
-            </Text>
-            <Text className={`flex-1 ${BODY_TEXT}`}>{t(key)}</Text>
-          </View>
-        ))}
+        <BulletList items={BEFORE_KEYS.map((k) => t(k))} />
       </Card>
       {/* Grouped by region (owner's request, 2026-12-21: one wall of like fields): each group
           headed by its name and its colour, the colour running down its edge, and every site
