@@ -12,8 +12,8 @@ product decision, reversed only on the owner's word.
 - **Accounts are optional.** `users.authKind` is `local` (device only) or `remote` (a Better Auth
   mirror). Signing in ADOPTS the local row under the same id (`adoptLocalUser`): one person, one row.
 - **Local users never reach metri's server**, with one exception (owner): the opt-in online food
-  search (`src/features/nutrition/AGENTS.md`, "Online food search"), which sends the search words and
-  a picked food's id, with no account data, session or cookie. A second exception is a new owner's call.
+  search (`src/features/nutrition/AGENTS.md`, "Online food search"), which sends the search
+  words, the app's language and a picked food's id, with no account data, session or cookie. A second exception is a new owner's call.
 - **The core works offline for everyone.** What reaches the internet is opt-in, one feature at a
   time: `src/features/AGENTS.md`, "Online features".
 - **Nobody is ever gated out of their own data.** Export and import are unconditional; sync is the

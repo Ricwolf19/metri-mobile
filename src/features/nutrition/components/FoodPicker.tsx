@@ -13,10 +13,11 @@ import {
   SHEET_END,
   useSheetBleed,
 } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, HINT_TEXT } from '@/components/ui/typography';
 import type { Meal, SavedMeal } from '@/db/schema';
 import { useLiveQuery } from '@/db/useLiveQuery';
-import { useI18n, useT } from '@/i18n';
+import { useI18n, useT, type TranslationKey } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { FRESH_LIST } from '@/lib/fresh-list';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useDebounced } from '@/lib/useDebounced';
@@ -24,14 +25,14 @@ import { fold } from '@/lib/text';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
 
+import { phoneFood, useBuiltInFoods } from '../built-in';
 import { searchableFoods } from '../catalog';
 import { MEALS } from '../diary';
 import { favoritesQuery } from '../favorites.repo';
-import { catalogOnly, resultSource, SOURCE_FILTERS, type SourceFilter } from '../food-sources';
+import { catalogOnly, resultSource, sourceFilters, type SourceFilter } from '../food-sources';
 import { portionLabels, recentFoods, servingsFor } from '../food-log';
 import { customFoodsQuery, recentEntriesQuery } from '../food-log.repo';
 import { fromCustom, prepareSearch, searchFoods, sortFoods, type Food } from '../foods';
-import { packagedFoodById } from '../packaged';
 import { recipesQuery } from '../recipes.repo';
 import { lineOf, savedMealItemsQuery, savedMealsQuery, type FoodLine } from '../saved-meals.repo';
 import { FoodRow } from './FoodRow';
@@ -53,6 +54,12 @@ type Tab = 'history' | 'search' | 'mine';
 
 /** What My foods shows: the lifter's own foods, their saved meals, or their recipes. */
 type Mine = 'foods' | 'meals' | 'recipes';
+
+const MINE_HINT: Record<Mine, TranslationKey> = {
+  foods: 'foodMine.whatFoods',
+  meals: 'foodMine.whatMeals',
+  recipes: 'foodMine.whatRecipes',
+};
 
 type Props = {
   userId: string;
@@ -117,8 +124,8 @@ const asRows = (list: readonly Food[]): Row[] => list.map(plainRow);
 /**
  * Choosing what was eaten, as a food diary's search does: the meal it goes to (▾ switches it),
  * the search, the ways to log without a list (`actions`), then History (the lifter's favorites
- * first, starred, then what they logged, newest first, at the amount they had), Search (the
- * catalogue and their own foods, A to Z until a word is typed) and My foods — their own foods,
+ * first, starred, then what they logged, newest first, at the amount they had), Search (their own
+ * foods, and metri's while listed, A to Z until a word is typed) and My foods — their own foods,
  * their saved meals or their recipes, picked by a chip row under the tabs (2026-12-02:
  * three tabs stay three, uncluttered; a fourth and fifth segment would not fit "Mis alimentos" in
  * Spanish). Everything under the search is ONE virtualized list, so the picker must sit in a
@@ -157,10 +164,11 @@ export const FoodPicker = ({
 
   const mine = useMemo(() => custom.map(fromCustom), [custom]);
   const recipeFoods = useMemo(() => new Set(recipes.flatMap((r) => r.foodId ?? [])), [recipes]);
-  // The whole catalogue, loaded on the picker's first open and kept, and the same list on the
-  // next opening while the lifter's own foods are unchanged (`searchableFoods`), so the search's
-  // index and the A to Z order are built once.
-  const foods = useMemo(() => searchableFoods(mine, locale), [mine, locale]);
+  // The lifter's own foods, and the whole catalogue while they list it: the same list on the next
+  // opening while neither changes (`searchableFoods`), so the search's index and the A to Z order
+  // are built once.
+  const { on: builtIn, set: setBuiltIn } = useBuiltInFoods();
+  const foods = useMemo(() => searchableFoods(mine, locale, builtIn), [mine, locale, builtIn]);
   // Ready before the first word: built after the sheet has risen, not on the first keystroke.
   useEffect(() => {
     const timer = setTimeout(() => prepareSearch(foods), PREPARE_MS);
@@ -168,8 +176,9 @@ export const FoodPicker = ({
   }, [foods]);
   const history = useMemo<Row[]>(() => {
     const byId = new Map(foods.map((f) => [f.id, f]));
-    // A scanned product (`off:<code>`) is in no list: the extract resolves it.
-    const find = (id: string) => byId.get(id) ?? packagedFoodById(id);
+    // A scanned product, or a catalogue food while the catalogue is not listed: logged or starred
+    // is enough to show here.
+    const find = (id: string) => byId.get(id) ?? phoneFood(id, locale);
     const lastOf = new Map(recent.map((r) => [r.foodId, r.grams]));
     // The favorites lead, each once; a star on a food that is gone shows nothing.
     const starred = stars.flatMap(({ foodId }): Row[] => {
@@ -182,7 +191,7 @@ export const FoodPicker = ({
       return food && !shown.has(r.foodId) ? [{ kind: 'food', food, last: r.grams }] : [];
     });
     return [...starred, ...rest];
-  }, [foods, recent, stars]);
+  }, [foods, recent, stars, locale]);
   const meals = useMemo<Row[]>(
     () =>
       saved.flatMap((m): Row[] => {
@@ -194,7 +203,8 @@ export const FoodPicker = ({
 
   const [tab, setTab] = useState<Tab>(() => (history.length ? 'history' : 'search'));
   const [kind, setKind] = useState<Mine>('foods');
-  const [source, setSource] = useState<SourceFilter>('all');
+  const [pickedSource, setSource] = useState<SourceFilter>('all');
+  const source = pickedSource === 'catalog' && !builtIn ? 'all' : pickedSource;
   const [query, setQuery] = useState('');
   const settled = useDebounced(query.trim(), SEARCH_DEBOUNCE_MS);
   const [choosingMeal, setChoosingMeal] = useState(false);
@@ -228,7 +238,12 @@ export const FoodPicker = ({
     if (tab === 'mine' && kind === 'meals') return mealsNamed;
     if (tab === 'mine') {
       const pool = mine.filter((f) => recipeFoods.has(f.id) === (kind === 'recipes'));
-      return asRows(settled ? searchFoods(pool, settled) : pool);
+      const found = settled ? searchFoods(pool, settled) : pool;
+      if (kind !== 'recipes') return asRows(found);
+      // A recipe opens at the amount eaten last time: nobody serves themselves an exact share, and
+      // asking for it on every log would be one question too many.
+      const lastOf = new Map(recent.map((r) => [r.foodId, r.grams]));
+      return found.map((food) => ({ kind: 'food', food, last: lastOf.get(food.id) ?? null }));
     }
     // Search, by source (owner's request, 2026-12-21). Online's answers are not rows: they stand
     // alone in the list's empty slot.
@@ -249,7 +264,7 @@ export const FoodPicker = ({
     return settled
       ? [...mealsNamed, ...asRows(searchFoods(foods, settled))]
       : asRows(sortFoods(foods));
-  }, [tab, kind, source, settled, history, mealsNamed, mine, recipeFoods, foods]);
+  }, [tab, kind, source, settled, history, mealsNamed, mine, recipeFoods, recent, foods]);
 
   // A new word, tab, chip or source is a new list: it starts at its first rows, wherever the last
   // one was scrolled to (owner's call, 2026-12-10). It holds only with the list's own anchoring
@@ -313,6 +328,24 @@ export const FoodPicker = ({
         <View className="gap-3">
           <EmptyState hint={t('foodSource.noMine', { query: settled })} />
           {noResultActions(t('foodSource.createIt'))}
+        </View>
+      );
+    }
+    if (tab === 'search' && !builtIn) {
+      // A clean base says what it is and every way to fill it (owner): searched online, one's own,
+      // or metri's list. With a word typed, the online section is the list's footer.
+      return (
+        <View className="gap-3">
+          <EmptyState hint={t(searching ? 'foodBase.noMatch' : 'foodBase.clean')} />
+          {searching ? noResultActions() : online?.('', true)}
+          <Button
+            label={t('foodBase.turnOn')}
+            variant="ghost"
+            onPress={() => {
+              setBuiltIn(true);
+              announce(t('foodBase.turnedOn'));
+            }}
+          />
         </View>
       );
     }
@@ -395,7 +428,7 @@ export const FoodPicker = ({
         // Where the results come from, one at a time or All (owner's request, 2026-12-21).
         <View className="mt-3">
           <ChipRow
-            items={SOURCE_FILTERS.map((value) => ({
+            items={sourceFilters(builtIn).map((value) => ({
               value,
               label: t(SOURCE_CHIP[value]),
               icon: value === 'all' ? undefined : SOURCE_ICON[value],
@@ -418,6 +451,8 @@ export const FoodPicker = ({
             onChange={setKind}
             accessibilityLabel={t('foodMine.filter')}
           />
+          {/* What the three are, since the words alone do not say it (owner). */}
+          <Text className={`mt-2 ${HINT_TEXT}`}>{t(MINE_HINT[kind])}</Text>
         </View>
       ) : null}
 
@@ -471,13 +506,15 @@ export const FoodPicker = ({
         ListFooterComponent={
           <>
             {/* The catalogue's credit, wherever its foods are listed. */}
-            {tab !== 'mine' && rows.length && source !== 'mine' ? (
+            {tab !== 'mine' &&
+            rows.some((r) => r.kind === 'food' && r.food.source === 'catalog') ? (
               <Text className="mt-6 text-center text-xs leading-4 text-ink-400">
                 {t('diary.dataCredit')}
               </Text>
             ) : null}
+            {/* On a clean base it is half the search, so every state of it speaks. */}
             {online && tab === 'search' && searching && source === 'all'
-              ? online(settled, false)
+              ? online(settled, !builtIn)
               : null}
           </>
         }

@@ -98,10 +98,12 @@ fotos de progreso y unas tarjetas para ti.
 
 ### Nutrición y cuerpo
 
-- **Un diario de comida** con más de 5,300 alimentos del USDA (platillos mexicanos y de EE. UU.,
-  bebidas y básicos, con nombre en español e inglés y porciones caseras como "1 taza" o "1 tamal")
-  más los tuyos, por comida: desayuno, comida, cena, colaciones y otros. Sin conexión, sin API de
-  alimentos. Ideas de comidas y planes de un día que se registran de un jalón.
+- **Un diario de comida que empieza limpio**, solo con tus alimentos, por comida: desayuno, comida,
+  cena, colaciones y otros. Más de 5,300 alimentos del USDA (platillos mexicanos y de EE. UU., bebidas
+  y básicos, en español e inglés, con porciones caseras como "1 taza" o "1 tamal"), ideas de comidas
+  y planes de un día vienen en la app para usarse sin conexión, a un interruptor.
+- **Búsqueda de alimentos en línea, si la quieres**: la biblioteca de alimentos de metrifitness.com,
+  apagada hasta que la activas. Solo envía las palabras que buscas y el idioma de la app.
 - **Escanea el código de barras de un empaque, sin conexión**: los productos empacados que se
   venden en México, de Open Food Facts, vienen dentro de la app, y un empaque que no conoce se
   vuelve un alimento tuyo.

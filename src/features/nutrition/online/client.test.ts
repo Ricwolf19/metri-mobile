@@ -126,6 +126,51 @@ describe('the USDA proxy', () => {
   });
 });
 
+describe('the food library', () => {
+  const answered = {
+    q: 'huevo',
+    foods: [
+      { id: 'egg-whole', name: 'Huevo entero', kcal: 143, proteinG: 12.6, carbsG: 0.7, fatG: 9.5 },
+      { id: 'junk', name: 'No energy' },
+    ],
+    packaged: [
+      { code: '7502261272279', name: 'Huevo', brand: 'Cresta Roja', kcal: 140, proteinG: null },
+    ],
+  };
+
+  it('asks with the words and the language alone, never a session', async () => {
+    const { searchLibrary } = await load();
+    fetchMock.mockResolvedValue(answer(200, answered));
+    const foods = await searchLibrary('huevo entero', 'es');
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://metrifitness.test/api/foods/catalog?q=huevo%20entero&locale=es');
+    expect(init?.headers).toEqual({ Accept: 'application/json' });
+    expect(init?.credentials).toBe('omit');
+    // The ids are the phone's own; an unknown macro stays unknown and leaves nothing to save by.
+    expect(foods.map((f) => [f.source, f.phoneId, f.macros.proteinG, f.per100?.kcal])).toEqual([
+      ['usda', 'egg-whole', 12.6, 143],
+      ['off', 'off:7502261272279', null, undefined],
+    ]);
+  });
+
+  // The library has no hourly allowance: USDA's 429 never shuts it.
+  it('is still asked while USDA waits out its limit', async () => {
+    const { searchLibrary, searchUsda } = await load();
+    fetchMock.mockResolvedValueOnce(answer(429, {}, { 'Retry-After': '600' }));
+    await searchUsda('huevo').catch(() => null);
+    fetchMock.mockResolvedValueOnce(answer(200, answered));
+    expect(await searchLibrary('huevo', 'es')).toHaveLength(2);
+  });
+
+  it('reads junk as nothing', async () => {
+    const { searchLibrary } = await load();
+    for (const body of [null, [], { foods: 'no' }, { packaged: [1, null] }]) {
+      fetchMock.mockResolvedValueOnce(answer(200, body));
+      expect(await searchLibrary('x', 'en')).toEqual([]);
+    }
+  });
+});
+
 describe('a picked result', () => {
   const per100 = { kcal: 118, proteinG: 10, carbsG: 6, fatG: 6, fiberG: 0 };
   const hit = {
@@ -157,10 +202,12 @@ describe('a picked result', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('https://metrifitness.test/api/foods/170903');
   });
 
-  // Hardening: another source's id never goes to metrifitness.com as if it were USDA's.
-  it('never sends another source’s id to the proxy', async () => {
+  // Hardening: the food route reads USDA's numbers only.
+  it('never asks for a food by an id that is not USDA’s', async () => {
     const { pickedDetail } = await load();
     expect(await pickedDetail({ ...hit, source: 'off', per100: null })).toBeNull();
+    const library = { ...hit, source: 'usda' as const, ref: 'fndds-1', phoneId: 'fndds-1' };
+    expect(await pickedDetail({ ...library, per100: null })).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

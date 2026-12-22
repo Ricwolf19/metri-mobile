@@ -2,22 +2,19 @@ import type { Href } from 'expo-router';
 import { useState } from 'react';
 
 import { ChatIcon, CutleryIcon, EditIcon, ScanBarcodeIcon, ZapIcon } from '@/components/icons';
-import { useToast } from '@/components/ui';
 import type { Meal } from '@/db/schema';
 import { OnlineConsentSheet } from '@/features/online/OnlineConsentSheet';
 import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { haptic } from '@/lib/haptics';
-import { captureError } from '@/lib/telemetry';
 
 import { namedUnit } from '../amounts';
+import { useBuiltInFoods } from '../built-in';
 import { loggedText } from '../food-log';
 import { addEntry, addMealEntries, logFood } from '../food-log.repo';
-import { fromCustom, type Food } from '../foods';
-import { isQuietFailure, pickedDetail } from '../online/client';
-import type { OnlineFood } from '../online/types';
-import { saveOnlineFood } from '../online-foods.repo';
+import type { Food } from '../foods';
 import { usePhaseTargets } from '../useDiary';
+import { usePickOnlineFood } from '../usePickOnlineFood';
 import { FoodDetailSheet, type DetailTarget } from './FoodDetailSheet';
 import { FoodPicker, type QuickAction } from './FoodPicker';
 import { MealTextSheet } from './MealTextSheet';
@@ -46,15 +43,13 @@ type Props = {
  */
 export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave }: Props) => {
   const t = useT();
-  const toast = useToast();
   const targets = usePhaseTargets(userId);
+  const { on: builtIn } = useBuiltInFoods();
   const [meal, setMeal] = useState(initialMeal);
   const [detail, setDetail] = useState<DetailTarget | null>(null);
   const [quick, setQuick] = useState(false);
   const [describing, setDescribing] = useState(false);
   const [consent, setConsent] = useState(false);
-  /** The online result being saved (`source:ref`): one pick at a time. */
-  const [saving, setSaving] = useState<string | null>(null);
   const mealName = t(`diary.meal.${meal}`);
 
   // A row's + logs one of the amount it shows, counted in the unit that amount is (a second +
@@ -82,30 +77,9 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
     onLeave(href);
   };
 
-  // An online result is logged only as one of the lifter's own foods: saved first (a USDA
-  // food's per 100 g read through metrifitness.com on the way), then its detail opens at its
-  // serving — and from then on it is found and logged offline.
-  const pickOnline = async (food: OnlineFood) => {
-    if (saving) return;
-    setSaving(`${food.source}:${food.ref}`);
-    try {
-      const per = await pickedDetail(food);
-      if (!per) {
-        toast.info(t('foodOnline.noWeight'));
-        return;
-      }
-      const saved = fromCustom(saveOnlineFood(userId, food, per));
-      setDetail({ kind: 'food', food: saved, grams: saved.servingG > 0 ? saved.servingG : 100 });
-      // News the list cannot show under the detail: it is the lifter's own now, offline too.
-      toast.success(t('foodOnline.saved'));
-    } catch (error) {
-      // No signal, a refusal or a timeout is an answer, not a defect (root AGENTS.md).
-      if (!isQuietFailure(error)) captureError(error);
-      toast.error(t('foodOnline.saveFailed'));
-    } finally {
-      setSaving(null);
-    }
-  };
+  const online = usePickOnlineFood(userId, (food) =>
+    setDetail({ kind: 'food', food, grams: food.servingG > 0 ? food.servingG : 100 }),
+  );
 
   // The tiles over the list, the quickest ways first (owner's call, 2026-12-02, after
   // FatSecret's scan tiles): a package's barcode, then a meal said in words. The barcode scan
@@ -126,12 +100,16 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
     },
     { key: 'quick', label: t('diary.quickAdd'), Icon: ZapIcon, onPress: () => setQuick(true) },
     { key: 'new', label: t('diary.newFood'), Icon: EditIcon, onPress: () => leave('/food/new') },
-    {
-      key: 'ideas',
-      label: t('foodLog.ideas'),
-      Icon: CutleryIcon,
-      onPress: () => leave('/food/ideas'),
-    },
+    ...(builtIn
+      ? [
+          {
+            key: 'ideas',
+            label: t('foodLog.ideas'),
+            Icon: CutleryIcon,
+            onPress: () => leave('/food/ideas'),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -157,8 +135,8 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
           <OnlineFoodResults
             query={query}
             alone={alone}
-            onPick={(food) => void pickOnline(food)}
-            saving={saving}
+            onPick={online.pick}
+            saving={online.saving}
             onLearnMore={() => setConsent(true)}
           />
         )}

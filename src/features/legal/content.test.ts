@@ -6,8 +6,8 @@ import { es } from '@/i18n/es';
 import { getLegal } from './content';
 
 /**
- * Privacy claims are code (root AGENTS.md): the policy names every service the opt-in online
- * food search reaches and says what it sends, in both languages, as its consent sheet does
+ * Privacy claims are code (root AGENTS.md): the policy names every service behind the opt-in online
+ * food search and says what it sends, in both languages, as its consent sheet does
  * (`features/online/features.ts`).
  */
 describe('the privacy policy and the online features', () => {
@@ -30,7 +30,10 @@ describe('the privacy policy and the online features', () => {
       const text = getLegal(locale);
       expect(text).toContain(`### ${heading}`);
       expect(text).toMatch(words);
-      expect(text).toContain('Open Food Facts');
+      // Its data is on the library's server: this version asks Open Food Facts nothing itself.
+      expect(text).toMatch(
+        /packaged products from Open Food Facts|productos empacados de Open Food Facts/,
+      );
       expect(text).toContain('metrifitness.com');
       expect(text).toContain('USDA FoodData Central');
       expect(text).toContain(credit);

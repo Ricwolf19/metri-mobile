@@ -17,7 +17,9 @@ export type ResultSource = 'catalog' | 'mine' | 'online';
 /** The Search tab's filter: every source, or one. */
 export type SourceFilter = 'all' | ResultSource;
 
-export const SOURCE_FILTERS: readonly SourceFilter[] = ['all', 'catalog', 'mine', 'online'];
+/** The filters worth offering: the catalogue's only while it is listed (`built-in.ts`). */
+export const sourceFilters = (builtIn: boolean): SourceFilter[] =>
+  builtIn ? ['all', 'catalog', 'mine', 'online'] : ['all', 'mine', 'online'];
 
 /** A listed food's source: the lifter's own, else the built-in catalogue. */
 export const resultSource = (food: Pick<Food, 'source'>): ResultSource =>

@@ -2,6 +2,7 @@ import type { Per100 } from '../foods';
 import {
   finite,
   isObject,
+  macroGrams,
   MAX_NAME,
   round1,
   text,
@@ -38,12 +39,6 @@ const FDC_ID = /^\d+$/;
 const isUsda = (value: Json): boolean =>
   value.source === 'usda' && FDC_ID.test(text(value.id) ?? '');
 
-/** A macro the hit states, in grams; null when USDA leaves it out (or sends junk). */
-const grams = (value: unknown): number | null => {
-  const n = finite(value);
-  return n != null && n >= 0 ? round1(n) : null;
-};
-
 /** One search hit: its numbers are for its serving, as the proxy states them. */
 const hitOf = (hit: unknown): OnlineFood | null => {
   if (!isObject(hit) || !isUsda(hit)) return null;
@@ -64,7 +59,11 @@ const hitOf = (hit: unknown): OnlineFood | null => {
       text: text(serving.text),
     },
     kcal: Math.round(kcal),
-    macros: { proteinG: grams(hit.proteinG), carbsG: grams(hit.carbsG), fatG: grams(hit.fatG) },
+    macros: {
+      proteinG: macroGrams(hit.proteinG),
+      carbsG: macroGrams(hit.carbsG),
+      fatG: macroGrams(hit.fatG),
+    },
     per100: null,
     servingG: null,
   };

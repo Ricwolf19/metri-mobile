@@ -5,7 +5,7 @@ import RecipeScreen from '@/app/food/recipe/[id]';
 import SavedMealScreen from '@/app/food/saved/[id]';
 import { scale } from '@/features/nutrition/diary';
 import { FOODS } from '@/features/nutrition/foods.data';
-import { settings } from '@/lib/storage';
+import { SettingKeys, settings, storage } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
 // Screens live in `src/app`, where Expo Router would read a test file as a route: their
@@ -63,6 +63,15 @@ jest.mock('@/components/ui', () => ({
 }));
 jest.mock('@/lib/announce', () => ({ announce: () => {} }));
 
+jest.mock('@/features/nutrition/useDiary', () => ({ usePhaseTargets: () => null }));
+jest.mock('@/features/nutrition/online-foods.repo', () => ({ saveOnlineFood: () => {} }));
+jest.mock('@/lib/useIsOffline', () => ({ useIsOffline: () => false }));
+
+beforeEach(() => {
+  // The ingredient search over metri's own list; a clean base is `FoodLogger.test.tsx`'s.
+  storage.set(SettingKeys.builtInFoods, true);
+});
+
 const OATS = FOODS.find((f) => f.id === 'oats-raw')!;
 
 describe('a recipe', () => {
@@ -102,6 +111,18 @@ describe('a recipe', () => {
     expect(mockToast.success).toHaveBeenCalledWith(
       'Recipe saved. Find it under My foods, Recipes.',
     );
+  });
+
+  // A clean base lists only the lifter's own: an ingredient is a search online away, asked first.
+  it('offers the online search for an ingredient while the built-in foods are off', async () => {
+    storage.remove(SettingKeys.builtInFoods);
+    storage.remove(SettingKeys.onlineFoodSearch);
+    await renderWithProviders(<RecipeScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Add an ingredient' }));
+    expect(screen.getByText(/^Your list starts clean/)).toBeTruthy();
+    expect(screen.queryByText('Oats (dry)')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'See how it works' }));
+    expect(await screen.findByRole('switch', { name: 'Search online too' })).toBeTruthy();
   });
 
   it('adds an ingredient counted in a household portion, its grams from the food', async () => {

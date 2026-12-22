@@ -30,7 +30,8 @@ describe('OnlineConsentSheet', () => {
       <OnlineConsentSheet feature="foodSearch" visible onClose={jest.fn()} />,
     );
     expect(screen.getByText(/We recommend it/)).toBeTruthy();
-    expect(screen.getByText('Open Food Facts')).toBeTruthy();
+    // One service is asked, whatever it holds or asks in turn.
+    expect(screen.queryByText('Open Food Facts')).toBeNull();
     expect(screen.getByText('metrifitness.com')).toBeTruthy();
     // With or without an account (owner's decision, 2026-12-21).
     expect(screen.getByText(/^metri’s website, with or without an account/)).toBeTruthy();

@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { BlockingOverlay, Button, Card, ClampedText } from '@/components/ui';
+import { BlockingOverlay, Button, Card, ClampedText, SwitchRow } from '@/components/ui';
 import {
   BODY_TEXT,
   CARD_TITLE,
@@ -17,6 +17,7 @@ import { useT } from '@/i18n';
 import { useShareExport, writeCacheFile } from '@/lib/file-transfer';
 import { useBlockingTask } from '@/lib/useBlockingTask';
 
+import { useBuiltInFoods } from '../built-in';
 import { diaryCsv, foodCsvTemplate } from '../food-csv';
 import { diaryRows, waterRows } from '../food-data.repo';
 import { buildFoodPrompt } from '../food-prompt';
@@ -97,6 +98,7 @@ export const FoodDataCard = ({ userId, anchor }: { userId: string; anchor?: stri
   const t = useT();
   const blocking = useBlockingTask<'exporting' | 'importing'>();
   const shareExport = useShareExport();
+  const builtIn = useBuiltInFoods();
   const review = useImportReview((work) => blocking.start('importing', work));
   const onImport = useFoodImport(userId, review.show);
 
@@ -134,6 +136,14 @@ export const FoodDataCard = ({ userId, anchor }: { userId: string; anchor?: stri
     <>
       <DataEntryRow title={t('foodData.title')} anchor={anchor}>
         <Text className={LEAD_TEXT}>{t('foodData.hint')}</Text>
+        <Card>
+          <SwitchRow
+            title={t('foodBase.title')}
+            body={t('foodBase.body')}
+            value={builtIn.on}
+            onValueChange={builtIn.set}
+          />
+        </Card>
         <FoodFiles
           onImport={() => void onImport()}
           shareTemplate={shareTemplate}

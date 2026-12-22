@@ -93,10 +93,12 @@ eaten, the next training with its Start, the week, your progress photos and a fe
 
 ### Nutrition & body
 
-- **A food diary** from over 5,300 USDA foods (Mexican and US dishes, drinks and staples, named
-  in English and Spanish, with household portions like "1 cup" or "1 tamale") plus your own, by
-  meal: breakfast, lunch, dinner, snack and other. Offline, no food API. Meal ideas and day plans
-  log in one go.
+- **A food diary that starts clean**, with only your own foods, by meal: breakfast, lunch, dinner,
+  snack and other. Over 5,300 USDA foods (Mexican and US dishes, drinks and staples, in English and
+  Spanish, with household portions like "1 cup" or "1 tamale"), meal ideas and day plans ship with
+  the app for offline use, one switch away.
+- **Online food search, if you want it**: metrifitness.com's food library, off until you turn it on.
+  It sends only the words you search and the app's language.
 - **Scan a package's barcode, offline**: packaged foods sold in Mexico, from Open Food Facts, ship
   inside the app, and a package it doesn't know becomes your own food.
 - **Read a nutrition label** from a photo, on the phone: a new food fills itself in, and the photo

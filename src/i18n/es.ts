@@ -2809,24 +2809,22 @@ export const es: Record<TranslationKey, string> = {
   'online.offMeans': 'Apagada: nada sale de tu teléfono.',
   'online.foodSearch.title': 'Búsqueda de alimentos en línea',
   'online.foodSearch.hint':
-    'Productos empacados y alimentos de marca que el catálogo no tiene. Solo envía las palabras que buscas.',
+    'Miles de alimentos, platillos y productos empacados. Solo envía las palabras que buscas.',
   'online.foodSearch.lead':
-    'La búsqueda de alimentos funciona sin conexión. Activa la búsqueda en línea para encontrar también productos empacados y alimentos de marca que no están en el catálogo. Te la recomendamos.',
+    'Tus propios alimentos siempre se buscan sin conexión. Activa la búsqueda en línea para encontrar también alimentos, platillos y productos empacados en la biblioteca de alimentos de metri, la misma de metrifitness.com. Te la recomendamos.',
   'online.foodSearch.switch': 'Buscar también en línea',
-  'online.foodSearch.off':
-    'Directo desde tu teléfono, con o sin cuenta. Encuentra productos empacados, incluidos los de México.',
   // PROVISIONAL: the owner has not reviewed this legal copy yet. Kept to the privacy policy
   // (`legal/content.ts`, metrifitness.com's words): no claim it does not make.
   'online.foodSearch.metri':
-    'El sitio web de metri, con o sin cuenta. Solo reenvía las palabras (o el número del alimento que eliges) a USDA FoodData Central, con nuestra propia clave.',
+    'El sitio web de metri, con o sin cuenta. Busca en su propia biblioteca de alimentos, con alimentos del USDA en tu idioma y productos empacados que se venden en México, de Open Food Facts. También reenvía solo las palabras (o el número del alimento que eliges) a USDA FoodData Central, con nuestra propia clave.',
   'online.foodSearch.usda':
     'La base de datos pública de alimentos del Departamento de Agricultura de EE. UU. La consulta metrifitness.com, nunca tu teléfono. Encuentra alimentos genéricos y marcas de Estados Unidos.',
   'online.foodSearch.sendsWords':
-    'Solo las palabras que buscas. Nunca tu diario, tus datos corporales, tu nombre ni tu correo. Como cualquier sitio web, cada servicio también ve la dirección de internet de tu teléfono, y Open Food Facts ve el nombre y la versión de la app.',
+    'Solo las palabras que buscas y el idioma de la app. Nunca tu diario, tus datos corporales, tu nombre ni tu correo. Como cualquier sitio web, metrifitness.com también ve la dirección de internet de tu teléfono.',
   'online.foodSearch.sendsUsda':
     'A metrifitness.com, y de ahí a USDA FoodData Central: las palabras que buscas y el número de un alimento cuando eliges uno. No va ningún dato de tu cuenta, nada de tu búsqueda se guarda con tu cuenta ni con tu identidad, y las palabras nunca se registran.',
   'online.foodSearch.saves':
-    'Un alimento que eliges se guarda en tu teléfono como uno de tus alimentos. Desde entonces lo encuentras y lo registras sin conexión.',
+    'Un alimento que eliges funciona sin conexión desde entonces. Si el teléfono todavía no lo tiene, se guarda como uno de tus alimentos.',
   'quiz.cardTitle': 'Prueba de conocimientos',
   'quiz.cardBody':
     'Descubre tu nivel en nutrición, entrenamiento, composición corporal y fundamentos.',
@@ -3113,9 +3111,9 @@ export const es: Record<TranslationKey, string> = {
   'manual.nutrition.logger.what':
     'Todas las formas de registrar un alimento en la comida de arriba: la búsqueda, un código de barras, una descripción, el registro rápido, tus alimentos e ideas de comidas.',
   'manual.nutrition.logger.read1':
-    'Historial muestra tus favoritos y luego lo que registraste hace poco. Buscar muestra el catálogo, y Mis alimentos lo que tú creaste.',
+    'Historial muestra tus favoritos y luego lo que registraste hace poco. Buscar revisa tus propios alimentos, y los incluidos si los muestras. Mis alimentos tiene lo que tú creaste.',
   'manual.nutrition.logger.read2':
-    'Los chips eligen de dónde vienen los resultados: Todo, Catálogo, Mío, o En línea si activaste la búsqueda en línea.',
+    'Los chips eligen de dónde vienen los resultados: Todo, Mío, En línea si activaste la búsqueda en línea, o Catálogo mientras los alimentos incluidos se muestran.',
   'manual.nutrition.logger.read3':
     'Toca la cantidad para pasar por las que aplican, y el + la registra. La búsqueda sigue abierta para el siguiente alimento.',
   'manual.nutrition.logger.read4':
@@ -3454,7 +3452,7 @@ export const es: Record<TranslationKey, string> = {
   'foodOnline.title': 'En línea',
   'foodOnline.inviteTitle': '¿No está? Busca también en línea',
   'foodOnline.inviteHint':
-    'Productos empacados y alimentos de marca. Es opcional y está apagada hasta que la actives.',
+    'Alimentos, platillos y productos empacados de la biblioteca de alimentos de metri. Es opcional y está apagada hasta que la actives.',
   'foodOnline.inviteCta': 'Ver cómo funciona',
   'foodOnline.offline':
     'Estás sin conexión. Los resultados en línea aparecen cuando vuelvas; todo lo de arriba funciona sin conexión.',
@@ -3462,21 +3460,23 @@ export const es: Record<TranslationKey, string> = {
   'foodOnline.unavailable': 'No se puede buscar en {source} ahora.',
   'foodOnline.none': 'No se encontró nada en {source}.',
   'foodOnline.packaged': 'Productos empacados',
-  'foodOnline.usda': 'Alimentos y marcas',
+  'foodOnline.library': 'Biblioteca de alimentos',
+  'foodOnline.usda': 'Más alimentos y marcas',
   'foodOnline.usdaCredit': 'Datos de alimentos: USDA FoodData Central',
   'foodOnline.unknownMacro': 'desconocido',
   'foodOnline.restaurant': 'Restaurante',
   'foodOnline.pickHint': 'Lo guarda en tus alimentos y lo abre',
+  'foodOnline.openHint': 'Lo abre',
   'foodOnline.saved': 'Guardado en Mis alimentos: ahora funciona sin conexión.',
   'foodOnline.noWeight': 'Este alimento no indica un peso para guardarlo. Prueba con otro.',
   'foodOnline.saveFailed': 'No se pudo traer este alimento. Intenta de nuevo en un momento.',
   'foodOnline.offTitle': 'La búsqueda en línea está apagada',
   'foodOnline.offHint':
-    'Actívala para buscar también productos empacados y alimentos de marca. Mientras esté apagada, nada sale de tu teléfono.',
+    'Actívala para buscar alimentos, platillos y productos empacados. Mientras está apagada, nada sale de tu teléfono.',
   'foodOnline.turnOn': 'Activarla',
   'foodOnline.shortQuery': 'Escribe al menos {n} letras para buscar en línea.',
   'foodOnline.offlineAlone':
-    'Estás sin conexión, así que no se puede buscar en línea. El catálogo y tus alimentos se siguen buscando. Elige Todo.',
+    'No tienes conexión, así que no se puede buscar en línea. Tus propios alimentos sí se pueden buscar.',
   'foodSource.filter': 'De dónde vienen los resultados',
   'foodSource.all': 'Todo',
   'foodSource.catalog': 'Catálogo',
@@ -3489,6 +3489,14 @@ export const es: Record<TranslationKey, string> = {
   'foodSource.noMine':
     'Ninguno de tus alimentos coincide con “{query}”. Créalo y será tuyo desde ahora.',
   'foodSource.createIt': 'Crearlo',
+  'foodBase.title': 'Alimentos incluidos',
+  'foodBase.body':
+    'Más de 5,300 alimentos del USDA y las ideas de comidas, en las listas de tu diario y con búsqueda sin conexión. Apagado, tus listas solo tienen lo tuyo.',
+  'foodBase.clean':
+    'Tu lista empieza limpia. Busca en línea, crea un alimento con Nuevo alimento o trae los tuyos desde Tus datos de alimentación, en Nutrición.',
+  'foodBase.noMatch': 'Ninguno de tus alimentos coincide. Búscalo en línea abajo o créalo tú.',
+  'foodBase.turnOn': 'Mostrar los alimentos incluidos',
+  'foodBase.turnedOn': 'Los alimentos incluidos ya aparecen en tus listas.',
   'foodCopy.action': 'Copiar a otros días',
   'foodCopy.leadEntry': '{food} se agrega a {meal} en cada día que elijas.',
   'foodCopy.leadMeal': 'Todo lo de {meal} se agrega a {meal} en cada día que elijas.',
@@ -3518,6 +3526,11 @@ export const es: Record<TranslationKey, string> = {
   'foodMine.foods': 'Alimentos',
   'foodMine.meals': 'Comidas',
   'foodMine.recipes': 'Recetas',
+  'foodMine.whatFoods': 'Un solo producto con su etiqueta. Por ejemplo, un yogur o una tortilla.',
+  'foodMine.whatMeals':
+    'Varios alimentos que comes juntos y registras con un toque. Cada uno queda como su propio registro.',
+  'foodMine.whatRecipes':
+    'Ingredientes cocinados en un solo platillo, que registras por porción como un alimento.',
   'foodMine.noMeals':
     'Aquí aparecen las comidas que guardas desde el diario, listas para registrar con un toque. En Nutrición, abre el ⋯ de una comida y elige Guardar esta comida.',
   'foodMine.noRecipes':
@@ -3548,6 +3561,7 @@ export const es: Record<TranslationKey, string> = {
   'foodLine.noWeight': 'Registro rápido · {kcal} kcal',
   'foodPick.gramsHint': 'En crudo, como entra a la olla.',
   'foodPick.add': 'Agregar',
+  'foodPick.noResults': 'Nada coincide. Prueba con una palabra más simple.',
   'foodPick.back': 'Elegir otro alimento',
   'recipe.new': 'Nueva receta',
   'recipe.editTitle': 'Editar receta',

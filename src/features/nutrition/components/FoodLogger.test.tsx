@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
-import { settings } from '@/lib/storage';
+import { SettingKeys, settings, storage } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
 import { FoodLogger } from './FoodLogger';
@@ -152,6 +152,8 @@ const OWN = (id: string, name: string) => ({
 describe('FoodLogger', () => {
   beforeEach(() => {
     settings.setLocale('en');
+    // metri's own list, asked for: what a clean base lists is its own block below.
+    storage.set(SettingKeys.builtInFoods, true);
     jest.clearAllMocks();
     mockGoal = [PHASE];
     mockRecent = [{ foodId: 'rice-white-cooked', grams: 200 }];
@@ -369,6 +371,48 @@ describe('FoodLogger', () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Online' }));
       expect(screen.queryByRole('button', { name: /^Banana, / })).toBeNull();
       expect(screen.getByRole('button', { name: 'See how it works' })).toBeTruthy();
+    });
+  });
+
+  // Owner: a diary starts with the lifter's own foods alone, the rest searched online or imported.
+  describe('on a clean base', () => {
+    beforeEach(() => {
+      storage.remove(SettingKeys.builtInFoods);
+      storage.remove(SettingKeys.onlineFoodSearch);
+      mockRecent = [];
+    });
+
+    it('lists nothing of its own, and says every way to fill it', async () => {
+      await render();
+      expect(screen.getByText(/^Your list starts clean/)).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Catalogue' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Meal ideas' })).toBeNull();
+      // The online search invites; nothing is asked until it is on.
+      expect(screen.getByRole('button', { name: 'See how it works' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'New food' })).toBeTruthy();
+    });
+
+    it("finds only the lifter's own, until the built-in foods are listed", async () => {
+      mockReads = { custom: [OWN('f-ban', 'Banana bread')] };
+      await render();
+      await fireEvent.changeText(screen.getByLabelText('Search for food'), 'banana');
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: /^Banana bread, .*Mine$/ })).toBeTruthy(),
+      );
+      expect(screen.queryByRole('button', { name: /^Banana, / })).toBeNull();
+
+      await fireEvent.changeText(screen.getByLabelText('Search for food'), 'oats');
+      await fireEvent.press(
+        await screen.findByRole('button', { name: 'List the built-in foods' }, { timeout: 2000 }),
+      );
+      expect(storage.getBoolean(SettingKeys.builtInFoods)).toBe(true);
+      expect(await screen.findByText('Oats (dry)')).toBeTruthy();
+    });
+
+    it('still names a built-in food logged before', async () => {
+      mockRecent = [{ foodId: 'rice-white-cooked', grams: 200 }];
+      await render();
+      expect(screen.getByText('White rice (cooked)')).toBeTruthy();
     });
   });
 

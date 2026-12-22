@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { ITEM_TITLE, LEAD_TEXT } from '@/components/ui/typography';
-import type { FoodSource } from '@/db/schema';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -10,21 +9,14 @@ import type { SourceResult } from '../online/search-cache';
 import type { OnlineFood } from '../online/types';
 import { OnlineFoodRow } from './OnlineFoodRow';
 
-/** Each source by its own name, as its credit names it (`fatsecret` is no longer searched, but
- * the type is stored text and keeps it). */
-const SOURCE_NAME: Record<FoodSource, string> = {
-  off: 'Open Food Facts',
-  fatsecret: 'FatSecret',
-  usda: 'USDA FoodData Central',
-};
-
 type Props = {
-  source: FoodSource;
+  /** Who answers, by its own name: the lines while it is asked, empty or down. */
+  name: string;
   title: string;
   result: SourceResult;
   /** The source's credit, drawn under its results once it has any. */
   credit: ReactNode;
-  /** A result tapped: saved to the lifter's own foods and opened (`FoodLogger`). */
+  /** A result tapped (`usePickOnlineFood`). */
   onPick: (food: OnlineFood) => void;
   /** The result being saved (`source:ref`), if any: one pick at a time. */
   saving: string | null;
@@ -35,10 +27,9 @@ type Props = {
  * spinner while it is asked, its results with its credit, "Nothing found", or a quiet line when
  * it cannot be searched right now.
  */
-export const OnlineSourceResults = ({ source, title, result, credit, onPick, saving }: Props) => {
+export const OnlineSourceResults = ({ name, title, result, credit, onPick, saving }: Props) => {
   const t = useT();
   const { brand } = useTheme();
-  const name = SOURCE_NAME[source];
   return (
     <View className="mt-4">
       <Text className={ITEM_TITLE}>{title}</Text>

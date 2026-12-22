@@ -3,7 +3,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import type { LocaleCode } from '@/lib/storage';
 import { captureError } from '@/lib/telemetry';
 
-import { isQuietFailure, searchOff, searchUsda } from './client';
+import { isQuietFailure, searchLibrary, searchUsda } from './client';
 import { createSearchCache, type SourceResult } from './search-cache';
 import type { OnlineFood } from './types';
 
@@ -58,14 +58,14 @@ type Options = {
 
 /**
  * The online results for `query`, per source: loading until a source answers, then its foods or
- * a quiet failure; null while not asked (inactive). Both sources are asked for every lifter,
- * with or without an account (owner's decision, 2026-12-21). A newer query cancels the older
+ * a quiet failure; null while not asked (inactive). Both are asked for every lifter, with or
+ * without an account (owner). A newer query cancels the older
  * one's requests (`AbortController`), so a slow answer for "pizz" never lands under "pizza".
  */
 export const useOnlineFoodSearch = ({ query, locale, active }: Options) => {
   useSyncExternalStore(cache.subscribe, cache.version);
   const words = query.trim().toLowerCase();
-  const offKey = `off|${locale}|${words}`;
+  const libraryKey = `library|${locale}|${words}`;
   const usdaKey = `usda|${words}`;
   const asked = active && words.length >= MIN_ONLINE_QUERY;
 
@@ -73,16 +73,16 @@ export const useOnlineFoodSearch = ({ query, locale, active }: Options) => {
     if (!asked) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      ask(offKey, (signal) => searchOff(words, locale, signal), controller.signal);
+      ask(libraryKey, (signal) => searchLibrary(words, locale, signal), controller.signal);
       ask(usdaKey, (signal) => searchUsda(words, signal), controller.signal);
     }, ONLINE_PAUSE_MS);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [asked, words, locale, offKey, usdaKey]);
+  }, [asked, words, locale, libraryKey, usdaKey]);
 
-  const off: SourceResult | null = asked ? cache.read(offKey) : null;
+  const library: SourceResult | null = asked ? cache.read(libraryKey) : null;
   const usda: SourceResult | null = asked ? cache.read(usdaKey) : null;
-  return { asked, off, usda };
+  return { asked, library, usda };
 };

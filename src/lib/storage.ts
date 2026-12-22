@@ -97,6 +97,9 @@ export const SettingKeys = {
   // An opt-in online feature's switch (see features/online): absent until the lifter decides
   // (the feature's invite shows), then their on/off. Read through `useOnlineFeature`.
   onlineFoodSearch: 'online.foodSearch',
+  // metri's own food list and meal ideas in the diary (see features/nutrition/built-in): absent is
+  // off, so a diary starts with only the lifter's foods.
+  builtInFoods: 'nutrition.builtInFoods',
   // The inbox (see features/inbox): the notes worked out today, as a versioned JSON cache, a
   // JSON list of the note ids read, the deleted marks (`{ id, at, purged? }`; a bare id list
   // from before 2026-12-03 still reads) and a JSON list of the what's-new ids seen.

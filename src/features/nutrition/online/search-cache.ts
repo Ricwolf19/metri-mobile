@@ -2,8 +2,7 @@ import type { OnlineFood } from './types';
 
 /**
  * What the online searches answered, per source and query, kept for the app's run so going back
- * to a query (or reopening the sheet) shows it at once instead of asking again — Open Food Facts'
- * budget is ten searches a minute. A failure is kept briefly, so a query that just failed is not
+ * to a query (or reopening the sheet) shows it at once instead of asking again. A failure is kept briefly, so a query that just failed is not
  * hammered, but a retry a little later goes out. Readers re-render through `subscribe`.
  */
 

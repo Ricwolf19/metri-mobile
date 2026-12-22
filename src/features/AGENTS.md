@@ -56,9 +56,8 @@ these modules are each too small for one, so read only the section you are touch
   nothing of it shows but its invite.
 - `ONLINE_FEATURES` (`features.ts`) names every service reached, how, everything sent and what stays.
   Closing the consent sheet undecided records "off", so the invite stops asking.
-- A local lifter may turn one on. It reaches the named third party straight from the phone, and
-  metri's server only through the root's ONE exception, USDA through metrifitness.com (root, "What
-  this is"). Another feature that needs metri's server is a new owner's decision.
+- A local lifter may turn one on. It reaches metri's server only through the root's ONE exception,
+  the food search through metrifitness.com (root, "What this is"). Another feature that needs metri's server is a new owner's decision.
 - Adding or changing one changes four places together: its entry, its copy in both dictionaries,
   `legal/content.ts` and the web's privacy policy, web first. The current legal copy is marked
   PROVISIONAL in the code: the owner has not reviewed it yet.

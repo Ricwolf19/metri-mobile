@@ -2764,24 +2764,22 @@ export const en = {
   'online.offMeans': 'Off: nothing leaves your phone.',
   'online.foodSearch.title': 'Online food search',
   'online.foodSearch.hint':
-    'Packaged products and branded foods the catalogue doesn’t have. It sends only the words you search.',
+    'Thousands of foods, dishes and packaged products. It sends only the words you search.',
   'online.foodSearch.lead':
-    "Food search works offline. Turn on online search to also find packaged products and branded foods that aren't in the catalogue. We recommend it.",
+    'Your own foods always search offline. Turn on online search to also find foods, dishes and packaged products in metri’s food library, the same one as on metrifitness.com. We recommend it.',
   'online.foodSearch.switch': 'Search online too',
-  'online.foodSearch.off':
-    'Straight from your phone, with or without an account. It finds packaged products, Mexico’s included.',
   // PROVISIONAL: the owner has not reviewed this legal copy yet. Kept to the privacy policy
   // (`legal/content.ts`, metrifitness.com's words): no claim it does not make.
   'online.foodSearch.metri':
-    'metri’s website, with or without an account. It passes on only the words (or a picked food’s number) to USDA FoodData Central, with our own key.',
+    'metri’s website, with or without an account. It searches its own food library, with USDA foods in your language and packaged products sold in Mexico from Open Food Facts. It also passes on only the words (or a picked food’s number) to USDA FoodData Central, with our own key.',
   'online.foodSearch.usda':
     'The US Department of Agriculture’s public food database, asked by metrifitness.com, never by your phone. It finds generic foods and US brands.',
   'online.foodSearch.sendsWords':
-    "Only the words you search. Never your diary, your body data, your name or your email. Like any website, each service also sees your phone's internet address, and Open Food Facts sees the app's name and version.",
+    "Only the words you search and the app's language. Never your diary, your body data, your name or your email. Like any website, metrifitness.com also sees your phone's internet address.",
   'online.foodSearch.sendsUsda':
     'To metrifitness.com, and from there to USDA FoodData Central: the words you search, and a food’s number when you pick one. No account data goes with them, nothing of your search is kept with your account or your identity, and the words are never logged.',
   'online.foodSearch.saves':
-    'A food you pick is saved on your phone as one of your foods. From then on it’s found and logged offline.',
+    'A food you pick works offline from then on. If the phone doesn’t have it yet, it’s saved as one of your foods.',
   'quiz.cardTitle': 'Knowledge check',
   'quiz.cardBody': 'Find your level in nutrition, training, body composition and the fundamentals.',
   'quiz.cardWeb': 'Opens on metrifitness.com',
@@ -3063,9 +3061,9 @@ export const en = {
   'manual.nutrition.logger.what':
     'Every way to log a food into the meal at the top: the search, a barcode, a description, quick add, your own foods and meal ideas.',
   'manual.nutrition.logger.read1':
-    'History lists your favorites, then what you logged lately. Search lists the catalogue, and My foods what you made yourself.',
+    'History lists your favorites, then what you logged lately. Search looks through your own foods, and the built-in ones if you list them. My foods holds what you made yourself.',
   'manual.nutrition.logger.read2':
-    'The chips pick where results come from: All, Catalogue, Mine, or Online if you turned the online search on.',
+    'The chips pick where results come from: All, Mine, Online if you turned the online search on, or Catalogue while the built-in foods are listed.',
   'manual.nutrition.logger.read3':
     'Tap the amount to cycle through the ones that fit, and + logs it. The search stays open for the next food.',
   'manual.nutrition.logger.read4':
@@ -3401,7 +3399,7 @@ export const en = {
   'foodOnline.title': 'Online',
   'foodOnline.inviteTitle': 'Not here? Search online too',
   'foodOnline.inviteHint':
-    'Packaged products and branded foods. Optional, and off until you turn it on.',
+    'Foods, dishes and packaged products from metri’s food library. Optional, and off until you turn it on.',
   'foodOnline.inviteCta': 'See how it works',
   'foodOnline.offline':
     'You’re offline. Online results show up once you’re back; everything above works offline.',
@@ -3409,21 +3407,23 @@ export const en = {
   'foodOnline.unavailable': 'Can’t search {source} right now.',
   'foodOnline.none': 'Nothing found on {source}.',
   'foodOnline.packaged': 'Packaged products',
-  'foodOnline.usda': 'Foods and brands',
+  'foodOnline.library': 'Food library',
+  'foodOnline.usda': 'More foods and brands',
   'foodOnline.usdaCredit': 'Food data: USDA FoodData Central',
   'foodOnline.unknownMacro': 'unknown',
   'foodOnline.restaurant': 'Restaurant',
   'foodOnline.pickHint': 'Saves it to your foods and opens it',
+  'foodOnline.openHint': 'Opens it',
   'foodOnline.saved': 'Saved to My foods: it works offline now.',
   'foodOnline.noWeight': 'This food gives no weight to save it by. Try another.',
   'foodOnline.saveFailed': 'Couldn’t get this food. Try again in a moment.',
   'foodOnline.offTitle': 'Online search is off',
   'foodOnline.offHint':
-    'Turn it on to look up packaged products and branded foods too. While it’s off, nothing leaves your phone.',
+    'Turn it on to look up foods, dishes and packaged products. While it’s off, nothing leaves your phone.',
   'foodOnline.turnOn': 'Turn it on',
   'foodOnline.shortQuery': 'Type at least {n} letters to search online.',
   'foodOnline.offlineAlone':
-    'You’re offline, so nothing can be searched online. The catalogue and your own foods still search. Pick All.',
+    'You’re offline, so nothing can be searched online. Your own foods still search.',
   'foodSource.filter': 'Where results come from',
   'foodSource.all': 'All',
   'foodSource.catalog': 'Catalogue',
@@ -3436,6 +3436,14 @@ export const en = {
   'foodSource.noMine':
     'None of your foods match “{query}”. Create it, and it’s yours from then on.',
   'foodSource.createIt': 'Create it',
+  'foodBase.title': 'Built-in foods',
+  'foodBase.body':
+    'Over 5,300 USDA foods and the meal ideas, listed in your diary and searchable with no connection. Off, your lists hold only your own.',
+  'foodBase.clean':
+    'Your list starts clean. Search online, make a food with New food, or bring your own in from Your food data on Nutrition.',
+  'foodBase.noMatch': 'None of your foods match. Search online below, or make it yourself.',
+  'foodBase.turnOn': 'List the built-in foods',
+  'foodBase.turnedOn': 'The built-in foods are listed now.',
   'foodCopy.action': 'Copy to other days',
   'foodCopy.leadEntry': '{food} goes into {meal} on every day you pick.',
   'foodCopy.leadMeal': 'Everything in {meal} goes into {meal} on every day you pick.',
@@ -3465,6 +3473,10 @@ export const en = {
   'foodMine.foods': 'Foods',
   'foodMine.meals': 'Meals',
   'foodMine.recipes': 'Recipes',
+  'foodMine.whatFoods': 'One item with its label. For example, a yogurt or a tortilla.',
+  'foodMine.whatMeals':
+    'Several foods you eat together, logged in one tap. Each one lands as its own entry.',
+  'foodMine.whatRecipes': 'Ingredients cooked into one dish, logged by the serving as one food.',
   'foodMine.noMeals':
     "Meals you save from the diary show up here, ready to log in one tap. On Nutrition, open a meal's ⋯ and pick Save as a meal.",
   'foodMine.noRecipes':
@@ -3495,6 +3507,7 @@ export const en = {
   'foodLine.noWeight': 'Quick add · {kcal} kcal',
   'foodPick.gramsHint': 'Raw, as it goes into the pot.',
   'foodPick.add': 'Add',
+  'foodPick.noResults': 'Nothing matches. Try a simpler word.',
   'foodPick.back': 'Pick another food',
   'recipe.new': 'New recipe',
   'recipe.editTitle': 'Edit recipe',

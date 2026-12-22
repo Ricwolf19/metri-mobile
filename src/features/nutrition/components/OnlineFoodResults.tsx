@@ -6,6 +6,7 @@ import { useOnlineFeature } from '@/features/online/features';
 import { useI18n, useT } from '@/i18n';
 import { useIsOffline } from '@/lib/useIsOffline';
 
+import { useBuiltInFoods } from '../built-in';
 import type { OnlineFood } from '../online/types';
 import { MIN_ONLINE_QUERY, useOnlineFoodSearch } from '../online/useOnlineFoodSearch';
 import { OffCredit } from './OffCredit';
@@ -15,7 +16,7 @@ import { UsdaCredit } from './UsdaCredit';
 type Props = {
   /** The list's settled query. */
   query: string;
-  /** A result tapped: saved to the lifter's own foods and opened (`FoodLogger`). */
+  /** A result tapped (`usePickOnlineFood`). */
   onPick: (food: OnlineFood) => void;
   /** The result being saved (`source:ref`), if any. */
   saving: string | null;
@@ -29,21 +30,25 @@ type Props = {
   alone?: boolean;
 };
 
+const LIBRARY = 'metrifitness.com';
+/** Most of the library's foods one search shows: past them, another word finds it sooner. */
+const LIBRARY_SHOWN = 20;
+
 /**
- * The opt-in online food search, under the offline results (owner's call, 2026-12-10;
- * `src/features/nutrition/AGENTS.md`, "Online food search"). Off and never decided: an invite to
- * its consent sheet. Off by choice: nothing. On: offline says so, else Open Food Facts' packaged
- * products and USDA FoodData Central's generic and branded foods through metrifitness.com, for
- * every lifter, with or without an account (owner's decision, 2026-12-21: the one exception to
- * "local users never reach metri's server", root AGENTS.md). Each source answers on
- * its own and is credited under its results; a failure is a quiet line.
+ * The opt-in online food search, under the phone's own results (`src/features/nutrition/AGENTS.md`,
+ * "Online food search"). Off and never decided: an invite to its consent sheet. Off by choice:
+ * nothing, or how to turn it on where it stands `alone`. On: metrifitness.com's food library — its
+ * foods, unless the built-in list above already shows the same ones, then its packaged products —
+ * and USDA FoodData Central's search, each credited under its results. A failure is a quiet line,
+ * and USDA's says nothing while the library has answered: there is already something to pick.
  */
 export const OnlineFoodResults = ({ query, onPick, saving, onLearnMore, alone = false }: Props) => {
   const t = useT();
   const { locale } = useI18n();
   const { on, decided } = useOnlineFeature('foodSearch');
   const offline = useIsOffline();
-  const { asked, off, usda } = useOnlineFoodSearch({
+  const { on: builtIn } = useBuiltInFoods();
+  const { library, usda } = useOnlineFoodSearch({
     query,
     locale,
     active: on && !offline,
@@ -80,6 +85,14 @@ export const OnlineFoodResults = ({ query, onPick, saving, onLearnMore, alone = 
     ) : null;
   }
 
+  const answered = library?.status === 'done' ? library.foods : [];
+  const products = answered.filter((f) => f.source === 'off');
+  const foods = builtIn ? [] : answered.filter((f) => f.source === 'usda');
+  const found = foods.length + products.length > 0;
+  // The library did answer, with foods the built-in list above already shows: nothing to add, which
+  // is not "nothing found".
+  const onlyAbove = answered.length > 0 && !found;
+
   return (
     <View>
       {/* Alone, the filter chip already says Online: no heading over the first source. */}
@@ -90,19 +103,42 @@ export const OnlineFoodResults = ({ query, onPick, saving, onLearnMore, alone = 
         </Text>
       ) : (
         <>
-          {asked && off ? (
+          {!library || onlyAbove ? null : found ? (
+            <>
+              {foods.length ? (
+                <OnlineSourceResults
+                  name={LIBRARY}
+                  title={t('foodOnline.library')}
+                  result={{ status: 'done', foods: foods.slice(0, LIBRARY_SHOWN) }}
+                  credit={<UsdaCredit className="mt-2" />}
+                  onPick={onPick}
+                  saving={saving}
+                />
+              ) : null}
+              {products.length ? (
+                <OnlineSourceResults
+                  name={LIBRARY}
+                  title={t('foodOnline.packaged')}
+                  result={{ status: 'done', foods: products }}
+                  credit={<OffCredit className="mt-2" />}
+                  onPick={onPick}
+                  saving={saving}
+                />
+              ) : null}
+            </>
+          ) : (
             <OnlineSourceResults
-              source="off"
-              title={t('foodOnline.packaged')}
-              result={off}
-              credit={<OffCredit className="mt-2" />}
+              name={LIBRARY}
+              title={t('foodOnline.library')}
+              result={library.status === 'done' ? { status: 'done', foods: [] } : library}
+              credit={null}
               onPick={onPick}
               saving={saving}
             />
-          ) : null}
-          {asked && usda ? (
+          )}
+          {usda && !(usda.status === 'failed' && found) ? (
             <OnlineSourceResults
-              source="usda"
+              name="USDA FoodData Central"
               title={t('foodOnline.usda')}
               result={usda}
               credit={<UsdaCredit className="mt-2" />}

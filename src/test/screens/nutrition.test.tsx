@@ -197,6 +197,18 @@ describe('the Nutrition tab', () => {
     expect(title().props.children).toBe('Dec 1, 2026');
   });
 
+  // Owner: a clean base. The ready-made ideas wait for the built-in foods' switch.
+  it('offers the meal ideas only once the built-in foods are listed', async () => {
+    storage.remove(SettingKeys.builtInFoods);
+    const first = await renderWithProviders(<Nutrition />);
+    expect(screen.queryByRole('button', { name: 'Meal ideas and plans' })).toBeNull();
+    await first.unmount();
+    storage.set(SettingKeys.builtInFoods, true);
+    await renderWithProviders(<Nutrition />);
+    expect(screen.getByRole('button', { name: 'Meal ideas and plans' })).toBeTruthy();
+    storage.remove(SettingKeys.builtInFoods);
+  });
+
   // A copy may land up to a month ahead: the day it lands on must be reachable to see it.
   it('steps ahead to the days a copy may land on, and back to today', async () => {
     await renderWithProviders(<Nutrition />);

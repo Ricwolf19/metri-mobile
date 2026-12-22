@@ -140,20 +140,25 @@ const sameFood = (a: Food, b: Food): boolean => {
   return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);
 };
 
-const lists = new Map<LocaleCode, { mine: readonly Food[]; foods: readonly Food[] }>();
+const lists = new Map<string, { mine: readonly Food[]; foods: readonly Food[] }>();
 
 /**
  * What a food search looks through: the lifter's own foods, then the whole catalogue in one
- * language — the SAME list object for as long as the own foods read the same, so the search's
+ * language while they list it (`builtIn`, `built-in.ts`) — the SAME list object for as long as the own foods read the same, so the search's
  * index (`searchFoods`) and the A to Z order (`sortFoods`), both kept per list object, are built
  * once, not on every opening of the add sheet (2026-12-10).
  */
-export const searchableFoods = (mine: readonly Food[], locale: LocaleCode): readonly Food[] => {
-  const kept = lists.get(locale);
+export const searchableFoods = (
+  mine: readonly Food[],
+  locale: LocaleCode,
+  builtIn = true,
+): readonly Food[] => {
+  const key = builtIn ? locale : 'mine';
+  const kept = lists.get(key);
   if (kept && kept.mine.length === mine.length && kept.mine.every((f, i) => sameFood(f, mine[i]))) {
     return kept.foods;
   }
-  const foods = [...mine, ...catalogFoodsFor(locale)];
-  lists.set(locale, { mine, foods });
+  const foods = builtIn ? [...mine, ...catalogFoodsFor(locale)] : [...mine];
+  lists.set(key, { mine, foods });
   return foods;
 };

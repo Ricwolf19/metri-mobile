@@ -1,19 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { createCooldown, createRateGate, retryAfterMs } from './rate-gate';
+import { createCooldown, retryAfterMs } from './rate-gate';
 import { createSearchCache, DONE_TTL_MS, FAILED_TTL_MS } from './search-cache';
-
-describe('createRateGate', () => {
-  it('spends its budget, then waits out the window', () => {
-    let now = 0;
-    const gate = createRateGate({ max: 2, windowMs: 60_000, now: () => now });
-    expect([gate.take(), gate.take(), gate.take()]).toEqual([true, true, false]);
-    now = 59_999;
-    expect(gate.take()).toBe(false);
-    now = 60_000;
-    expect(gate.take()).toBe(true);
-  });
-});
 
 describe('retryAfterMs', () => {
   it('reads seconds or an HTTP date, capped at ten minutes', () => {

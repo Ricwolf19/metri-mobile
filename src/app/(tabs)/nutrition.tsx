@@ -23,6 +23,7 @@ import { WeightVsTargetCard } from '@/features/body/components/WeightVsTargetCar
 import { bodyweightNow, useBodyLog } from '@/features/body/useBodyLog';
 import { addDays } from '@/features/body/weekly';
 import { HowItWorksLink } from '@/features/docs/HowItWorksLink';
+import { useBuiltInFoods } from '@/features/nutrition/built-in';
 import { CopyEntriesSheet } from '@/features/nutrition/components/CopyDaysSheet';
 import { DayMark } from '@/features/nutrition/components/DayMark';
 import { DayTotalsCard } from '@/features/nutrition/components/DayTotalsCard';
@@ -80,6 +81,7 @@ const Nutrition = () => {
   // The day before, for an empty meal's "Same as yesterday".
   const before = useDiary(userId, addDays(date, -1));
   const targets = usePhaseTargets(userId);
+  const { on: builtIn } = useBuiltInFoods();
   const [copyingDay, setCopyingDay] = useState(false);
 
   if (!user) return null;
@@ -199,11 +201,14 @@ const Nutrition = () => {
               />
             ))}
           </JumpAnchor>
-          <Button
-            label={t('food.openIdeas')}
-            variant="secondary"
-            onPress={() => router.push('/food/ideas')}
-          />
+          {/* metri's own content, listed only once the lifter asks for it (`built-in.ts`). */}
+          {builtIn ? (
+            <Button
+              label={t('food.openIdeas')}
+              variant="secondary"
+              onPress={() => router.push('/food/ideas')}
+            />
+          ) : null}
           {diary.entries.length ? (
             <Button label={t('foodCopy.day')} variant="ghost" onPress={() => setCopyingDay(true)} />
           ) : (

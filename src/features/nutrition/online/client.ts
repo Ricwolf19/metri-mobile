@@ -1,38 +1,30 @@
-import { API_URL, APP_VERSION, WEB_URL } from '@/lib/env';
+import { API_URL } from '@/lib/env';
 import { isNetworkFailure } from '@/lib/network-errors';
 import type { LocaleCode } from '@/lib/storage';
 
-import { offSearchUrl, parseOffSearch } from './off';
-import { createCooldown, createRateGate, retryAfterMs } from './rate-gate';
+import { librarySearchPath, parseLibrary } from './library';
+import { createCooldown, retryAfterMs } from './rate-gate';
 import type { OnlineFood, OnlineFoodDetail } from './types';
 import { parseUsdaFood, parseUsdaSearch, usdaFoodPath, usdaSearchPath } from './usda';
 
 /**
  * The online food search's requests, made only while the lifter has it ON (`useOnlineFeature`)
- * and the phone is online. Open Food Facts is asked straight from the phone with the search
- * words and the app's name; USDA FoodData Central through metrifitness.com with the words or a
- * food id alone, for every lifter, local ones included (owner's decision, 2026-12-21: the one
- * exception to "local users never reach metri's server", root AGENTS.md). Nothing else is sent:
- * no diary, no identity, no session.
+ * and the phone is online. ONE service is asked, metrifitness.com (owner), so a word finds here
+ * what it finds on the site: its food library, and USDA FoodData Central through it. The words, the
+ * app's language and a picked USDA food's id go out, for every lifter, local ones included (the
+ * exception in the root AGENTS.md, "What this is"): no diary, no identity, no session.
  *
- * A failure is an ANSWER, never a report: no signal, a timeout, a 429's cooldown, Open Food
- * Facts' budget spent, any refusal from Open Food Facts, and the proxy's contracted refusals
- * (`USDA_CONTRACT`: 400, 404, 429, 502, 503) all throw `OnlineUnavailable` or a network error,
- * which `isQuietFailure` recognises; the section then says the search is unavailable. Any OTHER
- * status from metri's own proxy (a plain 500, a 401…) is a surprise: `UnexpectedStatus`, which
- * is not quiet, so the caller reports it (root AGENTS.md, "Telemetry is for surprises only").
+ * A failure is an ANSWER, never a report: no signal, a timeout, a 429's cooldown and the routes'
+ * contracted refusals (`CONTRACT`) all throw `OnlineUnavailable` or a network error, which
+ * `isQuietFailure` recognises; the section then says the search is unavailable. Any OTHER status
+ * (a plain 500, a 401…) is a surprise: `UnexpectedStatus`, which is not quiet, so the caller
+ * reports it (root AGENTS.md, "Telemetry is for surprises only").
  */
-
-/** Open Food Facts asks for an app name and a way to reach its makers: the site, no person. */
-const OFF_USER_AGENT = `metri/${APP_VERSION} (${WEB_URL})`;
 
 /** A search that has not answered by now is given up on, as unavailable. */
 const TIMEOUT_MS = 10_000;
 
-/** Under Open Food Facts' 10 searches a minute per IP (their API rules). */
-const offBudget = createRateGate({ max: 10, windowMs: 60_000 });
-
-/** An expected "not now": a refusal, a timeout, a spent budget. Never reported. */
+/** An expected "not now": a refusal, a timeout, a cooldown. Never reported. */
 class OnlineUnavailable extends Error {
   constructor(
     readonly status: number | null,
@@ -44,7 +36,7 @@ class OnlineUnavailable extends Error {
   }
 }
 
-/** metri's proxy answered a status outside its contract: a defect on our side, reported. */
+/** metrifitness.com answered a status outside its contract: a defect on our side, reported. */
 class UnexpectedStatus extends Error {
   constructor(readonly status: number) {
     super(`food proxy answered an unexpected ${status}`);
@@ -53,7 +45,7 @@ class UnexpectedStatus extends Error {
 }
 
 /** The statuses metrifitness.com's food routes may refuse with (the web repo's contract). */
-const USDA_CONTRACT: ReadonlySet<number> = new Set([400, 404, 429, 502, 503]);
+const CONTRACT: ReadonlySet<number> = new Set([400, 404, 429, 502, 503]);
 
 /** An expected failure — shown as "unavailable", never sent to `captureError`. */
 export const isQuietFailure = (error: unknown): boolean =>
@@ -65,11 +57,7 @@ export const isQuietFailure = (error: unknown): boolean =>
  * One GET, given up after `TIMEOUT_MS` and cancelled with `signal` (a newer query): JSON, or a
  * throw. A cancel rethrows as it came (the caller drops it); a timeout is `OnlineUnavailable`.
  */
-const getJson = async (
-  url: string,
-  headers: Record<string, string>,
-  signal?: AbortSignal,
-): Promise<unknown> => {
+const getJson = async (url: string, signal?: AbortSignal): Promise<unknown> => {
   const own = new AbortController();
   const cancel = () => own.abort();
   signal?.addEventListener('abort', cancel);
@@ -78,8 +66,12 @@ const getJson = async (
   if (signal?.aborted) cancel();
   const timer = setTimeout(cancel, TIMEOUT_MS);
   try {
-    // `omit`: no cookie the platform may hold rides along — neither source gets a session.
-    const res = await fetch(url, { headers, credentials: 'omit', signal: own.signal });
+    // `omit`: no cookie the platform may hold rides along, so nothing gets a session.
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      credentials: 'omit',
+      signal: own.signal,
+    });
     if (!res.ok) throw new OnlineUnavailable(res.status, res.headers.get('Retry-After'));
     return await res.json();
   } catch (error) {
@@ -92,47 +84,39 @@ const getJson = async (
   }
 };
 
-/** Packaged products from Open Food Facts, straight from the phone. */
-export const searchOff = async (
+const askMetri = async (path: string, signal?: AbortSignal): Promise<unknown> => {
+  try {
+    return await getJson(`${API_URL}${path}`, signal);
+  } catch (error) {
+    // A status our own routes should never answer: a surprise, not an answer.
+    if (error instanceof OnlineUnavailable && error.status != null && !CONTRACT.has(error.status)) {
+      throw new UnexpectedStatus(error.status);
+    }
+    throw error;
+  }
+};
+
+/** metrifitness.com's food library: USDA's foods in the app's language and Mexico's packages. */
+export const searchLibrary = async (
   query: string,
   locale: LocaleCode,
   signal?: AbortSignal,
-): Promise<OnlineFood[]> => {
-  if (!offBudget.take()) throw new OnlineUnavailable(429);
-  const body = await getJson(
-    offSearchUrl(query, locale),
-    { Accept: 'application/json', 'User-Agent': OFF_USER_AGENT },
-    signal,
-  );
-  return parseOffSearch(body, locale);
-};
+): Promise<OnlineFood[]> => parseLibrary(await askMetri(librarySearchPath(query, locale), signal));
 
 /**
- * USDA FoodData Central's generic and branded foods, through metrifitness.com (owner's decision,
- * 2026-12-21, replacing FatSecret), for every lifter, with or without an account (owner's
- * decision, 2026-12-21). The routes are public: nothing but the words (or the food id) and the
- * app's Accept go out — no session, no cookie, no account data. The proxy allows 100
- * requests an hour per internet address; its 429 shuts it on the phone for its `Retry-After`
- * (`usdaCooldown`; ten minutes at most, a minute when unreadable: `retryAfterMs`).
+ * The USDA routes allow 100 requests an hour per internet address; a 429 shuts them on the phone
+ * for its `Retry-After` (ten minutes at most, a minute when unreadable: `retryAfterMs`). The
+ * library has no such limit and is asked on.
  */
 const usdaCooldown = createCooldown();
-const USDA_HEADERS = { Accept: 'application/json' };
 
 const askUsda = async (path: string, signal?: AbortSignal): Promise<unknown> => {
   if (!usdaCooldown.open()) throw new OnlineUnavailable(429);
   try {
-    return await getJson(`${API_URL}${path}`, USDA_HEADERS, signal);
+    return await askMetri(path, signal);
   } catch (error) {
     if (error instanceof OnlineUnavailable && error.status === 429) {
       usdaCooldown.hold(retryAfterMs(error.retryAfter));
-    }
-    // A status our own proxy should never answer: a surprise, not an answer.
-    if (
-      error instanceof OnlineUnavailable &&
-      error.status != null &&
-      !USDA_CONTRACT.has(error.status)
-    ) {
-      throw new UnexpectedStatus(error.status);
     }
     throw error;
   }
@@ -156,11 +140,11 @@ export const fetchUsdaFood = async (id: string): Promise<OnlineFoodDetail | null
 };
 
 /**
- * A picked result's per 100 g, to save it with: its own when it carries one (Open Food Facts),
- * else read through the proxy — for a USDA hit ONLY, so no other source's id ever reaches
- * metrifitness.com. Null when there is nothing per 100 g to save.
+ * A picked result's per 100 g, to save it with: its own when it carries one (the library's), else
+ * read through metrifitness.com — for a hit of its USDA search ONLY, whose ids its food route
+ * knows. Null when there is nothing per 100 g to save.
  */
 export const pickedDetail = async (food: OnlineFood): Promise<OnlineFoodDetail | null> => {
   if (food.per100) return { per100: food.per100, servingG: food.servingG };
-  return food.source === 'usda' ? fetchUsdaFood(food.ref) : null;
+  return food.source === 'usda' && !food.phoneId ? fetchUsdaFood(food.ref) : null;
 };

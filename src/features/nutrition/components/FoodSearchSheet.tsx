@@ -19,12 +19,14 @@ import {
 } from '@/components/ui';
 import { CONTROL_FONT_SCALE, LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useLiveQuery } from '@/db/useLiveQuery';
+import { OnlineConsentSheet } from '@/features/online/OnlineConsentSheet';
 import { useI18n, useT } from '@/i18n';
 import { FRESH_LIST } from '@/lib/fresh-list';
 import { useDebounced } from '@/lib/useDebounced';
 import { useTheme } from '@/theme/theme-context';
 
 import { GRAM_UNIT, sameWeight, unitChoices, unitOf } from '../amounts';
+import { useBuiltInFoods } from '../built-in';
 import { searchableFoods } from '../catalog';
 import { scale } from '../diary';
 import { foodTitle, servingsFor, servingText, unitLabel } from '../food-log';
@@ -32,7 +34,9 @@ import { draftGrams, withUnit } from '../food-lines';
 import { customFoodsQuery } from '../food-log.repo';
 import { fromCustom, searchFoods, sortFoods, type Food } from '../foods';
 import type { FoodLine } from '../saved-meals.repo';
+import { usePickOnlineFood } from '../usePickOnlineFood';
 import { MacroStats } from './MacroStats';
+import { OnlineFoodResults } from './OnlineFoodResults';
 
 /** A food picked at an amount: a line of a recipe or a saved meal. */
 type PickedLine = FoodLine & { grams: number };
@@ -53,25 +57,37 @@ type Props = {
 const SEARCH_DEBOUNCE_MS = 150;
 
 /**
- * A food and its amount, for a recipe's ingredients or a saved meal's foods: the catalogue and
- * the lifter's own foods searched as the add sheet searches them, then the amount — one of the
+ * A food and its amount, for a recipe's ingredients or a saved meal's foods: the add sheet's own
+ * search (the lifter's foods, metri's while listed, then online), then the amount — one of the
  * food's serving to start with — counted in grams, its serving or a household portion (a chip
  * row: the food's own equivalences, `amounts.ts`) and what that amount holds. One sheet, two
  * steps — never a second sheet over it.
  */
 export const FoodSearchSheet = ({ visible, onClose, title, ...props }: Props) => {
   const openKey = useOpenKey(visible);
+  const [consent, setConsent] = useState(false);
+  const close = () => {
+    setConsent(false);
+    onClose();
+  };
   return (
-    <Sheet
-      visible={visible}
-      onClose={onClose}
-      title={title}
-      snapPoints={['80%', '100%']}
-      fill
-      openFull
-    >
-      <Body key={openKey} {...props} onDone={onClose} />
-    </Sheet>
+    <>
+      <Sheet
+        visible={visible}
+        onClose={close}
+        title={title}
+        snapPoints={['80%', '100%']}
+        fill
+        openFull
+      >
+        <Body key={openKey} {...props} onDone={close} onConsent={() => setConsent(true)} />
+      </Sheet>
+      <OnlineConsentSheet
+        feature="foodSearch"
+        visible={consent}
+        onClose={() => setConsent(false)}
+      />
+    </>
   );
 };
 
@@ -81,7 +97,11 @@ const Body = ({
   exclude,
   onAdd,
   onDone,
-}: Omit<Props, 'visible' | 'onClose' | 'title'> & { onDone: () => void }) => {
+  onConsent,
+}: Omit<Props, 'visible' | 'onClose' | 'title'> & {
+  onDone: () => void;
+  onConsent: () => void;
+}) => {
   const [picked, setPicked] = useState<Food | null>(null);
   if (picked) {
     return (
@@ -96,17 +116,27 @@ const Body = ({
       />
     );
   }
-  return <SearchList userId={userId} exclude={exclude ?? null} onPick={setPicked} />;
+  return (
+    <SearchList
+      userId={userId}
+      exclude={exclude ?? null}
+      onPick={setPicked}
+      onConsent={onConsent}
+    />
+  );
 };
 
 const SearchList = ({
   userId,
   exclude,
   onPick,
+  onConsent,
 }: {
   userId: string;
   exclude: string | null;
   onPick: (food: Food) => void;
+  /** The online search's consent sheet, from its invite. */
+  onConsent: () => void;
 }) => {
   const t = useT();
   const { locale } = useI18n();
@@ -116,7 +146,12 @@ const SearchList = ({
   // The add sheet's own list while the own foods are the same (`searchableFoods`), so the search's
   // index outlives the sheet: the excluded food leaves the results, never the list, which would
   // be a second list and a second index.
-  const foods = useMemo(() => searchableFoods(custom.map(fromCustom), locale), [custom, locale]);
+  const { on: builtIn } = useBuiltInFoods();
+  const foods = useMemo(
+    () => searchableFoods(custom.map(fromCustom), locale, builtIn),
+    [custom, locale, builtIn],
+  );
+  const online = usePickOnlineFood(userId, onPick);
   const [query, setQuery] = useState('');
   const settled = useDebounced(query.trim(), SEARCH_DEBOUNCE_MS);
   const rows = useMemo(() => {
@@ -160,7 +195,20 @@ const SearchList = ({
         showsVerticalScrollIndicator={false}
         overScrollMode="never"
         contentContainerStyle={{ paddingTop: 12, paddingBottom: SHEET_END + bleed }}
-        ListEmptyComponent={<EmptyState hint={t('diary.noResults')} />}
+        ListEmptyComponent={
+          <EmptyState hint={t(builtIn || settled ? 'foodPick.noResults' : 'foodBase.clean')} />
+        }
+        ListFooterComponent={
+          settled || !builtIn ? (
+            <OnlineFoodResults
+              query={settled}
+              alone={!builtIn}
+              onPick={online.pick}
+              saving={online.saving}
+              onLearnMore={onConsent}
+            />
+          ) : null
+        }
         renderItem={({ item, index }) => {
           const title = foodTitle(item.name);
           const [serving] = servingsFor(item.servingG);

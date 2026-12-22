@@ -12,7 +12,7 @@ import { SourceTag } from './SourceTag';
 
 type Props = {
   food: OnlineFood;
-  /** Tapped: saved to the lifter's own foods, then opened (`FoodLogger`). */
+  /** Tapped: opened, saved to the lifter's own foods first unless the phone knows it. */
   onPick: () => void;
   /** This row is being saved: a spinner for its chevron. */
   saving: boolean;
@@ -25,9 +25,8 @@ type Props = {
 /**
  * One online result under the offline ones: its brand (or restaurant) above its name, the amount
  * its energy is for and that energy, then its protein, carbs and fat for that amount (a "—" for
- * one the source leaves out, "unknown" when spoken) beside its source. It has no +: an online
- * food is logged only once it is one of the lifter's own, so the tap saves it and opens its
- * detail.
+ * one the source leaves out, "unknown" when spoken) beside its source. It has no +: its amount is
+ * the source's, never the lifter's, so the tap opens its detail to say one.
  */
 export const OnlineFoodRow = ({ food, onPick, saving, disabled, index, count }: Props) => {
   const t = useT();
@@ -65,7 +64,7 @@ export const OnlineFoodRow = ({ food, onPick, saving, disabled, index, count }: 
         ]
           .filter(Boolean)
           .join(', ')}
-        accessibilityHint={t('foodOnline.pickHint')}
+        accessibilityHint={t(food.phoneId ? 'foodOnline.openHint' : 'foodOnline.pickHint')}
         accessibilityState={{ disabled, busy: saving }}
         className={[
           'min-h-11 flex-row items-center py-3',

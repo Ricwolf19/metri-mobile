@@ -36,11 +36,9 @@ export const ONLINE_FEATURES: Record<OnlineFeature, { key: string } & FeatureCop
     switchLabel: 'online.foodSearch.switch',
     // PROVISIONAL: the owner has not reviewed this legal copy yet. This copy makes no claim
     // `legal/content.ts` does not (that page carries metrifitness.com's privacy text word for
-    // word): Open Food Facts from the phone, and metrifitness.com on to USDA for every lifter,
-    // with or without an account (owner's decision, 2026-12-21) — the words, and a picked
-    // food's number.
+    // word): metrifitness.com, and through it USDA, for every lifter, with or without an account
+    // — the words, the app's language, and a picked food's number.
     reaches: [
-      { name: 'Open Food Facts', line: 'online.foodSearch.off' },
       { name: 'metrifitness.com', line: 'online.foodSearch.metri' },
       { name: 'USDA FoodData Central', line: 'online.foodSearch.usda' },
     ],
