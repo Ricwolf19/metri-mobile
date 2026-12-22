@@ -83,6 +83,32 @@ const score = (hit: SpotlightHit, q: string, words: readonly string[]): number |
 /** Shorter than this, a query names no app word: "a" sits in nearly all of them. */
 const TERM_MIN = 3;
 
+type FoldedTerm = { key: string; words: readonly string[] };
+type GuideTerms = NonNullable<SpotlightSources['guideTerms']>;
+
+/**
+ * Each table of guide terms folded ONCE, the first time it is searched: the table is a
+ * module constant (`GUIDE_TERMS`), so every keystroke after the first reads it as it is,
+ * never folding each term again.
+ */
+const foldedTables = new WeakMap<GuideTerms, Readonly<Record<string, readonly FoldedTerm[]>>>();
+
+const foldedTerms = (terms: GuideTerms): Readonly<Record<string, readonly FoldedTerm[]>> => {
+  const cached = foldedTables.get(terms);
+  if (cached) return cached;
+  const folded = Object.fromEntries(
+    Object.entries(terms).map(([id, list]) => [
+      id,
+      list.map((term) => {
+        const key = fold(term);
+        return { key, words: key.split(WORD) };
+      }),
+    ]),
+  );
+  foldedTables.set(terms, folded);
+  return folded;
+};
+
 /**
  * The guides: those an app word names first (the query starting one of its
  * words, or every typed word in it), then the knowledge base's own ranking,
@@ -90,19 +116,17 @@ const TERM_MIN = 3;
  */
 const guides = (sources: SpotlightSources, q: string): DocSection[] => {
   const words = q.split(/\s+/).filter(Boolean);
-  const named =
-    q.length >= TERM_MIN && sources.guideTerms
-      ? sources.docs.filter((d) =>
-          (sources.guideTerms?.[d.id] ?? []).some((term) => {
-            const key = fold(term);
-            return (
-              key.split(WORD).some((w) => w.startsWith(q)) ||
-              key.startsWith(q) ||
-              (words.length > 1 && words.every((w) => key.includes(w)))
-            );
-          }),
-        )
-      : [];
+  const terms = q.length >= TERM_MIN && sources.guideTerms ? foldedTerms(sources.guideTerms) : null;
+  const named = terms
+    ? sources.docs.filter((d) =>
+        (terms[d.id] ?? []).some(
+          ({ key, words: termWords }) =>
+            termWords.some((w) => w.startsWith(q)) ||
+            key.startsWith(q) ||
+            (words.length > 1 && words.every((w) => key.includes(w))),
+        ),
+      )
+    : [];
   const seen = new Set(named.map((d) => d.id));
   return [...named, ...searchDocs(sources.docs, q).filter((d) => !seen.has(d.id))];
 };
