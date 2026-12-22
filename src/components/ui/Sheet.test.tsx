@@ -2,7 +2,10 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 import { Dimensions, StyleSheet, Text } from 'react-native';
-import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
+import {
+  KeyboardController,
+  useReanimatedKeyboardAnimation,
+} from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
@@ -451,6 +454,54 @@ describe('Sheet header actions', () => {
     expect(onApply).toHaveBeenCalledTimes(1);
   });
 
+  // Owner's request, 2026-12-21: a sheet used one-handed between sets keeps its
+  // ✓ where the thumb is — one round button, never a bar, and never a second ✓.
+  it('lifts the ✓ to the thumb corner, clear of the safe area, the X alone in the header', async () => {
+    const onApply = jest.fn();
+    await open(
+      <Sheet
+        visible
+        onClose={jest.fn()}
+        title="Load"
+        onApply={onApply}
+        applyLabel="Use this weight"
+        applyAt="thumb"
+      >
+        <List />
+      </Sheet>,
+    );
+    const [apply, ...more] = screen.getAllByRole('button', { name: 'Use this weight' });
+    expect(more).toHaveLength(0);
+    const style = flat(apply.props.style);
+    expect(style).toMatchObject({ position: 'absolute', width: 56, height: 56 });
+    expect(style.bottom).toBeGreaterThan(BAR);
+    // The X is the Cancel, in the corner; the last row scrolls clear of the ✓.
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    expect(contentEnd().height).toBeGreaterThan(BAR + 56);
+    await fireEvent.press(apply);
+    expect(onApply).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the thumb ✓ shut and dimmed while there is nothing to apply', async () => {
+    const onApply = jest.fn();
+    await open(
+      <Sheet
+        visible
+        onClose={jest.fn()}
+        onApply={onApply}
+        applyLabel="Save"
+        applyAt="thumb"
+        applyDisabled
+      >
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    const save = screen.getByRole('button', { name: 'Save' });
+    expect(save.props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.press(save);
+    expect(onApply).not.toHaveBeenCalled();
+  });
+
   it('keeps the ✓ shut while there is nothing to apply', async () => {
     const onApply = jest.fn();
     await open(
@@ -585,5 +636,60 @@ describe('Sheet header actions', () => {
     await elapse();
     expect(screen.queryByRole('header', { name: 'Unsaved changes' })).toBeNull();
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Owner's report, 2026-12-21: the session's ✓ with a set field focused opened
+// the effort sheet while the keyboard was still hiding, and the sheet, which
+// rides the keyboard, sank mid-rise.
+describe('Sheet and a keyboard already up', () => {
+  /** The sheet's Modal: whether it is presented. */
+  const modalShown = () => {
+    const [modal] = hosts((n) => n.props.statusBarTranslucent === true);
+    return modal?.props.visible === true;
+  };
+  afterEach(() => {
+    jest.mocked(KeyboardController.dismiss).mockClear();
+    jest.mocked(KeyboardController.isVisible).mockReturnValue(false);
+    jest.mocked(KeyboardController.dismiss).mockReturnValue(Promise.resolve());
+  });
+
+  it('dismisses the keyboard and rises only once it has hidden', async () => {
+    let hide = () => {};
+    jest.mocked(KeyboardController.isVisible).mockReturnValue(true);
+    jest.mocked(KeyboardController.dismiss).mockReturnValue(
+      new Promise<void>((resolve) => {
+        hide = resolve;
+      }),
+    );
+    const Host = () => {
+      const [visible, setVisible] = useState(false);
+      return (
+        <>
+          <Text onPress={() => setVisible(true)}>Log set</Text>
+          <Sheet visible={visible} onClose={() => setVisible(false)}>
+            <Text>Effort</Text>
+          </Sheet>
+        </>
+      );
+    };
+    await open(<Host />);
+    await fireEvent.press(screen.getByText('Log set'));
+    expect(KeyboardController.dismiss).toHaveBeenCalled();
+    expect(modalShown()).toBe(false);
+    await act(async () => {
+      hide();
+    });
+    expect(modalShown()).toBe(true);
+  });
+
+  it('opens at once when no keyboard is up', async () => {
+    await open(
+      <Sheet visible onClose={() => {}}>
+        <Text>Effort</Text>
+      </Sheet>,
+    );
+    expect(modalShown()).toBe(true);
+    expect(KeyboardController.dismiss).not.toHaveBeenCalled();
   });
 });

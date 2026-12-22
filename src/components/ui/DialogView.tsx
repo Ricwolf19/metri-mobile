@@ -4,6 +4,7 @@ import { Button } from './Button';
 import { cancelLast, type DialogAction } from './dialog-actions';
 import { HoldButton } from './HoldButton';
 import { Scrim } from './Scrim';
+import { usePresentAfterKeyboard } from './usePresentAfterKeyboard';
 import { BODY_TEXT } from './typography';
 
 export type DialogOptions = {
@@ -38,8 +39,10 @@ export const DialogView = ({
     onClose();
     action.onPress?.();
   };
+  // Asked for with the keyboard up, it shows once the keyboard has hidden.
+  const shown = usePresentAfterKeyboard(options !== null);
   return (
-    <Modal visible={options !== null} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={shown} transparent animationType="fade" onRequestClose={onClose}>
       <Scrim depth="medium">
         {/* Both Pressables only route touches (backdrop closes, card swallows).
             Left accessible — Pressable's default — each grouped everything

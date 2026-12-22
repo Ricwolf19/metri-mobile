@@ -26,6 +26,7 @@ import { Scrim } from './Scrim';
 import { SheetBottomProvider } from './sheet-bottom';
 import { SheetHeaderContext, useSheetHeaderHost, type SheetHeaderProps } from './sheet-header';
 import { holdSheetOpen } from './sheet-open';
+import { usePresentAfterKeyboard } from './usePresentAfterKeyboard';
 import {
   FLING_VELOCITY,
   SHEET_RADIUS,
@@ -45,7 +46,7 @@ import {
   type SheetFrame,
 } from './sheet-math';
 import { OnSurface } from './surface';
-import { CONTROL_FONT_SCALE } from './typography';
+import { CONTROL_FONT_SCALE, LEAD_TEXT } from './typography';
 
 type Props = SheetHeaderProps & {
   visible: boolean;
@@ -85,6 +86,12 @@ type Props = SheetHeaderProps & {
    * the keyboard still shrinks it. Set once per sheet, never toggled.
    */
   fill?: boolean;
+  /**
+   * What the sheet is for, a sentence under its title in the lead's size and
+   * ink (callers hand-rolled it, each its own way). It scrolls nowhere: keep it
+   * to a line or two.
+   */
+  lead?: string;
 };
 
 /** Stops for option pickers (Select, TagPicker): half the screen, and the full
@@ -103,6 +110,18 @@ const GLYPH = tokenHex('--ink-100');
 /** The hairline over a sheet's rounded top, and the surface it fades into at full height. */
 const EDGE = tokenHex('--ink-700');
 const SURFACE = tokenHex('--ink-900');
+
+/**
+ * The thumb ✓ (`applyAt: 'thumb'`): a 56 dp lime disc — past the 44 dp floor,
+ * a size a thumb finds without looking — sitting this far in from the sheet's
+ * right edge and above its bottom safe area (or the keyboard, which covers
+ * that strip). Never a full-width bar (owner's call, 2026-12-21: the old Apply
+ * and Cancel bars took a screen's worth of room).
+ */
+const THUMB_APPLY_SIZE = 56;
+const THUMB_APPLY_MARGIN = 16;
+/** What a body keeps after its last row so it scrolls clear of the thumb ✓ (`endRoom`). */
+const THUMB_APPLY_ROOM = THUMB_APPLY_SIZE + THUMB_APPLY_MARGIN;
 
 // Shared-value writes stay in module-scope factories (AGENTS.md#architecture-invariants).
 // `limit` is the sheet's MAX height: short content renders shorter than it and the
@@ -303,16 +322,21 @@ const makePan = (
  * hand-close path that already ships, applied to every open.
  */
 export const Sheet = ({
-  visible,
+  visible: asked,
   onClose,
   children,
   snapPoints,
   expandable = true,
   openFull = false,
   fill = false,
+  lead,
   ...own
 }: Props) => {
   const t = useT();
+  // Asked for with the keyboard up (the session's ✓ with a set field focused),
+  // the sheet rises once the keyboard has hidden: it rides the keyboard, so
+  // rising while it fell sank it mid-rise (owner's report 2026-12-21).
+  const visible = usePresentAfterKeyboard(asked);
   const { brandContrast } = useTheme();
   const { height: windowHeight } = useWindowDimensions();
   // The root view's frame: the whole screen edge to edge, where an Android
@@ -409,6 +433,9 @@ export const Sheet = ({
   // its body handed over (`SheetForm`, `useSheetHeader`).
   const { host, header, apply } = useSheetHeaderHost(own);
   const canApply = header.hasApply && !header.applyDisabled;
+  // The ✓ in the header's trailing end, or lifted to the thumb's corner: one or the other.
+  const thumbApply = header.hasApply && header.applyAt === 'thumb';
+  const headerApply = header.hasApply && !thumbApply;
   /**
    * One apply per press: shut from the press until the render after it (a
    * form's `submit` keeps its own gate the same way), and for good while the
@@ -506,10 +533,15 @@ export const Sheet = ({
   // The body that runs through the bottom padding keeps its fade above the
   // part the keyboard covers.
   const covered = useDerivedValue(() => keyboardCover(bottomInset, kbProgress.value));
-  const bottom = useMemo(() => ({ inset: bottomInset, covered }), [bottomInset, covered]);
+  const endRoom = thumbApply ? THUMB_APPLY_ROOM : 0;
+  const bottom = useMemo(
+    () => ({ inset: bottomInset, covered, endRoom }),
+    [bottomInset, covered, endRoom],
+  );
 
   const Chevron = expanded ? ChevronDownIcon : ChevronUpIcon;
-  // Leading as the Cancel beside a ✓, else in the corner as the Close.
+  // Leading as the Cancel beside a header ✓, else in the corner: the Close, or
+  // the Cancel of a sheet whose ✓ sits in the thumb's corner.
   const closeButton = (
     <IconButton
       icon={<XIcon color={GLYPH} size={18} />}
@@ -574,12 +606,12 @@ export const Sheet = ({
           <GestureDetector gesture={pan}>
             <View
               style={{
-                paddingLeft: header.hasApply ? TIGHT_GUTTER : SHEET_GUTTER,
+                paddingLeft: headerApply ? TIGHT_GUTTER : SHEET_GUTTER,
                 paddingRight: TIGHT_GUTTER,
               }}
               className="flex-row items-center gap-3 pb-1 pt-3"
             >
-              {header.hasApply ? closeButton : null}
+              {headerApply ? closeButton : null}
               <View className="min-w-0 flex-1">
                 {header.title ? (
                   <Text
@@ -602,7 +634,7 @@ export const Sheet = ({
                     accessibilityLabel={expanded ? t('sheet.collapse') : t('sheet.expand')}
                   />
                 ) : null}
-                {header.hasApply ? (
+                {headerApply ? (
                   <IconButton
                     tone="brand"
                     icon={<CheckIcon color={brandContrast} size={18} />}
@@ -616,12 +648,44 @@ export const Sheet = ({
               </View>
             </View>
           </GestureDetector>
+          {lead ? (
+            <Text style={{ paddingHorizontal: SHEET_GUTTER }} className={`pb-3 ${LEAD_TEXT}`}>
+              {lead}
+            </Text>
+          ) : null}
           {/* A sheet opened from inside a card is still drawn on ink-900. */}
           <OnSurface surface="base">
             <SheetHeaderContext value={host}>
               <SheetBottomProvider value={bottom}>{children}</SheetBottomProvider>
             </SheetHeaderContext>
           </OnSurface>
+          {/* The thumb ✓, over the body's bottom-right corner, where a hand
+              that holds the phone reaches it: the body keeps `endRoom` after
+              its last row, so nothing stays under it. Lifted with the sheet
+              by the keyboard, whose top covers the safe-area strip it clears. */}
+          {thumbApply ? (
+            <Pressable
+              onPress={runApply}
+              disabled={!canApply || !visible}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel={header.applyLabel ?? ''}
+              accessibilityState={{ disabled: !canApply || !visible }}
+              style={{
+                position: 'absolute',
+                right: THUMB_APPLY_MARGIN,
+                bottom: insets.bottom + THUMB_APPLY_MARGIN,
+                width: THUMB_APPLY_SIZE,
+                height: THUMB_APPLY_SIZE,
+              }}
+              className={[
+                'items-center justify-center rounded-full bg-brand active:opacity-80',
+                canApply ? '' : 'opacity-40',
+              ].join(' ')}
+            >
+              <CheckIcon color={brandContrast} size={26} />
+            </Pressable>
+          ) : null}
         </Animated.View>
         <DialogView options={prompt} onClose={() => setPrompt(null)} />
       </GestureHandlerRootView>

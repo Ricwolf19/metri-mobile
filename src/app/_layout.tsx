@@ -19,7 +19,13 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AppLoader, BlockingOverlay, DialogProvider, ToastProvider } from '@/components/ui';
+import {
+  AppLoader,
+  BlockingOverlay,
+  DialogProvider,
+  KeyboardTapAway,
+  ToastProvider,
+} from '@/components/ui';
 import { db } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
 import { AuthProvider } from '@/features/auth/auth-context';
@@ -158,21 +164,24 @@ const RootLayout = () => {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardProvider>
-        {/* Synchronous first-frame insets: without initialMetrics every screen's
+        {/* A tap outside a field dismisses the keyboard as it does its job. */}
+        <KeyboardTapAway>
+          {/* Synchronous first-frame insets: without initialMetrics every screen's
             first render used inset 0 and the header visibly jumped into place. */}
-        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-          <I18nProvider>
-            <ThemeProvider>
-              <AuthProvider>
-                <ToastProvider>
-                  <DialogProvider>
-                    <ThemedStack />
-                  </DialogProvider>
-                </ToastProvider>
-              </AuthProvider>
-            </ThemeProvider>
-          </I18nProvider>
-        </SafeAreaProvider>
+          <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+            <I18nProvider>
+              <ThemeProvider>
+                <AuthProvider>
+                  <ToastProvider>
+                    <DialogProvider>
+                      <ThemedStack />
+                    </DialogProvider>
+                  </ToastProvider>
+                </AuthProvider>
+              </ThemeProvider>
+            </I18nProvider>
+          </SafeAreaProvider>
+        </KeyboardTapAway>
       </KeyboardProvider>
     </GestureHandlerRootView>
   );

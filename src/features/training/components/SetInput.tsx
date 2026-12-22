@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { TextInput, View, type KeyboardTypeOptions } from 'react-native';
 
-import { UnitSuffix } from '@/components/ui';
+import { UnitSuffix, keepsKeyboard } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
@@ -43,6 +43,8 @@ export const SetInput = ({
   const [focused, setFocused] = useState(false);
   return (
     <View
+      // A tap on the field keeps its keyboard (`KeyboardTapAway`).
+      {...keepsKeyboard}
       className={[
         'min-h-12 flex-row items-stretch overflow-hidden rounded-field border bg-ink-900',
         focused ? 'border-brand/60' : 'border-ink-500',
