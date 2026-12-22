@@ -110,7 +110,7 @@ export const DocBody = ({ pieces, onLinkPress, onPieceLayout, onShownLayout, foo
         if (shown) onShownLayout?.(e);
       }}
     >
-      {/* Its opacity flips, so it never collapses (root AGENTS, "A plain View that dims"). */}
+      {/* Its opacity flips, so it never collapses (root AGENTS.md, "Text and accessibility"). */}
       <View
         collapsable={false}
         style={shown ? undefined : MEASURING}

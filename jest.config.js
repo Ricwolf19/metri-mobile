@@ -2,7 +2,7 @@
  * Component tests (`*.test.tsx`) run here, on jest-expo — React Native's own
  * renderer, mocks and Babel config. Pure logic and repo tests stay on vitest
  * (`*.test.ts`, `vitest.config.mts`): two runners, split by file extension.
- * @see AGENTS.md "Commands".
+ * @see AGENTS.md "Working here".
  */
 module.exports = {
   preset: 'jest-expo',
