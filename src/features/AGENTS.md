@@ -81,10 +81,12 @@ index lists them); these modules are each too small for one.
   (`OnlineFeaturesCard`, after the privacy lock) holds the same switch and the same sheet. Off,
   nothing of it leaves the phone and it shows nothing beyond its invite. A local lifter may turn
   one on: it reaches the named third party straight from the phone and NEVER metri's server
-  (root, "What this is"); a part that needs metri's server (FatSecret through metrifitness.com)
-  is for account holders only and says so in place. Adding a feature means an entry here, its
-  copy in both dictionaries, `legal/content.ts`'s "Online features" and the web's privacy policy
-  in the same words; never a feature on by default, never a speculative one.
+  (root, "What this is"); a part that needs metri's server (USDA FoodData Central through
+  metrifitness.com, which replaced FatSecret on 2026-12-21) is for account holders only and says
+  so in place — even though that proxy no longer needs a session (owner's call pending,
+  `src/features/nutrition/AGENTS.md`, "Online food search"). Adding a feature means an entry
+  here, its copy in both dictionaries, `legal/content.ts`'s "Online features" and the web's
+  privacy policy in the same words; never a feature on by default, never a speculative one.
 - **Being offline** is read once for every screen (`lib/useIsOffline.ts`, a shared
   `expo-network` listener; `lib/connectivity.ts` says offline only when the phone says so — an
   unknown is not offline). The tab header's badge (root, "Screens") and the online food search
@@ -150,10 +152,28 @@ index lists them); these modules are each too small for one.
   sheet (`ManualSheet`, `PICKER_STOPS` with `openFull`, mounted on the first tap: a screen of its
   own once it runs past half, owner's call 2026-12-10, half from its chevron): the section's name, What it
   shows, How it is worked out (optional), How to read it (two to four short bullets), What to do
-  with it, and the guide that goes deeper (`/docs/<id>`, the sheet closing first). The content is
+  with it, and the guide that goes deeper (the sheet closing first). The content is
   dictionary keys in a typed module beside each feature (`metrics/manuals.ts`,
-  `nutrition/manuals.ts`, `training/manuals.ts` — the calendar's lives there and shows on Metrics),
-  `manual.*` in both dictionaries; `manuals.test.ts` holds every line to both languages and every
-  `docId` to a guide in both (`app-links.test.ts` reads the `docId`s too). The copy is the app's
+  `nutrition/manuals.ts`, `training/manuals.ts` — the calendar's lives there and shows on Metrics —
+  `body/`, `photos/`, `home/` and `highlights/manuals.ts`), `manual.*` in both dictionaries;
+  `manuals.test.ts` holds every line to both languages, every manual to a `docId` and every
+  `docId` to a guide and its section in both (`app-links.test.ts` reads the `docId`s too).
+  **Every `docId` is a "How metri works" guide at its section** (owner's request, 2026-12-21),
+  a `DocLink` (`'<id>#<section>'`, the English slug, opened at the same section in Spanish:
+  `src/features/docs/AGENTS.md`), save the health section's (`cardio-and-neat`: no how-* guide
+  covers Health Connect). Where each "?" sits: Train's current program
+  (`how-training-programs#starting-and-the-training-days`), Metrics' calendar
+  (`…#the-calendar-and-adherence`), body map and week's sets
+  (`how-metrics-reports#the-body-map-and-the-week-s-sets`), trends
+  (`…#exercise-trends-and-the-effort-check`), body (`how-body-photos#weighing-in`), Nutrition's
+  day (`how-food-diary#calories-and-macros-against-your-targets`), phase
+  (`how-body-photos#your-goal-and-phase`) and reports (`how-metrics-reports#the-nutrition-reports`);
+  and since 2026-12-21 the live session (in its pinned strip beside "Exercise n of m", never among
+  the set rows: `how-the-session#logging-a-set`), the food logger's screen (`food/add`'s top bar;
+  not the Nutrition tab's sheet, where a sheet would open over a sheet:
+  `how-logging-food#searching-and-where-results-come-from`), the check-in's Tape
+  (`how-body-photos#the-check-in-and-its-eight-sites`), progress photos' top bar
+  (`…#taking-progress-photos`), Home's Next training (`app-guide#home`) and the highlights' top
+  bar (`how-metrics-reports#your-highlights`). The copy is the app's
   real rules and the guides' numbers, never new science: change what a section does, change its
   manual.

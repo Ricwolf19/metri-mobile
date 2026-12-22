@@ -11,10 +11,19 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   string stays whatever the seed or the lifter wrote. A pause carries a `detail` ("Hold the
   bottom 1 s before pushing", `badgeDetail`) and the session card draws it in `info`, spelled
   out — a two-word pill was forgotten by set three. Both presets were re-read against their sheets on 2026-11-09 (PB1 → Foundations, PB2 → Progression): the sheets print a pause length ONLY on Progression phase 2's bench (2 s), so every other pause is a plain "Pausa" (the old "Pausa 1s" was an invention); Foundations' false pyramids carry "Mismo peso" (one weight, the 8-rep max, across the sets). A cue that named a grip or kit is gone: the grip or the kit IS the exercise now.
-- **The Train tab is one `SectionLabel` per section**, in this order: the current program, the
-  ready-made plans, train at home, your programs (create and scan close it, so it shows even
-  empty), warm-ups, injuries & pain (owner's call, 2026-12-10: below), then your training data
-  as ONE row at the end (`plan/DataEntryRow`, owner's call 2026-12-03). Its start action is `StartButton`
+- **The Train tab is the daily work, one `SectionLabel` per section** (owner's request,
+  2026-12-21: with many programs of their own the catalogue made it a long scroll), in this
+  order: the current program — or, with none running, the ended one to continue ("Pick up where
+  you left off", below) — then the free session (below) and Programs, the way to the catalogue
+  (with nothing running Programs comes first, a lime card asking for one; otherwise one row with
+  the counts), warm-ups, injuries & pain (owner's call, 2026-12-10), then your training data as
+  ONE row at the end (`plan/DataEntryRow`, owner's call 2026-12-03). The jump row follows
+  (`jumps.ts`). **The catalogue is `/training/programs`**: the ready-made plans and train at
+  home as cards (`ProgramSection`), then your programs as compact rows of ONE card
+  (`ProgramRow`: the name, the description on one line, its Start; create and scan close the
+  section, so it shows even empty), the running program left out as the tab always did, and a
+  search field (`fold`, every list narrowed) once it lists `SEARCH_FROM` (8) programs. A
+  program's page stays `/training/program/[id]`; Search lists the catalogue too. Its start action is `StartButton`
   (`training/components`), the compact lime button inline beside what it starts — the split up
   next, a program's name, a split trained in its place from its preview — never a full-width block or a large Play (owner's call, 2026-12-01:
   they pulled the eye from the plan). A program of the lifter's own clamps its description to
@@ -63,7 +72,7 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
 - **Seed ids are a contract.** Catalog exercise ids and preset template ids (`metri-foundations`,
   `metri-progression`, `metri-home-3`/`-4`/`-5`) are referenced by user history and enrolled copies. `seedTraining` is
   versioned in `app_meta` (v9 flips `unilateral` through the upsert; v11 drops the "O similar" cue —
-  `RETIRED_BADGES` in `session-badges.ts` hides it on open snapshots; v15 moves ENROLLED Foundations phase 1 onto the lying press too, keeping the seated one as an alternative; v17 re-reads both presets against the sheets: new catalog exercises for the grips and the machines the sheets draw (`supinated-`/`close-grip-`/`wide-grip-lat-pulldown`, `decline-sit-up`, `machine-crunch`, `machine-fly`, `machine-rear-delt-fly`, `cable-pullover`, `cable-hammer-curl`, `barbell-spider-curl`), Foundations rests at 2 min where it had 90 s, its phase 3 as four 1-week routines (`r3w1`…`r3w4`, A·B·A / B·A·B alternating weekly as the sheet recommends; `r3a`/`r3b` retired), and `correctEnrolledCopies` carries it into enrolled copies — a phase 3 not yet reached, trained or edited is rebuilt on the same weekdays (ids derived from enrollment + template, so two synced devices write the same rows), wrong slots move (`SLOT_FIXES`), and sets logged on a grip cue move to the grip's exercise when the session snapshot holds ONE pulldown carrying that cue AND its plan slot now trains that grip (`rekeyGripHistory`, the one place a seed relabels history); v18 drops the last grip cue, Foundations' "Agarre prono" (the plain pulldown IS the pronated grip), from the template and the enrolled copies (a `SLOT_FIXES` entry whose `to` is its `from`), and from v18 on v17's corrections and every slot fix run only on the bump that brought them (`since`; `seedTraining` knows the version it upgrades from) — re-run on a later bump, they undid a 90 s rest or a swap back the lifter chose since; v19 adds the three Metri Home presets and the 22 home exercises, inserts only (nothing retired, no enrolled copy touched; `push-up`, a pre-v4 id, comes back as catalog through the upsert as v10's variants did); v20 turns the 3- and 4-day home templates into the beginner versions (every working set to failure, no RIR) through the week-config upsert alone, no enrolled-copy correction (owner's call, 2026-12-01: nobody ran them yet); v21 re-reads the catalog's muscles (Analytics) through the exercise upsert alone — built-in rows only, a custom exercise (random id, `is_custom`) is never touched; v14 corrects the presets
+  `RETIRED_BADGES` in `session-badges.ts` hides it on open snapshots; v15 moves ENROLLED Foundations phase 1 onto the lying press too, keeping the seated one as an alternative; v17 re-reads both presets against the sheets: new catalog exercises for the grips and the machines the sheets draw (`supinated-`/`close-grip-`/`wide-grip-lat-pulldown`, `decline-sit-up`, `machine-crunch`, `machine-fly`, `machine-rear-delt-fly`, `cable-pullover`, `cable-hammer-curl`, `barbell-spider-curl`), Foundations rests at 2 min where it had 90 s, its phase 3 as four 1-week routines (`r3w1`…`r3w4`, A·B·A / B·A·B alternating weekly as the sheet recommends; `r3a`/`r3b` retired), and `correctEnrolledCopies` carries it into enrolled copies — a phase 3 not yet reached, trained or edited is rebuilt on the same weekdays (ids derived from enrollment + template, so two synced devices write the same rows), wrong slots move (`SLOT_FIXES`), and sets logged on a grip cue move to the grip's exercise when the session snapshot holds ONE pulldown carrying that cue AND its plan slot now trains that grip (`rekeyGripHistory`, the one place a seed relabels history); v18 drops the last grip cue, Foundations' "Agarre prono" (the plain pulldown IS the pronated grip), from the template and the enrolled copies (a `SLOT_FIXES` entry whose `to` is its `from`), and from v18 on v17's corrections and every slot fix run only on the bump that brought them (`since`; `seedTraining` knows the version it upgrades from) — re-run on a later bump, they undid a 90 s rest or a swap back the lifter chose since; v19 adds the three Metri Home presets and the 22 home exercises, inserts only (nothing retired, no enrolled copy touched; `push-up`, a pre-v4 id, comes back as catalog through the upsert as v10's variants did); v20 turns the 3- and 4-day home templates into the beginner versions (every working set to failure, no RIR) through the week-config upsert alone, no enrolled-copy correction (owner's call, 2026-12-01: nobody ran them yet); v21 re-reads the catalog's muscles (Analytics) through the exercise upsert alone — built-in rows only, a custom exercise (random id, `is_custom`) is never touched; v22 adds 27 variants (the kit and one-side versions of movements already taught: one-arm overhead extensions, rope / one-arm / band pushdowns, one-arm curls and rows, the single-leg press and extension, the hip-thrust family, the seated leg curl, Smith and machine presses…) through the exercise upsert alone, inserts only — no pre-v4 id among them (a row v4 demoted stays the lifter's), no setting, note, slot or history touched; v14 corrects the presets
   against the source PDFs — the French press is lying (`skullcrusher`, `barbell-skullcrusher`)
   or overhead (`overhead-tricep-extension`, `cable-overhead-extension`, `french-press`), two
   families, never one); removing a built-in
@@ -130,6 +139,73 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   activity") is a fourth day status, neutral for the streak like rest; `moved` is a skip reason.
   Both are wire format. The day sheet shows an answered day as a summary (status, reason, the
   carried-over split, the linked session) with a "Change" link — it never re-offers "Mark this day".
+
+## Continuing an ended program
+
+- **Ending a program keeps its copy** (owner's request, 2026-12-21: "pick it back up where I
+  left it"). `abandonEnrollment` only sets `status: 'abandoned'`; the enrolled routines, splits,
+  slots and weeks stay, at the position they had. Before this build it deleted the copy, so an
+  enrollment an older build ended has nothing to resume and is never offered (it starts over
+  through the start flow like any program). `resumableEnrollmentsQuery` lists the ended ones
+  whose copy AND program row exist, newest ended first; `resume.repo.ts` holds the rules.
+- **Continue is the SAME enrollment made active again** (`resumeEnrollment`): its id, its
+  sessions and its history (`/training/history`, "vs last time", the calendar) are its own, its
+  `startedAt` stays, the cursor is where it was, and `training_weekdays` is re-derived from the
+  current phase. Offered on the program's page ("Continue where you left off" over "Start it
+  over", which is the ordinary start flow) and, while NO program runs, as the Train tab's first
+  section with the phase and week it stood on (`resumePlace`). With another program running,
+  Continue asks first and ENDS that one (`useResumeProgram`'s confirm, the same answer as
+  "Switch to this program") — never two running programs, and the one ended can be continued in
+  its turn. Refused while a PROGRAM's session is open (ending a program is: abandon is disabled
+  then); a free session belongs to none and does not block it. A refusal is a toast.
+- **The ended gap is never judged** (`settleAutoAdherenceThrough`): Continue moves the
+  calendar's bookmark to yesterday, so `reconcileAutoAdherence` never writes the days the
+  program was ended as missed — the marks start again from the day it runs. Nothing was planned
+  while it was ended (the catch-up only ever reads the RUNNING enrollment).
+- **What an ended copy still holds**: deleting its program leaves the copy (its sessions read
+  their splits' names from it) but it can no longer be continued; it holds no custom exercise
+  hostage — `deleteCustomExercise` ignores slots of ended copies and deletes them with the
+  exercise (tombstoned). Seed corrections of enrolled copies (`correctEnrolledCopies`,
+  `SLOT_FIXES`) read `active`/`paused` only: a future correction must decide for `abandoned`
+  copies too, since they can run again.
+
+## Free sessions
+
+- **A session tied to no program** (owner's request, 2026-12-21: a holiday, another gym, a day
+  around an injury). It opens EMPTY (`startFreeSession`, `useStartFreeSession`: the Train tab's
+  free session row, and Home's no-program / week-done cards), the lifter adds exercises through
+  the session's add sheet (`addSessionExercise`: today only, never kept — no scope dialog —
+  each opening ONE set, `FREE_ADDED_SETS`, no effort asked) and logs sets; "Add a set" gives
+  more. Logging only: effort runs in `free` mode, no set row names a target (`ExerciseCard`'s
+  `logOnly`), the strip counts sets without a plan's total, reordering asks nothing, a swap is today's at once (no scope sheet: there is no plan beyond today for it to reach), and a
+  locked exercise asks once before its first set like in any session (`useInjuryWarning`).
+- **No schema change: a sentinel.** `workout_logs.user_program_id` and `workout_day_id` are NOT
+  NULL and synced, so a free session carries `FREE_SESSION_ID` (`'free-session'`) in BOTH and
+  week 0 (`free-session.ts`, `isFreeSession`). No row of any table has that id, so every read
+  scoped to an enrollment or a split leaves it out by construction: the week cursor
+  (`isWeekComplete`, `advanceUserProgram`), the Train tab's done splits, the program's history
+  query, `previousSplitSession` (no "vs last time"), the week objective. Chosen over a hidden
+  per-user program: that would have put a fake program, enrollment, routine and split on the
+  wire and in every program list, export and import to exclude, and an active enrollment for
+  the catch-up to judge. The cost is that any NEW read joining `workout_days` or enrollment
+  columns must name a free session itself (`isFreeSession`).
+- **The calendar reads `active`, not `trained`** (`TrainingDayStatus`: "a session off-plan"):
+  `finishWorkout` marks the day "other activity" — neutral for the streak, never a make-up of a
+  missed planned day (those need `trained`) — and only when the day holds no mark: a program's
+  session that day keeps it `trained`. Deleting a program's session hands the day to a free one
+  as `active` (`releaseTrainingDay` prefers a program's session). It never moves a program, nor
+  counts for or against its adherence.
+- **Registered, never continued from** ("register it, don't continue the progression from it"):
+  a program's session never reads a free session's sets back — `previousSessionSets`' last tier
+  skips them (prefill, "Last training", the notification's next set) and so does the set
+  suggestion (`suggestionHistory`, `planOnly`). A free session itself prefills from the newest
+  session of the exercise, any. Records, e1RM, progress, volume, the muscle map, the recovery
+  warning and the timeline count it: it is work that was done. It is in the history (its own
+  "Free sessions" group, `freeSessionsQuery`; the Train tab links it while no program runs), the
+  day sheet, the timeline ("Free session") and the training export as the sentinel (an import
+  passes it untouched: no file row has that id).
+- **Finishing one with nothing logged discards it** (`closeSession`, and the header's check asks
+  the discard question): an empty "other activity" would claim the day.
 
 ## Finishing a session, history and the warm-up check
 
@@ -298,8 +374,11 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   grid (`LoadGrid`) is 5 fixed columns and lays EVERY load out (owner's call, 2026-12-10: "Show
   more" was one more tap before the pick; it replaced the folded window of 2026-11-24 and the
   session's memory of which grids were open). **The sheet is laid out for the fewest taps**
-  (owner's call, 2026-12-10: open, pick, ✓): Cancel and Apply are its header's X and ✓ (Apply
-  named "Save machine" for a described stack with no pin), the title the header's too; under the
+  (owner's call, 2026-12-10: open, pick, ✓): Cancel is its header's X and Apply its ✓ — in the
+  THUMB corner, a round lime disc over the bottom-right of the body, never in the header
+  (owner's request, 2026-12-21: built one-handed between sets; `applyAt="thumb"`,
+  `src/components/AGENTS.md`) — (Apply named "Save machine" for a described stack with no pin),
+  the title the header's; under the
   header, never scrolled away, the mode chooser where the kit leaves one open (with its
   `load.sheetHint`, the only place that hint shows), the total the set will log and the exact
   weight (or a typed mode's number); then the sheet's own scroll to its bottom edge (`SheetForm`,
@@ -481,6 +560,37 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   `expandPrescription`): shown in the target, read by the suggestion; effort is still required
   only where the plan names RIR or failure.
 
+## Effort anomalies
+
+- **Effort reports that do not add up are a pattern, said gently, never a verdict** (owner's
+  request, 2026-12-21). ONE pure engine, `effort-anomalies.ts` (vitest; its thresholds named,
+  each with its reason, in the module header): per exercise, across sessions, each session read
+  through its TOP working set (heaviest, then most reps, then the first logged), rated sets only
+  (an unrated set reads as failure, `rateSet`, which would invent every pattern), a pair
+  compared only within `MAX_GAP_DAYS` (21) and `COMPARABLE_N` reps. Four kinds:
+  `underestimated` — the owner's core case: more load at as many reps (or more reps at the same
+  load) and the reserve NOT down, twice in a row (three sessions), so the earlier RIR was likely
+  called low and the lifter can likely add weight faster; a pair starting at failure (a
+  measurement) or "5+" (a lower bound) never counts. `harder` — at the same load or less, fewer
+  reps AND less in reserve, the estimate down past `NORMAL_VARIATION`, twice in a row (fatigue,
+  recovery). `tooLight` — every working set 4+ in reserve for 3 sessions spanning ≥ 10 days (a
+  deload week never reads). `alwaysFailure` — every working set to failure for 4 sessions over
+  ≥ 21 days, never on a plan that asks for it (`failureByDesign`: `isBeginnerPreset`, owner's
+  call 2026-12-01). Severity (`low`/`medium`, a longer run) orders and words the finding, never
+  colours it. The words are written at render (`effort-anomaly-copy.ts`: what was logged, in the
+  session's effort mode through `effortWords`, what it may mean, what to do).
+- **Where it shows**: in the session, ONE gentle line under the exercise's sets
+  (`liveEffortNote`: today's sets against the same sets of "Last training"; a single set that
+  did more at no less reserve is enough there — it says "may" — and "harder" needs two sets),
+  the sky info glyph and the words, no box; it is announced once, appended to the logged set's
+  own announcement, only when it appears or changes kind (no toast, no per-set repeat). On the
+  summary, an "Effort check" section after "vs last time" with the patterns this session closes
+  (`sessionAnomalies`, owner-scoped, 16 weeks back, the same whenever it is read). On Metrics,
+  under the exercise trends, the patterns still standing (`currentAnomalies`: a run reaching the
+  exercise's newest session, within 28 days), from the rows the trends already read. In
+  Highlights, the period's (`src/features/highlights/AGENTS.md`). Outside a session the mode and
+  `failureByDesign` come from the running enrollment (`useActiveEffort`).
+
 ## The session screen
 
 - **The session has ONE view** (the page is `ExerciseCard`, `features/training/components/ExerciseCard.tsx`;
@@ -520,7 +630,25 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   `components/ui/reorder-math.ts`), and it never re-centres on the focused chip because of a
   drop. It slides to the chip in view a frame at a time on the UI thread (`useScrollGlide`,
   shared with `ScrollRow`), never the list's animated scroll: Android reads that as momentum,
-  and a chip tapped mid-slide only stopped the strip (2026-12-10, the jump row's bug). Haptics: lift, each new place, drop (`reorder-haptics.ts`). A screen reader moves a chip
+  and a chip tapped mid-slide only stopped the strip (2026-12-10, the jump row's bug). **A flick carries on** (owner's
+  request, 2026-12-21: a fast flick toward the last exercise stopped dead once the finger let go
+  or left the strip). The strip is a FlatList under the library's `GestureDetector` —
+  `Simultaneous(Native, Pan)`, the Pan (activating on any 10 dp move, not only a lifted chip's)
+  is what drives a drag — inside the session's vertical scroller; the scrolling itself was the
+  native view's, and Android starts a fling only from the scroller's OWN finger-up
+  (`HorizontalScrollView.onTouchEvent`), which the gesture handler's root takes over once a
+  non-native handler activates (it cancels the view's touch and re-feeds it) and the page's
+  scroller can cut when the finger drifts off the strip — not reproduced on a device, so the
+  strip no longer counts on it. It owns its momentum instead: the drag's speed comes from its
+  own scroll samples (`trackStep`), and the end of the drag (`onEndDrag`) glides on through
+  `useScrollGlide`'s `flingTo` (`fling-glide.ts`: `releaseGlide` — the platform's reported
+  speed, the drag's own direction since Android and iOS sign it apart; `speed × 0.3 s`, an
+  ease-out cubic that leaves at the finger's speed, clamped to the strip's ends so it settles
+  AT one and never bounces; below 300 dp/s a drag ends where the finger left it). Its first
+  frame's instant scroll aborts any native fling, so the two never run together; a finger on the
+  strip takes it back (`onScrollBeginDrag`); under reduced motion it lands at once. A fast
+  flick carries ~900 dp: a dozen chips in one or two. The drag of a lifted chip is untouched
+  (the list's scroll is off then, so no drag ends). Haptics: lift, each new place, drop (`reorder-haptics.ts`). A screen reader moves a chip
   one place through its "Move earlier" / "Move later" actions, which say where it landed. Every
   drop or move asks once whether the order is today's or from now on (`reorderSplitFromNowOn`: the
   enrolled day AND every split of the phase holding EXACTLY the same exercises — a full body
@@ -533,7 +661,7 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   docked bar** (owner's call, 2026-12-01: inside the card they scrolled away, and a correction's
   ± read as the live row's): `SessionControlBar`, at the bottom of the workout screen outside the
   scroll, solid ink-900 under a hairline like the tab bar, above the bottom safe area — ONE row at
-  the 44 dp floor (± weight, ± reps, `EffortChip`) and nothing over it: the row in the card names
+  the 44 dp floor (± reps, ± weight, `EffortChip` — under the row's fields, in their order) and nothing over it: the row in the card names
   its set, so the caption that repeated it ("SET 3", "SET 1 · EDITING") went (owner's call,
   2026-12-01). Each pair writes its PRESET small between − and + over a legend saying what it
   moves (the unit, REPS), in a middle as wide as the widest value on offer, so the buttons never
@@ -586,7 +714,10 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   start, one scrolling line — and on none while it is off, so the row keeps its height from set
   to set; never on a correction), two full-width
   number fields with no placeholder (the header names the target), the unit or REPS in its own
-  box — the weight opens the load sheet, never a keyboard — then the load summary and the check.
+  box — REPS on the left and the load on its right (owner's request, 2026-12-21: the count is
+  what is typed after every set, the load mostly carries over; the read-only lines keep
+  "80 kg × 6", the notation, and the spoken sentences keep their order) — the weight opens the
+  load sheet, never a keyboard — then the load summary and the check.
   **The header's top-right corner holds every way out of the set, as 44 dp glyphs** (owner's
   call, 2026-12-01: the labelled "Skip set" between the data and the check cluttered the line the
   thumb works on): Skip on the live row, named with its set ("Skip set 2"), the trash and the X
@@ -667,6 +798,18 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   slot, so loads never cross variants. Personal exercise notes (`exercise_notes`) are local-only
   like `calculation_history`. Warm-up demos resolve by step NAME (`warmup-visuals.ts`), never a
   key in the synced `steps` JSON.
+- **The exercise page ends on where to go next** (2026-12-21, metrifitness.com's exercise page):
+  "Similar exercises" (`relatedExercises`, `related-exercises.ts`: a shared primary head scores
+  3, a primary head this one works as a secondary 1, the same category 1, then the catalogue's
+  order; over the app's own `EXERCISE_SEEDS`, never the web's copy) and "Read next"
+  (`exerciseLinks`: technique and overload, `training-at-home` for home kit, the 1RM calculator
+  unless nothing is lifted, the plates for a barbell), each guide shown only where it exists in
+  the language shown (`ExerciseReadNext`). It ranks differently from the swap sheet's
+  `similarExercises` on purpose: that one is a substitute for today, this one is reading.
+- **The exercise list filters by kit too** (`ExerciseList`, the library and the picker): a
+  single-select strip under the muscles, "All" then every `Equipment` but `other`
+  (`KIT_FILTERS`, `matchesFilters` in `exercise-filters.ts`); a new kit is a new list from its
+  top (`FRESH_LIST`).
 - **Muscles are data, never tags.** Custom exercises require `primaryMuscles` (anatomical
   heads; the category derives via `HEAD_CATEGORY`), and split/session muscle chips always
   derive from the exercises (`exerciseHeads` / `dayMuscleHeads`) — the manual focus-muscles

@@ -118,9 +118,14 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   entries clear a fast they land on. The review before either import has a line for them ("Days
   marked unknown or fasted", with their span) and counts the ones the device keeps — a day it
   already marked, a fast on a day that holds food — with what is already here.
-- **Where it shows.** On Today, `DayMarksCard` under the day's totals and the habit line ("This
-  day's log"): food's and water's state in words, and Mark unknown / Mark fasted / Clear mark
-  (spoken, never toasted: the card shows the change); nothing for a day ahead. A day whose food is
+- **Where it shows.** On Today, each mark sits IN the card it is about (owner's request,
+  2026-12-21: a card of their own, "This day's log", sat apart from the food and the water it
+  marked): `DayMark kind="water"` under the water card's add buttons (`WaterQuickAdd`'s `mark`),
+  `DayMark kind="food"` at the foot of the day's calories, under a hairline (`DayTotalsCard`'s
+  `mark`). Each says its kind's state in words and offers Mark unknown / Mark fasted (food with
+  nothing logged) / Clear mark, every button named with its kind for a screen reader ("Food: Mark
+  fasted", "Water: Mark unknown"), spoken, never toasted: the card shows the change; nothing for a
+  day ahead. What a mark is for is the Today manual's (`manual.nutrition.today.read5`). A day whose food is
   unknown passes no targets to `DayTotalsCard` and the share card. The reports' days say "fasted",
   "marked unknown" or "not logged" (`dayStateCaption`), a fast's bars sit at 0, and under the range
   `NutritionReports` says how many of the week's days are unknown and that they may explain a
@@ -193,14 +198,34 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   moves to Search) | My foods, with a chip row under the tabs for the lifter's Foods, saved Meals
   and Recipes (2026-12-02: the three tabs stay three, uncluttered — a fourth and fifth segment
   would not fit "Mis alimentos" — and favorites lead the tab the sheet opens on, so they need no
-  tab of their own), one `FlashList`, which a new word, tab or chip scrolls back to its top
-  (owner's call, 2026-12-10: the first results of a new search sat out of sight above where the
-  last one was scrolled to). A row is the name with its variant in parentheses
-  (`foodTitle`: the text after the first comma), the amount in lime with a ▾ cycling
-  `servingsFor` (the last amount, the food's serving, its first four household portions, 100 g —
-  an amount a portion weighs reads as that portion, "1 cup (158 g)"), its kcal and their share
-  of the phase's target (`targetShare`; no phase, no share), and a + that logs and stays. Leaving
-  for a screen closes the sheet first.
+  tab of their own), one `FlashList`, which a new word, tab, chip or source scrolls back to its
+  top (owner's call, 2026-12-10: the first results of a new search sat out of sight above where
+  the last one was scrolled to). **The reset holds only with the list's anchoring OFF**
+  (`FRESH_LIST`, `lib/fresh-list.ts`, on this list and `FoodSearchSheet`'s; owner's report,
+  2026-12-21): FlashList v2's `maintainVisibleContentPosition` is ON by default and keeps the row
+  that topped the viewport in place across a data change — a narrower search keeps that food (the
+  same key), so the list scrolled back to it behind the reset. Never turn it back on for a list
+  whose data a query replaces.
+  **The Search tab filters by source** (owner's request, 2026-12-21; `food-sources.ts`): a
+  `ChipRow` under the tabs — All, Catalogue (the built-in catalogue: the USDA rows and the bundled
+  packaged extract), Mine (the lifter's own foods — made, copied, imported, saved from the online
+  search or a label — their recipes and their saved meals; a favourite is no source, a starred
+  catalogue food stays the catalogue's) and Online (the opt-in search, ALONE: its answers are not
+  rows, they fill the list's empty slot). All lists a saved meal the words name first, then every
+  food in the search's order, then the online section. Every row on History and Search carries its
+  source as a glyph AND a word (`SourceTag`: catalogue, mine, online, or "Saved meal" with its
+  bookmark), and the row's spoken name ends with it; My foods, one source, tags nothing. Each
+  filter's empty state says what it is: Catalogue, nothing in it matches (New food, Quick add);
+  Mine, none of your foods match "x" with "Create it" (New food); Online, its own states
+  (`OnlineFoodResults alone`, "Online food search" below). Nothing on it needs the network but
+  Online's results.
+  A row reads in three weights (2026-12-21): the name (medium, ink-50) with its variant in
+  parentheses (`foodTitle`: the text after the first comma, regular ink-400); the amount in lime
+  with a ▾ cycling `servingsFor` (the last amount, the food's serving, its first four household
+  portions, 100 g — an amount a portion weighs reads as that portion, "1 cup (158 g)") and its
+  kcal with their share of the phase's target (`targetShare`; no phase, no share) in ink-200;
+  then, as meta, its protein, carbs and fat for that amount (`diary.macroLine`) and its source.
+  A + logs and stays. Leaving for a screen closes the sheet first.
 - **The search is fast on every keystroke** (owner's report, 2026-12-10: "not optimised";
   measured on a desktop with the JIT off, as Hermes runs, a keystroke over the ~5,300 foods went
   from ~35 ms to ~8 ms).
@@ -295,14 +320,19 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   `src/features/AGENTS.md`, "Online features"). Off and undecided, a search on the Search tab ends
   in an invite to the consent sheet; off by choice, nothing; on, an ONLINE section AFTER the
   offline results (`FoodPicker`'s `online` slot, filled by `FoodLogger` with
-  `OnlineFoodResults`; the offline list, its order and its tiles are untouched). Three letters at
+  `OnlineFoodResults`; the offline list, its order and its tiles are untouched). On the Online
+  source filter the results stand ALONE (`alone`, 2026-12-21), so every state speaks: undecided,
+  the same invite; off by choice, that it is off and "Turn it on" (the consent sheet, which holds
+  the switch); under three letters, how many it needs; offline, that nothing can be searched online
+  and that All still searches the phone. Three letters at
   least, and the online search waits 500 ms of stillness on top of the list's 150 ms
   (`useOnlineFoodSearch`); a newer query aborts the older one's requests, each source answers on
   its own (a spinner, its results, "Nothing found", or a quiet "Can't search … right now"), and
   the answers are kept per query for the app's run (`search-cache.ts`: ten minutes, a failure 30
   s). Offline, the section says so and asks nothing. Every failure there is an answer —
-  `OnlineUnavailable` (a refusal, a timeout, a spent budget, no session), a network failure, an
-  abort — never a `captureError` (`isQuietFailure`).
+  `OnlineUnavailable` (a refusal — the proxy's 400, 404, 429, 502, 503 —, a timeout, a spent
+  budget, a 429's cooldown), a network failure, an abort — never a `captureError`
+  (`isQuietFailure`).
 - **Two sources, each credited under its results.** Open Food Facts' search
   (`search.openfoodfacts.org`, `online/off.ts`), asked STRAIGHT FROM THE PHONE with no key and no
   account: the search words (lower case, Lucene's operators stripped, so they stay words) and a
@@ -311,20 +341,50 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   kept only with a barcode, a name (the app's language first) and a label metri can log —
   energy (kcal, else kJ ÷ 4.184) and all three macros stated, in range, and the macros not
   claiming far more energy than the label (`per100Of`); a serving over 1 kg is the package, not a
-  serving. Credited by `OffCredit`. FatSecret — generic foods, brands and RESTAURANTS — only
-  through metrifitness.com (`GET /api/foods/search`, `GET /api/foods/<id>`, the web repo's
-  `lib/foods/AGENTS.md`; `online/fatsecret.ts` reads its shapes, the fixtures here are that
-  module's output), for an ACCOUNT HOLDER only (`hasServerAccount`), with the session cookie
-  the profile and sync calls send (`authClient.getCookie()`): the key never reaches the phone,
-  and a local lifter sees a line that an account adds restaurants, with the way to make one.
-  Credited "Powered by fatsecret Platform API" linking to platform.fatsecret.com
-  (`FatSecretCredit`, words untranslated: FatSecret's terms). The Basic tier is US data in
-  English, so Mexican chains are thin there.
+  serving. Credited by `OffCredit`. **USDA FoodData Central** — generic foods (Foundation, SR
+  Legacy, FNDDS) and US brands — only through metrifitness.com (owner's decision, 2026-12-21:
+  it REPLACED FatSecret, whose IP allowlist needs a fixed IP): `GET /api/foods/search?q=` (first
+  page) and `GET /api/foods/<fdcId>`, the web repo's `lib/foods/AGENTS.md`. The shapes are the
+  web's `lib/foods/normalize.ts` (`FoodSummary`, `FoodDetail`) plus `source: "usda"` and
+  `dataType`; `online/usda.ts` reads them and keeps only what says `source: "usda"` with an
+  `fdcId` of digits, so a proxy still answering with FatSecret's hits is never saved as USDA's.
+  The fixtures here (`online/fixtures/app-*.json`) are BYTE-FOR-BYTE copies of the web's
+  `lib/foods/fixtures/app-*.json`, same names (owner's decision, 2026-12-21), which the web's
+  `app-fixtures.test.ts` holds equal to its normaliser's output: Branded hits (`app-search`),
+  Foundation / SR Legacy / FNDDS hits (`app-search-generic`), a food with its portion
+  (`app-food`, SR Legacy, "1 container (7 oz)" at 200 g), `app-food-branded`,
+  `app-food-foundation` (fiber null) and the 404 body (`app-not-found`). Refresh them by a plain
+  copy, never by hand. A hit's `kcal` is always a number, but its `proteinG`, `carbsG` or `fatG`
+  may be NULL where USDA leaves one out: `OnlineFood.macros` keeps it null and `OnlineFoodRow`
+  writes it "—" ("P 13 · C — · F 0"), spoken "unknown" — never a 0. A food's `per100` macros are
+  always numbers: the proxy answers 404 for a food missing its energy or a macro, which is
+  `fetchUsdaFood`'s null and the "no weight" refusal. No 401: the routes are public
+  (CDN-cached), the phone sends the words or the food id and an `Accept`, NO session and no
+  account data. The proxy allows 100 requests an hour per IP; its 429 shuts it on the phone for
+  its `Retry-After` (`createCooldown`, `retryAfterMs` in `rate-gate.ts`: seconds or a date, a
+  minute when unreadable, ten minutes at most). Still for an
+  ACCOUNT HOLDER only (`hasServerAccount`), since local lifters never reach metri's server (root,
+  "What this is"); a local lifter sees a line that an account adds USDA's foods and brands, with
+  the way to make one. **Owner's call pending**: whether a local lifter may reach the public USDA
+  proxy now that it needs no session — until the owner decides, the gate stays. Credited "Food
+  data: USDA FoodData Central" / "Datos de alimentos: USDA FoodData Central" linking to
+  fdc.nal.usda.gov (`UsdaCredit`, through `openExternal`). The privacy policy's online features
+  (`legal/content.ts`) carry metrifitness.com's "Online features in the app (optional)"
+  paragraphs 2 and 3 WORD FOR WORD, then that credit as the section's link (the first paragraph
+  stays the app's own, naming Settings); the consent sheet (`online/features.ts`) claims nothing
+  the policy does not, beyond the food id a pick sends. PROVISIONAL: the owner has not reviewed
+  this legal copy yet.
+- **FatSecret is no longer searched, but its foods stay** (`food_sources.source` is stored text:
+  add, never rename). A food saved from it before 2026-12-21 keeps its `fatsecret` link, so the
+  same food is still found by it, and its detail still credits "Powered by fatsecret Platform
+  API" (`FatSecretCredit`, untranslated: FatSecret's terms; `OnlineSourceCredit.test.tsx`). A
+  source is part of the link, so a USDA `fdcId` equal to an old FatSecret `food_id` never finds
+  the FatSecret food.
 - **A picked online food becomes one of the lifter's OWN foods** (`saveOnlineFood`,
   `online-foods.repo.ts`), so it is found, logged, exported and starred offline from then on and
   every own-food reader knows it unchanged: per 100 g (an Open Food Facts hit carries it; a
-  FatSecret hit's is read on the pick, `fetchFatSecretFood`, and a food FatSecret gives no
-  weight is refused in words, never guessed), its serving (else 100 g), the brand after the name
+  USDA hit's is read on the pick, `fetchUsdaFood`, and a food the proxy answers 404 for — none,
+  or one missing its energy or a macro — is refused in words, never guessed), its serving (else 100 g), the brand after the name
   unless the name says it ("Big Mac (McDonald's)"). The pick then opens its detail at that
   serving, with a toast that it is saved and works offline (the list behind the detail cannot
   show it). No duplicates, found in order: its link (`food_sources`), then for a package the own

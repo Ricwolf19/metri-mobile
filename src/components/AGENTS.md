@@ -46,6 +46,24 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   `disableScrollOnKeyboardHide` until the keyboard's `didHide`), and the hide leaves it where they
   left it, closing only the room under its end. Any `KeyboardAwareScrollView` of a screen's own
   takes the same two (the workout screen's content is already `grow`).
+- **The keyboard hands off to the next tap** (owner's report, 2026-12-21: the session's ✓ with a
+  set field focused opened the effort sheet while the keyboard was still falling, and the sheet,
+  which rides the keyboard, sank mid-rise; and a tap on any other control left the keyboard up
+  until another field took focus). Two rules, `keyboard-handoff.ts` (pure, vitest):
+  **An overlay asked for with the keyboard up rises once it has hidden** — `Sheet` and
+  `DialogView` read their `visible` through `usePresentAfterKeyboard`, which dismisses the
+  keyboard and presents on its `didHide` (`KeyboardController.dismiss()`'s promise), with
+  `KEYBOARD_HIDE_FALLBACK_MS` only as a fallback, never a fixed delay; with no keyboard up it
+  opens in the same frame. Every caller gets it; none waits on its own. `BlockingOverlay` is left
+  out: its work starts on its `onShow`. **A tap outside a field dismisses the keyboard as it does
+  its job**: `KeyboardTapAway` at the app's root (`_layout.tsx`; a Modal's touches reach it
+  through the React tree) dismisses on the end of a TAP — a drag keeps the keyboard, a page
+  scrolled with it up being the lifter's (`useKeyboardTakeover`) — while the scrollers keep
+  `keyboardShouldPersistTaps="handled"`, so the control still gets the first tap. What keeps
+  the keyboard spreads `keepsKeyboard` (its `onTouchStart` bubbles first): a field's box
+  (`Input`, so its clear or show button and a tap on another field; `SetInput`), a
+  `RangeField`'s − [field] + row and the session's docked ± bar, which step the number being
+  typed. Nothing moves focus elsewhere to get rid of a keyboard.
 
 ## Overlays and sheets
 
@@ -132,6 +150,18 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   other days) — and a picker whose tap IS the choice (`OptionSheet`, the effort sheet, the jump
   sheet) has no ✓ at all. Tests that stub the sheet use `@/test/sheet-stub` (the header's X and
   ✓ named and fed as the real one's).
+- **The thumb ✓, the one exception to the header's** (owner's request, 2026-12-21: "I train
+  one-handed and it's always at the top"; the old full-width Apply and Cancel bars took too much
+  room). A sheet worked between sets passes `applyAt="thumb"` (on `<Sheet>` or its `SheetForm`):
+  its ✓ leaves the header for a round 56 dp lime disc over the body's bottom-right corner, 16 dp
+  in from the edge and above the bottom safe area — the keyboard, which covers that strip, lifts
+  it with the sheet — named by `applyLabel` and gated as the header's. The header then keeps only
+  the X, in the corner, spoken "Cancel": ONE ✓ per sheet, never one at each end. The body keeps
+  that corner clear after its last row (`endRoom` through `sheet-bottom.tsx`: `ScrollArea inSheet`
+  adds it to its trailing spacer, `SheetForm` reveals a focused field above it, a plain body ends
+  in `<SheetEndRoom />`). Thumb sheets: the session's load sheet (`WeightCalculatorSheet`) and the
+  swap's scope (`SwapScopeSheet`). Not the rest ± or the effort sheet: one tap there IS the
+  choice, so they have no ✓ to move. Every other sheet keeps its ✓ in the header.
 - The sheet's LAST scroll body (`ScrollArea inSheet`, so `SheetForm`, and `ExerciseList inSheet`) runs through the
   sheet's bottom safe area to the physical edge — ONE rule, `useSheetBleed` (`sheet-bottom.tsx`):
   a negative margin of the inset, a trailing spacer as tall after `SHEET_END`, the bottom fade
@@ -190,6 +220,8 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   release clears only its own claim, so the blur of the screen below never undoes the bar on top;
   the old `insets.top + 60` hung every tab's toast under a pill that is gone), gliding when a
   change of screen moves the anchor, and leaves with an UPWARD swipe (a heads-up banner's gesture), never a sideways one.
+  Its message is `ITEM_TITLE`; only the launch's first toast says "Swipe up to dismiss"
+  (2026-12-21: the line under every toast was noise).
   Its pan claims a sideways drag too (`PAN_SLOP` both ways) and only `swipeDismisses`
   (`toast-swipe.ts`: up, and more up than sideways) lets it go: with the pan failing sideways, the
   press underneath survived the drag and its release dismissed the toast like a tap.
@@ -242,9 +274,10 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   as its label, and it opens on the chosen one (`centerX`; `ScrollRow` spends that one shot only
   once the row overflows). No caller picks: the rule is the primitive's, so a Spanish label or a
   large font scrolls where English fits. The chosen segment stays a light pill (a shape, never
-  colour alone), every target 44 dp — rem is 14, so a `md` segment is 35 dp (a 17.5 dp line,
-  `py-2.5`) and an `sm` one 21 (`py-1`), slopped to 45, and a `ChipRow` or jump-row pill is
-  33.5 (`py-2` and a 1 dp border), slopped to 45.5. A `Segment` and a `ChipItem` take an
+  colour alone), every target 44 dp — a `md` segment is 37.5 dp (a 20 dp `text-sm` line,
+  `py-2.5` at rem 14) and an `sm` one 27 (`py-1`, the same 14 dp text), slopped to 47.5 and 51,
+  and a `ChipRow` or jump-row pill is 36 (`py-2` and a 1 dp border), slopped to 48. The track is
+  one `radiogroup` named by the label. A `Segment` and a `ChipItem` take an
   optional `icon`
   (Iconoir, from the barrel) drawn before the label in its ink — for options a glyph says faster,
   like the meals (`nutrition/meal-glyphs.ts`); never decoration on every row.
@@ -300,22 +333,39 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
 
 ## The text hierarchy
 
+- **Type is px, spacing is rem** (owner's report, 2026-12-21: title, lead and hint blurred
+  together, every hint and label under Material's 12 sp floor). `tailwind.config.js` pins
+  `text-xs`…`text-6xl` to Tailwind's nominal px (= dp) with their line heights (xs 12/16, sm
+  14/20, base 16/24, lg 18/28, xl 20/28, 2xl 24/32) and `leading-3`…`leading-10` to the px they
+  name, while spacing stays rem ×14 (`tailwind-config.test.ts`). The sizes below are dp. Nothing
+  reads under 12: an arbitrary `text-[9px]`–`[11px]` is a bug (a count inside a badge excepted).
+- **One field label, one lead, one notice.** A field's name is `FieldLabel` (`LABEL_TEXT`,
+  capped, ink-500 when disabled; `Input`, `Select` and `SegmentedControl` draw it and hide it
+  from screen readers, since the control speaks it). `ScreenLead` clamps at `lines` (3) with a
+  measured "Read more" and takes a `note` (HINT, its own block) for a disclaimer; `ScreenTitle`'s
+  subtitle and `SectionLabel`'s hint clamp at 3 too. A warning or an aside is `<Notice
+tone="warn" | "info">` (a glyph carries the tone, never colour alone, and its word is spoken
+  first), a short list of sentences is `<BulletList>`, a sheet's purpose is `Sheet`'s `lead`.
+  `Input` is 48 dp (`min-h-12`, a 16 dp value; `multiline` opens as a 96 dp box with its text at
+  the top), speaks its hint or error as its `accessibilityHint` and announces a new error;
+  `Select` matches its height.
+
 - **One ink per role** (root, "Text colour is a role"; `typography.ts`, held by
   `typography.test.ts`: the order title → body → lead → meta, read copy at 7:1 and meta at 4.5:1
   on ink-900/850/800, no role in ink-500). The roles, with what they look like:
 
-  | Role                 | Constant                          | Ink | Where                                                                |
-  | -------------------- | --------------------------------- | --- | -------------------------------------------------------------------- |
-  | Page / section title | `LARGE_TITLE`, `SECTION_TITLE`    | 50  | `TabHeader`, `ScreenTitle`, `SectionLabel`                           |
-  | Card title           | `CARD_TITLE` (base, semibold)     | 50  | a card's name, `SwitchRow`, `ReorderRow`                             |
-  | Row / item title     | `ITEM_TITLE` (sm, semibold)       | 50  | a row's name, a small block's heading                                |
-  | Value                | `VALUE_TEXT` (bold; caller sizes) | 50  | `Stat`, `Stepper`, `ChartReadout`                                    |
-  | Body                 | `BODY_TEXT` (sm, leading-6)       | 200 | a paragraph, a dialog's message, an answer, a step                   |
-  | Lead                 | `LEAD_TEXT` (sm, leading-5)       | 300 | `ScreenLead`, a section's hint, a card's description, an empty card  |
-  | Hint                 | `HINT_TEXT` (xs, leading-5)       | 300 | a field's hint, `SwitchRow`'s body, `EmptyState`, a note under a row |
-  | Label                | `LABEL_TEXT` (mono, uppercase)    | 300 | a field's or stat's name, a group's name in a sheet                  |
-  | Meta                 | `META_TEXT` (xs)                  | 400 | a date, a unit, a count, a caption, an axis, a row's data line       |
-  | Faint                | ink-500, no constant              | 500 | disabled, a state, a bullet or separator glyph                       |
+  | Role                 | Constant                             | Ink | Where                                                                |
+  | -------------------- | ------------------------------------ | --- | -------------------------------------------------------------------- |
+  | Page / section title | `LARGE_TITLE` 28, `SECTION_TITLE` 20 | 50  | `TabHeader`, `ScreenTitle`, `SectionLabel`                           |
+  | Card title           | `CARD_TITLE` (16, semibold)          | 50  | a card's name, `SwitchRow`, `ReorderRow`, a manual's part            |
+  | Row / item title     | `ITEM_TITLE` (15/21, semibold)       | 50  | a row's name, a small block's heading, a toast's message             |
+  | Value                | `VALUE_TEXT` (bold; caller sizes)    | 50  | `Stat`, `Stepper`, `ChartReadout`                                    |
+  | Body                 | `BODY_TEXT` (15/23)                  | 200 | a paragraph, a dialog's message, an answer, a step, `BulletList`     |
+  | Lead                 | `LEAD_TEXT` (14/21)                  | 300 | `ScreenLead`, a section's hint, a card's description, a `Sheet` lead |
+  | Hint                 | `HINT_TEXT` (13/19)                  | 300 | a field's hint and error, `SwitchRow`'s body, `EmptyState`, a note   |
+  | Label                | `LABEL_TEXT` (12, mono, uppercase)   | 300 | `FieldLabel`: a field's or stat's name, a group's name in a sheet    |
+  | Meta                 | `META_TEXT` (12)                     | 400 | a date, a unit, a count, a caption, an axis, a row's data line       |
+  | Faint                | ink-500, no constant                 | 500 | disabled, a state, a bullet or separator glyph                       |
 
 - **A heading that is a value holds one line** (2026-12-10: a long day's title wrapped under its
   stepper and pushed the day down). `FitText` takes its forms LONGEST FIRST, each whole and
@@ -351,6 +401,19 @@ when it is required"; the session's exercise card only cost room). So:
 - **A list of rows is one card in slices** (`cardSlice`) or rows on the surface between
   hairlines; a card per row only where each row is an object of its own to open (a program, a
   check-in).
+- **Ruled sections** (owner's request, 2026-12-21: Train's five titles, each over one row, read
+  as a wall of titles). `SectionLabel`'s `rule` draws a hairline (`h-px bg-ink-700`, the tab
+  bar's) the content's width above the title, inside the heading's block, `mt-9`'s room split
+  around it (`mt-5` over it, `mb-5` under it); decoration, hidden from screen readers, and a jump
+  to the section lands on the line. Rule a section when the one before it ENDS on the bare page
+  — a lone row, a control, a button, paragraphs — so nothing tells where it stops: the Train
+  tab past its first section, the settings' run of lone controls, a calculator's reading, the
+  check-in's and the recipe / saved-meal forms' sections, Nutrition's phase and reports, Home's
+  "For you". Never on a screen's first section, never under a card (its edge already parts them:
+  Metrics, Highlights, the summary, `/plan`), never between a title and its own content, never
+  in a sheet's short list, and not where the groups already carry their own mark (the check-in's
+  region rails, the timeline's months). A component that heads a section the screen orders
+  takes `rule` from the screen (`PrivacyLockCard`), since only the screen knows what is above.
 
 ## Lists and stat rows
 
@@ -435,11 +498,30 @@ when it is required"; the session's exercise card only cost room). So:
   navigator's `transitionEnd`** (`lib/useTransitionSettled.ts`, with a 450 ms fallback for a
   screen mounted without one): `InteractionManager.runAfterInteractions` is a deprecated stub in
   RN 0.86 (`setImmediate`), so `Deferred` and `useFocusRead` used to mount and re-read INSIDE
-  the push — the docs screen's remaining jank. A deferred block holds a `Skeleton` meanwhile
+  the push — the docs screen's remaining jank. A deferred block holds a skeleton meanwhile
   (the one loading look; a spinner is for work the user started). A body that would otherwise
   be WATCHED laying out — a guide's markdown, whose native text draws a beat after it lays out
   and grows again — mounts out of sight under a skeleton of the page and shows in one piece
   (`DocBody`, `src/features/docs/AGENTS.md`, owner's call 2026-12-03).
+- **A deferred block reserves its last real height, else a skeleton of its shape** (owner's
+  request, 2026-12-21: a generic slab under every block made the page jump as the content
+  landed, and stacked slabs had no section spacing). A `Deferred` with an `id` (`metrics.body`,
+  `nutrition.reports`, `summary.time`) measures its children each layout and keeps the height
+  keyed by id + window width + font scale (`heightKey`, `deferred-heights.ts`: in memory, and in
+  MMKV `ui.deferredHeights` a beat after the last change — a capped map of `HEIGHT_CAP` (64),
+  oldest out, read through `parseJson` so a bad value reads as none), so the next wait — this
+  visit or the next launch — holds exactly that room (`deferred-reserved`, the shape clipped
+  inside it). A rotation or a font change is a new key, never a wrong height. A block whose
+  height follows its data (the summary's exercise list) takes no `id`. Never measured on this
+  phone, it draws the `fallback` its caller shapes like the section: `SectionSkeleton`
+  (`SectionLabel`'s `mt-9` — or `rule`'s line and split room — its title and `lead` lines at
+  their roles' real line heights, set by an unseen line of that text so a large font grows it
+  too), then `SkeletonCard` (the card's edge, fill and padding; `stats`, a `chart` height,
+  `lines`, `NavRow`-tall `rows` between hairlines) and `SkeletonEntryRow` (a data row). On a
+  card a bar is `onCard` (ink-700: ink-800 is the card). Metrics' registry carries each
+  section's `Skeleton` (`metrics/components/SectionSkeletons.tsx`). The pulse is decoration:
+  its resting opacity is visible with nothing running, and under reduced motion it stands
+  still.
 
 ## Spotlight
 

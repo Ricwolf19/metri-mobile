@@ -9,7 +9,9 @@ Read with the root `AGENTS.md`.
   Continue wins, else `nextPendingSplit`, the Train tab's rule — with a compact Start through
   `useStartSplit` (it asks about recovery first), the Train tab's start flow behind the
   blocking overlay; the row opens
-  `SplitPreviewSheet`), then **the due banner** when a body reading is owed (below), **Food
+  `SplitPreviewSheet`; with no split to train — no program, or the week done — its card also
+  starts a free session, `useStartFreeSession`, owner's request 2026-12-21; an open free
+  session's Continue names it), then **the due banner** when a body reading is owed (below), **Food
   today** (`FoodTodayCard`: the day's kcal from `useDiary` against the running phase's
   `targetKcal`, no red, and one button per `MEALS` entry into `/food/add` for that meal and
   today — a meal the diary gains appears by itself; today's food marked unknown weighs against no
@@ -61,7 +63,16 @@ Read with the root `AGENTS.md`.
   and none when it has no page. **It is keyed by its cards' ids**: Android's horizontal scroll
   view keeps its offset when its content shrinks, so putting away the card on screen (the last
   one — "Open the guides" does on its way out) left "For you" over an empty page (owner's
-  report, 2026-12-03); a card set that changes starts a fresh row on its first page.
+  report, 2026-12-03); a card set that changes starts a fresh row on its first page. **It is
+  drawn whole from its first frame** (owner's report, 2026-12-21: "For you" looked broken, maybe
+  the Wi-Fi — it is not: every card is built on the phone, the tip is always there, nothing
+  reads the network). `Carousel` waited for its own `onLayout` and meanwhile sized a page as
+  `bleed * 2` — 35 dp, each card's text in no width at all — on the first frame and again after
+  every remount the key above causes (the widget check resolving, a card put away, a new day).
+  Until it is measured it now spans the window less its bleed (its box on Home), and the
+  measurement only corrects it. A card is `grow`, never `flex-1`, with a `min-h`: it sizes from
+  its text, then stretches to the row's tallest page (`HomeCarousel.test.tsx`,
+  `Carousel.test.tsx` hold the first frame).
   `carousel-cards.test.ts` walks every phase × day × account × promo put away and holds
   each card to content in both languages. Its cards, in order: each shipped
   announcement (the modal shows one once; the card stays while it ships), the account pitch for a local lifter, the widget pitch (only when the widget is KNOWN

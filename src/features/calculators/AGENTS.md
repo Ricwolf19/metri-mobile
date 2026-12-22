@@ -24,7 +24,10 @@ Read with the root `AGENTS.md` ("Two units" names the two settings) and
   decimal through the number format). A result that echoes the typed numbers is read in their unit
   — Epley and Brzycki run on the load as lifted (through kg's tenth, 225 lb × 5 read 262.6), what
   is left to lose is the two weights' difference. The lb ↔ kg converter follows neither: its
-  direction names the unit.
+  direction names the unit. Nor does the unit converter (`units`, metrifitness.com's kitchen
+  converter, 2026-12-21): its From and To fields name the units, the amount is written in the
+  lifter's number style, and a mass read as a volume says it was read as water
+  (`calc.unit.asWater`).
 - **`RangeField`** (`src/components/AGENTS.md`). Every calculator number field is one, so its
   `min` and `max` are required; a range ends where its model still reads (the macros body fat
   stops at 59.5: at 60 `macroTargets` reads body fat as unknown, and the slider's end put protein
@@ -32,7 +35,7 @@ Read with the root `AGENTS.md` ("Two units" names the two settings) and
   values for {field}", `calc.quickValues`, and disabled with its field while the formula ignores
   it — `ChipRow`'s `disabled` dims each chip, a Pressable, so nothing is re-hosted, takes no press
   and says so) and `hint` (a line, plus a link to the calculator that finds the value or a one-tap
-  switch of a sibling field). The calculators carry metrifitness.com's seventeen ids, fields, ranges,
+  switch of a sibling field). The calculators carry metrifitness.com's eighteen ids, fields, ranges,
   steps, quick values, hints and notes (`parity.test.ts`), and `CALC_DOC` is the first guide of
   the web's `CALC_GUIDES`. Those are the METRIC scales; a measured field also carries its lb /
   inch one (`measure.imperial`, "Two units"), a range that makes sense in that unit and never the
@@ -46,7 +49,7 @@ Read with the root `AGENTS.md` ("Two units" names the two settings) and
   `PREFILL`, metrifitness.com's map 1:1; nothing re-seeds under an edit. Every field that means a fact
   about the lifter is mapped (audited 2026-12-02, `prefill.test.ts` holds the map to the fields);
   a lifted load never is (1RM and the plates' target and bar, the DOTS total), nor the burned
-  calories' activity (an exercise), minutes or reps, nor the lb ↔ kg converter. A resting heart
+  calories' activity (an exercise), minutes or reps, nor either converter. A resting heart
   rate comes only from a kept heart-rate run: Health Connect reads steps, energy and sleep, and
   nothing else stores one. Two deliberate differences from the web: the app reads weight and body
   fat from the profile first (`buildCalcFacts`), and the web snaps a seeded number to the field's

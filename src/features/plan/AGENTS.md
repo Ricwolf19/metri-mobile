@@ -18,6 +18,38 @@ Read with the root `AGENTS.md`, whose "What this is" holds the export/import pro
   and the `BlockingOverlay` live in the card BESIDE the row, never in the sheet, which unmounts as
   it closes; one option per open (a second tap during the fall is dropped). The full backup on
   `/plan` stays a card of its own (`DataCard`: one card, two buttons, nothing to fold).
+  A row whose sheet only exports says so (`line`: Metrics' "Export everything, with or without
+  photos").
+
+## The timeline export (Metrics)
+
+- **Metrics ends on "Your full timeline"** (owner's request, 2026-12-21: Metrics is where the
+  whole situation is analysed, and it had no data row). `MetricsDataCard` is the row, the last
+  entry of `METRICS_SECTIONS` (its jump stop `metricsData`); `useTimelineExport` holds the jobs
+  and the overlay beside it. The file is `buildTimelineExport` (`timeline/timeline-export.ts`):
+  the timeline's own model (`buildTimeline` over the whole history, so the weekly averages, tape
+  changes, records and calorie targets are the screen's) with what a reader needs added back —
+  every set of every completed session (warm-ups flagged, `load` as stored), every diary entry,
+  the water per day, the day marks, rest/skip/other days with their reason, injuries and their
+  updates, check-ins with each item's kind, pose, time, length and bytes. Top level: `format`
+  ('metri-timeline'), `version` (`TIMELINE_EXPORT_VERSION`, its own: add keys, never rename),
+  `app`, `exportedAt`, `locale`, `units` (stored units, said once), `displayUnits` (the lifter's
+  preference only), `readme` (English lines on how to read it), `range`, `media`, `counts`, then
+  the reference lists `phases` (with targets and adjustments), `programs`, `injuries`, and `days`
+  OLDEST first, each `{ date, marks?, events }` in the timeline's within-day order. Machine numbers
+  in kg/cm/kcal/g/ml, ISO times, owner-scoped; never a stored path. Not `EXPORT_VERSION`'s format.
+- **With the photos it is a .zip** (`metri-timeline-<today>/`: `timeline.json` beside the progress
+  export's own tree and manifests), written by the progress screen's `writeZips` (stored, read a
+  megabyte at a time, parts of whole check-ins past 2 GB, each part with the JSON) and handed to
+  `shareFile` in turn on BOTH platforms (`shareZips`) — no folder picker here. Each item's `file`
+  in the JSON is its path from `timeline.json`. The sheet's "Include progress photos" and, under
+  it, "Include clips" are OFF each time it opens; they say the count and size up front, except
+  while the photos are locked, when the export asks the lock (`authenticate`) after the sheet is
+  gone and a cancel exports nothing. With no media it is the plain .json.
+- **It imports nothing**: the file is derived (averages, names in the lifter's language, rounded
+  sums) and cannot be restored without guessing; the body log already travels in and out of the
+  full backup on `/plan`, whose review covers it, and a body-only import here would be an import
+  with no export of its own to round-trip. Revisit only with a scoped body export beside it.
 
 ## The review before an import
 
@@ -76,6 +108,13 @@ Read with the root `AGENTS.md`, whose "What this is" holds the export/import pro
   timestamp the importer keeps that does not parse refuses the file as invalid (`TIMESTAMPS` in
   `validate-import.ts`, held to the schema by a test): it fell to NULL on the way in, so a session's
   NOT NULL start failed the whole import with a raw constraint error and a nullable end was lost.
+- **A free session travels as its sentinel** (owner's request, 2026-12-21, no `EXPORT_VERSION`
+  bump: no key was added). Its `workoutLogs` row carries `'free-session'` as `userProgramId` and
+  `workoutDayId` (`training/free-session.ts`); no row of a file has that id, so the remap leaves
+  it as it is and the import lands a free session. An ENDED enrollment now keeps its copy, so a
+  file carries the routines, splits, slots and weeks of the programs the lifter ended too — an
+  import lands them abandoned with their copy, and Continue can pick them up
+  (`src/features/training/AGENTS.md`, "Continuing an ended program").
 - `EXPORT_VERSION` 3 added export-only `progressPhotos` metadata (never the file paths); 4 adds the
   body and food tables; 5 adds the local-only `exerciseNotes` and `calculationHistory` (sync never
   carries them — a note on an existing exercise keeps the device's copy); 6 adds `exerciseSettings`

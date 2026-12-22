@@ -15,6 +15,12 @@ in `src/features/nutrition/AGENTS.md`.
   under Training and Body; red-400 with a glyph per edge, a tap opens the problem). Its links in (Home, Metrics) are those screens'. It STORES NOTHING and writes
   nothing: every event is computed on read, so a correction or a deletion anywhere re-reads into
   the same list. Ideas grow here one event kind at a time.
+- **The export reads the same model** (`timeline-export.ts`, owner's request 2026-12-21): Metrics'
+  "Your full timeline" runs `buildTimeline` over the whole history and writes it oldest day
+  first with each event's detail added back (sets, diary entries, water, marks, notes), so an
+  event kind added here reaches the file through `eventOut`'s switch — add it there too. Never a
+  stored path or a thumbnail: photos are metadata unless the zip carries them
+  (`src/features/plan/AGENTS.md`, "The timeline export").
 - **One pure model** (`events.ts`, vitest): `buildTimeline` turns what the repos read into one
   `TimelineEvent` union, sorted by `compareEvents` (newest day first; within a day the milestones,
   then the work, the readings, the diary — a phase started the day the last one ended sits above
@@ -29,7 +35,9 @@ in `src/features/nutrition/AGENTS.md`.
   history) — never a day whose food is marked unknown, which says so instead, and a day marked
   fasted with nothing in it is a food day of 0 (owner's call, 2026-12-10,
   `nutrition/day-marks.ts`). Nothing after today: a copied meal plan is planned, not history. A program's
-  abandonment is not an event (only enrolment and finish).
+  abandonment is not an event (only enrolment and finish), nor is continuing it. A free session
+  (`training/free-session.ts`) is a session like any, named "Free session" (`free` on the
+  event): it has no split.
 - **Records are `records.ts`'s, read the summary's way** (`sessionRecordsFor`): every earlier
   completed session of each exercise the window's sessions trained — the one read that reaches
   past the window, and only for those exercises — owner-scoped, through `seriesRecords`;

@@ -99,6 +99,12 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   weigh-in for `WEIGH_IN_GAP_DAYS` while a phase runs, and once each the roadmap and (after a
   first session) the knowledge check on metrifitness.com (`roadmapUrl`, `quizUrl`). No red, no
   "failed": over or under is said in words, like the diary's.
+- **Highlights' note** (owner's request, 2026-12-21): in a month's first week
+  (`closedPeriodOn`, `HIGHLIGHTS_NOTE_DAYS`) a note offers the month just closed — in January
+  the whole year before — once the lifter finished a session in it (`inboxInputs.closed`, one
+  bounded count, no read outside that week). Its id is `highlights:<period>` (`2026-11`,
+  `2026`), so it speaks once per period; it is the one note whose destination carries data:
+  `messageLink` opens `/highlights?period=…`, every other note its rule's target.
 - **One note per rule per week, at most**: a weekly rule's id carries the week's Monday
   (`volume-high:2026-11-30`), so read and deleted marks hold all week and next week's note is a
   new one; the two one-time notes are `roadmap` and `quiz`. A deleted note follows the read

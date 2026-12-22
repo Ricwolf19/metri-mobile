@@ -12,7 +12,10 @@ section relies on, are in `src/components/AGENTS.md`.
   swaps for `TrainingCalendar` and back, a day opening `DayDetailSheet`, today from Home's
   `useHomeClock`, on focus and on foreground) with the way into the timeline under it
   (`TimelineCard`, `/timeline`: the whole history, day by day), then the body map, this week's
-  sets per muscle right under it, exercise trends, the body, and activity & sleep last. **The
+  sets per muscle right under it, exercise trends, the body, activity & sleep, and the tab's data
+  row LAST, as every module's is ("Your full timeline", `MetricsDataCard`, owner's request
+  2026-12-21: the whole timeline out as one file to analyse, the photos opt-in —
+  `src/features/plan/AGENTS.md`, "The timeline export"). **The
   week's sets** (`WeekSetsCard`, `metrics/muscle-week.ts`) are the working sets since Monday per
   head, counted through `muscleBalance` (so `headShares`' fractional sets, the map's one rule)
   against `WEEKLY_SET_TARGET` (10–20, the guides' range): a bar per muscle on a 0–30 scale, the
@@ -36,6 +39,12 @@ section relies on, are in `src/components/AGENTS.md`.
   in a `useTransition`; the map dims (after 120 ms, so a fast read never flickers) until every
   number lands together. Its views are a `<ChoiceCarousel>` — cards with an icon and a caption,
   for a few modes whose names alone don't say what they show.
+- **Under the timeline's card, the way into Highlights** (`HighlightsEntryCard`, owner's
+  request 2026-12-21: the month or the year on one page, `src/features/highlights/AGENTS.md`).
+  **Under the exercise trends, the effort check** (same day): ratings of the last four weeks
+  that do not add up (`currentAnomalies`, at most three, `EffortCheckList`), read from the
+  trends' own rows; nothing when there is nothing to say
+  (`src/features/training/AGENTS.md`, "Effort anomalies").
 - **The body section opens on the weigh-in and the check-in** (`BodyDueCard`, owner's call
   2026-12-03: "an important part of Metrics", so the history stays whole): each row says where
   it stands in words — due today, overdue since a day, up to date, none logged yet, no reminder

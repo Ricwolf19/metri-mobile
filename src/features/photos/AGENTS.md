@@ -5,8 +5,11 @@ Read with the root `AGENTS.md`. The privacy lock over these screens is in
 
 - **Progress media** (`features/photos/`) is LOCAL-ONLY: never synced, never in a data export's
   files (the JSON backup carries metadata only), never written to the gallery. It leaves the
-  phone only when the lifter sends it themselves: the OS share sheet (a clip, a progress card) or
-  the media export below (owner's call, 2026-12-10). SQLite holds rows and the PATH of each file
+  phone only when the lifter sends it themselves: the OS share sheet (a clip, a progress card),
+  the media export below (owner's call, 2026-12-10), or the Metrics timeline's zip when its
+  "Include progress photos" is switched on (owner's request, 2026-12-21; it reuses `writeZips`
+  with the timeline's JSON as an extra file, and each `ExportFile` carries its row's `id` so the
+  JSON names its path — `src/features/plan/AGENTS.md`, "The timeline export"). SQLite holds rows and the PATH of each file
   in `documents/progress/`; it never stores an image or a clip. A path is
   resolved by its file NAME at read (`mediaUri`, `media-path.ts`) because an app container can
   move — never render a stored `uri`/`thumbUri` directly. A CHECK-IN (`progress_checkins`, one
@@ -41,21 +44,47 @@ Read with the root `AGENTS.md`. The privacy lock over these screens is in
   foot's button) checks cards with a tap; the bar's actions step aside and a docked
   `SelectionBar` holds the count and size, all or none, Done, and the delete — a `<HoldButton>`
   (`deleteCheckins`: the rows in one transaction, then the files). Back while picking stops
-  picking. A check-in (`/progress/checkin/[id]`) shows the five pose slots (an empty one opens the
-  camera on that pose), its clips, the date and a note (a form), and deletes with a hold. The
-  viewer (`/progress/[id]`) re-tags a photo's pose and "Retake this pose" opens the camera on it,
-  or plays a clip muted and looping at 0.25/0.5/1× and tags its pose (or "No pose"); "Share clip"
+  picking. A check-in (`/progress/checkin/[id]`) shows the five pose slots, each with the moment its
+  photo was taken under it — the time, and the day too when it is not the check-in's
+  (`takenOnCheckinDay`; owner's request, 2026-12-21) — an empty one opening the camera on that
+  pose, its clips, the date and a note (a form), and deletes with a hold. The viewer
+  (`/progress/[id]`) says when the item was taken (date and time), and over a posed photo holds
+  the check-in's five poses as a strip (`PoseBrowser`): a tap shows that pose in place, an empty
+  one opens the camera on it. It re-tags a photo's pose, and "Replace this pose" changes that one
+  photo alone, the rest of the check-in kept: "Retake this pose" opens the camera on it, "Pick one
+  from the gallery" shows the pick in a sheet (`ReplacePhotoSheet`) where the replace is a
+  `<HoldButton>`. Either goes through `addMedia` — the new files first, one transaction swaps the
+  rows, then the old files go — so a cancel (the camera left, the sheet closed) or a failure
+  keeps the photo there was, and nothing is orphaned. While a replace is under way the viewer
+  FOLLOWS the pose (check-in + pose) to its new row instead of finding its photo gone and leaving.
+  A clip plays muted and looping at 0.25/0.5/1× and tags its pose (or "No pose"); "Share clip"
   hands the file to the OS sheet.
 - **The camera** (`/progress/capture`) shoots every pose in one 3:4 frame (`ratio="4:3"`), walking
   `POSES` (`poseAfterSave`), front camera first. The pose strip shows in BOTH modes and while a
   shot is in review, so a shot can be re-tagged before Use (owner's report, 2026-12-10: in clip
   mode the pose could not be switched); clip mode adds "No pose" and opens on it, and switching
-  to photos with none picks the next missing pose (`poseOnModeSwitch`). The ghost is the same pose
-  from an EARLIER check-in (`ghostFor`: never this one, never a later one, never a file that is
-  gone or fails to draw) at an adjustable opacity, FLIPPED on the front camera to match the
-  mirrored preview — the saved photo is never mirrored. With no ghost, neither its switch nor its
-  strength shows, and the hint says there is nothing to line up with (owner's report, 2026-12-10:
-  the controls showed over nothing, and a later check-in's photo stood in for "last time"). A
+  to photos with none picks the next missing pose (`poseOnModeSwitch`). **The overlay** (owner's
+  request, 2026-12-21: an example of how to stand, not last time's photo): a switch under the
+  frame picks the POSE GUIDE — a figure drawn in the app for each pose (`pose-guide.ts`, SVG in
+  the frame's own 300 × 400 box: front and back standing with the arms a little out, each side
+  in profile, the flex a front double biceps; never a bitmap) with one or two lines on how to
+  stand (`capture.howTo.*`) under the frame — or LAST PHOTO, the same pose from an EARLIER
+  check-in (`ghostFor`: never this one, never a later one, never a file that is gone or fails to
+  draw). The eye in the bar shows or hides it, and a strength slider sets it, defaulting to 10 %
+  ("a reference only"); source, shown and strength are remembered on the device
+  (`settings.getCaptureOverlay`, read through `readOverlayLook`, `OVERLAY_DEFAULT`). The guide is
+  a light outline on a dark edge whose LINE never drops below half (`guideLook`: the strength is
+  its fill), so it reads on any camera image; last time's photo is simply that opaque. Both are
+  touch-through and FLIPPED on the front camera to match the mirrored preview — the saved photo is
+  never mirrored. With "Last photo" picked and none to draw, nothing is laid over, the strength
+  hides and the hint says there is nothing to line up with (owner's report, 2026-12-10: a later
+  check-in's photo stood in for "last time"); the switch itself always stays. A shot of a pose
+  the check-in already holds is saved with a HOLD (Replace photo), since the one there is
+  deleted; a new pose is a plain Use. A gallery photo keeps the moment its file says
+  (`pickPhotoFromLibrary` + `pickedTakenAt`, EXIF then the file name, as the import reads it),
+  else it is taken now. Opened on a pose the named check-in holds (the viewer's "Retake this
+  pose"), the camera goes back once that pose is replaced instead of walking the missing ones. A
+  A
   check-in is created by the first SAVE, in the same transaction as its first photo (`addMedia`
   with `{ checkinId: null, date }`; today's latest is reused), so leaving the camera — or a save
   that fails — leaves nothing behind. Clips are silent (`mute`; the plugin strips the

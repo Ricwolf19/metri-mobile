@@ -55,6 +55,13 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   `set_logs.load`, `routines.rm_test_week`, `workout_logs.warmup_done`,
   `user_programs.effort_mode` and `food_logs.unit_g` (2026-12-10, the unit an amount was counted
   in: a row from a build without it reads its unit from the weight) shipped this way.
+- **A free session is a VALUE, not a schema change** (owner's request, 2026-12-21): a
+  `workout_logs` row with `user_program_id` = `workout_day_id` = `'free-session'` and week 0
+  (`training/free-session.ts`), pointing at no row. The mirror is opaque jsonb, so the server
+  takes it as is; the web side's follow-up, before sync resumes, is only to READ it — any view
+  of sessions on metrifitness.com must name such a row a free session rather than look up a
+  program or split, and never enforce that those ids exist. An ended enrollment now keeps its
+  copy (`abandonEnrollment` deletes nothing), so its rows stay on the wire as ordinary rows.
 - **A 401/403 is an answer, not a retry.** `syncFailure` raises `SyncAuthError` (`sync/errors.ts`)
   and `useAutoSync` stops the loop instead of backing off into it. An empty
   `authClient.getCookie()` means the session is already gone, so `syncNow` refuses to send at all:

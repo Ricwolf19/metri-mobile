@@ -10,8 +10,9 @@ row in place (same id — `adoptLocalUser`); never create a second row for the s
 Local users never reach metri's server (`revalidate`/`pushProfile` early-return); the core is
 offline for everyone, and an OPT-IN online feature may reach a named third party straight from
 the phone, local users included (owner's call, 2026-12-10: `src/features/AGENTS.md`, "Online
-features" — the online food search asks Open Food Facts directly, and FatSecret only through
-metrifitness.com for an account). Export/import
+features" — the online food search asks Open Food Facts directly, and USDA FoodData Central
+only through metrifitness.com for an account: owner's decision 2026-12-21, replacing FatSecret;
+whether a local lifter may reach that now-public proxy is the owner's call, pending). Export/import
 is **unconditional** — local users included — and each module carries its own as the LAST block
 of its tab, ONE row ("Export, import, fill it with AI", owner's call 2026-12-03: three cards took
 a screen) whose sheet holds every option (`plan/DataEntryRow`; an option runs once the sheet is
@@ -20,7 +21,12 @@ data" (`plan/TrainingDataCard`) moves `TRAINING_TABLES` as ONE
 .json file, Nutrition's "Your food data" (`nutrition/components/FoodDataCard`) moves the diary,
 its water, its days marked unknown or fasted and the lifter's own foods, recipes, saved meals and
 favorites (JSON; the CSV is the diary and water — `src/features/nutrition/AGENTS.md`), and /plan keeps the full backup of every table (`DataCard`, a card of its own)
-beside the body report; each module's import has its "Fill it with AI" prompt (`AiPromptCard`) in that sheet. Files only
+beside the body report; each module's import has its "Fill it with AI" prompt (`AiPromptCard`) in that sheet.
+Metrics' row, "Your full timeline" (`metrics/components/MetricsDataCard`, owner's request, 2026-12-21),
+EXPORTS only: the whole timeline as ONE .json built to be read by a person or an AI
+(`timeline/timeline-export.ts`), or that file in a .zip with the progress photos (clips apart),
+both OFF each time the sheet opens and unlocked first behind the privacy lock — it imports nothing
+(`src/features/plan/AGENTS.md`, "The timeline export"). Files only
 (`shareFile` out, the document picker in, both through `lib/file-transfer.ts` and behind
 `<BlockingOverlay>`; never pasted text, and never `Share.share` with a `message`, which put the
 whole export on Android's sheet as text). Sync is the only paid capability; nothing may ever gate
@@ -64,6 +70,7 @@ it; read it before working there.
 | Inbox              | `src/features/inbox/AGENTS.md`         | The bell, its notes and the rules behind them, what's new, Unread / Read / Deleted            |
 | Metrics            | `src/features/metrics/AGENTS.md`       | The Metrics tab, the week's sets, the body map's window, Health Connect                       |
 | Timeline           | `src/features/timeline/AGENTS.md`      | Everything recorded on one rail: the events, their order, records, paging, the photo lock     |
+| Highlights         | `src/features/highlights/AGENTS.md`    | A month or a year on one page: its blocks, their rules, the period picker, the inbox note     |
 | Smaller modules    | `src/features/AGENTS.md`               | Widget, shortcuts, phone calendar, privacy lock, release check, Near you, online features     |
 | UI primitives      | `src/components/AGENTS.md`             | `Screen` and the keyboard, sheets, holds, toasts, fades, `RangeField`, charts, spotlight      |
 | CI & release       | `.github/AGENTS.md`                    | EAS builds, the OTA channel, the fingerprint, the release workflows, `release.json`           |
@@ -215,6 +222,14 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   "Status colours"). Icons come from the `@/components/icons` Iconoir barrel — add by mapping there, don't import
   `iconoir-react-native` in screens.
 - **i18n**: flat dotted keys in `src/i18n/{en,es}.ts` — add to BOTH (tsc + `i18n:check` enforce).
+- **Copy punctuation: one idea per sentence** (owner's request, 2026-12-21: colons and dashes ran
+  the sentences of "Record a problem" and many leads together). A colon only introduces a list
+  or a definition, never joins two clauses. No semicolons and no em-dash asides in UI copy.
+  "Optional." stands alone as its own sentence, and an example is "For example, …", never
+  "e.g.". A fragment (a row's subtitle) takes no full stop; a sentence does. A sentence never
+  starts with a lowercase brand name: rephrase so it starts elsewhere. Both dictionaries follow
+  it (natural Mexican Spanish in `es.ts`). A term and its meaning in a manual's reading are a
+  `{ term, text }` line (`manuals/types.ts`), not "Term: text".
 - **Server/technical strings never reach the UI.** A caught error shows a translated message and
   goes to `captureError` (`lib/telemetry.ts`); raw API text is EN-only and leaks internals.
 - **Telemetry is for surprises only.** An expected refusal is an answer, not a defect, and must
@@ -241,8 +256,8 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   clutter, and the knowledge base was the tab least opened). **Tab
   screens have NO top bar.** Their navigation is the docked `TabBar` (`components/TabBar.tsx`:
   full width, solid ink-900, a hairline over the content, the safe-area inset under it, every tab
-  44 dp at any font scale, its label Material's 12 on one line that shrinks before it clips — 9 px
-  sat under every platform's floor), which sits IN the tab navigator's layout under the screens, so a tab's content ends at
+  44 dp at any font scale, its label Material's 12 (`text-[12px]`, the same as `text-xs` now that
+  type is px) on one line that shrinks before it clips — 9 px sat under every platform's floor), which sits IN the tab navigator's layout under the screens, so a tab's content ends at
   its top edge and reserves nothing for it (no `pb-32` guess). A tab renders inside
   `<TabScreen title subtitle?>` (`components/TabScreen.tsx`: the scroll `Screen` on the top edge
   only, the gutter, the spotlight's pull at the top), whose first block is
@@ -395,9 +410,12 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   stacks below the label (a label + hint on one `justify-between` row overflows in ES). The
   title is `SECTION_TITLE` (`typography.ts`: 20 dp bold ink-50, a step under the page's 28 and
   over a card's title), wrapping, capped at `CONTROL_FONT_SCALE` like the page title; the hint is
-  `LEAD_TEXT`, never capped; `mt-9` above unless the caller sets its own. Owner's call,
+  `LEAD_TEXT`, never capped; `mt-9` above unless the caller sets its own, or a hairline in
+  that room (`rule`) where the section before ends on the bare page (owner's request,
+  2026-12-21; when and when not: `src/components/AGENTS.md`, "Ruled sections"). Owner's call,
   2026-12-01: the 10.5 dp mono uppercase label was too small to read or to tell one section
-  from the next. It heads a SECTION: a field's name inside a card is the field's `label`.
+  from the next. It heads a SECTION: a field's name inside a card is the field's `label`
+  (`FieldLabel`). The hint clamps at three lines with a measured "Read more".
 - **Text colour is a role, never taste** (owner's call, 2026-12-02: grey on black made every
   section's copy read as if it did not matter). Grey is for secondary DATA; anything read as a
   sentence is light. One ink per role, named in `components/ui/typography.ts`: titles and the
@@ -444,11 +462,16 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   the first activation and fires on a second within 4 s — a TalkBack double-tap is a click, not a
   hold. State is never colour alone: session chips carry a glyph, the calendar strikes a missed
   day and outlines a rest day, the week strip uses shapes. Controls reach 44 dp (size or
-  hitSlop). **NativeWind's rem is 14 dp here** (its metro `inlineRem` default), so the scale is
-  NOT Tailwind's ×16: spacing `10`/`11`/`12` are pinned to exactly 40/44/48 dp in
+  hitSlop). **NativeWind's rem is 14 dp here** (its metro `inlineRem` default), so the SPACING
+  scale is NOT Tailwind's ×16: spacing `10`/`11`/`12` are pinned to exactly 40/44/48 dp in
   `tailwind.config.js` (`tailwind-config.test.ts` guards it) — `min-h-11` is the 44 dp floor —
-  and every other step stays rem-based ×14 (`h-9` = 31.5, `h-8` = 28, `p-5` = 17.5); a comment
-  quoting dp must say the real number. Toasts, the confirmations that are not toasted (Editors), a
+  and every other step stays rem-based ×14 (`h-9` = 31.5, `h-8` = 28, `p-5` = 17.5). TYPE is
+  not rem (owner's report, 2026-12-21: `text-xs` drew 10.5 dp and `text-sm` 12.25, so title,
+  lead and hint blurred together): `text-*` and `leading-*` are pinned to Tailwind's nominal px
+  (`text-xs` 12/16, `text-sm` 14/20, `text-base` 16/24), and the roles read page 28 · section
+  20 · card 16 · item 15 · body 15/23 · lead 14/21 · hint 13/19 · label and meta 12
+  (`src/components/AGENTS.md`, "The text hierarchy"). A comment quoting dp must say the real
+  number. Toasts, the confirmations that are not toasted (Editors), a
   logged set, rest over, each ± step and a kept preset are announced (`announce` in `lib/announce.ts`, the ONE
   caller of `announceForAccessibility` — ESLint refuses another; never a live region on ticking
   text). Functional progress (the
