@@ -10,17 +10,20 @@ import {
   Deferred,
   Screen,
   SectionLabel,
+  SectionSkeleton,
+  SkeletonCard,
   Stat,
   StatRow,
   TextLink,
 } from '@/components/ui';
-import { HINT_TEXT, META_TEXT } from '@/components/ui/typography';
+import { HINT_TEXT, LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
 import { LeaveTo } from '@/features/photos/components/LeaveTo';
 import { sessionShareModel, type SessionShareData } from '@/features/share/models';
 import { ShareCardPreview } from '@/features/share/ShareCardPreview';
 import { ShareSheet } from '@/features/share/ShareSheet';
+import { EffortCheckList } from '@/features/training/components/EffortCheckList';
 import { ReopenSessionButton } from '@/features/training/components/ReopenSessionButton';
 import { SessionTimeCard } from '@/features/training/components/SessionTimeCard';
 import { SummaryExerciseSets } from '@/features/training/components/SummaryExerciseSets';
@@ -28,10 +31,13 @@ import { SummaryFooter } from '@/features/training/components/SummaryFooter';
 import { SummaryRecords } from '@/features/training/components/SummaryRecords';
 import { SummaryTopExercise } from '@/features/training/components/SummaryTopExercise';
 import { SummaryVsLast } from '@/features/training/components/SummaryVsLast';
+import { sessionAnomalies } from '@/features/training/effort-anomalies.repo';
 import { effortModeFor } from '@/features/training/effort-mode';
 import { enrollmentQuery } from '@/features/training/enroll';
+import { isFreeSession } from '@/features/training/free-session';
 import { dayDisplayName } from '@/features/training/labels';
 import { PainCheck } from '@/features/training/injuries/components/PainCheck';
+import { isBeginnerPreset } from '@/features/training/programs';
 import { getWorkoutDay } from '@/features/training/programs.repo';
 import { fromKgHalf } from '@/features/training/progression';
 import { canReopenFromSummary } from '@/features/training/session-end';
@@ -100,17 +106,40 @@ const SessionSummaryScreen = () => {
     [logId, userId, locale, signature],
   );
 
+  // The effort check: the patterns this session's ratings close (owner's request, 2026-12-21).
+  // The beginner presets send every set to failure on purpose, so that is never a finding there.
+  const programId = enrollmentRows[0]?.programId ?? null;
+  const anomalies = useMemo(
+    () =>
+      owned && log?.status === 'completed'
+        ? sessionAnomalies(
+            userId,
+            log,
+            sets.filter((s) => !s.isWarmup).map((s) => s.exerciseId),
+            { failureByDesign: isBeginnerPreset(programId) },
+          )
+        : [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [userId, signature, programId],
+  );
+
   if (!user || !log || log.userId !== user.id) return <LeaveTo href="/training" />;
   // Not finished (reopened elsewhere, a deep link into a live one): nothing to sum up.
   // While "Back to session" runs, the log reopens a frame before this screen is replaced.
   if (log.status !== 'completed' && blocking.busy === null) return <LeaveTo href="/training" />;
   if (!report) return null;
 
+  // A free session has no split and no week: it says what it was (`free-session.ts`).
+  const free = isFreeSession(log);
   const day = getWorkoutDay(log.workoutDayId);
-  const splitName = day ? dayDisplayName(day, t) : t('training.workout');
-  const weekLine = t('training.weekN', { n: log.weekNumber });
+  const splitName = free
+    ? t('freeSession.title')
+    : day
+      ? dayDisplayName(day, t)
+      : t('training.workout');
+  const weekLine = free ? t('freeSession.sub') : t('training.weekN', { n: log.weekNumber });
   const enrollment = enrollmentRows[0] ?? null;
-  const effortMode = effortModeFor(enrollment?.programId, enrollment?.effortMode);
+  const effortMode = free ? 'free' : effortModeFor(enrollment?.programId, enrollment?.effortMode);
   const { summary } = report;
   const prs = summary.exercises.filter((e) => e.isPr);
   // A card needs something logged: an empty session has nothing to share.
@@ -175,7 +204,7 @@ const SessionSummaryScreen = () => {
         >
           {t('training.summaryTitle')}
         </Text>
-        <Text className="mt-1 text-center text-sm text-ink-300">
+        <Text className={`mt-1 text-center ${LEAD_TEXT}`}>
           {splitName} · {weekLine}
         </Text>
         {log.completedAt ? (
@@ -246,7 +275,14 @@ const SessionSummaryScreen = () => {
 
       <SummaryRecords exercises={summary.exercises} unit={unit} />
 
-      <Deferred>
+      <Deferred
+        id="summary.vsLast"
+        fallback={
+          <SectionSkeleton lead={1}>
+            <SkeletonCard rows={4} />
+          </SectionSkeleton>
+        }
+      >
         <SectionLabel
           label={t('training.summaryVsLast')}
           hint={
@@ -263,17 +299,39 @@ const SessionSummaryScreen = () => {
           }
         />
         <SummaryVsLast report={report} unit={unit} />
+        {anomalies.length ? (
+          <>
+            <SectionLabel label={t('effortCheck.title')} hint={t('effortCheck.summaryHint')} />
+            <EffortCheckList anomalies={anomalies} nameOf={nameOf} unit={unit} mode={effortMode} />
+          </>
+        ) : null}
       </Deferred>
 
       {report.timing ? (
-        <Deferred order={1}>
+        <Deferred
+          id="summary.time"
+          order={1}
+          fallback={
+            <SectionSkeleton lead={1}>
+              <SkeletonCard stats={3} rows={2} />
+            </SectionSkeleton>
+          }
+        >
           <SectionLabel label={t('training.timeTitle')} hint={t('training.timeHint')} />
           <SessionTimeCard timing={report.timing} nameOf={nameOf} />
         </Deferred>
       ) : null}
 
       {report.exercises.length ? (
-        <Deferred order={2}>
+        // Its height follows the session's exercises, so it is drawn by shape, never remembered.
+        <Deferred
+          order={2}
+          fallback={
+            <SectionSkeleton>
+              <SkeletonCard rows={Math.min(report.exercises.length, 4)} />
+            </SectionSkeleton>
+          }
+        >
           <SectionLabel label={t('training.summaryExercises')} />
           <SummaryExerciseSets exercises={report.exercises} unit={unit} mode={effortMode} />
         </Deferred>

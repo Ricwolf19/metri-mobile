@@ -14,11 +14,14 @@ import {
 } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { ManualButton } from '@/features/manuals/ManualButton';
+import { EffortCheckList } from '@/features/training/components/EffortCheckList';
+import { currentAnomalies } from '@/features/training/effort-anomalies';
 import { activeExercises, mostImproved } from '@/features/training/exercise-trend';
 import { exerciseDisplayName } from '@/features/training/labels';
 import { fromKgHalf } from '@/features/training/progression';
 import { exerciseSetsSinceQuery, groupByExercise } from '@/features/training/stats.repo';
 import { isLoadless, rateSessions, type RatedSession } from '@/features/training/strength';
+import { useActiveEffort } from '@/features/training/useActiveEffort';
 import { useI18n, useT } from '@/i18n';
 import { dateFromKey } from '@/features/training/dates';
 import { DAY_MS } from '@/lib/date';
@@ -32,6 +35,8 @@ const ACTIVE_DAYS = 30;
 const IMPROVED_DAYS = 90;
 const MIN_SESSIONS = 4;
 const MAX_ROWS = 3;
+/** The effort check reads patterns still standing, their last session this recent. */
+const EFFORT_CHECK_DAYS = 28;
 
 /**
  * What is moving: how many lifts were trained lately, and which ones raised
@@ -73,6 +78,14 @@ export const ExerciseTrendsSection = () => {
     loadless: (id) => isLoadless(equipment.get(id)),
   }).slice(0, MAX_ROWS);
   const nameOf = (id: string) => exerciseDisplayName({ id, name: names.get(id) ?? id }, locale);
+  // The effort check (owner's request, 2026-12-21): ratings of the last four
+  // weeks that do not add up, read from the rows already here.
+  const effort = useActiveEffort(user?.id ?? '');
+  const anomalies = currentAnomalies(byExercise, {
+    now,
+    withinDays: EFFORT_CHECK_DAYS,
+    failureByDesign: effort.failureByDesign,
+  }).slice(0, MAX_ROWS);
 
   return (
     <>
@@ -138,6 +151,12 @@ export const ExerciseTrendsSection = () => {
       ) : (
         <EmptyState hint={t('metrics.trendsEmpty')} />
       )}
+      {anomalies.length ? (
+        <>
+          <SectionLabel label={t('effortCheck.title')} hint={t('effortCheck.metricsHint')} />
+          <EffortCheckList anomalies={anomalies} nameOf={nameOf} unit={unit} mode={effort.mode} />
+        </>
+      ) : null}
     </>
   );
 };
