@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/react-native';
 import * as Updates from 'expo-updates';
 
 import { isNetworkFailure } from './network-errors';
+import { scrubBreadcrumb, scrubSpan } from './telemetry-scrub';
 
 /**
  * The app's single gateway to Sentry — nothing else imports
@@ -27,6 +28,10 @@ export const initTelemetry = (): void => {
     // Matches the web: enough tracing to see patterns, cheap enough to stay
     // inside the free tier.
     tracesSampleRate: 0.1,
+    // A request's query string never leaves the phone: a search's URL holds the lifter's
+    // words, which the legal copy promises are never logged (`telemetry-scrub.ts`).
+    beforeBreadcrumb: (breadcrumb) => scrubBreadcrumb(breadcrumb),
+    beforeSendSpan: (span) => scrubSpan(span),
     // Losing signal is normal operation for an offline-first app, not a bug
     // report. Filtered here as well as in `captureError` so the SDK's own
     // unhandled-error hooks are covered too.
