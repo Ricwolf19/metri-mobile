@@ -1,20 +1,19 @@
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { ChevronRightIcon, TrophyIcon, PlusIcon, ScanQrIcon, SparksIcon } from '@/components/icons';
+import { TrophyIcon, PlusIcon, ScanQrIcon, SparksIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   Card,
   EmptyState,
   Input,
-  PressableScale,
+  NavCard,
   Screen,
   ScreenLead,
   SectionLabel,
 } from '@/components/ui';
-import { CARD_TITLE, LEAD_TEXT } from '@/components/ui/typography';
 import type { Program } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { ProgramRow } from '@/features/training/components/ProgramRow';
@@ -77,25 +76,21 @@ const Programs = () => {
       <ScreenLead text={t('programs.lead')} />
       {/* Before the plans: which one fits (owner). Once answered, it names the answer. */}
       {needle ? null : (
-        <PressableScale onPress={() => router.push('/training/fit')} className="mb-6">
-          <Card className="flex-row items-center border-brand/30 bg-brand/10">
-            <View className="mr-4 h-11 w-11 items-center justify-center rounded-field bg-brand/15">
-              <TrophyIcon color={brand} size={22} />
-            </View>
-            <View className="min-w-0 flex-1 pr-2">
-              <Text className={CARD_TITLE}>{t('fit.title')}</Text>
-              <Text className={`mt-0.5 ${LEAD_TEXT}`}>
-                {fit
-                  ? t('fit.entryDone', {
-                      level: t(`fit.level.${fit.level}`),
-                      plan: presetProgramCopy(fit.programId, locale)?.name ?? '',
-                    })
-                  : t('fit.entry')}
-              </Text>
-            </View>
-            <ChevronRightIcon color={brand} />
-          </Card>
-        </PressableScale>
+        <NavCard
+          tone="brand"
+          icon={<TrophyIcon color={brand} size={22} />}
+          title={t('fit.title')}
+          line={
+            fit
+              ? t('fit.entryDone', {
+                  level: t(`fit.level.${fit.level}`),
+                  plan: presetProgramCopy(fit.programId, locale)?.name ?? '',
+                })
+              : t('fit.entry')
+          }
+          onPress={() => router.push('/training/fit')}
+          className="mb-6"
+        />
       )}
       {listed >= SEARCH_FROM ? (
         <Input
@@ -141,31 +136,20 @@ const Programs = () => {
                 ))}
               </Card>
             ) : null}
-            <PressableScale onPress={() => router.push('/training/edit/new')}>
-              <Card className="flex-row items-center border-brand/30 bg-brand/10">
-                <View className="mr-4 h-11 w-11 items-center justify-center rounded-field bg-brand/15">
-                  <PlusIcon color={brand} size={22} />
-                </View>
-                <View className="flex-1 pr-2">
-                  <Text className={CARD_TITLE}>{t('editor.createOwn')}</Text>
-                  <Text className={`mt-0.5 ${LEAD_TEXT}`}>{t('editor.createOwnSub')}</Text>
-                </View>
-                <ChevronRightIcon color={brand} />
-              </Card>
-            </PressableScale>
+            <NavCard
+              tone="brand"
+              icon={<PlusIcon color={brand} size={22} />}
+              title={t('editor.createOwn')}
+              line={t('editor.createOwnSub')}
+              onPress={() => router.push('/training/edit/new')}
+            />
             {/* A program another lifter shows as QR codes joins "Your programs". */}
-            <PressableScale onPress={() => router.push('/training/scan')}>
-              <Card className="flex-row items-center">
-                <View className="mr-4 h-11 w-11 items-center justify-center rounded-field bg-ink-800">
-                  <ScanQrIcon color={muted} size={20} />
-                </View>
-                <View className="flex-1 pr-2">
-                  <Text className={CARD_TITLE}>{t('programShare.scan')}</Text>
-                  <Text className={`mt-0.5 ${LEAD_TEXT}`}>{t('programShare.scanSub')}</Text>
-                </View>
-                <ChevronRightIcon color={muted} />
-              </Card>
-            </PressableScale>
+            <NavCard
+              icon={<ScanQrIcon color={muted} size={20} />}
+              title={t('programShare.scan')}
+              line={t('programShare.scanSub')}
+              onPress={() => router.push('/training/scan')}
+            />
           </View>
         </>
       )}

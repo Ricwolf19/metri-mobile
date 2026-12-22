@@ -18,6 +18,7 @@ import {
   Card,
   FadeInUp,
   HoldButton,
+  NavCard,
   NavRow,
   PressableScale,
   SectionSkeleton,
@@ -204,18 +205,13 @@ const Training = () => {
           onPress={openPrograms}
         />
       ) : (
-        <PressableScale onPress={openPrograms}>
-          <Card className="flex-row items-center border-brand/30 bg-brand/10">
-            <View className="mr-4 h-11 w-11 items-center justify-center rounded-field bg-brand/15">
-              <SparksIcon color={brand} size={22} />
-            </View>
-            <View className="min-w-0 flex-1 pr-2">
-              <Text className={CARD_TITLE}>{t('programs.chooseTitle')}</Text>
-              <Text className={`mt-0.5 ${LEAD_TEXT}`}>{t('programs.chooseSub')}</Text>
-            </View>
-            <ChevronRightIcon color={brand} />
-          </Card>
-        </PressableScale>
+        <NavCard
+          tone="brand"
+          icon={<SparksIcon color={brand} size={22} />}
+          title={t('programs.chooseTitle')}
+          line={t('programs.chooseSub')}
+          onPress={openPrograms}
+        />
       )}
       {/* Nothing running: the guide to programs and the week, a quieter second way on. */}
       {enrolled || ended ? null : (

@@ -8,6 +8,7 @@ import {
   Card,
   ClampedText,
   FadeInUp,
+  NavCard,
   PressableScale,
   Screen,
   ScreenLead,
@@ -91,18 +92,14 @@ const Warmups = () => {
         );
       })}
 
-      <PressableScale className="mt-6" onPress={() => router.push('/training/warmup/new')}>
-        <Card className="flex-row items-center border-brand/30 bg-brand/10">
-          <View className="mr-4 h-11 w-11 items-center justify-center rounded-field bg-brand/15">
-            <PlusIcon color={brand} size={22} />
-          </View>
-          <View className="flex-1 pr-2">
-            <Text className={CARD_TITLE}>{t('warmup.create')}</Text>
-            <Text className={`mt-0.5 ${LEAD_TEXT}`}>{t('warmup.createSub')}</Text>
-          </View>
-          <ChevronRightIcon color={brand} />
-        </Card>
-      </PressableScale>
+      <NavCard
+        tone="brand"
+        icon={<PlusIcon color={brand} size={22} />}
+        title={t('warmup.create')}
+        line={t('warmup.createSub')}
+        onPress={() => router.push('/training/warmup/new')}
+        className="mt-6"
+      />
     </Screen>
   );
 };

@@ -29,6 +29,7 @@ export { Deferred } from './Deferred';
 export { HoldButton } from './HoldButton';
 export { IconButton } from './IconButton';
 export { Input } from './Input';
+export { NavCard } from './NavCard';
 export { NavRow } from './NavRow';
 export { Notice } from './Notice';
 export { PressableScale } from './PressableScale';
