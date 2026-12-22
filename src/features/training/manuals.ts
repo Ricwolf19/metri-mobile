@@ -16,7 +16,7 @@ export const TRAINING_MANUALS = {
       'manual.training.program.read4',
     ],
     act: 'manual.training.program.act',
-    docId: 'how-a-program-works',
+    docId: 'how-training-programs#starting-and-the-training-days',
   },
   calendar: {
     title: 'home.calendar',
@@ -29,6 +29,18 @@ export const TRAINING_MANUALS = {
       'manual.training.calendar.read4',
     ],
     act: 'manual.training.calendar.act',
-    docId: 'app-guide',
+    docId: 'how-training-programs#the-calendar-and-adherence',
+  },
+  session: {
+    title: 'manual.training.session.title',
+    what: 'manual.training.session.what',
+    read: [
+      'manual.training.session.read1',
+      'manual.training.session.read2',
+      'manual.training.session.read3',
+      'manual.training.session.read4',
+    ],
+    act: 'manual.training.session.act',
+    docId: 'how-the-session#logging-a-set',
   },
 } as const satisfies Record<string, Manual>;

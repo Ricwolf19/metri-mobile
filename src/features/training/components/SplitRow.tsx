@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { ChevronRightIcon } from '@/components/icons';
+import { META_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -77,13 +78,13 @@ export const SplitRow = ({
           {name}
         </Text>
         {resolved === 'skipped' ? (
-          <Text className="mt-0.5 text-sm" style={{ color: MISSED }}>
+          <Text className="mt-0.5 text-xs" style={{ color: MISSED }}>
             {t('training.skippedThisWeek')}
           </Text>
         ) : done ? (
-          <Text className="mt-0.5 text-sm text-ink-500">{t('training.doneThisWeek')}</Text>
+          <Text className="mt-0.5 text-xs text-ink-500">{t('training.doneThisWeek')}</Text>
         ) : label ? (
-          <Text className="mt-0.5 text-sm text-ink-400">{label}</Text>
+          <Text className={`mt-0.5 ${META_TEXT}`}>{label}</Text>
         ) : null}
         {note && !done ? <Text className="mt-0.5 text-sm text-info">{note}</Text> : null}
       </View>

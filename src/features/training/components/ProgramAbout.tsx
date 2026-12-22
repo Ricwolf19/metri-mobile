@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
-import { BadgeRow, ReadMoreButton, SCREEN_GUTTER } from '@/components/ui';
-import { BODY_TEXT, ITEM_TITLE } from '@/components/ui/typography';
+import { BadgeRow, ClampedText, ReadMoreButton, SCREEN_GUTTER } from '@/components/ui';
+import { BODY_TEXT, ITEM_TITLE, LEAD_TEXT } from '@/components/ui/typography';
 import { presetProgramAbout, type PresetMore } from '@/features/training/programs';
 import { useI18n, useT } from '@/i18n';
 
@@ -75,9 +75,14 @@ export const ProgramAbout = ({ programId, lead, empty = false }: Props) => {
 
   return (
     <View className="mb-5 gap-3">
-      <Text className={['text-base leading-6', empty ? 'text-ink-400' : 'text-ink-300'].join(' ')}>
-        {lead}
-      </Text>
+      {/* A lifter's own description can run long: four lines, then "Read more". */}
+      {about || empty ? (
+        <Text className={LEAD_TEXT}>{lead}</Text>
+      ) : (
+        <ClampedText lines={4} className={LEAD_TEXT}>
+          {lead}
+        </ClampedText>
+      )}
       {about ? (
         <>
           <BadgeRow items={about.facts.map((value) => ({ value }))} bleed={SCREEN_GUTTER} />

@@ -65,18 +65,12 @@ export const ProgramCard = ({ program }: Props) => {
               onPress={openDetail}
             />
           </>
-        ) : (
-          <ClampedText
-            lines={2}
-            onReadMore={openDetail}
-            className={[
-              'mt-1.5 text-sm leading-5',
-              program.description ? 'text-ink-300' : 'text-ink-400',
-            ].join(' ')}
-          >
-            {program.description || t('training.noDescription')}
+        ) : program.description ? (
+          // No description draws nothing: a sentence saying so was noise on every card.
+          <ClampedText lines={2} onReadMore={openDetail} className={`mt-1.5 ${LEAD_TEXT}`}>
+            {program.description}
           </ClampedText>
-        )}
+        ) : null}
       </Card>
     </PressableScale>
   );
