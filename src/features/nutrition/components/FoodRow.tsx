@@ -8,13 +8,15 @@ import {
   StarIcon,
 } from '@/components/icons';
 import { cardSlice } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
 import { scale } from '../diary';
 import { foodTitle, servingText, targetShare, type Serving } from '../food-log';
+import type { ResultSource } from '../food-sources';
 import type { Food } from '../foods';
+import { SOURCE_WORD, SourceTag } from './SourceTag';
 
 type Props = {
   food: Food;
@@ -33,15 +35,20 @@ type Props = {
   logged: boolean;
   /** Starred: a star before its name (History lists the favorites first). */
   favorite?: boolean;
+  /** Where it comes from, tagged where a list mixes sources (History, Search); left out where
+   * the list is one source (My foods). */
+  source?: ResultSource;
   index: number;
   count: number;
 };
 
 /**
- * One food in the add sheet, as a food diary lists one: its name with the variant in
- * parentheses, then the amount in lime with a ▾ that cycles the food's amounts, its calories and
- * their share of the day's target. The + logs that amount without leaving the list; the row
- * itself opens the detail. A screen reader hears one row with both as actions.
+ * One food in the add sheet, as a food diary lists one, in three steps of weight (owner's
+ * request, 2026-12-21: the name, the portion and the numbers read as one grey line): its name with
+ * the variant in parentheses; the amount in lime with a ▾ that cycles the food's amounts, then its
+ * calories and their share of the day's target; then, smaller, its protein, carbs and fat for that
+ * amount and where it comes from (`SourceTag`). The + logs that amount without leaving the list;
+ * the row itself opens the detail. A screen reader hears one row with both as actions.
  */
 export const FoodRow = ({
   food,
@@ -53,6 +60,7 @@ export const FoodRow = ({
   onLog,
   logged,
   favorite = false,
+  source,
   index,
   count,
 }: Props) => {
@@ -60,7 +68,13 @@ export const FoodRow = ({
   const { brand, muted } = useTheme();
   const title = foodTitle(food.name);
   const amount = servingText(serving, t);
-  const kcal = scale(food, serving.grams).kcal;
+  const totals = scale(food, serving.grams);
+  const kcal = totals.kcal;
+  const macros = t('diary.macroLine', {
+    p: Math.round(totals.proteinG),
+    c: Math.round(totals.carbsG),
+    f: Math.round(totals.fatG),
+  });
   const pct = targetShare(kcal, targetKcal);
   const energy =
     pct == null ? t('foodLog.kcal', { n: kcal }) : t('foodLog.kcalShare', { n: kcal, pct });
@@ -72,7 +86,13 @@ export const FoodRow = ({
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"
-        accessibilityLabel={[favorite ? t('foodFav.marker') : null, food.name, amount, energy]
+        accessibilityLabel={[
+          favorite ? t('foodFav.marker') : null,
+          food.name,
+          amount,
+          energy,
+          source ? t(SOURCE_WORD[source]) : null,
+        ]
           .filter(Boolean)
           .join(', ')}
         accessibilityActions={[
@@ -97,11 +117,10 @@ export const FoodRow = ({
                 <StarIcon color={brand} size={14} />
               </View>
             ) : null}
-            <Text className="shrink text-base text-ink-50" numberOfLines={2}>
+            <Text className="shrink text-base font-sans-medium text-ink-50" numberOfLines={2}>
               {title.name}
-              {title.variant ? <Text className="text-ink-400"> ({title.variant})</Text> : null}
-              {food.source === 'custom' ? (
-                <Text className="text-ink-400"> · {t('diary.mine')}</Text>
+              {title.variant ? (
+                <Text className="font-sans text-ink-400"> ({title.variant})</Text>
               ) : null}
             </Text>
           </View>
@@ -122,9 +141,17 @@ export const FoodRow = ({
               </Text>
               {canCycle ? <ChevronDownIcon color={brand} size={14} /> : null}
             </Pressable>
-            <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="text-sm text-ink-400">
+            <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="text-sm text-ink-200">
               {energy}
             </Text>
+          </View>
+          {/* The numbers behind the calories, then the source: a step below, never in a colour
+              of their own (the macro colours are the diary's series, `colors.ts`). */}
+          <View className="mt-0.5 flex-row flex-wrap items-center gap-x-3">
+            <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className={META_TEXT}>
+              {macros}
+            </Text>
+            {source ? <SourceTag source={source} /> : null}
           </View>
         </View>
         <Pressable

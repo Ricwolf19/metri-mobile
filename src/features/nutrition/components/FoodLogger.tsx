@@ -14,7 +14,7 @@ import { namedUnit } from '../amounts';
 import { loggedText } from '../food-log';
 import { addEntry, addMealEntries, logFood } from '../food-log.repo';
 import { fromCustom, type Food } from '../foods';
-import { fetchFatSecretFood, isQuietFailure } from '../online/client';
+import { fetchUsdaFood, isQuietFailure } from '../online/client';
 import type { OnlineFood } from '../online/types';
 import { saveOnlineFood } from '../online-foods.repo';
 import { usePhaseTargets } from '../useDiary';
@@ -82,7 +82,7 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
     onLeave(href);
   };
 
-  // An online result is logged only as one of the lifter's own foods: saved first (a FatSecret
+  // An online result is logged only as one of the lifter's own foods: saved first (a USDA
   // food's per 100 g read through metrifitness.com on the way), then its detail opens at its
   // serving — and from then on it is found and logged offline.
   const pickOnline = async (food: OnlineFood) => {
@@ -91,7 +91,7 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
     try {
       const per = food.per100
         ? { per100: food.per100, servingG: food.servingG }
-        : await fetchFatSecretFood(food.ref);
+        : await fetchUsdaFood(food.ref);
       if (!per) {
         toast.info(t('foodOnline.noWeight'));
         return;
@@ -155,9 +155,10 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
         }}
         onOpenMeal={(id) => leave({ pathname: '/food/saved/[id]', params: { id, date, meal } })}
         onNewRecipe={() => leave({ pathname: '/food/recipe/[id]', params: { id: 'new' } })}
-        online={(query) => (
+        online={(query, alone) => (
           <OnlineFoodResults
             query={query}
+            alone={alone}
             onPick={(food) => void pickOnline(food)}
             saving={saving}
             onLearnMore={() => setConsent(true)}

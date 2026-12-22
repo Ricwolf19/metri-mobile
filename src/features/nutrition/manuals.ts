@@ -13,7 +13,7 @@ export const NUTRITION_MANUALS = {
       'manual.nutrition.today.read4',
     ],
     act: 'manual.nutrition.today.act',
-    docId: 'tracking-food',
+    docId: 'how-food-diary#calories-and-macros-against-your-targets',
   },
   phase: {
     title: 'nutrition.phaseSection',
@@ -26,7 +26,7 @@ export const NUTRITION_MANUALS = {
       'manual.nutrition.phase.read4',
     ],
     act: 'manual.nutrition.phase.act',
-    docId: 'choosing-your-phase',
+    docId: 'how-body-photos#your-goal-and-phase',
   },
   reports: {
     title: 'reports.title',
@@ -39,6 +39,18 @@ export const NUTRITION_MANUALS = {
       'manual.nutrition.reports.read4',
     ],
     act: 'manual.nutrition.reports.act',
-    docId: 'body-and-nutrition',
+    docId: 'how-metrics-reports#the-nutrition-reports',
+  },
+  logger: {
+    title: 'diary.addTitle',
+    what: 'manual.nutrition.logger.what',
+    read: [
+      'manual.nutrition.logger.read1',
+      'manual.nutrition.logger.read2',
+      'manual.nutrition.logger.read3',
+      'manual.nutrition.logger.read4',
+    ],
+    act: 'manual.nutrition.logger.act',
+    docId: 'how-logging-food#searching-and-where-results-come-from',
   },
 } as const satisfies Record<string, Manual>;

@@ -154,17 +154,25 @@ describe('the Nutrition tab', () => {
   it('puts the water first in the day, over the calories', async () => {
     mockGoal = CUT;
     await renderWithProviders(<Nutrition />);
-    // The water card's title and the calorie ring, in screen order.
+    // The water card's title and the calorie ring, in screen order, each with its own day mark.
     const ring = '0 kcal eaten';
+    const NAMES: Record<string, string> = {
+      Water: 'water',
+      [ring]: 'ring',
+      'Water: Mark unknown': 'water mark',
+      'Food: Mark unknown': 'food mark',
+    };
     const order = screen.container
       .queryAll(
         (n) =>
           typeof n.type === 'string' &&
-          (n.props.accessibilityLabel === ring || n.props.children === 'Water'),
+          (NAMES[n.props.accessibilityLabel as string] != null || n.props.children === 'Water'),
       )
-      .map((n) => (n.props.accessibilityLabel === ring ? 'ring' : 'water'));
-    // "This day's log" names the water again, under the ring (`DayMarksCard`).
-    expect(order).toEqual(['water', 'ring', 'water']);
+      .map((n) => NAMES[(n.props.accessibilityLabel as string) ?? 'Water'] ?? 'water');
+    // Owner's request, 2026-12-21: the water's mark under its add buttons, the food's under the
+    // calories, never a card of their own after both.
+    expect([...new Set(order)]).toEqual(['water', 'water mark', 'ring', 'food mark']);
+    expect(screen.queryByText("This day's log")).toBeNull();
   });
 
   // 2026-12-10: "Wednesday, November 26" wrapped under the stepper and pushed the day down.

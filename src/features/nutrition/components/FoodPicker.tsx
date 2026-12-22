@@ -16,7 +16,8 @@ import {
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import type { Meal, SavedMeal } from '@/db/schema';
 import { useLiveQuery } from '@/db/useLiveQuery';
-import { useI18n, useT } from '@/i18n';
+import { useI18n, useT, type TranslationKey } from '@/i18n';
+import { FRESH_LIST } from '@/lib/fresh-list';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useDebounced } from '@/lib/useDebounced';
 import { fold } from '@/lib/text';
@@ -26,6 +27,7 @@ import { useTheme } from '@/theme/theme-context';
 import { searchableFoods } from '../catalog';
 import { MEALS } from '../diary';
 import { favoritesQuery } from '../favorites.repo';
+import { catalogOnly, resultSource, SOURCE_FILTERS, type SourceFilter } from '../food-sources';
 import { portionLabels, recentFoods, servingsFor } from '../food-log';
 import { customFoodsQuery, recentEntriesQuery } from '../food-log.repo';
 import { fromCustom, prepareSearch, searchFoods, sortFoods, type Food } from '../foods';
@@ -34,6 +36,7 @@ import { recipesQuery } from '../recipes.repo';
 import { lineOf, savedMealItemsQuery, savedMealsQuery, type FoodLine } from '../saved-meals.repo';
 import { FoodRow } from './FoodRow';
 import { SavedMealRow } from './SavedMealRow';
+import { SOURCE_ICON } from './SourceTag';
 
 /** The tiles a search with no result offers: make the missing food, or log its numbers. */
 const NO_RESULT_ACTIONS: ReadonlySet<string> = new Set(['new', 'quick']);
@@ -71,10 +74,11 @@ type Props = {
   /** New recipe, from My foods' recipes. */
   onNewRecipe: () => void;
   /**
-   * The opt-in online results for the settled query, drawn AFTER the offline ones on the Search
-   * tab while a word is typed (`OnlineFoodResults`, built by `FoodLogger`).
+   * The opt-in online results for the settled query (`OnlineFoodResults`, built by `FoodLogger`):
+   * AFTER the offline ones on the Search tab's All while a word is typed, and `alone` on its
+   * Online filter, where every state says what it is.
    */
-  online?: (query: string) => ReactNode;
+  online?: (query: string, alone: boolean) => ReactNode;
   /**
    * Inside a `<Sheet fill>`, as its last child: the list runs through the sheet's bottom safe
    * area to the physical edge (`sheet-bottom.tsx`), as `ExerciseList inSheet` does.
@@ -95,6 +99,14 @@ const PREPARE_MS = 400;
 type Row =
   | { kind: 'food'; food: Food; last: number | null; favorite?: boolean }
   | { kind: 'meal'; meal: SavedMeal; items: FoodLine[] };
+
+/** The Search tab's source chips: All, then each source by its glyph and word. */
+const SOURCE_CHIP: Record<SourceFilter, TranslationKey> = {
+  all: 'foodSource.all',
+  catalog: 'foodSource.catalog',
+  mine: 'foodSource.mineChip',
+  online: 'foodSource.online',
+};
 
 const keyOf = (row: Row): string => (row.kind === 'food' ? row.food.id : `meal:${row.meal.id}`);
 
@@ -190,6 +202,7 @@ export const FoodPicker = ({
 
   const [tab, setTab] = useState<Tab>(() => (history.length ? 'history' : 'search'));
   const [kind, setKind] = useState<Mine>('foods');
+  const [source, setSource] = useState<SourceFilter>('all');
   const [query, setQuery] = useState('');
   const settled = useDebounced(query.trim(), SEARCH_DEBOUNCE_MS);
   const [choosingMeal, setChoosingMeal] = useState(false);
@@ -204,6 +217,15 @@ export const FoodPicker = ({
     [],
   );
 
+  // The saved meals a word names: every word in the meal's name.
+  const mealsNamed = useMemo(() => {
+    if (!settled) return meals;
+    const words = fold(settled).split(/\s+/);
+    return meals.filter(
+      (r) => r.kind === 'meal' && words.every((w) => fold(r.meal.name).includes(w)),
+    );
+  }, [meals, settled]);
+
   const rows = useMemo<Row[]>(() => {
     if (tab === 'history') {
       if (!settled) return history;
@@ -211,27 +233,39 @@ export const FoodPicker = ({
       const hits = new Set(searchFoods(pool, settled).map((f) => f.id));
       return history.filter((r) => r.kind === 'food' && hits.has(r.food.id));
     }
-    if (tab === 'mine' && kind === 'meals') {
-      if (!settled) return meals;
-      const words = fold(settled).split(/\s+/);
-      return meals.filter(
-        (r) => r.kind === 'meal' && words.every((w) => fold(r.meal.name).includes(w)),
-      );
-    }
+    if (tab === 'mine' && kind === 'meals') return mealsNamed;
     if (tab === 'mine') {
       const pool = mine.filter((f) => recipeFoods.has(f.id) === (kind === 'recipes'));
       return asRows(settled ? searchFoods(pool, settled) : pool);
     }
-    // A to Z until a word is typed: sorted once per list (`sortFoods`), not on every rows change.
-    return asRows(settled ? searchFoods(foods, settled) : sortFoods(foods));
-  }, [tab, kind, settled, history, meals, mine, recipeFoods, foods]);
+    // Search, by source (owner's request, 2026-12-21). Online's answers are not rows: they stand
+    // alone in the list's empty slot.
+    if (source === 'online') return [];
+    if (source === 'catalog') {
+      return asRows(
+        settled
+          ? searchFoods(foods, settled).filter((f) => resultSource(f) === 'catalog')
+          : catalogOnly(sortFoods(foods)),
+      );
+    }
+    if (source === 'mine') {
+      return [...mealsNamed, ...asRows(settled ? searchFoods(mine, settled) : sortFoods(mine))];
+    }
+    // All: a saved meal the words name leads (it is the lifter's own, and a whole meal), then
+    // every food, A to Z until a word is typed: sorted once per list (`sortFoods`), not on every
+    // rows change.
+    return settled
+      ? [...mealsNamed, ...asRows(searchFoods(foods, settled))]
+      : asRows(sortFoods(foods));
+  }, [tab, kind, source, settled, history, mealsNamed, mine, recipeFoods, foods]);
 
-  // A new word, tab or chip is a new list: it starts at its first rows, wherever the last one
-  // was scrolled to (owner's call, 2026-12-10).
+  // A new word, tab, chip or source is a new list: it starts at its first rows, wherever the last
+  // one was scrolled to (owner's call, 2026-12-10). It holds only with the list's own anchoring
+  // off (`FRESH_LIST`, owner's report 2026-12-21).
   const list = useRef<FlashListRef<Row>>(null);
   useEffect(() => {
     list.current?.scrollToOffset({ offset: 0, animated: false });
-  }, [settled, tab, kind]);
+  }, [settled, tab, kind, source]);
 
   const type = (text: string) => {
     // Typing is looking for something new: History holds only what was eaten before.
@@ -249,6 +283,24 @@ export const FoodPicker = ({
   const searching = settled.length > 0;
   const showsMine = tab === 'mine';
 
+  /** The tiles a search with no result offers (`NO_RESULT_ACTIONS`), the new food's first,
+   * under its own name where the words make it read better ("Create it"). */
+  const noResultActions = (createLabel?: string) => (
+    <View className="flex-row gap-2">
+      {actions
+        .filter((a) => NO_RESULT_ACTIONS.has(a.key))
+        .map((a) => (
+          <View key={a.key} className="flex-1">
+            <Button
+              label={a.key === 'new' && createLabel ? createLabel : a.label}
+              variant="secondary"
+              onPress={a.onPress}
+            />
+          </View>
+        ))}
+    </View>
+  );
+
   const empty = () => {
     if (tab === 'history' && !searching) return <EmptyState hint={t('diary.noRecent')} />;
     if (showsMine && !searching) {
@@ -260,19 +312,29 @@ export const FoodPicker = ({
             : t('foodLog.noMine');
       return <EmptyState hint={hint} />;
     }
+    if (tab === 'search' && source === 'online') {
+      return online ? <View>{online(settled, true)}</View> : null;
+    }
+    if (tab === 'search' && source === 'mine') {
+      if (!searching) return <EmptyState hint={t('foodLog.noMine')} />;
+      return (
+        <View className="gap-3">
+          <EmptyState hint={t('foodSource.noMine', { query: settled })} />
+          {noResultActions(t('foodSource.createIt'))}
+        </View>
+      );
+    }
     return (
       <View className="gap-3">
-        <EmptyState hint={t('diary.noResults')} />
-        <View className="flex-row gap-2">
-          {/* Nothing matched: what makes the food that is missing, or logs its numbers. */}
-          {actions
-            .filter((a) => NO_RESULT_ACTIONS.has(a.key))
-            .map((a) => (
-              <View key={a.key} className="flex-1">
-                <Button label={a.label} variant="secondary" onPress={a.onPress} />
-              </View>
-            ))}
-        </View>
+        <EmptyState
+          hint={
+            tab === 'search' && source === 'catalog'
+              ? t('foodSource.noCatalog', { query: settled })
+              : t('diary.noResults')
+          }
+        />
+        {/* Nothing matched: what makes the food that is missing, or logs its numbers. */}
+        {noResultActions()}
       </View>
     );
   };
@@ -337,6 +399,21 @@ export const FoodPicker = ({
           onChange={setTab}
         />
       </View>
+      {tab === 'search' ? (
+        // Where the results come from, one at a time or All (owner's request, 2026-12-21).
+        <View className="mt-3">
+          <ChipRow
+            items={SOURCE_FILTERS.map((value) => ({
+              value,
+              label: t(SOURCE_CHIP[value]),
+              icon: value === 'all' ? undefined : SOURCE_ICON[value],
+            }))}
+            value={source}
+            onChange={setSource}
+            accessibilityLabel={t('foodSource.filter')}
+          />
+        </View>
+      ) : null}
       {showsMine ? (
         <View className="mt-3">
           <ChipRow
@@ -355,6 +432,7 @@ export const FoodPicker = ({
       <FlashList
         ref={list}
         data={rows}
+        maintainVisibleContentPosition={FRESH_LIST}
         keyExtractor={keyOf}
         getItemType={(r) => r.kind}
         extraData={{ picks, logged, targetKcal, mealName }}
@@ -400,12 +478,15 @@ export const FoodPicker = ({
         ListEmptyComponent={empty()}
         ListFooterComponent={
           <>
-            {tab !== 'mine' && rows.length ? (
+            {/* The catalogue's credit, wherever its foods are listed. */}
+            {tab !== 'mine' && rows.length && source !== 'mine' ? (
               <Text className="mt-6 text-center text-xs leading-4 text-ink-400">
                 {t('diary.dataCredit')}
               </Text>
             ) : null}
-            {online && tab === 'search' && searching ? online(settled) : null}
+            {online && tab === 'search' && searching && source === 'all'
+              ? online(settled, false)
+              : null}
           </>
         }
         renderItem={({ item, index }) => {
@@ -423,6 +504,7 @@ export const FoodPicker = ({
                   flash(key);
                 }}
                 logged={logged === key}
+                tagged={tab === 'search'}
                 index={index}
                 count={rows.length}
               />
@@ -449,6 +531,8 @@ export const FoodPicker = ({
               }}
               logged={logged === key}
               favorite={item.favorite}
+              // Tagged where sources mix; My foods is one source, its tab says so.
+              source={tab === 'mine' ? undefined : resultSource(item.food)}
               index={index}
               count={rows.length}
             />

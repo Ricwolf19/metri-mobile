@@ -63,6 +63,8 @@ export const NutritionReports = ({ userId, today, targets }: Props) => {
         hint={t('reports.hint')}
         anchor="reports"
         info={<ManualButton manual={NUTRITION_MANUALS.reports} />}
+        // The tab's section above ends on the bare page (its links or the day's buttons).
+        rule
         right={
           <StepArrows
             onPrev={() => step(-1)}

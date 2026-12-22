@@ -42,7 +42,7 @@ export const StatusTag = ({ status, percent, glyphOnly }: Props) => {
       <Glyph color={color} size={12} />
       <Text
         maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-        className="shrink text-[11px] font-sans-semibold"
+        className="shrink text-xs font-sans-semibold"
         style={{ color }}
       >
         {words}

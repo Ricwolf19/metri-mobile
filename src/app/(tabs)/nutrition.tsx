@@ -3,7 +3,16 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { TabScreen } from '@/components/TabScreen';
-import { Button, Deferred, FadeInUp, SCREEN_GUTTER, SectionLabel } from '@/components/ui';
+import {
+  Button,
+  Deferred,
+  FadeInUp,
+  SCREEN_GUTTER,
+  SectionLabel,
+  SectionSkeleton,
+  SkeletonCard,
+  SkeletonEntryRow,
+} from '@/components/ui';
 import { JumpAnchor } from '@/components/ui/SectionJump';
 import { HINT_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
@@ -13,8 +22,9 @@ import { TargetsRefreshCard } from '@/features/body/components/TargetsRefreshCar
 import { WeightVsTargetCard } from '@/features/body/components/WeightVsTargetCard';
 import { bodyweightNow, useBodyLog } from '@/features/body/useBodyLog';
 import { addDays } from '@/features/body/weekly';
+import { HowItWorksLink } from '@/features/docs/HowItWorksLink';
 import { CopyEntriesSheet } from '@/features/nutrition/components/CopyDaysSheet';
-import { DayMarksCard } from '@/features/nutrition/components/DayMarksCard';
+import { DayMark } from '@/features/nutrition/components/DayMark';
 import { DayTotalsCard } from '@/features/nutrition/components/DayTotalsCard';
 import { EnergyCard } from '@/features/nutrition/components/EnergyCard';
 import { FoodDataCard } from '@/features/nutrition/components/FoodDataCard';
@@ -138,7 +148,22 @@ const Nutrition = () => {
             is judged or coloured; a fast has nothing eaten, so it is not judged either. */}
         <View className="gap-3">
           <JumpAnchor anchor="water">
-            <WaterQuickAdd userId={user.id} date={date} weightKg={weightKg} />
+            {/* Each card carries its own day mark — unknown, fasted, cleared — beside what it
+                marks (owner's request, 2026-12-21: a card of their own sat apart from both). */}
+            <WaterQuickAdd
+              userId={user.id}
+              date={date}
+              weightKg={weightKg}
+              mark={
+                <DayMark
+                  kind="water"
+                  className="mt-3"
+                  userId={user.id}
+                  date={date}
+                  today={log.today}
+                />
+              }
+            />
           </JumpAnchor>
           <JumpAnchor anchor="dayTotals">
             <DayTotalsCard
@@ -146,18 +171,20 @@ const Nutrition = () => {
               targets={dayTargets}
               tense={tenseOf(date, log.today)}
               logged={diary.entries.length > 0}
+              mark={
+                <DayMark
+                  kind="food"
+                  className="mt-4 border-t border-ink-700 pt-3"
+                  userId={user.id}
+                  date={date}
+                  today={log.today}
+                  entries={diary.entries.length}
+                />
+              }
             />
           </JumpAnchor>
         </View>
         <FoodStreak userId={user.id} today={log.today} />
-        {/* The day's food and water as the metrics read them, and the marks that say more. */}
-        <DayMarksCard
-          className="mt-3"
-          userId={user.id}
-          date={date}
-          today={log.today}
-          entries={diary.entries.length}
-        />
       </FadeInUp>
 
       <FadeInUp delay={60}>
@@ -181,7 +208,10 @@ const Nutrition = () => {
           />
           {diary.entries.length ? (
             <Button label={t('foodCopy.day')} variant="ghost" onPress={() => setCopyingDay(true)} />
-          ) : null}
+          ) : (
+            // An empty day: the guide to logging food, under the meals' own +.
+            <HowItWorksLink docId="how-logging-food#opening-the-food-search" center />
+          )}
           <DayShare
             userId={user.id}
             date={date}
@@ -205,12 +235,23 @@ const Nutrition = () => {
       {/* Below the fold: mounted once the tab has painted, a frame apart. The phase's own
           section exists only while one runs; before that the start card above holds it. */}
       {goal ? (
-        <Deferred order={0} fallback={null}>
+        <Deferred
+          id="nutrition.phase"
+          order={0}
+          fallback={
+            <SectionSkeleton lead={1} rule>
+              <SkeletonCard stats={3} lines={2} />
+              <SkeletonCard stats={2} chart={120} />
+            </SectionSkeleton>
+          }
+        >
           <SectionLabel
             label={t('nutrition.phaseSection')}
             hint={t('nutrition.phaseSectionHint')}
             anchor="phase"
             info={<ManualButton manual={NUTRITION_MANUALS.phase} />}
+            // The day ends on its buttons on the bare page: a line parts the phase from it.
+            rule
           />
           <View className="gap-3">
             <PhaseCard goal={goal} currentWeek={log.currentWeek} />
@@ -231,13 +272,30 @@ const Nutrition = () => {
       ) : null}
 
       {/* The week read back, after the day (owner's call, 2026-12-02). */}
-      <Deferred order={2} fallback={null}>
+      <Deferred
+        id="nutrition.reports"
+        order={2}
+        fallback={
+          <SectionSkeleton lead={1} rule>
+            <SkeletonCard chart={200} />
+            <SkeletonCard chart={120} lines={1} />
+          </SectionSkeleton>
+        }
+      >
         <NutritionReports userId={user.id} today={log.today} targets={targets} />
       </Deferred>
 
       {/* The diary in and out, LAST and one row (owner's call, 2026-12-03): its imports,
           exports and AI prompts open in a sheet, kept out of the day's way. */}
-      <Deferred order={3} fallback={null}>
+      <Deferred
+        id="nutrition.foodData"
+        order={3}
+        fallback={
+          <View className="mt-9">
+            <SkeletonEntryRow />
+          </View>
+        }
+      >
         <FoodDataCard userId={user.id} anchor="foodData" />
       </Deferred>
     </TabScreen>

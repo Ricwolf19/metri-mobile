@@ -78,7 +78,7 @@ export const KcalRing = ({ fraction, color, value, caption, accessibilityLabel }
           adjustsFontSizeToFit
           minimumFontScale={0.7}
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className="text-[11px] text-ink-400"
+          className="text-xs text-ink-400"
         >
           {caption}
         </Text>

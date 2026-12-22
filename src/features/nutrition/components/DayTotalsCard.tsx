@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { Card } from '@/components/ui';
@@ -44,13 +45,13 @@ const Bar = ({ label, value, target, color, status }: BarProps) => {
         <View className="flex-row items-center gap-1">
           <Text
             maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-            className="font-mono-medium text-[10px] uppercase tracking-wider text-ink-300"
+            className="font-mono-medium text-xs uppercase tracking-wider text-ink-300"
           >
             {label}
           </Text>
           {status?.level === 'good' ? <StatusTag status={status} glyphOnly /> : null}
         </View>
-        <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="text-[11px] text-ink-200">
+        <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="text-xs text-ink-200">
           {num(Math.round(value))}
           {target ? ` / ${num(Math.round(target))}` : ''} g
         </Text>
@@ -99,6 +100,8 @@ type Props = {
   tense: DayTense;
   /** Anything eaten that day: a past day with nothing in it is unknown, never judged short. */
   logged: boolean;
+  /** At the card's foot: the day's food mark (`DayMark`), beside the numbers it is about. */
+  mark?: ReactNode;
 };
 
 /**
@@ -109,7 +112,7 @@ type Props = {
  * or the wash of its shortfall, always with its words or a ✓ (`status.ts`, `StatusTag`). With no
  * phase set the totals still show, just without targets or status.
  */
-export const DayTotalsCard = ({ totals, targets, tense, logged }: Props) => {
+export const DayTotalsCard = ({ totals, targets, tense, logged, mark }: Props) => {
   const t = useT();
   const { num } = useNumberFormat();
   const eaten = num(Math.round(totals.kcal));
@@ -162,6 +165,7 @@ export const DayTotalsCard = ({ totals, targets, tense, logged }: Props) => {
           />
         </View>
       </View>
+      {mark}
     </Card>
   );
 };

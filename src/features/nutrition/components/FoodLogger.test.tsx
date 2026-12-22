@@ -108,12 +108,15 @@ jest.mock('../packaged.data', () => ({
 
 // The list itself, with its scroll position read through its ref.
 const mockScrollToOffset = jest.fn();
+// What the list was last told, its anchoring included.
+const mockListProps = jest.fn<(props: Record<string, unknown>) => void>();
 jest.mock('@shopify/flash-list', () => {
   const actual = jest.requireActual<typeof import('@shopify/flash-list')>('@shopify/flash-list');
   const { createElement, useImperativeHandle } =
     jest.requireActual<typeof import('react')>('react');
   const FlashList = ({ ref, ...props }: { ref?: React.Ref<unknown> }) => {
     useImperativeHandle(ref, () => ({ scrollToOffset: mockScrollToOffset }));
+    mockListProps(props);
     return createElement(actual.FlashList as React.ComponentType<object>, props);
   };
   return { ...actual, FlashList };
@@ -278,6 +281,96 @@ describe('FoodLogger', () => {
     const onMine = scrolls();
     await fireEvent.press(screen.getByRole('button', { name: 'Recipes' }));
     expect(scrolls()).toBeGreaterThan(onMine);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Search' }));
+    const onSearch = scrolls();
+    await fireEvent.press(screen.getByRole('button', { name: 'Catalogue' }));
+    expect(scrolls()).toBeGreaterThan(onSearch);
+  });
+
+  // Owner's report, 2026-12-21: the reset above ran, and the list still opened mid-list —
+  // FlashList v2 anchors to the row that topped the viewport (`maintainVisibleContentPosition`,
+  // on by default), and a narrower search keeps that row, so it scrolled back to it.
+  it('keeps the list from anchoring to the row it showed before, so the reset holds', async () => {
+    await render();
+    await fireEvent.changeText(screen.getByLabelText('Search for food'), 'banana');
+    expect(mockListProps.mock.lastCall?.[0].maintainVisibleContentPosition).toEqual({
+      disabled: true,
+    });
+  });
+
+  // Owner's request, 2026-12-21: the sources explicit and quick to filter.
+  describe('by source', () => {
+    beforeEach(() => {
+      mockRecent = [];
+      mockReads = {
+        custom: [OWN('f-ban', 'Banana bread')],
+        saved: [{ id: 'm-1', userId: 'u-1', name: 'Banana smoothie' }],
+        savedItems: [
+          {
+            savedMealId: 'm-1',
+            foodId: 'banana',
+            name: 'Banana',
+            grams: 126,
+            kcal: 112,
+            proteinG: 1,
+            carbsG: 29,
+            fatG: 0,
+            fiberG: 3,
+          },
+        ],
+      };
+    });
+
+    const search = async (words: string) => {
+      await render();
+      await fireEvent.changeText(screen.getByLabelText('Search for food'), words);
+      await waitFor(() => expect(screen.queryAllByText(/Banana/).length).toBeGreaterThan(0));
+    };
+
+    it('lists every source on All, each row saying where it comes from', async () => {
+      await search('banana');
+      expect(screen.getByRole('button', { name: 'All', selected: true })).toBeTruthy();
+      expect(screen.getByRole('button', { name: /^Banana smoothie, .*Saved meal$/ })).toBeTruthy();
+      expect(screen.getByRole('button', { name: /^Banana bread, .*Mine$/ })).toBeTruthy();
+      expect(screen.getByRole('button', { name: /^Banana, .*Catalogue$/ })).toBeTruthy();
+      // The word is drawn beside its glyph, never a colour alone (the row's name speaks it).
+      const drawn = (word: string) =>
+        screen.getAllByText(word, { includeHiddenElements: true }).length;
+      expect(drawn('Catalogue')).toBeGreaterThan(1);
+      expect(drawn('Saved meal')).toBe(1);
+    });
+
+    it("narrows to the catalogue, or to the lifter's own foods and meals", async () => {
+      await search('banana');
+      await fireEvent.press(screen.getByRole('button', { name: 'Catalogue' }));
+      expect(screen.getByRole('button', { name: /^Banana, .*Catalogue$/ })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: /^Banana bread, / })).toBeNull();
+      expect(screen.queryByRole('button', { name: /^Banana smoothie, / })).toBeNull();
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Mine' }));
+      expect(screen.getByRole('button', { name: /^Banana bread, / })).toBeTruthy();
+      expect(screen.getByRole('button', { name: /^Banana smoothie, / })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: /^Banana, / })).toBeNull();
+    });
+
+    it('says none of the own foods match, and offers to create it', async () => {
+      await search('banana');
+      await fireEvent.press(screen.getByRole('button', { name: 'Mine' }));
+      await fireEvent.changeText(screen.getByLabelText('Search for food'), 'quinoa');
+      expect(
+        await screen.findByText(/^None of your foods match “quinoa”/, {}, { timeout: 2000 }),
+      ).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Create it' }));
+      expect(mockLeave).toHaveBeenCalledWith('/food/new');
+    });
+
+    it('shows the online search alone on Online, inviting while it was never decided', async () => {
+      await search('banana');
+      await fireEvent.press(screen.getByRole('button', { name: 'Online' }));
+      expect(screen.queryByRole('button', { name: /^Banana, / })).toBeNull();
+      expect(screen.getByRole('button', { name: 'See how it works' })).toBeTruthy();
+    });
   });
 
   it('clears the search with its ×', async () => {

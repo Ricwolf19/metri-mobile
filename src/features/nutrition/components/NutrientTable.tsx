@@ -33,7 +33,7 @@ export const NutrientHead = ({ children, first }: { children: string; first?: bo
   <Text
     {...FIT}
     className={[
-      'font-mono-medium text-[10px] uppercase tracking-wider text-ink-300',
+      'font-mono-medium text-xs uppercase tracking-wider text-ink-300',
       first ? 'flex-[1.4]' : 'flex-1 text-right',
     ].join(' ')}
   >
@@ -84,7 +84,7 @@ export const NutrientCell = ({ children, strong, status }: CellProps) => {
       <Text {...FIT} className="text-right text-sm font-sans-semibold" style={{ color }}>
         {children}
       </Text>
-      <Text {...FIT} className="text-right text-[10px]" style={{ color }}>
+      <Text {...FIT} className="text-right text-xs" style={{ color }}>
         {statusText(t, status)}
       </Text>
     </View>

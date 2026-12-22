@@ -1,5 +1,5 @@
-import { FlashList } from '@shopify/flash-list';
-import { useMemo, useState } from 'react';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { Pressable, Text, View } from 'react-native';
 
@@ -20,6 +20,7 @@ import {
 import { CONTROL_FONT_SCALE, LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useI18n, useT } from '@/i18n';
+import { FRESH_LIST } from '@/lib/fresh-list';
 import { useDebounced } from '@/lib/useDebounced';
 import { useTheme } from '@/theme/theme-context';
 
@@ -122,6 +123,11 @@ const SearchList = ({
     const found = settled ? searchFoods(foods, settled) : sortFoods(foods);
     return exclude ? found.filter((f) => f.id !== exclude) : found;
   }, [foods, settled, exclude]);
+  // A new word is a new list: it starts at its best matches, as the add sheet's does.
+  const list = useRef<FlashListRef<Food>>(null);
+  useEffect(() => {
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [settled]);
 
   return (
     <View className="px-5" style={{ flex: 1, marginBottom: -bleed }}>
@@ -145,7 +151,9 @@ const SearchList = ({
         }
       />
       <FlashList
+        ref={list}
         data={rows}
+        maintainVisibleContentPosition={FRESH_LIST}
         keyExtractor={(f) => f.id}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"

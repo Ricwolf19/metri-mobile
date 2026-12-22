@@ -5,8 +5,10 @@ import { TopBar } from '@/components/TopBar';
 import { Screen } from '@/components/ui';
 import type { Meal } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
+import { ManualButton } from '@/features/manuals/ManualButton';
 import { FoodLogger } from '@/features/nutrition/components/FoodLogger';
 import { MEALS } from '@/features/nutrition/diary';
+import { NUTRITION_MANUALS } from '@/features/nutrition/manuals';
 import { useT } from '@/i18n';
 import { useTodayKey } from '@/lib/useTodayKey';
 
@@ -28,7 +30,16 @@ const AddFood = () => {
   if (!user) return null;
 
   return (
-    <Screen contentClassName="px-5" header={<TopBar showBack title={t('diary.addTitle')} />}>
+    <Screen
+      contentClassName="px-5"
+      header={
+        <TopBar
+          showBack
+          title={t('diary.addTitle')}
+          right={<ManualButton manual={NUTRITION_MANUALS.logger} />}
+        />
+      }
+    >
       <View className="flex-1 pt-2">
         <FoodLogger
           userId={user.id}

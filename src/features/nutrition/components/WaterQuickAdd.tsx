@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { DropletIcon, UndoIcon } from '@/components/icons';
@@ -25,6 +25,8 @@ type Props = {
   /** The weight the estimate reads (the week's average where the host has the body log); the
    * profile's when left out. */
   weightKg?: number | null;
+  /** Under the add buttons: the day's water mark (`DayMark`), where the drinks are logged. */
+  mark?: ReactNode;
 };
 
 const SOURCE_HINT: Record<WaterTarget['source'], TranslationKey> = {
@@ -39,7 +41,7 @@ const SOURCE_HINT: Record<WaterTarget['source'], TranslationKey> = {
  * drinks and the kept hydration run itself — so any screen can host it with a user and a day.
  * The card shows every change, so an add is spoken, never toasted.
  */
-export const WaterQuickAdd = ({ userId, date, weightKg }: Props) => {
+export const WaterQuickAdd = ({ userId, date, weightKg, mark }: Props) => {
   const t = useT();
   const router = useRouter();
   const { num } = useNumberFormat();
@@ -120,6 +122,7 @@ export const WaterQuickAdd = ({ userId, date, weightKg }: Props) => {
           accessibilityLabel={last ? t('water.undoLast', { n: last.ml }) : t('water.undoNothing')}
         />
       </View>
+      {mark}
 
       <Text className={`mt-3 ${HINT_TEXT}`}>{t(SOURCE_HINT[water.target.source])}</Text>
       <TextLink

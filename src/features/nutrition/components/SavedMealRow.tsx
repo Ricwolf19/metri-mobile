@@ -9,6 +9,7 @@ import { useTheme } from '@/theme/theme-context';
 import { sumTotals } from '../diary';
 import { targetShare } from '../food-log';
 import type { FoodLine } from '../saved-meals.repo';
+import { SourceTag } from './SourceTag';
 
 type Props = {
   name: string;
@@ -21,6 +22,8 @@ type Props = {
   /** Logs every food of it now, staying in the list. */
   onLog: () => void;
   logged: boolean;
+  /** Tagged as the lifter's own where the list mixes sources (Search); not on My foods. */
+  tagged?: boolean;
   index: number;
   count: number;
 };
@@ -38,6 +41,7 @@ export const SavedMealRow = ({
   onOpen,
   onLog,
   logged,
+  tagged = false,
   index,
   count,
 }: Props) => {
@@ -60,7 +64,9 @@ export const SavedMealRow = ({
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"
-        accessibilityLabel={`${name}, ${line}`}
+        accessibilityLabel={[name, line, tagged ? t('foodSource.savedMeal') : null]
+          .filter(Boolean)
+          .join(', ')}
         accessibilityActions={[{ name: 'activate' }, { name: 'log', label: logLabel }]}
         onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'log' ? onLog() : onOpen())}
         className={[
@@ -69,12 +75,17 @@ export const SavedMealRow = ({
         ].join(' ')}
       >
         <View className="min-w-0 flex-1 pr-3">
-          <Text className="text-base text-ink-50" numberOfLines={2}>
+          <Text className="text-base font-sans-medium text-ink-50" numberOfLines={2}>
             {name}
           </Text>
-          <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="mt-1 text-sm text-ink-400">
+          <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="mt-1 text-sm text-ink-200">
             {line}
           </Text>
+          {tagged ? (
+            <View className="mt-0.5 flex-row">
+              <SourceTag source="mine" meal />
+            </View>
+          ) : null}
         </View>
         <Pressable
           onPress={onLog}
