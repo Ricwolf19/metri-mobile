@@ -165,6 +165,23 @@ describe('UpdatePrompt — a downloaded update', () => {
     expect(mockReload).not.toHaveBeenCalled();
   });
 
+  // Owner: a tap beside it, or back, made the popup vanish unread.
+  it('closes only on its own buttons, and an unanswered one is offered again', async () => {
+    mockUpdates = downloaded('u-2');
+    const first = await renderPrompt();
+    // Nothing but the two answers takes a press, and back is swallowed.
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+    const modal = screen.container.queryAll((n) => n.props.onRequestClose != null)[0];
+    await act(async () => (modal.props.onRequestClose as () => void)());
+    expect(updateReady()).toBeTruthy();
+    expect(settings.getUpdatePrompted()).toBeNull();
+
+    // The app closed under it: not an answer.
+    await first.unmount();
+    await renderPrompt();
+    expect(updateReady()).toBeTruthy();
+  });
+
   it('is shown once per update id', async () => {
     mockUpdates = downloaded('u-2');
     const first = await renderPrompt();
@@ -307,10 +324,10 @@ describe('UpdatePrompt — a release that needs a new APK', () => {
     await renderPrompt({ apkVersion: '1.31.0' });
     expect(screen.getByRole('header', { name: 'metri 1.31.0 is ready' })).toBeTruthy();
     expect(
-      screen.getByText(
-        "It's a new install over this one: don't uninstall first, and your data stays on the phone.",
-      ),
+      screen.getByText('This version needs a new install. Download it, then open the file.'),
     ).toBeTruthy();
+    expect(screen.getByText("Install it over this one. Don't uninstall first.")).toBeTruthy();
+    expect(screen.getByText('Everything you logged stays on the phone')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Later' })).toBeTruthy();
   });
 

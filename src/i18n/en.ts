@@ -2722,9 +2722,11 @@ export const en = {
   'release.restarting': 'Restarting metri…',
   'release.restartFailed': "metri couldn't restart. The update applies the next time you open it.",
   'release.promptApkTitle': 'metri {version} is ready',
-  'release.promptApkBody':
-    "It's a new install over this one: don't uninstall first, and your data stays on the phone.",
+  'release.promptApkBody': 'This version needs a new install. Download it, then open the file.',
   'release.promptDownload': 'Download',
+  'release.factSeconds': 'It takes a few seconds',
+  'release.factOver': "Install it over this one. Don't uninstall first.",
+  'release.factData': 'Everything you logged stays on the phone',
   'quickActions.train': 'Train',
   'quickActions.checkin': 'Check-in',
   'quickActions.food': 'Log food',

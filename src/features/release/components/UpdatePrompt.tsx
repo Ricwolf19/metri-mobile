@@ -15,7 +15,12 @@ import { settings } from '@/lib/storage';
 import { useBlockingTask } from '@/lib/useBlockingTask';
 
 import { applyOtaUpdate, usePendingUpdateId } from '../ota';
-import { updatePrompt, type UpdatePromptInput } from '../update-prompt';
+import {
+  updatePrompt,
+  type UpdatePrompt as Prompt,
+  type UpdatePromptInput,
+} from '../update-prompt';
+import { UpdateDialog } from './UpdateDialog';
 
 type Props = {
   userId: string;
@@ -49,14 +54,12 @@ const useInFront = (): boolean => {
 };
 
 /**
- * The one-time popup that offers an update when the app opens (owner's call,
- * 2026-12-02), mounted on Home beside the announcement and the Premium intro.
- * A downloaded OTA update offers a restart to every install; a release that
- * needs a new APK offers the download page to accounts (only they run the
- * release check). It speaks only on a calm Home — in front, no workout open,
- * nothing else up — and each update is offered once (`update-prompt.ts`); a
- * blocked moment waits for the next foreground or Home focus. "Later" leaves
- * the Home card as the reminder. Draws nothing but the restart's wait.
+ * The one-time popup that offers an update when the app opens (owner), mounted on Home beside the
+ * announcement and the Premium intro. A downloaded OTA update offers a restart to every install, a
+ * release that needs a new APK the download page to accounts (only they run the release check). It
+ * speaks only on a calm Home, and each update is offered once (`update-prompt.ts`): recorded when it
+ * is ANSWERED, never as it shows, so an app closed under it offers it again. Leaving Home (a
+ * notification's tap) hides it until Home is back. "Later" leaves the Home card as the reminder.
  */
 export const UpdatePrompt = ({ userId, apkVersion }: Props) => {
   const { t, locale } = useI18n();
@@ -70,6 +73,7 @@ export const UpdatePrompt = ({ userId, apkVersion }: Props) => {
   // a session under way, stale or not: the tabs layout owns that moment.
   const { data: openSessions } = useLiveQuery(activeWorkoutQuery(userId), [userId]);
   const sessionOpen = openSessions.length > 0;
+  const [prompt, setPrompt] = useState<Prompt | null>(null);
 
   const restart = async () => {
     if (!(await applyOtaUpdate())) toast.error(t('release.restartFailed'));
@@ -81,7 +85,8 @@ export const UpdatePrompt = ({ userId, apkVersion }: Props) => {
     (
       moment: Pick<UpdatePromptInput, 'inFront' | 'sessionOpen' | 'pendingUpdateId' | 'apkVersion'>,
     ) => {
-      const prompt = updatePrompt({
+      if (prompt) return;
+      const next = updatePrompt({
         ...moment,
         modalOpen:
           dialog.isOpen() ||
@@ -91,39 +96,46 @@ export const UpdatePrompt = ({ userId, apkVersion }: Props) => {
         promptedUpdateId: settings.getUpdatePrompted(),
         promptedApkVersion: settings.getApkPrompted(),
       });
-      if (!prompt) return;
-      // Recorded as it shows: shown once is once, whatever the answer.
-      if (prompt.kind === 'ota') {
-        settings.setUpdatePrompted(prompt.updateId);
-        dialog.confirm({
-          title: t('release.readyTitle'),
-          message: t('release.promptOtaBody'),
-          confirmLabel: t('release.restartNow'),
-          cancelLabel: t('release.later'),
-          onConfirm: () => blocking.start('restart', restart),
-        });
-        return;
-      }
-      settings.setApkPrompted(prompt.version);
-      dialog.confirm({
-        title: t('release.promptApkTitle', { version: prompt.version }),
-        message: t('release.promptApkBody'),
-        confirmLabel: t('release.promptDownload'),
-        cancelLabel: t('release.later'),
-        onConfirm: () => openExternal(downloadPageUrl(locale)),
-      });
+      if (next) setPrompt(next);
     },
   );
 
+  // Once the commit has settled: a notice mounting in the same one is up by then.
   useEffect(() => {
-    offer({ inFront, sessionOpen, pendingUpdateId, apkVersion });
+    let current = true;
+    queueMicrotask(() => {
+      if (current) offer({ inFront, sessionOpen, pendingUpdateId, apkVersion });
+    });
+    return () => {
+      current = false;
+    };
   }, [inFront, sessionOpen, pendingUpdateId, apkVersion]);
 
+  const answer = (accepted: boolean) => {
+    if (!prompt) return;
+    setPrompt(null);
+    if (prompt.kind === 'ota') settings.setUpdatePrompted(prompt.updateId);
+    else settings.setApkPrompted(prompt.version);
+    if (!accepted) return;
+    if (prompt.kind === 'ota') blocking.start('restart', restart);
+    else openExternal(downloadPageUrl(locale));
+  };
+
   return (
-    <BlockingOverlay
-      visible={blocking.busy !== null}
-      label={t('release.restarting')}
-      onShow={blocking.onShow}
-    />
+    <>
+      {prompt ? (
+        <UpdateDialog
+          prompt={prompt}
+          visible={inFront && !sessionOpen}
+          onAccept={() => answer(true)}
+          onLater={() => answer(false)}
+        />
+      ) : null}
+      <BlockingOverlay
+        visible={blocking.busy !== null}
+        label={t('release.restarting')}
+        onShow={blocking.onShow}
+      />
+    </>
   );
 };

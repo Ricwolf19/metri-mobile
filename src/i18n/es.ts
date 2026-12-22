@@ -2766,8 +2766,11 @@ export const es: Record<TranslationKey, string> = {
     'metri no pudo reiniciarse. La actualización se aplica la próxima vez que la abras.',
   'release.promptApkTitle': 'metri {version} ya está lista',
   'release.promptApkBody':
-    'Es una instalación nueva encima de esta: no la desinstales antes y tus datos se quedan en el teléfono.',
+    'Esta versión necesita una instalación nueva. Descárgala y luego abre el archivo.',
   'release.promptDownload': 'Descargar',
+  'release.factSeconds': 'Tarda unos segundos',
+  'release.factOver': 'Instálala encima de esta. No la desinstales antes.',
+  'release.factData': 'Todo lo que registraste se queda en el teléfono',
   'quickActions.train': 'Entrenar',
   'quickActions.checkin': 'Check-in',
   'quickActions.food': 'Registrar comida',

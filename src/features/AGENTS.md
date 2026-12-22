@@ -83,6 +83,8 @@ these modules are each too small for one, so read only the section you are touch
 - The popup speaks only on a calm Home (`UpdatePrompt`): in front, no workout open, no dialog, sheet
   or one-time notice up. A blocked moment records nothing, so the update waits for the next arrival.
   A new one-time notice on Home joins its `modalOpen`, through the rule that opens it.
+- **It closes only on its two buttons** (owner; `UpdateDialog`): a tap beside it, or back, lost it
+  unread. It is recorded when ANSWERED, so an app closed under it offers it again.
 
 ## The demo seed (`dev/`)
 
