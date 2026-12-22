@@ -1,25 +1,21 @@
 # The set suggestion
 
+Read before changing `src/features/training/set-suggestion.ts`, `strength.ts`'s fatigue model or
+`load-rounding.ts`, or to explain why a suggested number is what it is.
+
 The live set row can carry one line under its header: a weight and reps worked out from the
 lifter's own history, with a **Use** button that copies them into the row ("≈ 75 kg × 10 @ RIR 1-2 ·
 from your recent sessions"). It is a hint, never a fill: it never feeds the prefill, a draft or the
 notification, and Use never touches the effort.
 
-Where it shows (owner's call, 2026-12-01):
+Where it shows (owner):
 
-- **Never on a built-in program** (every preset template: Foundations, Progression, the three Home
-  programs) and never in a session with no program.
-- **On a custom program it is a switch, off by default**, on the program's screen ("Suggest
-  weights"). It is a device setting per template program (`training.setSuggestion` in MMKV, read
-  through `useSuggestionSetting`); the workout screen reads it live, so flipping it reaches a
-  session already open.
+- **Never on a built-in program** and never in a session with no program. Why: "How the built-in
+  programs' sheets choose weight", below.
+- **On a custom program it is a switch, off by default**, on the program's screen. It is a device
+  setting per template program (`useSuggestionSetting`), read live by an open session.
 - Off means no line on any row (so the row keeps one height from set to set), no history read, and
   the week objective line without its direction words.
-
-The code: `src/features/training/set-suggestion.ts` (the algorithm, pure),
-`useSetSuggestion.ts` (wires it to the card), `strength.repo.ts` (`suggestionHistory`, the history
-read), `strength.ts` (the estimate and the fatigue model), `load-rounding.ts` (what the gym holds),
-`components/SetSuggestionLine.tsx` (the line), `week-objective.ts` (the direction words).
 
 Every number below was computed by running the real code, on a barbell (20 kg bar, 1.25 kg plates,
 so loads go by 2.5 kg) unless said otherwise.
@@ -128,7 +124,7 @@ One estimate for everything (records, progress, the suggestion), in `strength.ts
     S = w × (1 + n / 30)        n = reps + reps in reserve (reps to failure)
 
 A single to failure is the weight itself. `w` is `weight_kg`, the number the lifter names (one
-dumbbell, one side's total on a bar, a stack), so S is an index per exercise, only ever compared
+dumbbell, a bar's total, a stack), so S is an index per exercise, only ever compared
 with itself. The inverse gives the load for a target: `w = S / (1 + n / 30)`, and the reps to
 failure at a load: `n = 30 × (S / w − 1)`.
 
@@ -150,8 +146,9 @@ The target for an estimate is the middle reps plus the middle reserve (8–12 at
 
 `suggestionHistory` (in `strength.repo.ts`) reads, once per card (never per keystroke):
 
-- the lifter's own COMPLETED sessions of the exercise within the last **16 weeks** (112 days)
-  before this session started, newest first, working sets only (warm-ups never);
+- the lifter's own COMPLETED sessions of the exercise (never a free session) within the last
+  **16 weeks** (112 days) before this session started, newest first, working sets only (warm-ups
+  never);
 - for each, `prior`: the working sets of other exercises logged before this exercise began in that
   session, counted 1 on a shared muscle group and ½ through a secondary muscle (`priorSharedSets`);
 - the newest session ever, for "Last time …" when the lookback holds nothing.
@@ -302,37 +299,26 @@ How the suggestion reads it, on the main lift's 4 × 6 with 180 s of rest:
 | Week 3, set 1 100 × 6 at RIR 1, next set   | drop about 5 % (95)         | 100 × 6 (kept) |
 | Week 3, set 1 100 × 6 to failure, next set | drop about 5 % (95)         | 92.5 × 6       |
 
-### Conclusion
+### Why it stays off there
 
-- On the built-in programs, progression is the lifter's own call, guided by reps and effort: the
-  sheets say what to beat and how far from failure to stop, and the lifter picks the weight.
-- Training level matters only in that a beginner cannot judge RIR yet, which is why Foundations is
-  all to failure: the effort is fixed and the reps carry the progress.
-- So the suggestion, which holds an estimated strength and solves it for the row's target, is
-  outside those plans' scope. It stays off there, and a lifter who writes their own program can
-  switch it on.
+On the built-in programs progression is the lifter's own call, guided by reps and effort: the sheets
+say what to beat and how far from failure to stop. The suggestion holds an estimated strength and
+solves it for the row's target, which is another plan's logic. A lifter who writes their own program
+can switch it on.
 
 ## Known limitations
 
-- **It never plans progress.** It holds the estimate and solves it for the row; any increase comes
-  only from a set that beat its target. A lifter repeating the plan gets the same weight, or less.
-- **The middle of a range.** A lifter working up a range (8, then 9, then 10 at one weight) is
-  pulled to the middle each time, often with a lighter load.
-- **The recency mean lags.** Averaging three sessions pulls a progressing lifter back toward older,
-  lighter sessions.
-- **Rounding is only down, with 1 % of slack.** Coarse steps (dumbbells, stacks, a 2.5 kg minimum on
-  the bar) can cost a whole step, and past 5 % they turn into extra reps (10 × 20 above).
-- **Effort calls drive it.** Unrated sets read as failure; "5+" sets are skipped for set 1 and read
-  as exactly 5 within the session; lifters tend to under-call their reserve by about a rep.
-- **The fatigue numbers are models,** not measurements: the per-set cost by rest and reserve, and
-  1.5 % per earlier set on the same muscles. Set 2 on uses the PLANNED rest, not the rest taken.
-- **The formula is ±3 % or so,** and less sure past ±3 reps to failure of the sets it reads (those
-  hints are shaded and flagged rough).
+What the sections above do not already say:
+
+- **It never plans progress.** A lifter repeating the plan gets the same weight, or less, and one
+  working up a range (8, then 9, then 10 at one weight) is pulled to its middle each time.
+- **Effort calls drive it**, and lifters tend to under-call their reserve by about a rep.
+- **The fatigue numbers are models,** not measurements, and set 2 on uses the PLANNED rest, not the
+  rest taken.
+- **The formula is ±3 % or so,** and less sure past ±3 reps to failure of the sets it reads.
 - **Per exercise only.** A variant swap or a machine re-chosen between plates and a stack starts
   with no history.
 - **On target means the same row.** A pyramid step or any change of prescription between rows is
   re-solved, never kept.
 - **Body weight is invisible.** On body-weight work a change in the lifter's own weight does not
-  move it, and it aims at the reserve, not at the middle of the rep range.
-- **The week objective depends on it.** Its direction words show only beside an agreeing hint, so
-  with the suggestion off the line never carries one.
+  move it.
