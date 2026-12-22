@@ -33,13 +33,21 @@ const mount = async (startedAt: number, endsAt: number) => {
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const adjust = () => fireEvent.press(button('Adjust the rest'));
 
+// The clock is frozen: every shift and preset reads `Date.now()` again on the
+// press, and a second lost between the test's `now` and the tap (a loaded
+// full-suite run) read "1:59" where the test asserts "2:00".
+const NOW = 1_800_000_000_000;
+
 describe('RestTimer', () => {
+  let clock: ReturnType<typeof jest.spyOn>;
   beforeEach(() => {
     settings.setLocale('en');
     mockAnnounce.mockClear();
+    clock = jest.spyOn(Date, 'now').mockReturnValue(NOW);
   });
   afterEach(async () => {
     await cleanup();
+    clock.mockRestore();
   });
 
   it('counts down on one line, its progress line at what is left', async () => {
