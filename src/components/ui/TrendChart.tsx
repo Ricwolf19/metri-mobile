@@ -179,6 +179,8 @@ export const TrendChart = ({
                 domain={{ x: xDomain(all.map((p) => p.x)), y: paddedDomain(all.map((p) => p.y)) }}
                 domainPadding={DOMAIN_PADDING}
                 customGestures={scrub.gesture}
+                // Called on every render, so only a changed axis is stored (storing each call
+                // looped). The domain is niced: the values come from the scale, never the prop.
                 onScaleChange={(xScale, yScale) => {
                   scrub.onScale(xScale);
                   const next = axisValues(yScale.domain());
