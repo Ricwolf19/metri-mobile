@@ -1,8 +1,7 @@
 import { Text, View } from 'react-native';
 
-import { Button, SectionLabel, TextLink } from '@/components/ui';
-import { CARD_TITLE, ITEM_TITLE, LEAD_TEXT } from '@/components/ui/typography';
-import { useAuth } from '@/features/auth/auth-context';
+import { Button, SectionLabel } from '@/components/ui';
+import { CARD_TITLE, LEAD_TEXT } from '@/components/ui/typography';
 import { useOnlineFeature } from '@/features/online/features';
 import { useI18n, useT } from '@/i18n';
 import { useIsOffline } from '@/lib/useIsOffline';
@@ -22,8 +21,6 @@ type Props = {
   saving: string | null;
   /** The feature's consent sheet. */
   onLearnMore: () => void;
-  /** A local lifter's way to the account USDA's search (through metrifitness.com) needs. */
-  onCreateAccount: () => void;
   /**
    * The Search tab's Online filter: the results stand alone, so every state says what it is —
    * off (by choice too) says how to turn it on, a short query how long a word it needs, offline
@@ -36,30 +33,20 @@ type Props = {
  * The opt-in online food search, under the offline results (owner's call, 2026-12-10;
  * `src/features/nutrition/AGENTS.md`, "Online food search"). Off and never decided: an invite to
  * its consent sheet. Off by choice: nothing. On: offline says so, else Open Food Facts' packaged
- * products and, for an account holder, USDA FoodData Central's generic and branded foods through
- * metrifitness.com — a local lifter is told an account adds them: local lifters never reach
- * metri's server (root AGENTS.md), even though the proxy's routes are public now (2026-12-21; the
- * owner's call on that is pending, `src/features/nutrition/AGENTS.md`). Each source answers on
+ * products and USDA FoodData Central's generic and branded foods through metrifitness.com, for
+ * every lifter, with or without an account (owner's decision, 2026-12-21: the one exception to
+ * "local users never reach metri's server", root AGENTS.md). Each source answers on
  * its own and is credited under its results; a failure is a quiet line.
  */
-export const OnlineFoodResults = ({
-  query,
-  onPick,
-  saving,
-  onLearnMore,
-  onCreateAccount,
-  alone = false,
-}: Props) => {
+export const OnlineFoodResults = ({ query, onPick, saving, onLearnMore, alone = false }: Props) => {
   const t = useT();
   const { locale } = useI18n();
   const { on, decided } = useOnlineFeature('foodSearch');
   const offline = useIsOffline();
-  const { hasServerAccount } = useAuth();
   const { asked, off, usda } = useOnlineFoodSearch({
     query,
     locale,
     active: on && !offline,
-    withUsda: hasServerAccount,
   });
 
   if (!on) {
@@ -113,28 +100,16 @@ export const OnlineFoodResults = ({
               saving={saving}
             />
           ) : null}
-          {hasServerAccount ? (
-            asked && usda ? (
-              <OnlineSourceResults
-                source="usda"
-                title={t('foodOnline.usda')}
-                result={usda}
-                credit={<UsdaCredit className="mt-2" />}
-                onPick={onPick}
-                saving={saving}
-              />
-            ) : null
-          ) : (
-            <View className="mt-4">
-              <Text className={ITEM_TITLE}>{t('foodOnline.usda')}</Text>
-              <Text className={`mt-2 ${LEAD_TEXT}`}>{t('foodOnline.account')}</Text>
-              <TextLink
-                label={t('profile.createAccountCta')}
-                onPress={onCreateAccount}
-                className="min-h-11 justify-center"
-              />
-            </View>
-          )}
+          {asked && usda ? (
+            <OnlineSourceResults
+              source="usda"
+              title={t('foodOnline.usda')}
+              result={usda}
+              credit={<UsdaCredit className="mt-2" />}
+              onPick={onPick}
+              saving={saving}
+            />
+          ) : null}
         </>
       )}
     </View>

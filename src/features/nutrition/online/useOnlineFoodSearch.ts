@@ -54,17 +54,15 @@ type Options = {
   locale: LocaleCode;
   /** On, online and worth asking: the caller's gate (`OnlineFoodResults`). */
   active: boolean;
-  /** An account holder's search also asks USDA FoodData Central through metrifitness.com. */
-  withUsda: boolean;
 };
 
 /**
  * The online results for `query`, per source: loading until a source answers, then its foods or
- * a quiet failure; null for a source not asked (inactive, or USDA without an account). A
- * newer query cancels the older one's requests (`AbortController`), so a slow answer for "pizz"
- * never lands under "pizza".
+ * a quiet failure; null while not asked (inactive). Both sources are asked for every lifter,
+ * with or without an account (owner's decision, 2026-12-21). A newer query cancels the older
+ * one's requests (`AbortController`), so a slow answer for "pizz" never lands under "pizza".
  */
-export const useOnlineFoodSearch = ({ query, locale, active, withUsda }: Options) => {
+export const useOnlineFoodSearch = ({ query, locale, active }: Options) => {
   useSyncExternalStore(cache.subscribe, cache.version);
   const words = query.trim().toLowerCase();
   const offKey = `off|${locale}|${words}`;
@@ -76,17 +74,15 @@ export const useOnlineFoodSearch = ({ query, locale, active, withUsda }: Options
     const controller = new AbortController();
     const timer = setTimeout(() => {
       ask(offKey, (signal) => searchOff(words, locale, signal), controller.signal);
-      if (withUsda) {
-        ask(usdaKey, (signal) => searchUsda(words, signal), controller.signal);
-      }
+      ask(usdaKey, (signal) => searchUsda(words, signal), controller.signal);
     }, ONLINE_PAUSE_MS);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [asked, words, locale, withUsda, offKey, usdaKey]);
+  }, [asked, words, locale, offKey, usdaKey]);
 
   const off: SourceResult | null = asked ? cache.read(offKey) : null;
-  const usda: SourceResult | null = asked && withUsda ? cache.read(usdaKey) : null;
+  const usda: SourceResult | null = asked ? cache.read(usdaKey) : null;
   return { asked, off, usda };
 };

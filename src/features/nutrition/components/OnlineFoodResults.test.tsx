@@ -7,10 +7,6 @@ import { renderWithProviders } from '@/test/render';
 import type { OnlineFood } from '../online/types';
 import { OnlineFoodResults } from './OnlineFoodResults';
 
-let mockAccount = false;
-jest.mock('@/features/auth/auth-context', () => ({
-  useAuth: () => ({ hasServerAccount: mockAccount }),
-}));
 let mockOffline = false;
 jest.mock('@/lib/useIsOffline', () => ({ useIsOffline: () => mockOffline }));
 const mockCapture = jest.fn();
@@ -55,13 +51,11 @@ const props = (query: string) => ({
   onPick: jest.fn(),
   saving: null,
   onLearnMore: jest.fn(),
-  onCreateAccount: jest.fn(),
 });
 
 beforeEach(() => {
   settings.setLocale('en');
   storage.remove(SettingKeys.onlineFoodSearch);
-  mockAccount = false;
   mockOffline = false;
   jest.clearAllMocks();
   mockOff.mockResolvedValue([YOGURT]);
@@ -115,25 +109,23 @@ describe('OnlineFoodResults', () => {
     expect(mockOff).not.toHaveBeenCalled();
   });
 
-  // Local lifters never reach metri's server: Open Food Facts only, and a line on the account —
-  // the USDA proxy's routes are public, but whether a local lifter may reach them is the owner's
-  // call, still pending (src/features/nutrition/AGENTS.md).
-  it('searches Open Food Facts for a local lifter, never metrifitness.com', async () => {
+  // Owner's decision, 2026-12-21: USDA through metrifitness.com is for every lifter, with or
+  // without an account — the search reads no account at all, and asks no one to make one.
+  it('searches Open Food Facts and USDA for any lifter, credited, offering no account', async () => {
     storage.set(SettingKeys.onlineFoodSearch, true);
     const p = props('griego');
     await renderWithProviders(<OnlineFoodResults {...p} />);
     const row = await screen.findByRole('button', { name: /Yogur Griego natural/ });
     expect(mockOff).toHaveBeenCalledWith('griego');
-    expect(mockUsda).not.toHaveBeenCalled();
+    await waitFor(() => expect(mockUsda).toHaveBeenCalledWith('griego'));
     expect(screen.getByText('Product data: Open Food Facts contributors (ODbL)')).toBeTruthy();
-    expect(screen.getByText(/Create a free account to search USDA’s foods/)).toBeTruthy();
+    expect(screen.queryByText(/account/i)).toBeNull();
     await fireEvent.press(row);
     expect(p.onPick).toHaveBeenCalledWith(YOGURT);
   });
 
-  it('adds USDA’s foods and brands for an account holder, credited', async () => {
+  it('adds USDA’s foods and brands, credited', async () => {
     storage.set(SettingKeys.onlineFoodSearch, true);
-    mockAccount = true;
     await renderWithProviders(<OnlineFoodResults {...props('chobani')} />);
     expect(
       await screen.findByRole('button', {
@@ -148,7 +140,6 @@ describe('OnlineFoodResults', () => {
   // USDA may leave a hit's macro out: unknown, shown as unknown, never as a 0.
   it('shows a macro the hit leaves out as unknown, never 0', async () => {
     storage.set(SettingKeys.onlineFoodSearch, true);
-    mockAccount = true;
     mockUsda.mockResolvedValue([{ ...CHOBANI, macros: { proteinG: 13, carbsG: null, fatG: 0 } }]);
     await renderWithProviders(<OnlineFoodResults {...props('skyr')} />);
     expect(
@@ -160,13 +151,24 @@ describe('OnlineFoodResults', () => {
   // A 429 (its Retry-After honoured in the client) or a 503 is an answer, never a report.
   it('says USDA is unavailable when the proxy refuses, and reports nothing', async () => {
     storage.set(SettingKeys.onlineFoodSearch, true);
-    mockAccount = true;
     mockUsda.mockRejectedValue(unavailable());
     await renderWithProviders(<OnlineFoodResults {...props('avena')} />);
     await waitFor(() =>
       expect(screen.getByText('Can’t search USDA FoodData Central right now.')).toBeTruthy(),
     );
     expect(mockCapture).not.toHaveBeenCalled();
+  });
+
+  // Our own proxy answering outside its contract (a plain 500) is a surprise: reported.
+  it('reports a failure that is not an expected answer', async () => {
+    storage.set(SettingKeys.onlineFoodSearch, true);
+    const surprise = Object.assign(new Error('500'), { name: 'UnexpectedStatus' });
+    mockUsda.mockRejectedValue(surprise);
+    await renderWithProviders(<OnlineFoodResults {...props('lentejas')} />);
+    await waitFor(() =>
+      expect(screen.getByText('Can’t search USDA FoodData Central right now.')).toBeTruthy(),
+    );
+    expect(mockCapture).toHaveBeenCalledWith(surprise);
   });
 
   // A refusal or no signal is an answer: a quiet line, never a report.

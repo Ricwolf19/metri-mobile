@@ -39,23 +39,33 @@ describe('the privacy policy and the online features', () => {
   );
 
   // metrifitness.com's "Online features in the app (optional)", paragraphs 2 and 3, word for
-  // word (the web repo's lib/legal/content.ts): a sentence from each, and the hourly count.
+  // word (the web repo's lib/legal/content.ts): USDA for everyone (owner's decision, 2026-12-21),
+  // what is kept, and the hourly count — with no line left saying an account is needed.
+
   it.each([
     [
       'en',
-      'Nothing of your search is kept with your account or your identity, and the words are never logged. Without an account, the app never reaches our server to search.',
-      'under an irreversible form of the address (a hash) and never beside the words.',
+      "It also asks USDA FoodData Central, the US Department of Agriculture's public food database, through our server, with or without an account:",
+      'Nothing of your search is kept with your account or your identity, and the words are never logged.',
+      "from each internet address, the app's and this website's, over an hour, keeping the count at most a day, under an irreversible form of the address (a hash) and never beside the words.",
     ],
     [
       'es',
-      'Nada de tu búsqueda se guarda con tu cuenta ni con tu identidad, y las palabras nunca se registran. Sin cuenta, la app nunca llega a nuestro servidor para buscar.',
-      'bajo una forma irreversible de la dirección (un hash) y nunca junto a las palabras.',
+      'También consulta USDA FoodData Central, la base de datos pública de alimentos del Departamento de Agricultura de EE. UU., a través de nuestro servidor, con o sin cuenta:',
+      'Nada de tu búsqueda se guarda con tu cuenta ni con tu identidad, y las palabras nunca se registran.',
+      'de cada dirección de internet, las de la app y las de este sitio, durante una hora, guarda la cuenta como mucho un día, bajo una forma irreversible de la dirección (un hash) y nunca junto a las palabras.',
     ],
-  ] as const)('%s: carries the web’s paragraphs as the web words them', (locale, kept, hash) => {
-    const text = getLegal(locale);
-    expect(text).toContain(kept);
-    expect(text).toContain(hash);
-  });
+  ] as const)(
+    '%s: carries the web’s paragraphs as the web words them',
+    (locale, everyone, kept, hash) => {
+      const text = getLegal(locale);
+      expect(text).toContain(everyone);
+      expect(text).toContain(kept);
+      expect(text).toContain(hash);
+      expect(text).not.toMatch(/If you are signed in|Without an account, the app never reaches/);
+      expect(text).not.toMatch(/Si iniciaste sesión|Sin cuenta, la app nunca llega/);
+    },
+  );
 
   it('says the same as the consent sheet on what is sent', () => {
     expect(en['online.foodSearch.sendsWords']).toMatch(/^Only the words you search/);
@@ -64,6 +74,9 @@ describe('the privacy policy and the online features', () => {
     expect(es['online.foodSearch.sendsUsda']).toMatch(/No va ningún dato de tu cuenta/);
     expect(en['online.foodSearch.sendsUsda']).toMatch(/the words are never logged/);
     expect(es['online.foodSearch.sendsUsda']).toMatch(/las palabras nunca se registran/);
+    // USDA through metrifitness.com is for every lifter: the sheet claims no account is needed.
+    expect(en['online.foodSearch.metri']).toMatch(/with or without an account/);
+    expect(es['online.foodSearch.metri']).toMatch(/con o sin cuenta/);
   });
 
   it('credits USDA in the same words as the search results', () => {

@@ -2811,17 +2811,17 @@ export const es: Record<TranslationKey, string> = {
     'La búsqueda de alimentos funciona sin conexión. Activa la búsqueda en línea para encontrar también productos empacados y alimentos de marca que no están en el catálogo. Te la recomendamos.',
   'online.foodSearch.switch': 'Buscar también en línea',
   'online.foodSearch.off':
-    'Directo desde tu teléfono, sin cuenta. Encuentra productos empacados, incluidos los de México.',
+    'Directo desde tu teléfono, con o sin cuenta. Encuentra productos empacados, incluidos los de México.',
   // PROVISIONAL: the owner has not reviewed this legal copy yet. Kept to the privacy policy
   // (`legal/content.ts`, metrifitness.com's words): no claim it does not make.
   'online.foodSearch.metri':
-    'El sitio web de metri, solo con una cuenta gratuita. Solo reenvía las palabras (o el id del alimento que eliges) a USDA FoodData Central, con nuestra propia clave.',
+    'El sitio web de metri, con o sin cuenta. Solo reenvía las palabras (o el número del alimento que eliges) a USDA FoodData Central, con nuestra propia clave.',
   'online.foodSearch.usda':
     'La base de datos pública de alimentos del Departamento de Agricultura de EE. UU. La consulta metrifitness.com, nunca tu teléfono. Encuentra alimentos genéricos y marcas de Estados Unidos.',
   'online.foodSearch.sendsWords':
     'Solo las palabras que buscas. Nunca tu diario, tus datos corporales, tu nombre ni tu correo. Como cualquier sitio web, cada servicio también ve la dirección de internet de tu teléfono, y Open Food Facts ve el nombre y la versión de la app.',
   'online.foodSearch.sendsUsda':
-    'A metrifitness.com, y de ahí a USDA FoodData Central: las palabras que buscas y el id de un alimento cuando eliges uno. No va ningún dato de tu cuenta, nada de tu búsqueda se guarda con tu cuenta ni con tu identidad, y las palabras nunca se registran.',
+    'A metrifitness.com, y de ahí a USDA FoodData Central: las palabras que buscas y el número de un alimento cuando eliges uno. No va ningún dato de tu cuenta, nada de tu búsqueda se guarda con tu cuenta ni con tu identidad, y las palabras nunca se registran.',
   'online.foodSearch.saves':
     'Un alimento que eliges se guarda en tu teléfono como uno de tus alimentos. Desde entonces lo encuentras y lo registras sin conexión.',
   'quiz.cardTitle': 'Prueba de conocimientos',
@@ -3460,8 +3460,6 @@ export const es: Record<TranslationKey, string> = {
   'foodOnline.none': 'No se encontró nada en {source}.',
   'foodOnline.packaged': 'Productos empacados',
   'foodOnline.usda': 'Alimentos y marcas',
-  'foodOnline.account':
-    'Crea una cuenta gratuita para buscar también los alimentos y marcas de USDA.',
   'foodOnline.usdaCredit': 'Datos de alimentos: USDA FoodData Central',
   'foodOnline.unknownMacro': 'desconocido',
   'foodOnline.restaurant': 'Restaurante',

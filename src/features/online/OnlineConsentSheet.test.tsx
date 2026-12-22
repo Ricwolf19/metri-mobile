@@ -32,10 +32,12 @@ describe('OnlineConsentSheet', () => {
     expect(screen.getByText(/We recommend it/)).toBeTruthy();
     expect(screen.getByText('Open Food Facts')).toBeTruthy();
     expect(screen.getByText('metrifitness.com')).toBeTruthy();
+    // With or without an account (owner's decision, 2026-12-21).
+    expect(screen.getByText(/^metri’s website, with or without an account/)).toBeTruthy();
     expect(screen.getByText('USDA FoodData Central')).toBeTruthy();
     expect(screen.queryByText('FatSecret')).toBeNull();
     expect(screen.getByText(/Only the words you search/)).toBeTruthy();
-    expect(screen.getByText(/a food’s id when you pick one\. No account data/)).toBeTruthy();
+    expect(screen.getByText(/a food’s number when you pick one\. No account data/)).toBeTruthy();
     expect(screen.getByText('Off: nothing leaves your phone.')).toBeTruthy();
     expect(storage.getBoolean(KEY)).toBeUndefined();
   });

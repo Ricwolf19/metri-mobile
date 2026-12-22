@@ -2767,17 +2767,17 @@ export const en = {
     "Food search works offline. Turn on online search to also find packaged products and branded foods that aren't in the catalogue. We recommend it.",
   'online.foodSearch.switch': 'Search online too',
   'online.foodSearch.off':
-    'Straight from your phone, without an account. It finds packaged products, Mexico’s included.',
+    'Straight from your phone, with or without an account. It finds packaged products, Mexico’s included.',
   // PROVISIONAL: the owner has not reviewed this legal copy yet. Kept to the privacy policy
   // (`legal/content.ts`, metrifitness.com's words): no claim it does not make.
   'online.foodSearch.metri':
-    'metri’s website, with a free account only. It passes on only the words (or a picked food’s id) to USDA FoodData Central, with our own key.',
+    'metri’s website, with or without an account. It passes on only the words (or a picked food’s number) to USDA FoodData Central, with our own key.',
   'online.foodSearch.usda':
     'The US Department of Agriculture’s public food database, asked by metrifitness.com, never by your phone. It finds generic foods and US brands.',
   'online.foodSearch.sendsWords':
     "Only the words you search. Never your diary, your body data, your name or your email. Like any website, each service also sees your phone's internet address, and Open Food Facts sees the app's name and version.",
   'online.foodSearch.sendsUsda':
-    'To metrifitness.com, and from there to USDA FoodData Central: the words you search, and a food’s id when you pick one. No account data goes with them, nothing of your search is kept with your account or your identity, and the words are never logged.',
+    'To metrifitness.com, and from there to USDA FoodData Central: the words you search, and a food’s number when you pick one. No account data goes with them, nothing of your search is kept with your account or your identity, and the words are never logged.',
   'online.foodSearch.saves':
     'A food you pick is saved on your phone as one of your foods. From then on it’s found and logged offline.',
   'quiz.cardTitle': 'Knowledge check',
@@ -3408,7 +3408,6 @@ export const en = {
   'foodOnline.none': 'Nothing found on {source}.',
   'foodOnline.packaged': 'Packaged products',
   'foodOnline.usda': 'Foods and brands',
-  'foodOnline.account': 'Create a free account to search USDA’s foods and brands too.',
   'foodOnline.usdaCredit': 'Food data: USDA FoodData Central',
   'foodOnline.unknownMacro': 'unknown',
   'foodOnline.restaurant': 'Restaurant',

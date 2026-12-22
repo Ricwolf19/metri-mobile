@@ -43,6 +43,18 @@ describe('the USDA proxy', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('https://metrifitness.test/api/foods/search?q=greek%20yogurt');
     expect(init?.headers).toEqual({ Accept: 'application/json' });
+    // No cookie jar either: a local lifter's ask (and an account holder's) carries no session.
+    expect(init?.credentials).toBe('omit');
+  });
+
+  it('reads a picked food with its number alone, never a session', async () => {
+    const { fetchUsdaFood } = await load();
+    fetchMock.mockResolvedValueOnce(answer(200, food));
+    await fetchUsdaFood('170903');
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://metrifitness.test/api/foods/170903');
+    expect(init?.headers).toEqual({ Accept: 'application/json' });
+    expect(init?.credentials).toBe('omit');
   });
 
   // The proxy answers 404 for a food missing its energy or a macro: nothing to save.
@@ -89,9 +101,66 @@ describe('the USDA proxy', () => {
     expect(await searchUsda('arroz integral')).toHaveLength(6);
   });
 
-  it.each([400, 502, 503])('answers a %i as unavailable, never a report', async (status) => {
+  it.each([400, 404, 429, 502, 503])(
+    'answers a %i as unavailable, never a report',
+    async (status) => {
+      const { isQuietFailure, searchUsda } = await load();
+      fetchMock.mockResolvedValueOnce(answer(status, { error: 'x' }));
+      expect(isQuietFailure(await searchUsda('arroz').catch((e: unknown) => e))).toBe(true);
+    },
+  );
+
+  it('answers no signal as unavailable, never a report', async () => {
     const { isQuietFailure, searchUsda } = await load();
+    fetchMock.mockRejectedValueOnce(new TypeError('Network request failed'));
+    expect(isQuietFailure(await searchUsda('frijol').catch((e: unknown) => e))).toBe(true);
+  });
+
+  // Our own proxy answering outside its contract is a defect on our side: a 5xx still reports.
+  it.each([500, 401, 403, 418])('takes a %i from the proxy as a surprise', async (status) => {
+    const { isQuietFailure, searchUsda, fetchUsdaFood } = await load();
     fetchMock.mockResolvedValueOnce(answer(status, { error: 'x' }));
-    expect(isQuietFailure(await searchUsda('arroz').catch((e: unknown) => e))).toBe(true);
+    expect(isQuietFailure(await searchUsda('lenteja').catch((e: unknown) => e))).toBe(false);
+    fetchMock.mockResolvedValueOnce(answer(status, { error: 'x' }));
+    expect(isQuietFailure(await fetchUsdaFood('170903').catch((e: unknown) => e))).toBe(false);
+  });
+});
+
+describe('a picked result', () => {
+  const per100 = { kcal: 118, proteinG: 10, carbsG: 6, fatG: 6, fiberG: 0 };
+  const hit = {
+    ref: '7502209113275',
+    name: 'Yogur Griego natural',
+    brand: null,
+    restaurant: false,
+    amount: { grams: 150, text: null },
+    kcal: 177,
+    macros: { proteinG: 15, carbsG: 9, fatG: 9 },
+    servingG: 150,
+  };
+
+  it('keeps the per 100 g it carries, asking nothing', async () => {
+    const { pickedDetail } = await load();
+    expect(await pickedDetail({ ...hit, source: 'off', per100 })).toEqual({
+      per100,
+      servingG: 150,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('reads a USDA hit’s through the proxy', async () => {
+    const { pickedDetail } = await load();
+    fetchMock.mockResolvedValueOnce(answer(200, food));
+    expect(
+      await pickedDetail({ ...hit, source: 'usda', ref: '170903', per100: null }),
+    ).toMatchObject({ servingG: 200 });
+    expect(fetchMock.mock.calls[0][0]).toBe('https://metrifitness.test/api/foods/170903');
+  });
+
+  // Hardening: another source's id never goes to metrifitness.com as if it were USDA's.
+  it('never sends another source’s id to the proxy', async () => {
+    const { pickedDetail } = await load();
+    expect(await pickedDetail({ ...hit, source: 'off', per100: null })).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

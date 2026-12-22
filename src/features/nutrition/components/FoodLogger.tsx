@@ -14,7 +14,7 @@ import { namedUnit } from '../amounts';
 import { loggedText } from '../food-log';
 import { addEntry, addMealEntries, logFood } from '../food-log.repo';
 import { fromCustom, type Food } from '../foods';
-import { fetchUsdaFood, isQuietFailure } from '../online/client';
+import { isQuietFailure, pickedDetail } from '../online/client';
 import type { OnlineFood } from '../online/types';
 import { saveOnlineFood } from '../online-foods.repo';
 import { usePhaseTargets } from '../useDiary';
@@ -89,9 +89,7 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
     if (saving) return;
     setSaving(`${food.source}:${food.ref}`);
     try {
-      const per = food.per100
-        ? { per100: food.per100, servingG: food.servingG }
-        : await fetchUsdaFood(food.ref);
+      const per = await pickedDetail(food);
       if (!per) {
         toast.info(t('foodOnline.noWeight'));
         return;
@@ -162,7 +160,6 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
             onPick={(food) => void pickOnline(food)}
             saving={saving}
             onLearnMore={() => setConsent(true)}
-            onCreateAccount={() => leave('/(auth)/sign-up')}
           />
         )}
         inSheet={inSheet}
