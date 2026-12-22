@@ -1,5 +1,4 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 
@@ -9,8 +8,7 @@ import { Button, EmptyState, Screen, ScreenLead, SectionLabel, useToast } from '
 import type { Meal, Recipe, RecipeItem } from '@/db/schema';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
-import { FoodLinesCard } from '@/features/nutrition/components/FoodLinesCard';
-import { FoodSearchSheet } from '@/features/nutrition/components/FoodSearchSheet';
+import { FoodLinesEditor } from '@/features/nutrition/components/FoodLinesEditor';
 import { MacroStats } from '@/features/nutrition/components/MacroStats';
 import { mealOf, sumTotals } from '@/features/nutrition/diary';
 import { addMealEntries, replaceEntries } from '@/features/nutrition/food-log.repo';
@@ -19,8 +17,6 @@ import {
   lineFromDraft,
   linesFromDrafts,
   scaleLines,
-  withAmount,
-  withUnit,
   type LineDraft,
 } from '@/features/nutrition/food-lines';
 import { dishWeight, RECIPE_LIMIT } from '@/features/nutrition/recipe';
@@ -101,8 +97,6 @@ const AdjustForm = ({
   const toast = useToast();
   const targets = usePhaseTargets(userId);
   const unitsOf = useFoodUnits(userId);
-  const [picking, setPicking] = useState(false);
-  const added = useRef(0);
   const mealName = t(`diary.meal.${to.meal}`);
 
   const form = useSaveForm<{ items: LineDraft[] }>({
@@ -159,42 +153,20 @@ const AdjustForm = ({
         hint={t('recipe.adjustAteHint', { g: Math.round(grams) })}
         className="mt-2"
       />
-      {lines.length ? (
-        <FoodLinesCard
-          lines={lines}
-          unitsOf={unitsOf}
-          onAmount={(i, text) => setLines(lines.map((d, j) => (j === i ? withAmount(d, text) : d)))}
-          onUnit={(i, unitG) => setLines(lines.map((d, j) => (j === i ? withUnit(d, unitG) : d)))}
-          onRemove={(i) => setLines(lines.filter((_, j) => j !== i))}
-        />
-      ) : (
-        <EmptyState hint={t('recipe.noIngredients')} />
-      )}
-      {lines.length < RECIPE_LIMIT.items ? (
-        <View className="mt-3">
-          <Button
-            label={t('savedMeal.addFood')}
-            variant="secondary"
-            onPress={() => setPicking(true)}
-          />
-        </View>
-      ) : null}
+      <FoodLinesEditor
+        userId={userId}
+        lines={lines}
+        onChange={setLines}
+        unitsOf={unitsOf}
+        empty={t('recipe.noIngredients')}
+        addLabel={t('savedMeal.addFood')}
+        limit={RECIPE_LIMIT.items}
+      />
 
       <SectionLabel label={t('food.totals')} rule />
       <MacroStats
         macros={ready ? sumTotals(lines.flatMap((d) => lineFromDraft(d) ?? [])) : null}
         targets={targets}
-      />
-
-      <FoodSearchSheet
-        visible={picking}
-        onClose={() => setPicking(false)}
-        userId={userId}
-        title={t('savedMeal.addFood')}
-        onAdd={(line) => {
-          added.current += 1;
-          setLines([...lines, draftFromLine(line, `a${added.current}`, unitsOf(line.foodId))]);
-        }}
       />
     </Screen>
   );

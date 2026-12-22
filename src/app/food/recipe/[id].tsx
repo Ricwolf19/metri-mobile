@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { Text, View } from 'react-native';
 
@@ -7,7 +7,6 @@ import { ControlledInput, useSaveForm } from '@/components/form';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
-  EmptyState,
   HoldButton,
   Input,
   Screen,
@@ -20,8 +19,7 @@ import { LEAD_TEXT } from '@/components/ui/typography';
 import type { Recipe, RecipeItem } from '@/db/schema';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
-import { FoodLinesCard } from '@/features/nutrition/components/FoodLinesCard';
-import { FoodSearchSheet } from '@/features/nutrition/components/FoodSearchSheet';
+import { FoodLinesEditor } from '@/features/nutrition/components/FoodLinesEditor';
 import { MacroStats } from '@/features/nutrition/components/MacroStats';
 import {
   draftFromLine,
@@ -29,8 +27,6 @@ import {
   linesFromDrafts,
   scaleDrafts,
   settledDraft,
-  withAmount,
-  withUnit,
   type LineDraft,
 } from '@/features/nutrition/food-lines';
 import { dishWeight, perServing, RECIPE_LIMIT, servingGrams } from '@/features/nutrition/recipe';
@@ -115,8 +111,6 @@ const RecipeForm = ({
   const t = useT();
   const router = useRouter();
   const toast = useToast();
-  const [picking, setPicking] = useState(false);
-  const added = useRef(0);
   const unitsOf = useFoodUnits(userId);
   // The servings to scale the pot to: a tool, not a field of the recipe.
   const [scaleRaw, setScaleRaw] = useState('');
@@ -252,26 +246,17 @@ const RecipeForm = ({
       {/* Each section past the first is ruled: every one ends on the bare page, under a field,
           a button or the stats (owner's request, 2026-12-21). */}
       <SectionLabel label={t('recipe.ingredients')} hint={t('recipe.ingredientsHint')} rule />
-      {lines.length ? (
-        <FoodLinesCard
-          lines={lines}
-          unitsOf={unitsOf}
-          onAmount={(i, text) => setLines(lines.map((d, j) => (j === i ? withAmount(d, text) : d)))}
-          onUnit={(i, unitG) => setLines(lines.map((d, j) => (j === i ? withUnit(d, unitG) : d)))}
-          onRemove={(i) => setLines(lines.filter((_, j) => j !== i))}
-        />
-      ) : (
-        <EmptyState hint={t('recipe.noIngredients')} />
-      )}
-      {lines.length < RECIPE_LIMIT.items ? (
-        <View className="mt-3">
-          <Button
-            label={t('recipe.addIngredient')}
-            variant="secondary"
-            onPress={() => setPicking(true)}
-          />
-        </View>
-      ) : null}
+      <FoodLinesEditor
+        userId={userId}
+        lines={lines}
+        onChange={setLines}
+        unitsOf={unitsOf}
+        empty={t('recipe.noIngredients')}
+        addLabel={t('recipe.addIngredient')}
+        limit={RECIPE_LIMIT.items}
+        gramsHint={t('foodPick.gramsHint')}
+        exclude={recipe?.foodId ?? null}
+      />
 
       {lines.length ? (
         <>
@@ -325,19 +310,6 @@ const RecipeForm = ({
           </View>
         </>
       ) : null}
-
-      <FoodSearchSheet
-        visible={picking}
-        onClose={() => setPicking(false)}
-        userId={userId}
-        title={t('recipe.addIngredient')}
-        gramsHint={t('foodPick.gramsHint')}
-        exclude={recipe?.foodId ?? null}
-        onAdd={(line) => {
-          added.current += 1;
-          setLines([...lines, draftFromLine(line, `a${added.current}`, unitsOf(line.foodId))]);
-        }}
-      />
     </Screen>
   );
 };

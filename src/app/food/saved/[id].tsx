@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { Text, View } from 'react-native';
 
@@ -20,8 +20,7 @@ import { LEAD_TEXT } from '@/components/ui/typography';
 import type { SavedMeal, SavedMealItem } from '@/db/schema';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
-import { FoodLinesCard } from '@/features/nutrition/components/FoodLinesCard';
-import { FoodSearchSheet } from '@/features/nutrition/components/FoodSearchSheet';
+import { FoodLinesEditor } from '@/features/nutrition/components/FoodLinesEditor';
 import { MacroStats } from '@/features/nutrition/components/MacroStats';
 import { mealOf, sumTotals } from '@/features/nutrition/diary';
 import { addMealEntries } from '@/features/nutrition/food-log.repo';
@@ -31,8 +30,6 @@ import {
   linesFromDrafts,
   scaleLines,
   settledDraft,
-  withAmount,
-  withUnit,
   type LineDraft,
 } from '@/features/nutrition/food-lines';
 import {
@@ -116,8 +113,6 @@ const SavedMealForm = ({
   const t = useT();
   const router = useRouter();
   const toast = useToast();
-  const [picking, setPicking] = useState(false);
-  const added = useRef(0);
   const once = useOnePress();
   const unitsOf = useFoodUnits(userId);
   // How much of the meal is logged: a tool, not part of the meal (never saved with it).
@@ -206,26 +201,15 @@ const SavedMealForm = ({
       {/* Each section past the first is ruled: every one ends on the bare page, under a field,
           a button or the stats (owner's request, 2026-12-21). */}
       <SectionLabel label={t('savedMeal.foods')} hint={t('savedMeal.foodsHint')} rule />
-      {lines.length ? (
-        <FoodLinesCard
-          lines={lines}
-          unitsOf={unitsOf}
-          onAmount={(i, text) => setLines(lines.map((d, j) => (j === i ? withAmount(d, text) : d)))}
-          onUnit={(i, unitG) => setLines(lines.map((d, j) => (j === i ? withUnit(d, unitG) : d)))}
-          onRemove={(i) => setLines(lines.filter((_, j) => j !== i))}
-        />
-      ) : (
-        <EmptyState hint={t('savedMeal.needsFood')} />
-      )}
-      {lines.length < MAX_MEAL_ITEMS ? (
-        <View className="mt-3">
-          <Button
-            label={t('savedMeal.addFood')}
-            variant="secondary"
-            onPress={() => setPicking(true)}
-          />
-        </View>
-      ) : null}
+      <FoodLinesEditor
+        userId={userId}
+        lines={lines}
+        onChange={setLines}
+        unitsOf={unitsOf}
+        empty={t('savedMeal.needsFood')}
+        addLabel={t('savedMeal.addFood')}
+        limit={MAX_MEAL_ITEMS}
+      />
 
       {logTo ? (
         <>
@@ -264,17 +248,6 @@ const SavedMealForm = ({
           }}
         />
       </View>
-
-      <FoodSearchSheet
-        visible={picking}
-        onClose={() => setPicking(false)}
-        userId={userId}
-        title={t('savedMeal.addFood')}
-        onAdd={(line) => {
-          added.current += 1;
-          setLines([...lines, draftFromLine(line, `a${added.current}`, unitsOf(line.foodId))]);
-        }}
-      />
     </Screen>
   );
 };
