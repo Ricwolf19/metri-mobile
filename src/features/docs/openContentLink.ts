@@ -19,7 +19,7 @@ type Router = ReturnType<typeof useRouter>;
  * in the browser. `scripts/sync-docs.ts` writes a web guide's calculator links
  * as `/calculators/<id>` from the web's own routes, so no slug table lives
  * here; a web calculator the app lacked would stay a web link and open the
- * site (the app has all seventeen since the lb↔kg converter, 2026-12-01).
+ * site (the app has them all today).
  * Never throws. The translator is a parameter, not an import, so this module
  * stays free of the i18n provider's React Native imports.
  */

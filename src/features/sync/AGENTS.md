@@ -1,75 +1,55 @@
 # Sync (`src/features/sync/`)
 
-Read with the root `AGENTS.md`, whose Sync section names the rules every feature with a synced
-table follows. This file holds the engine's.
+Read with the root `AGENTS.md`, before changing the engine or any synced table, wherever its repo
+lives. The server half is the web repo's `docs/sync.md`: read it before changing what goes over the
+wire.
 
 ## Sync (Premium) — the rules that were real bugs
 
-> **Paused since 2026-12-01** (owner's call: the server mirror holds every user's operations as
-> rows of ONE table; metri's SQLite gets reshaped first, and sync comes back with only the
-> essentials, done properly, close to the Play Store launch). The switch is `SYNC_PAUSED` in
-> `features/sync/paused.ts`, and it is the only one: `useAutoSync` starts no cycle and adds no
-> listener, `syncNow` throws `SyncPausedError` before it reads the session (no push, no pull,
-> whoever calls it), and the state reads `paused` — no line over the tabs, and the menu's
-> Account & sync entry (and its sheet's Sync row) says "Paused for maintenance", never an error. Every
-> surface that offers sync keeps the plan and says it is paused for maintenance (`SyncPausedNote`:
-> the plan's Premium card, the sync panel, the Premium intro, the profile, the quick answers,
-> the beta install note), and the legal paragraph follows the flag. Premium is still a plan
-> (`can(plan, 'sync')` is untouched); accounts, `revalidate`, `pushProfile` and the release check
-> run as before. metrifitness.com pauses its endpoints behind its own switch and answers
-> `503 { error: 'sync_paused' }`, which `syncFailure` reads as `SyncPausedError`:
-> `classifySyncFailure` says `paused`, the loop stops quietly, nothing reports. Don't delete or
-> comment out the engine: it stays compiled and tested (`engine.test.ts` runs it with the switch
-> off), and flipping the flag resumes it. Recorded deletions keep queueing in `sync_deletions`
-> meanwhile. Resuming is a step in BOTH repos, web first: metrifitness.com's `docs/sync.md` ("Before
-> sync resumes") turns its `SYNC_PAUSED` off and sets `SYNC_RESUMED_ON` the same day — its
-> tombstone purge stays held for 90 days after that date, since no device pulled during the
-> pause — and adds `water_logs` to its `SYNC_TABLES`; only then does this app's flag flip.
+**The pause**
 
-Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it. Non-negotiables:
+- Sync is paused until metri's SQLite is reshaped: the server mirror holds every user's rows in ONE
+  table, and sync comes back with the essentials only, close to the store launch (owner).
+- `SYNC_PAUSED` (`paused.ts`) is the only switch. Leave the engine compiled and tested behind it, and
+  keep `recordDeletion` queueing meanwhile.
+- A surface that offers sync keeps the plan and says it is paused for maintenance (`SyncPausedNote`),
+  never an error. The legal paragraph and the guides follow the flag.
+- Resuming is a step in both repos, web first: the web's `docs/sync.md`, "Before sync resumes", then
+  this flag. By then the web's `SYNC_TABLES` must carry `water_logs`, which shipped here during the
+  pause, or it rejects every push that holds one.
 
-- Every `applyRow` is individually try/caught — one bad row must never strand the cursor.
-- Incoming keys are intersected against `PRAGMA table_info` (schema drift + SQL-injection guard).
-- A table with a secondary unique index needs an `EXTRA_UNIQUE` entry in `engine.ts`.
-- Adding a synced table = `tables.ts` here **and** `SYNC_TABLES` in the web repo's
-  `lib/sync/contract.ts`. Synced column names are a wire format: **add, never rename.**
-  `water_logs` shipped while sync was paused (owner's call, 2026-12-01: no push could reject
-  it), so the web's `SYNC_TABLES` must carry it BEFORE sync runs again.
-- Repo delete sites for synced tables must call `recordDeletion` right after the hard delete.
-- **Local-only tables** (not in `SYNC_TABLES`): `calculation_history` and `exercise_notes` by
-  design, and — local only FOR NOW, added while sync is paused (2026-12-02) — a package's
-  `food_barcodes`, the diary's shortcuts `food_favorites`, `saved_meals`, `saved_meal_items`,
-  `recipes` and `recipe_items`, and (2026-12-10) the diary's day marks `day_marks`
-  (`src/features/nutrition/AGENTS.md`). Their deletes record no tombstone (`recordDeletion` takes
-  a `SyncTable` only); the export files carry them. Syncing them later is a new synced table like
-  any (web-first, `lib/sync/contract.ts`). Until then a recipe's own food, a `custom_foods` row,
-  syncs as a plain own food without its recipe. `food_sources` (2026-12-10, the online food
-  search's link from an own food to where it came from) is local only BY DESIGN and in no
-  export: the own food it points at syncs as any own food, without it.
-- Failures are silent by design — the line over the tab bar (`SyncLine`, red after a failure)
-  is the only user-facing signal, and the menu's Account & sync entry says it in words (root
-  "Screens").
-- **A new synced COLUMN needs no web change** — the mirror is opaque jsonb and the client
-  intersects incoming keys against its live table (web `docs/sync.md`, "Schema drift"); only a
-  new TABLE touches the web allow-list. `exercises.unilateral`, `exercise_settings.load`,
-  `set_logs.load`, `routines.rm_test_week`, `workout_logs.warmup_done`,
-  `user_programs.effort_mode` and `food_logs.unit_g` (2026-12-10, the unit an amount was counted
-  in: a row from a build without it reads its unit from the weight) shipped this way.
-- **A free session is a VALUE, not a schema change** (owner's request, 2026-12-21): a
-  `workout_logs` row with `user_program_id` = `workout_day_id` = `'free-session'` and week 0
-  (`training/free-session.ts`), pointing at no row. The mirror is opaque jsonb, so the server
-  takes it as is; the web side's follow-up, before sync resumes, is only to READ it — any view
-  of sessions on metrifitness.com must name such a row a free session rather than look up a
-  program or split, and never enforce that those ids exist. An ended enrollment now keeps its
-  copy (`abandonEnrollment` deletes nothing), so its rows stay on the wire as ordinary rows.
-- **A 401/403 is an answer, not a retry.** `syncFailure` raises `SyncAuthError` (`sync/errors.ts`)
-  and `useAutoSync` stops the loop instead of backing off into it. An empty
-  `authClient.getCookie()` means the session is already gone, so `syncNow` refuses to send at all:
-  that cookie-less request raced ahead of `revalidate`'s sign-out and 401'd every foreground.
-  A `503` carrying `sync_paused` is an answer too, of another kind: the server's maintenance
-  pause (`SyncPausedError`), never a refused session (it signs nobody out) and never reported. A
-  bare 503 stays an ordinary failure.
-- **New synced tables ship web-first.** The server rejects a whole push containing an unknown
-  table, so `metrifitness.com`'s `SYNC_TABLES` must be deployed before the mobile build that writes it.
-  The one exception is `water_logs`, shipped while sync was paused: the web side lands before sync
-  is switched back on, never after.
+**The engine**
+
+- Try/catch each `applyRow` on its own: one bad row must never strand the cursor.
+- Intersect incoming keys with `PRAGMA table_info`: it absorbs schema drift and guards against SQL
+  injection.
+- A table with a secondary unique index needs an `EXTRA_UNIQUE` entry (`engine.ts`).
+- Failures are silent: `SyncLine` and the menu's words are the only signals.
+
+**What goes over the wire**
+
+- A new synced TABLE goes in `tables.ts` and in `SYNC_TABLES` of the web's `lib/sync/contract.ts`,
+  deployed there first: the server rejects a whole push that holds a table it does not know.
+- A new synced COLUMN needs no web change, since the mirror is opaque jsonb. Add, never rename.
+- Every delete of a synced row calls `recordDeletion` right after the hard delete, or the next pull
+  brings the row back.
+- A free session is a value, not a schema change: `workout_logs` with `FREE_SESSION_ID` in both
+  parent ids (`training/free-session.ts`), pointing at no row. Before sync resumes, any web view of
+  sessions must name such a row a free session and never enforce that those ids exist.
+
+**Local-only tables**
+
+- A table outside `SYNC_TABLES` records no tombstone (`recordDeletion` takes a `SyncTable` only).
+- By design: `calculation_history`, `exercise_notes`, and `food_sources`, which is also in no export.
+- Only for now, added during the pause: `injuries`, `injury_updates`, `food_barcodes`,
+  `food_favorites`, `saved_meals`, `saved_meal_items`, `recipes`, `recipe_items` and `day_marks`.
+  Until they sync, a recipe's own food reaches the other phone as a plain food, without its recipe.
+
+**Refusals**
+
+- A 401/403 is an answer, not a retry: `syncFailure` raises `SyncAuthError` and `useAutoSync` stops
+  the loop.
+- With no cookie to send, `syncNow` refuses to call at all (`SyncNoSessionError`). That one retries:
+  the store can be cold at launch, which must not disable sync for the whole process.
+- A 503 carrying `sync_paused` is the server's pause (`SyncPausedError`): it signs nobody out and is
+  never reported. A bare 503 is an ordinary failure.
