@@ -87,7 +87,7 @@ export const fileNameTakenAt = (fileName: string | null): Date | null =>
   parseStamp(fileName, NAME_STAMP);
 
 /** The media's own date, when it says one: EXIF first, then a camera's file name. */
-const pickedTakenAt = (picked: PickedMedia): Date | null =>
+export const pickedTakenAt = (picked: PickedMedia): Date | null =>
   exifTakenAt(picked.exif) ?? fileNameTakenAt(picked.fileName);
 
 /** A clip longer than three minutes is refused, as one recorded here would have stopped. */

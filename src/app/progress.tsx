@@ -23,6 +23,8 @@ import { CONTROL_FONT_SCALE, HINT_TEXT } from '@/components/ui/typography';
 import { dateFromKey } from '@/features/training/dates';
 import { LockGate } from '@/features/app-lock/LockGate';
 import { useAuth } from '@/features/auth/auth-context';
+import { ManualButton } from '@/features/manuals/ManualButton';
+import { PHOTOS_MANUALS } from '@/features/photos/manuals';
 import {
   commonestPose,
   comparable,
@@ -122,6 +124,7 @@ const ProgressContent = () => {
   // reaches 44 dp): a 44 dp disc made the bar taller than its siblings'.
   const barActions = selected ? undefined : (
     <>
+      <ManualButton manual={PHOTOS_MANUALS.progress} />
       <IconButton
         icon={<GalleryIcon color={brand} size={18} />}
         onPress={importFromGallery}

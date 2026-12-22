@@ -11,7 +11,14 @@ import {
   nextMissingPose,
   poseTakenElsewhere,
 } from './checkins';
-import { avgWeightText, bytesText, deltaWeightText, totalBytes } from './format';
+import {
+  avgWeightText,
+  bytesText,
+  deltaWeightText,
+  takenOnCheckinDay,
+  takenTimeText,
+  totalBytes,
+} from './format';
 import { joinMediaUri } from './media-path';
 import { checkinStats, compareDelta, phaseOn } from './stats';
 
@@ -201,6 +208,20 @@ describe('format', () => {
     expect(bytesText(412_600_000, 'comma-point')).toBe('413 MB');
     expect(bytesText(1_274_000_000, 'comma-point')).toBe('1.27 GB');
     expect(totalBytes([{ byteSize: 10 }, { byteSize: null }, { byteSize: 5 }])).toBe(15);
+  });
+});
+
+// Owner's request, 2026-12-21: the exact moment each photo was taken, on the check-in too.
+describe('when a photo was taken', () => {
+  const at = new Date(2026, 11, 21, 7, 5);
+  it('writes the time in the lifter’s clock', () => {
+    expect(takenTimeText(at, '24')).toBe('07:05');
+    expect(takenTimeText(at, '12')).toBe('7:05 AM');
+  });
+
+  it('tells a photo taken on its check-in’s day from one picked from another', () => {
+    expect(takenOnCheckinDay(at, '2026-12-21')).toBe(true);
+    expect(takenOnCheckinDay(at, '2026-12-14')).toBe(false);
   });
 });
 

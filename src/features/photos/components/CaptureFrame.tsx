@@ -3,24 +3,33 @@ import { Image } from 'expo-image';
 import type { Ref } from 'react';
 import { Text, View } from 'react-native';
 
+import type { ProgressPose } from '@/db/schema';
+
 import { CLIP_BITRATE } from '../capture-flow';
 import { CaptureClipPreview } from './CaptureClipPreview';
 import { CaptureCountdown } from './CaptureCountdown';
 import { CaptureGrid } from './CaptureGrid';
 import { CapturePermission } from './CapturePermission';
+import { PoseGuide } from './PoseGuide';
 
 export type CaptureReview =
-  { kind: 'photo'; uri: string } | { kind: 'video'; uri: string; durationMs: number | null };
+  | {
+      kind: 'photo';
+      uri: string;
+      /** A gallery photo's own moment, when its file says one; else it is taken now. */
+      takenAt?: Date | null;
+    }
+  | { kind: 'video'; uri: string; durationMs: number | null };
 
 /**
  * The 3:4 frame every progress photo is taken in: the live camera (4:3 on
  * Android, so the preview fits rather than crops — what is seen is what is
- * saved), the thirds grid, last time's photo as a ghost to line up against,
- * the self-timer and the recording clock on top — or, after a shot, the shot
- * itself to keep or retake.
+ * saved), the thirds grid, the overlay to line up against — the pose guide or
+ * last time's photo as a ghost — the self-timer and the recording clock on
+ * top, or, after a shot, the shot itself to keep or retake.
  *
  * The front preview is a mirror while every saved photo is the true image, so
- * the ghost is flipped with the preview: on screen they always line up.
+ * the overlay is flipped with the preview: on screen they always line up.
  */
 export const CaptureFrame = ({
   size,
@@ -31,6 +40,7 @@ export const CaptureFrame = ({
   mode,
   ghostUri,
   ghostOpacity,
+  guidePose,
   grid,
   countdown,
   onCancelCountdown,
@@ -49,6 +59,8 @@ export const CaptureFrame = ({
   /** Already resolved through `mediaUri`; null = no ghost (hidden, a clip, a first photo). */
   ghostUri: string | null;
   ghostOpacity: number;
+  /** The pose guide to draw (at `ghostOpacity`), or null; never with a ghost. */
+  guidePose: ProgressPose | null;
   grid: boolean;
   countdown: number | null;
   onCancelCountdown: () => void;
@@ -95,6 +107,9 @@ export const CaptureFrame = ({
           transform: facing === 'front' ? [{ scaleX: -1 }] : undefined,
         }}
       />
+    ) : null}
+    {permission?.granted && !review && !ghostUri && guidePose ? (
+      <PoseGuide pose={guidePose} strength={ghostOpacity} mirrored={facing === 'front'} />
     ) : null}
     {permission?.granted && grid && !review ? <CaptureGrid /> : null}
 

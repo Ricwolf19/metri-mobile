@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { CameraIcon, GalleryIcon } from '@/components/icons';
 import { Button } from '@/components/ui';
 import { LEAD_TEXT } from '@/components/ui/typography';
+import { HowItWorksLink } from '@/features/docs/HowItWorksLink';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -37,6 +38,7 @@ export const ProgressEmpty = ({
         />
       </View>
       <Text className={`mt-3 text-center ${LEAD_TEXT}`}>{t('photos.importFirstHint')}</Text>
+      <HowItWorksLink docId="how-body-photos#taking-progress-photos" center className="mt-2" />
     </View>
   );
 };

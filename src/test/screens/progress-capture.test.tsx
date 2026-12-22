@@ -3,6 +3,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 
 import Capture from '@/app/progress/capture';
 import type { ProgressCheckin, ProgressPhoto, ProgressPose } from '@/db/schema';
+import { OVERLAY_DEFAULT } from '@/features/photos/capture-flow';
 import { groupCheckins } from '@/features/photos/checkins';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
@@ -63,8 +64,19 @@ jest.mock('@/features/photos/media', () => ({
   mediaUri: (stored: string) => stored,
   mediaFileExists: () => true,
 }));
+let mockPicked: { uri: string } | null = null;
 jest.mock('@/features/photos/capture', () => ({
-  pickFromLibrary: () => Promise.resolve(null),
+  pickPhotoFromLibrary: () =>
+    Promise.resolve(
+      mockPicked && {
+        ...mockPicked,
+        assetId: null,
+        kind: 'photo',
+        durationMs: null,
+        fileName: null,
+        exif: null,
+      },
+    ),
   pickClipFromLibrary: () => Promise.resolve(null),
 }));
 
@@ -104,25 +116,83 @@ jest.mock('@/features/photos/useProgressLog', () => ({
   useProgressLog: () => ({ entries: mockEntries }),
 }));
 
+// The overlay is decoration, hidden from screen readers: found among the hidden too.
+const HIDDEN = { includeHiddenElements: true };
+/** The frame is sized from its area's layout, which Jest never runs: given here. */
+const layOut = () =>
+  fireEvent(screen.getByTestId('capture-area'), 'layout', {
+    nativeEvent: { layout: { width: 300, height: 400 } },
+  });
+
 describe('the progress camera', () => {
   beforeEach(() => {
     settings.setLocale('en');
+    settings.setCaptureOverlay(OVERLAY_DEFAULT);
+    mockPicked = null;
   });
 
-  // Owner's report, 2026-12-10: the ghost's switch and strength showed over a pose with no
-  // earlier photo (a LATER check-in's stood in for "last time").
-  it('shows no ghost controls over a pose with no earlier photo', async () => {
+  // Owner's request, 2026-12-21: a built-in example of how to stand, not last time's photo.
+  it('opens on the pose guide with how to stand, even for a first photo', async () => {
     mockParams = { checkin: 'c1', pose: 'back' };
     await renderWithProviders(<Capture />);
+    await layOut();
+    expect(screen.getByTestId('pose-guide', HIDDEN)).toBeTruthy();
+    expect(screen.getByText(/Back to the camera, feet hip-width apart/)).toBeTruthy();
+    expect(screen.getByLabelText('Hide the pose guide')).toBeTruthy();
+    expect(screen.getByLabelText('How strongly the pose guide shows')).toBeTruthy();
+  });
+
+  // Owner's report, 2026-12-10: the ghost's strength showed over a pose with no earlier photo
+  // (a LATER check-in's stood in for "last time").
+  it('draws no last photo, and no strength, over a pose with no earlier one', async () => {
+    mockParams = { checkin: 'c1', pose: 'back' };
+    await renderWithProviders(<Capture />);
+    await layOut();
+    await fireEvent.press(screen.getByText('Last photo'));
+    expect(screen.queryByTestId('pose-guide', HIDDEN)).toBeNull();
     expect(screen.queryByLabelText('Hide last time’s photo')).toBeNull();
     expect(screen.queryByLabelText('How strongly last time’s photo shows')).toBeNull();
     expect(screen.getByText('No earlier back photo to line up with.')).toBeTruthy();
   });
 
-  it('shows them when an earlier check-in has the pose', async () => {
+  it('lays last time’s photo over the view when an earlier check-in has the pose', async () => {
     mockParams = { checkin: 'c2', pose: 'front' };
     await renderWithProviders(<Capture />);
+    await layOut();
+    await fireEvent.press(screen.getByText('Last photo'));
     expect(screen.getByLabelText('Hide last time’s photo')).toBeTruthy();
+    expect(screen.queryByTestId('pose-guide', HIDDEN)).toBeNull();
+  });
+
+  it('remembers the overlay on the device', async () => {
+    mockParams = { checkin: 'c2', pose: 'front' };
+    await renderWithProviders(<Capture />);
+    await fireEvent.press(screen.getByText('Last photo'));
+    await fireEvent.press(screen.getByLabelText('Hide last time’s photo'));
+    expect(settings.getCaptureOverlay()).toEqual({
+      shown: false,
+      source: 'last',
+      strength: OVERLAY_DEFAULT.strength,
+    });
+  });
+
+  // Owner's request, 2026-12-21: replacing a pose's photo deletes the one there, so it is held.
+  it('holds to replace a pose the check-in already has, and plainly uses a new one', async () => {
+    mockPicked = { uri: 'picked.jpg' };
+    mockParams = { checkin: 'c1', pose: 'front' };
+    await renderWithProviders(<Capture />);
+    await fireEvent.press(screen.getByLabelText('Pick from the gallery'));
+    expect(screen.getByText('Replace photo')).toBeTruthy();
+    expect(screen.queryByText('Use photo')).toBeNull();
+  });
+
+  it('uses a photo for a pose still missing without a hold', async () => {
+    mockPicked = { uri: 'picked.jpg' };
+    mockParams = { checkin: 'c1', pose: 'back' };
+    await renderWithProviders(<Capture />);
+    await fireEvent.press(screen.getByLabelText('Pick from the gallery'));
+    expect(screen.getByText('Use photo')).toBeTruthy();
+    expect(screen.queryByText('Replace photo')).toBeNull();
   });
 
   // Owner's report, 2026-12-10: in clip mode the pose could not be switched; the strip was gone.

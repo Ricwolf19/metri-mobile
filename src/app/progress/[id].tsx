@@ -1,9 +1,9 @@
 import { Image } from 'expo-image';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { CameraIcon, ShareIcon } from '@/components/icons';
+import { CameraIcon, GalleryIcon, ShareIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
@@ -19,23 +19,41 @@ import type { ProgressPhoto, ProgressPose } from '@/db/schema';
 import { keepUnlockedWhile } from '@/features/app-lock/lock';
 import { LockGate } from '@/features/app-lock/LockGate';
 import { useAuth } from '@/features/auth/auth-context';
-import { poseLabelKey, POSES } from '@/features/photos/checkins';
+import { pickPhotoFromLibrary } from '@/features/photos/capture';
+import { photoForPose, poseLabelKey, POSES } from '@/features/photos/checkins';
 import { ClipPlayer } from '@/features/photos/components/ClipPlayer';
 import { LeaveTo } from '@/features/photos/components/LeaveTo';
+import { PoseBrowser } from '@/features/photos/components/PoseBrowser';
+import {
+  ReplacePhotoSheet,
+  type ReplacePick,
+} from '@/features/photos/components/ReplacePhotoSheet';
+import { takenTimeText } from '@/features/photos/format';
+import { pickedTakenAt } from '@/features/photos/import-plan';
 import { mediaUri } from '@/features/photos/media';
-import { deleteMedia, setMediaPose } from '@/features/photos/photos.repo';
+import { addMedia, deleteMedia, setMediaPose } from '@/features/photos/photos.repo';
 import { useProgressLog, type ProgressEntry } from '@/features/photos/useProgressLog';
-import { formatClockTime } from '@/features/training/schedule';
 import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { shareFailed, shareFile } from '@/lib/share-file';
+import { captureError } from '@/lib/telemetry';
 import { useClockFormat } from '@/lib/useClockFormat';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useTheme } from '@/theme/theme-context';
 
+/** A check-in's pose: what the viewer shows once its photo is replaced under it. */
+type PoseOf = { checkinId: string; pose: ProgressPose };
+
 type ScreenProps = {
   media: ProgressPhoto;
   entry: ProgressEntry;
+  /** Show another of the check-in's photos in place (the pose strip). */
+  onShow: (mediaId: string) => void;
+  /**
+   * This photo is about to be replaced (a retake, a gallery pick): the parent
+   * follows the pose to the new photo instead of leaving when this row goes.
+   */
+  onFollow: (pose: PoseOf) => void;
   /** The photo or clip was deleted: the parent leaves once this screen is gone. */
   onDeleted: () => void;
 };
@@ -44,7 +62,7 @@ type ScreenProps = {
 const NO_POSE = 'none';
 type PoseChoice = ProgressPose | typeof NO_POSE;
 
-const MediaScreen = ({ media, entry, onDeleted }: ScreenProps) => {
+const MediaScreen = ({ media, entry, onShow, onFollow, onDeleted }: ScreenProps) => {
   const toast = useToast();
   const t = useT();
   const router = useRouter();
@@ -53,13 +71,66 @@ const MediaScreen = ({ media, entry, onDeleted }: ScreenProps) => {
   const { date, dateKey } = useDateFormat();
   const clock = useClockFormat();
   const [sharing, setSharing] = useState(false);
+  const [pick, setPick] = useState<ReplacePick | null>(null);
+  // The gallery already open: a second tap would open another over it.
+  const picking = useRef(false);
   const isClip = media.kind === 'video';
+  const userId = user?.id ?? '';
+  // A photo filed under a pose of a check-in: it can be browsed beside the others, and replaced.
+  const posed =
+    !isClip && media.pose && media.checkinId
+      ? { checkinId: media.checkinId, pose: media.pose }
+      : null;
   const uri = mediaUri(media.uri);
   const aspect = media.width && media.height ? media.width / media.height : 3 / 4;
   const at = media.takenAt;
   const when = {
     date: date(at),
-    time: formatClockTime(at.getHours() * 60 + at.getMinutes(), clock),
+    time: takenTimeText(at, clock),
+  };
+  const poseName = media.pose ? t(poseLabelKey(media.pose)) : '';
+
+  const capture = (pose: ProgressPose) => {
+    if (posed && pose === posed.pose) onFollow(posed);
+    router.push({
+      pathname: '/progress/capture',
+      params: { checkin: entry.checkin.id, pose },
+    });
+  };
+
+  const fromGallery = async () => {
+    if (picking.current) return;
+    picking.current = true;
+    try {
+      const picked = await pickPhotoFromLibrary();
+      if (picked) setPick({ uri: picked.uri, takenAt: pickedTakenAt(picked) });
+    } catch (e) {
+      captureError(e);
+      toast.error(t('photos.importPickFailed'));
+    } finally {
+      picking.current = false;
+    }
+  };
+
+  // The new files first, then one transaction swaps the rows, then the old files go
+  // (`addMedia`): a failure keeps the photo there was. On success this screen re-keys onto
+  // the new photo, the sheet with it.
+  const replace = async (picked: ReplacePick) => {
+    if (!posed) return;
+    onFollow(posed);
+    try {
+      await addMedia(userId, {
+        checkinId: posed.checkinId,
+        kind: 'photo',
+        pose: posed.pose,
+        srcUri: picked.uri,
+        ...(picked.takenAt ? { takenAt: picked.takenAt } : {}),
+      });
+      announce(t('photos.replaced', { pose: poseName.toLocaleLowerCase() }));
+    } catch (e) {
+      captureError(e);
+      toast.error(t('photos.saveFailed'));
+    }
   };
 
   const title = isClip
@@ -88,6 +159,11 @@ const MediaScreen = ({ media, entry, onDeleted }: ScreenProps) => {
       contentClassName="px-5 pb-10"
       header={<TopBar showBack title={title} subtitle={dateKey(entry.checkin.date)} />}
     >
+      {posed ? (
+        <View className="mb-4">
+          <PoseBrowser entry={entry} currentId={media.id} onShow={onShow} onTake={capture} />
+        </View>
+      ) : null}
       {isClip ? (
         <ClipPlayer uri={uri} aspect={aspect} />
       ) : (
@@ -126,7 +202,7 @@ const MediaScreen = ({ media, entry, onDeleted }: ScreenProps) => {
             ]}
             value={media.pose ?? NO_POSE}
             onChange={(choice) =>
-              setMediaPose(media.id, user?.id ?? '', choice === NO_POSE ? null : choice)
+              setMediaPose(media.id, userId, choice === NO_POSE ? null : choice)
             }
             bleed={SCREEN_GUTTER}
           />
@@ -137,24 +213,39 @@ const MediaScreen = ({ media, entry, onDeleted }: ScreenProps) => {
           <ChipRow<ProgressPose>
             items={POSES.map((pose) => ({ value: pose, label: t(poseLabelKey(pose)) }))}
             value={media.pose}
-            onChange={(pose) => setMediaPose(media.id, user?.id ?? '', pose)}
+            onChange={(pose) => setMediaPose(media.id, userId, pose)}
             bleed={SCREEN_GUTTER}
           />
-          {/* Straight to the camera on this pose of this check-in: the new photo replaces it. */}
-          {media.pose && media.checkinId ? (
-            <View className="mt-4">
-              <Button
-                variant="secondary"
-                label={t('photos.retakePose')}
-                leftIcon={<CameraIcon color={muted} size={18} />}
-                onPress={() =>
-                  router.push({
-                    pathname: '/progress/capture',
-                    params: { checkin: media.checkinId ?? '', pose: media.pose ?? '' },
-                  })
-                }
+          {/* This pose alone, the rest of the check-in kept: the camera on it, or a photo from
+              the gallery. Either replaces this one only once the new one is in. */}
+          {posed ? (
+            <>
+              <SectionLabel
+                label={t('photos.replacePose')}
+                hint={t('photos.replacePoseHint')}
+                className="mt-6"
               />
-            </View>
+              <View className="gap-3">
+                <Button
+                  variant="secondary"
+                  label={t('photos.retakePose')}
+                  leftIcon={<CameraIcon color={muted} size={18} />}
+                  onPress={() => capture(posed.pose)}
+                />
+                <Button
+                  variant="secondary"
+                  label={t('photos.replaceFromGallery')}
+                  leftIcon={<GalleryIcon color={muted} size={18} />}
+                  onPress={() => void fromGallery()}
+                />
+              </View>
+              <ReplacePhotoSheet
+                pick={pick}
+                poseLabel={poseName}
+                onReplace={replace}
+                onClose={() => setPick(null)}
+              />
+            </>
           ) : null}
         </>
       )}
@@ -164,7 +255,7 @@ const MediaScreen = ({ media, entry, onDeleted }: ScreenProps) => {
           variant="danger"
           label={t(isClip ? 'photos.deleteClip' : 'photos.delete')}
           onComplete={() => {
-            deleteMedia(media.id, user?.id ?? '');
+            deleteMedia(media.id, userId);
             announce(t(isClip ? 'photos.clipDeleted' : 'photos.deletedToast'));
             onDeleted();
           }}
@@ -179,14 +270,31 @@ const MediaContent = () => {
   const router = useRouter();
   const { user } = useAuth();
   const { entries } = useProgressLog(user?.id ?? '', user?.sex ?? null);
+  // What is shown: the linked item, another of its check-in's photos picked on the pose strip,
+  // and — once a replace is under way — that pose's photo, whichever row holds it.
+  const [shown, setShown] = useState<{ id: string; follow: PoseOf | null }>({
+    id,
+    follow: null,
+  });
   // Read live, so a re-tagged pose shows at once. Deep-linkable: the entries are
   // the signed-in user's own, so another account's id finds nothing.
   let found: { media: ProgressPhoto; entry: ProgressEntry } | null = null;
   for (const entry of entries) {
-    const media = [...entry.photos, ...entry.videos].find((m) => m.id === id);
+    const media = [...entry.photos, ...entry.videos].find((m) => m.id === shown.id);
     if (media) {
       found = { media, entry };
       break;
+    }
+  }
+  // The shown photo was replaced (here, or by a retake from the camera): its pose's new photo.
+  const { follow } = shown;
+  if (!found && follow) {
+    const entry = entries.find((e) => e.checkin.id === follow.checkinId);
+    const media = entry ? photoForPose(entry, follow.pose) : null;
+    // From here on it is the photo shown: a later re-tag must not hand the pose to another.
+    if (entry && media) {
+      found = { media, entry };
+      setShown({ id: media.id, follow: null });
     }
   }
   // Deleted here: draw nothing, and go back once this screen is gone (the
@@ -206,6 +314,8 @@ const MediaContent = () => {
       key={found.media.id}
       media={found.media}
       entry={found.entry}
+      onShow={(next) => setShown({ id: next, follow: null })}
+      onFollow={(pose) => setShown((prev) => ({ ...prev, follow: pose }))}
       onDeleted={() => setLeaving(true)}
     />
   );

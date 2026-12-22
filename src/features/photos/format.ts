@@ -1,10 +1,12 @@
 import { fromCm, lengthUnitFor } from '@/features/body/units';
 import { MIN_WEIGH_INS } from '@/features/body/weekly';
+import { localDateKey } from '@/features/training/dates';
 import { fromKg } from '@/features/training/progression';
+import { formatClockTime } from '@/features/training/schedule';
 import type { ProgressPhoto } from '@/db/schema';
 import type { TFunction } from '@/i18n';
 import { numberText, type NumberStyle } from '@/lib/number-format';
-import type { Units } from '@/lib/storage';
+import type { ClockFormat, Units } from '@/lib/storage';
 
 import { poseLabelKey } from './checkins';
 import type { CheckinStats, CompareDelta } from './stats';
@@ -118,3 +120,15 @@ export const bytesText = (bytes: number, style: NumberStyle): string => {
 /** What a set of items takes on the phone; items not measured yet count as nothing. */
 export const totalBytes = (items: readonly Pick<ProgressPhoto, 'byteSize'>[]): number =>
   items.reduce((sum, m) => sum + (m.byteSize ?? 0), 0);
+
+/** The clock time a photo or clip was taken at, in the lifter's 24 h / 12 h format: "07:42", "7:42 AM". */
+export const takenTimeText = (at: Date, clock: ClockFormat): string =>
+  formatClockTime(at.getHours() * 60 + at.getMinutes(), clock);
+
+/**
+ * Whether a photo was taken on its check-in's own day (the camera's), or on
+ * another (a photo picked from the gallery keeps the moment its file says): a
+ * pose tile then names the day as well as the time.
+ */
+export const takenOnCheckinDay = (at: Date, checkinDate: string): boolean =>
+  localDateKey(at) === checkinDate;

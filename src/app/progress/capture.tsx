@@ -15,6 +15,7 @@ import {
 } from '@/components/icons';
 import {
   Button,
+  HoldButton,
   IconButton,
   SegmentedControl,
   Slider,
@@ -26,24 +27,27 @@ import type { ProgressPose } from '@/db/schema';
 import { keepUnlockedWhile } from '@/features/app-lock/lock';
 import { LockGate } from '@/features/app-lock/LockGate';
 import { useAuth } from '@/features/auth/auth-context';
-import { pickClipFromLibrary, pickFromLibrary } from '@/features/photos/capture';
+import { pickClipFromLibrary, pickPhotoFromLibrary } from '@/features/photos/capture';
 import {
   CLIP_IMPORT_MAX_MS,
   CLIP_MAX_S,
-  GHOST_OPACITY,
   nextTimer,
   poseAfterSave,
   poseOnModeSwitch,
+  readOverlayLook,
   recordedMs,
   recordingText,
   takenPoses,
   type CaptureMode,
+  type OverlayLook,
+  type OverlaySource,
   type TimerSeconds,
 } from '@/features/photos/capture-flow';
 import {
   ghostFor,
   isPose,
   nextMissingPose,
+  photoForPose,
   poseLabelKey,
   poseTakenElsewhere,
 } from '@/features/photos/checkins';
@@ -51,13 +55,16 @@ import { CaptureFrame, type CaptureReview } from '@/features/photos/components/C
 import { CapturePoseStrip } from '@/features/photos/components/CapturePoseStrip';
 import { CaptureShutter } from '@/features/photos/components/CaptureShutter';
 import { CaptureTimerButton } from '@/features/photos/components/CaptureTimerButton';
+import { pickedTakenAt } from '@/features/photos/import-plan';
 import { mediaFileExists, mediaUri } from '@/features/photos/media';
 import { addMedia, getCheckin } from '@/features/photos/photos.repo';
+import { poseHowToKey } from '@/features/photos/pose-guide';
 import { useProgressLog } from '@/features/photos/useProgressLog';
 import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { haptic } from '@/lib/haptics';
 import { playSound } from '@/lib/sounds';
+import { settings } from '@/lib/storage';
 import { captureError } from '@/lib/telemetry';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
@@ -67,16 +74,18 @@ const KEEP_AWAKE_TAG = 'progress-capture';
 
 // Remembered for the life of the process, so the next check-in opens set up
 // the way the last one was shot (a phone propped on the same shelf, 10 s).
-// The front camera first: the lifter sees themselves and the ghost while posing.
+// The front camera first: the lifter sees themselves and the overlay while posing. The
+// overlay itself (guide or last photo, shown, strength) is remembered on the device.
 let lastFacing: CameraType = 'front';
 let lastTimer: TimerSeconds = 0;
-const lastLook = { grid: true, ghost: true, ghostOpacity: GHOST_OPACITY };
+const lastLook = { grid: true };
 
 /**
  * The guided progress camera (`/progress/capture`): the five poses of a
- * check-in in order, each in the same 3:4 frame with the thirds grid and last
- * time's photo of that pose laid over the view, a self-timer that counts down
- * out loud, and silent clips of up to three minutes. Every shot is reviewed,
+ * check-in in order, each in the same 3:4 frame with the thirds grid and, laid
+ * over the view, the pose guide (how to stand, drawn) or last time's photo of
+ * that pose, faint by default, with a line on how to stand; a self-timer that
+ * counts down out loud, and silent clips of up to three minutes. Every shot is reviewed,
  * then saved straight into the app (never the gallery), and the walk moves to
  * the next pose still missing. The pose strip stands in both modes (a clip
  * names the pose it shows, or none) and stays live while a shot is reviewed,
@@ -84,8 +93,9 @@ const lastLook = { grid: true, ghost: true, ghostOpacity: GHOST_OPACITY };
  * the pose could not be switched without leaving the view).
  *
  * Params: `checkin` (add to that one, and return to it when done), `pose`
- * (start there), `mode` ('video' opens on clips). With no check-in named, the
- * shots join today's latest check-in, or a new one created on the FIRST save
+ * (start there; one the named check-in holds is a retake of that pose alone,
+ * and the camera goes back once it is replaced), `mode` ('video' opens on
+ * clips). With no check-in named, the shots join today's latest check-in, or a new one created on the FIRST save
  * — leaving without saving leaves nothing behind.
  */
 const CaptureContent = () => {
@@ -118,6 +128,16 @@ const CaptureContent = () => {
     const asked = isPose(params.pose) ? params.pose : null;
     return {
       fromCheckin: named !== null,
+      // Opened on one pose a check-in already holds (the viewer's "Retake this pose"): once
+      // its new photo is in, the camera goes back rather than walking the poses still missing.
+      retake:
+        named !== null &&
+        mode === 'photo' &&
+        asked !== null &&
+        entry !== null &&
+        photoForPose(entry, asked) !== null
+          ? asked
+          : null,
       checkinId: id,
       // A clip opens on the pose asked for, or none; a photo always names one.
       pose: mode === 'video' ? asked : (asked ?? nextMissingPose(entry) ?? 'front'),
@@ -130,8 +150,14 @@ const CaptureContent = () => {
   const [facing, setFacing] = useState<CameraType>(lastFacing);
   const [timer, setTimer] = useState<TimerSeconds>(lastTimer);
   const [grid, setGrid] = useState(lastLook.grid);
-  const [ghostShown, setGhostShown] = useState(lastLook.ghost);
-  const [ghostOpacity, setGhostOpacity] = useState(lastLook.ghostOpacity);
+  const [look, setLook] = useState<OverlayLook>(() =>
+    readOverlayLook(settings.getCaptureOverlay()),
+  );
+  const changeLook = (patch: Partial<OverlayLook>) => {
+    const next = { ...look, ...patch };
+    settings.setCaptureOverlay(next);
+    setLook(next);
+  };
   // Ghost files that would not draw: dropped, controls and all.
   const [brokenGhosts, setBrokenGhosts] = useState<ReadonlySet<string>>(() => new Set());
   const [ready, setReady] = useState(false);
@@ -171,7 +197,7 @@ const CaptureContent = () => {
   // The file check is a stat; the compiler keeps the result while its inputs stand, so the
   // recording clock's four renders a second never repeat it.
   const ghost =
-    mode === 'photo' && pose
+    mode === 'photo' && pose && look.source === 'last'
       ? ghostFor(
           entries,
           pose,
@@ -274,8 +300,8 @@ const CaptureContent = () => {
     picking.current = true;
     try {
       if (mode === 'photo') {
-        const uri = await pickFromLibrary();
-        if (uri) setReview({ kind: 'photo', uri });
+        const picked = await pickPhotoFromLibrary();
+        if (picked) setReview({ kind: 'photo', uri: picked.uri, takenAt: pickedTakenAt(picked) });
         return;
       }
       const clip = await pickClipFromLibrary();
@@ -313,6 +339,7 @@ const CaptureContent = () => {
         pose: savedPose,
         srcUri: review.uri,
         durationMs: review.kind === 'video' ? review.durationMs : null,
+        ...(review.kind === 'photo' && review.takenAt ? { takenAt: review.takenAt } : {}),
       });
       const id = saved.checkinId ?? into;
       setCheckinId(id);
@@ -322,6 +349,10 @@ const CaptureContent = () => {
         // The camera stays for the next clip (another pose, another set); Done leaves.
         // The clip lands out of sight, so it is told.
         toast.success(t('capture.clipSaved'));
+        return;
+      }
+      if (savedPose && savedPose === opened.retake) {
+        finish(id);
         return;
       }
       const next = savedPose ? poseAfterSave(done, savedPose) : null;
@@ -353,22 +384,37 @@ const CaptureContent = () => {
     { value: 'video', label: t('capture.modeClip') },
   ];
 
-  // The line under the frame: the ghost's strength while lining up, else what to know.
+  const sources: Segment<OverlaySource>[] = [
+    { value: 'guide', label: t('capture.sourceGuide') },
+    { value: 'last', label: t('capture.sourceLast') },
+  ];
+
+  // What is laid over the view while lining up a photo: the pose guide (always there to draw),
+  // or last time's photo when an earlier check-in has the pose. Never over a shot in review.
+  const overlay: OverlaySource | null =
+    mode !== 'photo' || review || !pose
+      ? null
+      : look.source === 'guide'
+        ? 'guide'
+        : ghost
+          ? 'last'
+          : null;
+  const overlayShown = overlay !== null && look.shown;
+  // A photo of a pose this check-in already holds: Use deletes the one there, so it is a hold.
+  const replacing = review?.kind === 'photo' && pose !== null && done.has(pose);
+
+  // The line under the frame: how to stand for the pose, else what to know.
   const hint = (() => {
-    if (review) {
-      return review.kind === 'photo' && pose && done.has(pose)
-        ? t('capture.retakeHint', { pose: poseWord })
-        : null;
-    }
+    if (review) return replacing ? t('capture.retakeHint', { pose: poseWord }) : null;
     if (mode === 'video') return t('capture.clipHint');
-    if (!ghost) {
-      return pose && poseTakenElsewhere(entries, pose, checkinId)
+    if (!pose) return null;
+    if (look.source === 'last' && !ghost) {
+      return poseTakenElsewhere(entries, pose, checkinId)
         ? t('capture.ghostNone', { pose: poseWord })
         : t('capture.ghostFirst', { pose: poseWord });
     }
-    return ghostShown ? null : t('capture.ghostHidden');
+    return t(poseHowToKey(pose));
   })();
-  const showSlider = !review && ghost !== null && ghostShown;
 
   return (
     <View className="flex-1 bg-ink-950" style={{ paddingTop: insets.top + 8 }}>
@@ -399,21 +445,24 @@ const CaptureContent = () => {
             }}
             accessibilityLabel={t(grid ? 'capture.gridOn' : 'capture.gridOff')}
           />
-          {ghost && !review ? (
+          {overlay ? (
             <IconButton
               icon={
-                ghostShown ? (
+                look.shown ? (
                   <EyeIcon color={brand} size={17} />
                 ) : (
                   <EyeOffIcon color={muted} size={17} />
                 )
               }
               onPress={() => {
-                lastLook.ghost = !ghostShown;
-                haptic(ghostShown ? 'toggleOff' : 'toggleOn');
-                setGhostShown(!ghostShown);
+                haptic(look.shown ? 'toggleOff' : 'toggleOn');
+                changeLook({ shown: !look.shown });
               }}
-              accessibilityLabel={t(ghostShown ? 'capture.ghostOn' : 'capture.ghostOff')}
+              accessibilityLabel={
+                overlay === 'guide'
+                  ? t(look.shown ? 'capture.guideOn' : 'capture.guideOff')
+                  : t(look.shown ? 'capture.ghostOn' : 'capture.ghostOff')
+              }
             />
           ) : null}
           {doneId ? (
@@ -442,7 +491,11 @@ const CaptureContent = () => {
       {/* Measured INSIDE the side margins: a padded box reports its padding as
           room, and the frame came out wider than the screen allows. */}
       <View className="mt-3 flex-1 px-3">
-        <View className="flex-1 items-center justify-center" onLayout={onArea}>
+        <View
+          className="flex-1 items-center justify-center"
+          onLayout={onArea}
+          testID="capture-area"
+        >
           {frame ? (
             <CaptureFrame
               size={frame}
@@ -451,8 +504,9 @@ const CaptureContent = () => {
               requestPermission={requestPermission}
               facing={facing}
               mode={mode}
-              ghostUri={ghost && ghostShown ? mediaUri(ghost.uri) : null}
-              ghostOpacity={ghostOpacity}
+              ghostUri={overlayShown && overlay === 'last' && ghost ? mediaUri(ghost.uri) : null}
+              ghostOpacity={look.strength}
+              guidePose={overlayShown && overlay === 'guide' ? pose : null}
               grid={grid}
               countdown={countdown}
               onCancelCountdown={cancelCountdown}
@@ -470,22 +524,41 @@ const CaptureContent = () => {
 
       <View className="px-5" style={{ paddingBottom: insets.bottom + 12 }}>
         <View className="min-h-11 justify-center">
-          {showSlider ? (
-            <Slider
-              value={ghostOpacity}
-              onChange={(v) => {
-                lastLook.ghostOpacity = v;
-                setGhostOpacity(v);
-              }}
-              accessibilityLabel={t('capture.ghostOpacity')}
-              valueText={(v) => t('compare.percent', { n: Math.round(v * 100) })}
-            />
-          ) : hint ? (
+          {hint ? (
             <Text numberOfLines={2} className={`text-center ${HINT_TEXT}`}>
               {hint}
             </Text>
           ) : null}
         </View>
+
+        {/* The overlay's source and strength, on one line: the strength only over something
+            drawn, its room kept so the switch never moves. */}
+        {mode === 'photo' && !review ? (
+          <View className="mt-2 min-h-11 flex-row items-center gap-3">
+            <View className="flex-1">
+              <SegmentedControl
+                size="sm"
+                segments={sources}
+                value={look.source}
+                onChange={(source) => changeLook({ source })}
+                disabled={busy}
+              />
+            </View>
+            <View className="flex-1">
+              {overlayShown ? (
+                <Slider
+                  value={look.strength}
+                  onChange={(strength) => changeLook({ strength })}
+                  step={0.05}
+                  accessibilityLabel={t(
+                    overlay === 'guide' ? 'capture.guideStrength' : 'capture.ghostOpacity',
+                  )}
+                  valueText={(v) => t('compare.percent', { n: Math.round(v * 100) })}
+                />
+              ) : null}
+            </View>
+          </View>
+        ) : null}
 
         <View className="mt-2">
           <SegmentedControl
@@ -508,12 +581,21 @@ const CaptureContent = () => {
               />
             </View>
             <View className="flex-1">
-              <Button
-                label={t(review.kind === 'photo' ? 'capture.use' : 'capture.useClip')}
-                variant="brand"
-                loading={saving}
-                onPress={() => void onUse()}
-              />
+              {replacing ? (
+                <HoldButton
+                  variant="secondary"
+                  label={t('capture.replace')}
+                  disabled={saving}
+                  onComplete={onUse}
+                />
+              ) : (
+                <Button
+                  label={t(review.kind === 'photo' ? 'capture.use' : 'capture.useClip')}
+                  variant="brand"
+                  loading={saving}
+                  onPress={() => void onUse()}
+                />
+              )}
             </View>
           </View>
         ) : (

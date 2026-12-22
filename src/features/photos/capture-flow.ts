@@ -31,8 +31,30 @@ export const CLIP_IMPORT_MAX_MS = CLIP_MAX_MS;
  */
 export const CLIP_BITRATE = 8_000_000;
 
-/** The ghost's opacity when the camera opens: visible to line up against, not a double exposure. */
-export const GHOST_OPACITY = 0.35;
+/**
+ * What the camera lays over its view while lining up a photo (owner's request,
+ * 2026-12-21): the built-in pose guide or last time's photo of the pose, shown or
+ * hidden, at a strength — LOW by default, a reference only, never a double
+ * exposure. Remembered per device (`settings.getCaptureOverlay`).
+ */
+export type OverlaySource = 'guide' | 'last';
+export type OverlayLook = { shown: boolean; source: OverlaySource; strength: number };
+
+export const OVERLAY_DEFAULT: OverlayLook = { shown: true, source: 'guide', strength: 0.1 };
+
+/** The stored look, field by field: anything an older build (or nothing) wrote reads as the default. */
+export const readOverlayLook = (raw: unknown): OverlayLook => {
+  const stored = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const { shown, source, strength } = stored;
+  return {
+    shown: typeof shown === 'boolean' ? shown : OVERLAY_DEFAULT.shown,
+    source: source === 'guide' || source === 'last' ? source : OVERLAY_DEFAULT.source,
+    strength:
+      typeof strength === 'number' && Number.isFinite(strength)
+        ? Math.min(1, Math.max(0, strength))
+        : OVERLAY_DEFAULT.strength,
+  };
+};
 
 export type CaptureMode = 'photo' | 'video';
 

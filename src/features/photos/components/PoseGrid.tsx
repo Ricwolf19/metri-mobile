@@ -3,8 +3,11 @@ import { Pressable, Text, View } from 'react-native';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import type { ProgressPose } from '@/db/schema';
 import { useT } from '@/i18n';
+import { useClockFormat } from '@/lib/useClockFormat';
+import { useDateFormat } from '@/lib/useDateFormat';
 
 import { photoForPose, poseLabelKey, POSES, type CheckinEntry } from '../checkins';
+import { takenOnCheckinDay, takenTimeText } from '../format';
 import { MediaThumb } from './MediaThumb';
 import { PoseSlot } from './PoseSlot';
 
@@ -12,8 +15,10 @@ import { PoseSlot } from './PoseSlot';
 const ROWS: ProgressPose[][] = [POSES.slice(0, 3), POSES.slice(3)];
 
 /**
- * A check-in's five poses as a grid of 3:4 tiles, each named under it. A
- * taken pose opens its photo; an empty one opens the camera on that pose.
+ * A check-in's five poses as a grid of 3:4 tiles, each named under it with
+ * the moment its photo was taken (the time; the day too when it is not the
+ * check-in's — owner's request, 2026-12-21). A taken pose opens its photo; an
+ * empty one opens the camera on that pose.
  */
 export const PoseGrid = ({
   entry,
@@ -25,6 +30,14 @@ export const PoseGrid = ({
   onTake: (pose: ProgressPose) => void;
 }) => {
   const t = useT();
+  const clock = useClockFormat();
+  const { dayMonth } = useDateFormat();
+  const moment = (at: Date) => {
+    const time = takenTimeText(at, clock);
+    return takenOnCheckinDay(at, entry.checkin.date)
+      ? time
+      : t('photos.takenMoment', { date: dayMonth(at), time });
+  };
   return (
     <View className="gap-3">
       {ROWS.map((row) => (
@@ -41,7 +54,7 @@ export const PoseGrid = ({
                 accessibilityRole="button"
                 accessibilityLabel={
                   photo
-                    ? t('photos.openPose', { pose: label })
+                    ? t('photos.openPoseAt', { pose: label, when: moment(photo.takenAt) })
                     : t('photos.addPose', { pose: label })
                 }
                 className="min-w-0 flex-1"
@@ -54,6 +67,15 @@ export const PoseGrid = ({
                 >
                   {label}
                 </Text>
+                {photo ? (
+                  <Text
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+                    className="text-center font-mono text-xs text-ink-400"
+                  >
+                    {moment(photo.takenAt)}
+                  </Text>
+                ) : null}
               </Pressable>
             );
           })}

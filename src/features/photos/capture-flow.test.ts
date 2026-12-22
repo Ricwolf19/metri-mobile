@@ -4,8 +4,10 @@ import type { ProgressPhoto, ProgressPose } from '@/db/schema';
 
 import {
   nextTimer,
+  OVERLAY_DEFAULT,
   poseAfterSave,
   poseOnModeSwitch,
+  readOverlayLook,
   recordedMs,
   recordingText,
   takenPoses,
@@ -73,5 +75,27 @@ describe('the pose per mode', () => {
     expect(poseOnModeSwitch('photo', null, 'back')).toBe('back');
     expect(poseOnModeSwitch('photo', null, null)).toBe('front');
     expect(poseOnModeSwitch('video', null, 'back')).toBeNull();
+  });
+});
+
+describe('readOverlayLook', () => {
+  // Owner's request, 2026-12-21: the pose guide by default, at a low strength, remembered per
+  // device — and whatever an older build stored never breaks the camera.
+  it('opens on the pose guide, shown, at 10 %', () => {
+    expect(readOverlayLook(null)).toEqual(OVERLAY_DEFAULT);
+    expect(OVERLAY_DEFAULT).toEqual({ shown: true, source: 'guide', strength: 0.1 });
+  });
+
+  it('keeps what was stored and reads anything else field by field as the default', () => {
+    expect(readOverlayLook({ shown: false, source: 'last', strength: 0.4 })).toEqual({
+      shown: false,
+      source: 'last',
+      strength: 0.4,
+    });
+    expect(readOverlayLook({ source: 'ghost', strength: 'high', shown: 1 })).toEqual(
+      OVERLAY_DEFAULT,
+    );
+    expect(readOverlayLook({ strength: 3 }).strength).toBe(1);
+    expect(readOverlayLook([]).source).toBe('guide');
   });
 });

@@ -107,7 +107,7 @@ export const CheckinCard = ({
               key={pill}
               className="min-w-0 shrink rounded-full border border-ink-700 bg-ink-900 px-2 py-0.5"
             >
-              <Text numberOfLines={1} className="font-mono-medium text-[11px] text-ink-200">
+              <Text numberOfLines={1} className="font-mono-medium text-xs text-ink-200">
                 {pill}
               </Text>
             </View>

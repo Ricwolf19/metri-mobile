@@ -29,6 +29,32 @@ export const pickFromLibrary = (): Promise<string | null> =>
   });
 
 /**
+ * Pick one photo for a pose of a check-in (the camera's gallery button, a pose
+ * replaced from the viewer), with what it carries to say when it was taken
+ * (`pickedTakenAt`). Null if denied or cancelled.
+ */
+export const pickPhotoFromLibrary = (): Promise<PickedMedia | null> =>
+  keepUnlockedWhile(async () => {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) return null;
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      exif: true,
+      quality: 1,
+    });
+    if (res.canceled) return null;
+    const asset = res.assets[0];
+    return {
+      uri: asset.uri,
+      assetId: asset.assetId ?? null,
+      kind: 'photo',
+      durationMs: null,
+      fileName: asset.fileName ?? null,
+      exif: asset.exif ?? null,
+    };
+  });
+
+/**
  * Pick many photos and clips at once (the import from the gallery); null if
  * denied or cancelled. EXIF comes along, so each photo can say when it was
  * taken. A Live Photo is its still; the video half the picker may pair with
