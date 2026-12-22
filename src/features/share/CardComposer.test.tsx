@@ -99,7 +99,7 @@ describe('CardComposer', () => {
     expect(screen.queryByRole('button', { name: '1RM Calculator' })).toBeNull();
     expect(screen.getByText('Open on the web')).toBeOnTheScreen();
     expect(await shareNow()).toEqual({ width: 1080, height: 1920 });
-    await fireEvent.press(screen.getByRole('button', { name: 'Square' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Square' }));
     expect(screen.getByText('1RM Calculator (square)')).toBeOnTheScreen();
     expect(await shareNow()).toEqual({ width: 1080, height: 1080 });
   });
@@ -110,12 +110,12 @@ describe('CardComposer', () => {
       { key: 'week', label: 'Week', model: week },
     ];
     await renderWithProviders(<CardComposer title="Share what you ate" pages={pages} />);
-    expect(screen.getByRole('button', { name: 'Day', selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Day', checked: true })).toBeOnTheScreen();
     expect(screen.getByText('Thursday (story)')).toBeOnTheScreen();
     expect(screen.getByText('Week of 30 Nov (story)')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Week' }));
-    expect(screen.getByRole('button', { name: 'Week', selected: true })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Square' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Week' }));
+    expect(screen.getByRole('radio', { name: 'Week', checked: true })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Square' }));
     expect(screen.getByText('Week of 30 Nov (square)')).toBeOnTheScreen();
     expect(await shareNow()).toEqual({ width: 1080, height: 1080 });
   });
@@ -150,14 +150,14 @@ describe('CardComposer', () => {
       />,
     );
     await fireEvent.press(screen.getByRole('button', { name: 'Share your weight trend' }));
-    expect(screen.getByRole('button', { name: 'Changes', selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Changes', checked: true })).toBeOnTheScreen();
     expect(screen.getByText('Changes shows only what moved, never your weight.')).toBeOnTheScreen();
     // Both cards sit side by side in the pager; only the one picked is captured.
     const changes = screen.getByLabelText('Card preview: Changes');
     expect(within(changes).queryByText('83.1')).toBeNull();
     expect(within(changes).getByText('−1.1')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Full' }));
-    expect(screen.getByRole('button', { name: 'Full', selected: true })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Full' }));
+    expect(screen.getByRole('radio', { name: 'Full', checked: true })).toBeOnTheScreen();
     expect(within(screen.getByLabelText('Card preview: Full')).getByText('83.1')).toBeOnTheScreen();
   });
 

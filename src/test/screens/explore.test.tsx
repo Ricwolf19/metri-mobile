@@ -111,7 +111,7 @@ describe('the knowledge base', () => {
 
   it("shows the calculators in the web's three groups under Tools", async () => {
     await renderWithProviders(<Explore />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Tools' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Tools' }));
     for (const group of ['Energy & nutrition', 'Body', 'Training'])
       expect(screen.getByText(group)).toBeTruthy();
     expect(screen.queryByText('What is metri?')).toBeNull();

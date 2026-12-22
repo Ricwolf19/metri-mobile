@@ -58,7 +58,6 @@ jest.mock('../online-foods.repo', () => ({
   foodSourceQuery: () => 'origin',
   saveOnlineFood: () => {},
 }));
-jest.mock('@/features/auth/auth-context', () => ({ useAuth: () => ({ hasServerAccount: false }) }));
 jest.mock('@/lib/useIsOffline', () => ({ useIsOffline: () => false }));
 // A pick from the online search toasts; nothing here picks one.
 jest.mock('@/components/ui', () => ({
@@ -254,7 +253,7 @@ describe('FoodLogger', () => {
   it('searches the catalogue once a word is typed', async () => {
     await render();
     await fireEvent.changeText(screen.getByLabelText('Search for food'), 'banana');
-    expect(screen.getByRole('button', { name: 'Search', selected: true })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Search', checked: true })).toBeTruthy();
     expect(screen.getByText('Banana')).toBeTruthy();
     expect(screen.queryByText('White rice (cooked)')).toBeNull();
     // The catalogue offers its serving first.
@@ -276,13 +275,13 @@ describe('FoodLogger', () => {
     expect(mockScrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: false });
 
     const typed = scrolls();
-    await fireEvent.press(screen.getByRole('button', { name: 'My foods' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'My foods' }));
     expect(scrolls()).toBeGreaterThan(typed);
     const onMine = scrolls();
     await fireEvent.press(screen.getByRole('button', { name: 'Recipes' }));
     expect(scrolls()).toBeGreaterThan(onMine);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Search' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Search' }));
     const onSearch = scrolls();
     await fireEvent.press(screen.getByRole('button', { name: 'Catalogue' }));
     expect(scrolls()).toBeGreaterThan(onSearch);
@@ -384,7 +383,7 @@ describe('FoodLogger', () => {
   it('opens on Search, with the ways to log without a list, when nothing was logged yet', async () => {
     mockRecent = [];
     await render();
-    expect(screen.getByRole('button', { name: 'Search', selected: true })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Search', checked: true })).toBeTruthy();
     for (const tile of [
       'Quick add',
       'New food',
@@ -461,7 +460,7 @@ describe('FoodLogger', () => {
       ],
     };
     await render();
-    await fireEvent.press(screen.getByRole('button', { name: 'My foods' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'My foods' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Meals' }));
     expect(screen.getByText('Usual breakfast')).toBeTruthy();
     expect(screen.getByText('2 foods · 233 kcal · 12% of your target')).toBeTruthy();
@@ -490,7 +489,7 @@ describe('FoodLogger', () => {
       recipes: [{ id: 'r-1', foodId: 'f-tinga', name: 'Chicken tinga' }],
     };
     await render();
-    await fireEvent.press(screen.getByRole('button', { name: 'My foods' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'My foods' }));
     expect(screen.getByText(/Protein bar/)).toBeTruthy();
     expect(screen.queryByText(/Chicken tinga/)).toBeNull();
 
@@ -506,7 +505,7 @@ describe('FoodLogger', () => {
 
   it('says where saved meals come from while there are none', async () => {
     await render();
-    await fireEvent.press(screen.getByRole('button', { name: 'My foods' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'My foods' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Meals' }));
     expect(screen.getByText(/Meals you save from the diary show up here/)).toBeTruthy();
   });

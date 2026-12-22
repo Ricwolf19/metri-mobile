@@ -158,7 +158,7 @@ describe('MealTextSheet', () => {
     await fireEvent.press(
       screen.getByRole('button', { name: '2 servings (100 g). Change the amount' }),
     );
-    await fireEvent.press(screen.getByRole('button', { name: 'Grams' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Grams' }));
     await fireEvent.changeText(screen.getByLabelText('Amount'), '150');
     await fireEvent.press(screen.getByRole('button', { name: 'Use this amount' }));
     await waitFor(() =>

@@ -31,7 +31,7 @@ const meals = [
 const flat = (style: unknown) =>
   (StyleSheet.flatten(style as never) ?? {}) as Record<string, unknown>;
 
-const segment = (label: string) => screen.getByRole('button', { name: label }) as unknown as Host;
+const segment = (label: string) => screen.getByRole('radio', { name: label }) as unknown as Host;
 
 /** The track: the rounded box every segment sits in, the one that dims. */
 const trackOf = (label: string) => {
@@ -131,9 +131,9 @@ describe('SegmentedControl', () => {
     await renderWithProviders(
       <SegmentedControl segments={meals} value="all" onChange={onChange} />,
     );
-    await fireEvent.press(screen.getByRole('button', { name: 'Dinner' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Dinner' }));
     expect(onChange).toHaveBeenCalledWith('dinner');
-    expect(segment('All').props.accessibilityState).toEqual({ selected: true, disabled: false });
+    expect(segment('All').props.accessibilityState).toEqual({ checked: true, disabled: false });
   });
 
   it('draws a glyph before a label when the option has one', async () => {

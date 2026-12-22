@@ -31,7 +31,7 @@ jest.mock('expo-router', () => {
 
 const openTools = async (tools = 'Tools') => {
   await renderWithProviders(<Explore />);
-  await fireEvent.press(screen.getByRole('button', { name: tools }));
+  await fireEvent.press(screen.getByRole('radio', { name: tools }));
 };
 
 describe('the tools of Guides & tools', () => {

@@ -100,7 +100,7 @@ describe('Share this day', () => {
     expect(screen.getByText('1.5 L')).toBeOnTheScreen();
     expect(screen.getByText('700 kcal')).toBeOnTheScreen();
     // A week with nothing eaten yet has no card: the day stands alone.
-    expect(screen.queryByRole('button', { name: 'Week' })).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'Week' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Share' }));
     expect(mockShare).toHaveBeenCalledWith({ width: 1080, height: 1920 });
   });
@@ -109,7 +109,7 @@ describe('Share this day', () => {
     mockWeek = weekReport(diary.entries, '2026-11-30', '2026-12-03');
     await show();
     await fireEvent.press(screen.getByRole('button', { name: 'Share this day' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Week' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Week' }));
     expect(screen.getByText('My week of eating')).toBeOnTheScreen();
     // Monday to Wednesday hold nothing: unknown, and said (owner's call, 2026-12-10).
     expect(screen.getByText('1 of 7 days logged · 3 unknown')).toBeOnTheScreen();

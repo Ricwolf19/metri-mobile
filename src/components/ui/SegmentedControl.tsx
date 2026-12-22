@@ -180,9 +180,9 @@ export const SegmentedControl = <T extends string>({
                   onChange(seg.value);
                 }}
                 disabled={disabled}
-                accessibilityRole="button"
+                accessibilityRole="radio"
                 accessibilityLabel={seg.label}
-                accessibilityState={{ selected: active, disabled }}
+                accessibilityState={{ checked: active, disabled }}
                 // A 20 dp line (`text-sm`, pinned to px): `md` adds `py-2.5`
                 // (8.75 dp each side, rem is 14), 37.5 dp; `sm` stays compact to
                 // the eye (it shares a line with other controls) at `py-1`,

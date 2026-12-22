@@ -148,7 +148,7 @@ describe('FoodDetailSheet', () => {
       expect(screen.getByText('Carbohydrates')).toBeTruthy();
       expect(screen.queryByText(/sodium|sugar|saturated/i)).toBeNull();
       // No household portions: servings or grams.
-      expect(screen.getByRole('button', { name: 'Servings (158 g)', selected: true })).toBeTruthy();
+      expect(screen.getByRole('radio', { name: 'Servings (158 g)', checked: true })).toBeTruthy();
     });
 
     it('lists the household portions as units, and keeps the amount when the unit changes', async () => {
@@ -285,15 +285,15 @@ describe('FoodDetailSheet', () => {
         kind: 'entry',
         entry: entry({ foodId: 'own-1', name: 'Licuado', grams: 100, ...scale(own, 100) }),
       });
-      await fireEvent.press(screen.getByRole('button', { name: 'Servings (30 g)' }));
+      await fireEvent.press(screen.getByRole('radio', { name: 'Servings (30 g)' }));
       expect(amountField().props.value).toBe('3.33');
       // While the rounded amount stands, it is the same 100 g: nothing to save.
       expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
-      await fireEvent.press(screen.getByRole('button', { name: 'Grams' }));
+      await fireEvent.press(screen.getByRole('radio', { name: 'Grams' }));
       expect(amountField().props.value).toBe('100');
       expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
       // A number typed is the lifter's: it reads as typed.
-      await fireEvent.press(screen.getByRole('button', { name: 'Servings (30 g)' }));
+      await fireEvent.press(screen.getByRole('radio', { name: 'Servings (30 g)' }));
       await fireEvent.changeText(amountField(), '2');
       await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
       expect(mockUpdate).toHaveBeenCalledWith('e-1', { grams: 60, unitG: 30, ...scale(own, 60) });
@@ -302,7 +302,7 @@ describe('FoodDetailSheet', () => {
     // Its own food deleted, an entry still rescales from what it logged.
     it('rescales from its own snapshot once the food behind it is gone', async () => {
       await open({ kind: 'entry', entry: entry({ foodId: 'deleted-own', name: 'Licuado' }) });
-      expect(screen.queryByRole('button', { name: 'Grams' })).toBeNull();
+      expect(screen.queryByRole('radio', { name: 'Grams' })).toBeNull();
       await fireEvent.changeText(amountField(), '400');
       await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
       expect(mockUpdate).toHaveBeenCalledWith(

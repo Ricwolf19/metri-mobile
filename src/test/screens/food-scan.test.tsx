@@ -122,7 +122,7 @@ describe('scanning a barcode', () => {
     expect(screen.getByText('Bimbo')).toBeTruthy();
     expect(screen.getByText('Pan Bimbo cero')).toBeTruthy();
     // The package's serving is the amount it opens at.
-    expect(screen.getByRole('button', { name: 'Servings (55.5 g)', selected: true })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Servings (55.5 g)', checked: true })).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Add to Lunch' }));
     // Counted in the package's servings: a second scan of it grows the same entry.

@@ -91,8 +91,8 @@ describe('ShareComposer', () => {
 
   it('opens on the summary as a story and shares it 1080 × 1920', async () => {
     await open();
-    expect(screen.getByRole('button', { name: 'Summary', selected: true })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Story', selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Summary', checked: true })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Story', checked: true })).toBeOnTheScreen();
     // Every style is laid side by side; only the one in view is captured.
     expect(screen.getByText('card summary story captured')).toBeOnTheScreen();
     expect(screen.getByText('card records story')).toBeOnTheScreen();
@@ -102,7 +102,7 @@ describe('ShareComposer', () => {
 
   it('switches the format: a square leaves 1080 × 1080', async () => {
     await open();
-    await fireEvent.press(screen.getByRole('button', { name: 'Square' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Square' }));
     expect(screen.getByText('card summary square captured')).toBeOnTheScreen();
     expect(screen.getByText('For a post or a chat.')).toBeOnTheScreen();
     expect(await shareNow()).toEqual({ width: 1080, height: 1080 });
@@ -110,7 +110,7 @@ describe('ShareComposer', () => {
 
   it('switches the style by name, and the capture follows it', async () => {
     await open();
-    await fireEvent.press(screen.getByRole('button', { name: 'Records' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Records' }));
     expect(screen.getByText('card records story captured')).toBeOnTheScreen();
     expect(screen.getByText('card summary story')).toBeOnTheScreen();
     expect(await shareNow()).toEqual({ width: 1080, height: 1920 });
@@ -119,10 +119,10 @@ describe('ShareComposer', () => {
   it('settles on the style a swipe comes to rest on', async () => {
     await open();
     await swipeTo(1);
-    expect(screen.getByRole('button', { name: 'Records', selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Records', checked: true })).toBeOnTheScreen();
     expect(screen.getByText('card records story captured')).toBeOnTheScreen();
     await swipeTo(2);
-    expect(screen.getByRole('button', { name: 'Sticker', selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Sticker', checked: true })).toBeOnTheScreen();
     expect(await shareNow()).toEqual({ width: 1080, height: 810 });
   });
 
@@ -141,13 +141,13 @@ describe('ShareComposer', () => {
     expect(await shareNow()).toEqual({ width: 1080, height: 1920 });
     // Released right on the sticker's page: iOS sends no momentum end for it.
     await fireEvent(pager, 'scrollEndDrag', at(2));
-    expect(screen.getByRole('button', { name: 'Sticker', selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Sticker', checked: true })).toBeOnTheScreen();
     expect(await shareNow()).toEqual({ width: 1080, height: 810 });
   });
 
   it('jumps from the style picker without flicking through the pages between', async () => {
     await open();
-    await fireEvent.press(screen.getByRole('button', { name: 'Sticker' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Sticker' }));
     const [pager] = screen.container.queryAll(
       (n) => n.type === 'RCTScrollView' && !!n.props.horizontal,
     );
@@ -155,14 +155,14 @@ describe('ShareComposer', () => {
     await fireEvent(pager, 'scroll', {
       nativeEvent: { contentOffset: { x: Dimensions.get('window').width, y: 0 } },
     });
-    expect(screen.getByRole('button', { name: 'Sticker', selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Sticker', checked: true })).toBeOnTheScreen();
   });
 
   it('keeps the sticker its own transparent shape: the format stays in view, inert', async () => {
     await open();
-    await fireEvent.press(screen.getByRole('button', { name: 'Sticker' }));
-    expect(screen.getByRole('button', { name: 'Story' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Square' })).toBeDisabled();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Sticker' }));
+    expect(screen.getByRole('radio', { name: 'Story' })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: 'Square' })).toBeDisabled();
     expect(
       screen.getByText('No background: lay it over your own photo in a story.'),
     ).toBeOnTheScreen();
@@ -171,9 +171,9 @@ describe('ShareComposer', () => {
 
   it('offers no records style for a session that set none', async () => {
     await open(false);
-    expect(screen.getByRole('button', { name: 'Summary' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Sticker' })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Records' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Summary' })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Sticker' })).toBeOnTheScreen();
+    expect(screen.queryByRole('radio', { name: 'Records' })).toBeNull();
     expect(screen.queryByText(/^card records/)).toBeNull();
   });
 
