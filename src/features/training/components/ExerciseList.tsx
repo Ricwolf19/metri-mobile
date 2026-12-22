@@ -1,6 +1,6 @@
 import { useLiveQuery } from '@/db/useLiveQuery';
-import { FlashList } from '@shopify/flash-list';
-import { useMemo, useState } from 'react';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import {
@@ -14,19 +14,21 @@ import {
   SHEET_END,
 } from '@/components/ui';
 import { CARD_TITLE, META_TEXT } from '@/components/ui/typography';
-import type { Exercise } from '@/db/schema';
+import type { Equipment, Exercise } from '@/db/schema';
 import { ExerciseDocButton } from '@/features/training/components/ExerciseDocButton';
 import { exercisesQuery } from '@/features/training/exercises.repo';
 import { LockTag } from '@/features/training/injuries/components/LockTag';
 import { useInjuryLocks } from '@/features/training/injuries/useInjuryLocks';
-import { exerciseDisplayName } from '@/features/training/labels';
+import { EQUIPMENT_KEY, exerciseDisplayName } from '@/features/training/labels';
 import {
   MUSCLE_HEADS,
   exerciseHeads,
   muscleHeadKey,
   type MuscleHead,
 } from '@/features/training/muscles';
+import { KIT_FILTERS, matchesFilters } from '@/features/training/exercise-filters';
 import { useI18n, useT } from '@/i18n';
+import { FRESH_LIST } from '@/lib/fresh-list';
 
 /** Sentinel for the unfiltered chip — `undefined` cannot be a chip value. */
 const ALL = '__all__';
@@ -57,7 +59,8 @@ const Gap = () => <View className="h-2" />;
 /**
  * Searchable list of catalog + own custom exercises (picker and library),
  * filtered by the muscle it trains — the same vocabulary the body map and the
- * split badges use, so "quads" means the same thing everywhere.
+ * split badges use, so "quads" means the same thing everywhere — and by the kit
+ * it takes (`KIT_FILTERS`), so a home lifter sees only what they can do.
  *
  * It IS its own scroller: the search and the muscle chips stay put above a
  * virtualized `FlashList` (the library is ~100 rows and growing; mounted
@@ -79,6 +82,8 @@ export const ExerciseList = ({
   const { locale } = useI18n();
   const [search, setSearch] = useState('');
   const [head, setHead] = useState<MuscleHead | undefined>();
+  // A home lifter sees only what their kit can do.
+  const [kit, setKit] = useState<Equipment | undefined>();
   const { data: exercises } = useLiveQuery(exercisesQuery(userId), [userId]);
   // An exercise that loads a problem the lifter reported says so (owner's call, 2026-12-10).
   const locks = useInjuryLocks(userId);
@@ -89,10 +94,17 @@ export const ExerciseList = ({
     return exercises.filter(
       (e) =>
         !exclude?.has(e.id) &&
-        (!head || exerciseHeads(e).includes(head)) &&
+        matchesFilters(e, head, kit) &&
         (!q || exerciseDisplayName(e, locale).toLowerCase().includes(q)),
     );
-  }, [exercises, search, head, locale, exclude]);
+  }, [exercises, search, head, kit, locale, exclude]);
+
+  // A new word, muscle or kit is a new list: it starts at its first rows, wherever the last one was
+  // scrolled to. It holds only with the list's own anchoring off (`FRESH_LIST`).
+  const list = useRef<FlashListRef<Exercise>>(null);
+  useEffect(() => {
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [search, head, kit]);
 
   return (
     <View style={bleed ? { flex: 1, marginBottom: -bleed } : { flex: 1 }}>
@@ -114,11 +126,27 @@ export const ExerciseList = ({
           value={head ?? ALL}
           onChange={(v) => setHead(v === ALL ? undefined : (v as MuscleHead))}
           bleed={SCREEN_GUTTER}
+          accessibilityLabel={t('editor.filterMuscle')}
+        />
+      </View>
+
+      <View className="mt-2">
+        <ChipRow
+          items={[
+            { value: ALL, label: t('common.all') },
+            ...KIT_FILTERS.map((k) => ({ value: k, label: t(EQUIPMENT_KEY[k]) })),
+          ]}
+          value={kit ?? ALL}
+          onChange={(v) => setKit(v === ALL ? undefined : (v as Equipment))}
+          bleed={SCREEN_GUTTER}
+          accessibilityLabel={t('editor.filterKit')}
         />
       </View>
 
       <FlashList
+        ref={list}
         data={filtered}
+        maintainVisibleContentPosition={FRESH_LIST}
         keyExtractor={(e) => e.id}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"

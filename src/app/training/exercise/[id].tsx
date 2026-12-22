@@ -24,12 +24,14 @@ import {
   META_TEXT,
 } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
+import { HowItWorksLink } from '@/features/docs/HowItWorksLink';
 import { LiftTrendShare } from '@/features/share/metrics/MetricsShare';
 import { ExerciseDocButton } from '@/features/training/components/ExerciseDocButton';
 import { ExerciseFrames } from '@/features/training/components/ExerciseFrames';
 import { ExerciseTrendCard } from '@/features/training/components/ExerciseTrendCard';
 import { MachineLoadChooser } from '@/features/training/components/MachineLoadChooser';
 import { ExerciseNote } from '@/features/training/components/ExerciseNote';
+import { ExerciseReadNext } from '@/features/training/components/ExerciseReadNext';
 import { getExercise } from '@/features/training/exercises.repo';
 import { EXERCISE_CONTENT } from '@/features/training/exercise-content';
 import { defaultRestFor } from '@/features/training/exercise-rest';
@@ -295,7 +297,11 @@ const ExerciseHistory = () => {
       ) : null}
 
       {points.length === 0 ? (
-        <EmptyState hint={t('exHistory.empty')} />
+        <>
+          <EmptyState hint={t('exHistory.empty')} />
+          {/* Nothing logged yet: how its records and trend will read. */}
+          <HowItWorksLink docId="how-progression#records" center />
+        </>
       ) : (
         <>
           {points.length > 1 ? (
@@ -342,6 +348,9 @@ const ExerciseHistory = () => {
           </View>
         </>
       )}
+
+      {/* Where to go from here, as on metrifitness.com's exercise page. */}
+      {!historyFirst && exercise ? <ExerciseReadNext exercise={exercise} /> : null}
     </Screen>
   );
 };
