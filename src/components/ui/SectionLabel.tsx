@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 
 import { ClampedText } from './ClampedText';
 import { FitText } from './FitText';
+import { SECTION_RULE, sectionRoom } from './section-room';
 import { useJumpAnchor } from './SectionJump';
 import { CONTROL_FONT_SCALE, LEAD_TEXT, SECTION_TITLE } from './typography';
 
@@ -61,8 +62,8 @@ export const SectionLabel = ({
     <View
       ref={attach}
       collapsable={attach ? false : undefined}
-      // Ruled, `mt-9`'s room is split around the line: 17.5 dp over it, 17.5 dp under it.
-      className={['mb-3', className ?? (rule ? 'mt-5' : 'mt-9')].join(' ')}
+      // Ruled, `mt-9`'s room is split around the line (`section-room.ts`).
+      className={['mb-3', sectionRoom(rule, className)].join(' ')}
     >
       {rule ? (
         // Decoration: the heading under it already says a section starts.
@@ -70,7 +71,7 @@ export const SectionLabel = ({
           testID="section-rule"
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          className="mb-5 h-px bg-ink-700"
+          className={SECTION_RULE}
         />
       ) : null}
       <View className="flex-row items-center gap-2">

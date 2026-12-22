@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
+import { SECTION_RULE, sectionRoom } from './section-room';
 import { Skeleton } from './Skeleton';
 import {
   CONTROL_FONT_SCALE,
@@ -65,11 +66,11 @@ type SectionProps = {
  */
 export const SectionSkeleton = ({ lead = 0, className, rule, children }: SectionProps) => (
   <View
-    className={className ?? (rule ? 'mt-5' : 'mt-9')}
+    className={sectionRoom(rule, className)}
     accessibilityElementsHidden
     importantForAccessibility="no-hide-descendants"
   >
-    {rule ? <View className="mb-5 h-px bg-ink-700" /> : null}
+    {rule ? <View className={SECTION_RULE} /> : null}
     <View className="mb-3">
       <SkeletonLine text={SECTION_TITLE} width="w-2/5" capped />
       {lead > 0 ? (
