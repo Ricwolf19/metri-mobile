@@ -8,6 +8,7 @@ import {
 
 import { useT, type TFunction } from '@/i18n';
 
+import { DocDemo } from './demos/DocDemo';
 import { markdownBlocks } from './markdown-blocks';
 import { MarkdownTable } from './MarkdownTable';
 import { MARKDOWN_STYLE } from './markdownStyles';
@@ -49,7 +50,8 @@ const spokenLabels = (t: TFunction): AccessibilityLabels => ({
 /**
  * Markdown as the app renders it everywhere (docs, legal, release notes):
  * native text from react-native-enriched-markdown in the dark styles, its
- * tables as `MarkdownTable` cards, soft breaks as spaces, quotes curled. It is
+ * tables as `MarkdownTable` cards, its `metri-demo` fences as live examples
+ * (`DocDemo`), soft breaks as spaces, quotes curled. It is
  * the only module that imports the renderer.
  *
  * A link goes to `onLinkPress` when given — the renderer itself never opens
@@ -77,7 +79,10 @@ export const DocMarkdown = ({
   return (
     <>
       {blocks.map((block, i) =>
-        block.kind === 'table' ? (
+        block.kind === 'demo' ? (
+          // A guide's live example (`demos/`); an id this build lacks draws nothing.
+          <DocDemo key={i} id={block.id} params={block.params} />
+        ) : block.kind === 'table' ? (
           <MarkdownTable key={i} headers={block.headers} rows={block.rows} onLinkPress={open} />
         ) : (
           <EnrichedMarkdownText

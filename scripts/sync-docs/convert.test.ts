@@ -9,6 +9,8 @@ import {
   templateLiteral,
   type ConvertContext,
 } from './convert';
+import { DEMO_IDS } from '../../src/features/docs/demos/ids';
+import { markdownBlocks } from '../../src/features/docs/markdown-blocks';
 
 const FEATURES: Record<string, string> = { rest: 'The rest timer runs in the shade.' };
 const PLACES: Record<string, string> = { gym: 'Gyms' };
@@ -84,6 +86,32 @@ describe('mdxToMarkdown', () => {
     expect(convert('Text.\n\n<AppCallout feature="rest" />')).toBe(
       'Text.\n\n> **In the app:** The rest timer runs in the shade.',
     );
+  });
+
+  // The guides' live examples (docs/user-guides-plan.md §3): a line of MDX, a fence in the app.
+  it('writes an AppDemo line as a metri-demo fence with its id, and other attributes as params', () => {
+    expect(convert('Log a set.\n<AppDemo id="set-row" />\nThen rest.')).toBe(
+      'Log a set.\n\n```metri-demo\nset-row\n```\n\nThen rest.',
+    );
+    expect(convert('<AppDemo id="trend" unit="lb" />')).toBe('```metri-demo\ntrend\nunit=lb\n```');
+  });
+
+  it('fails the run on an AppDemo id the app does not know, or none', () => {
+    expect(() => convert('<AppDemo id="squat-rack" />')).toThrow(/unknown AppDemo id "squat-rack"/);
+    expect(() => convert('<AppDemo kind="x" />')).toThrow(/needs an id/);
+    // Not alone on its line: left as JSX, which the stray check refuses.
+    expect(() => convert('Try <AppDemo id="rest" /> now.')).toThrow(/AppDemo/);
+  });
+
+  // ONE list of ids (`demos/ids.ts`): what the generator writes is what the app lifts.
+  it('writes a fence the app reads back as the same demo', () => {
+    expect(markdownBlocks(convert('<AppDemo id="effort-check" unit="lb" />'))).toEqual([
+      { kind: 'demo', id: 'effort-check', params: { unit: 'lb' } },
+    ]);
+  });
+
+  it('converts every demo the app registers', () => {
+    for (const id of DEMO_IDS) expect(convert(`<AppDemo id="${id}" />`)).toContain(`\n${id}\n`);
   });
 
   it('writes NearbyLinks as an in-app /nearby link with the web note', () => {

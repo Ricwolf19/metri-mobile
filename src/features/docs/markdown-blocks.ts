@@ -10,16 +10,26 @@
  * blank line or a line without a pipe), never one inside a code fence: that
  * is every table the docs, the legal pages and the release notes write.
  *
+ * A top-level ```` ```metri-demo ```` fence is lifted too, as a `demo` block:
+ * the guide's live example (`demos/`), its id on the fence's first line and
+ * `key=value` params on the lines after. The id is kept as written, known or
+ * not: `DocDemo` draws nothing for one this build does not have, so an older
+ * app never shows the fence as code.
+ *
  * Smart quotes are applied here too: the previous renderer's typographer
  * curled them, and md4c has none. Code (fences and spans), link destinations
  * and tags keep theirs.
  */
 
+import { DEMO_FENCE } from './demos/ids';
+
 /** One table cell: its plain text, and where it leads when it holds a link. */
 export type TableCell = { text: string; href: string | null };
 
 export type MarkdownBlock =
-  { kind: 'prose'; markdown: string } | { kind: 'table'; headers: string[]; rows: TableCell[][] };
+  | { kind: 'prose'; markdown: string }
+  | { kind: 'table'; headers: string[]; rows: TableCell[][] }
+  | { kind: 'demo'; id: string; params: Readonly<Record<string, string>> };
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 const DELIMITER_CELL = /^:?-+:?$/;
@@ -169,6 +179,33 @@ export const markdownBlocks = (source: string): MarkdownBlock[] => {
         fence = null;
       }
       prose.push(line);
+      continue;
+    }
+    if (marker && line.trim().slice(marker.length).trim() === DEMO_FENCE) {
+      const body: string[] = [];
+      let j = i + 1;
+      for (; j < lines.length; j++) {
+        // The same closing rule as any fence: the marker's run, as long, and nothing after it.
+        const close = FENCE.exec(lines[j])?.[1];
+        if (
+          close &&
+          close[0] === marker[0] &&
+          close.length >= marker.length &&
+          !lines[j].trim().slice(close.length).trim()
+        )
+          break;
+        body.push(lines[j].trim());
+      }
+      // Never closed: CommonMark runs it to the end; it is still only the demo.
+      const [id = '', ...rest] = body.filter(Boolean);
+      const params: Record<string, string> = {};
+      for (const param of rest) {
+        const eq = param.indexOf('=');
+        if (eq > 0) params[param.slice(0, eq).trim()] = param.slice(eq + 1).trim();
+      }
+      flush();
+      blocks.push({ kind: 'demo', id, params });
+      i = j;
       continue;
     }
     if (marker) {

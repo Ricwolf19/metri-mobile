@@ -15,7 +15,10 @@
  * | `/es/docs/x`                     | `/docs/x` (the app shows the reader's language)  |
  * | `/tools/…`, `/es/herramientas/…` | `/calculators/<id>` when the app has it          |
  * | "Metri"                          | "metri", the app's spelling ("Metri Home" stays) |
+ * | `<AppDemo id="set-row" />`       | a ```` ```metri-demo ```` fence: the id, then `key=value` lines |
  */
+
+import { DEMO_FENCE, DEMO_IDS, isDemoId } from '../../src/features/docs/demos/ids';
 
 export type Locale = 'en' | 'es';
 
@@ -122,6 +125,24 @@ const CALLOUT_OPEN = /^\s*<Callout\s+type="([a-z]+)"\s*>(.*)$/;
 const APP_CALLOUT = /^\s*<AppCallout\s+feature="([^"]*)"\s*\/>\s*$/;
 const NEARBY = /^\s*<NearbyLinks\s+place="([^"]*)"\s*\/>\s*$/;
 const CALLOUT_TYPES: readonly string[] = ['tip', 'info', 'warning'];
+const APP_DEMO = /^\s*<AppDemo((?:\s+[a-z][\w-]*="[^"]*")+)\s*\/>\s*$/;
+const ATTRIBUTE = /([a-z][\w-]*)="([^"]*)"/g;
+
+/**
+ * `<AppDemo id="set-row" />`, alone on its line, as the fenced block the app
+ * draws its live example from (`markdown-blocks.ts`): the id, then each other
+ * attribute as a `key=value` line. An id outside `DEMO_IDS` fails the run: an
+ * app that does not know it would draw nothing where the guide says "try it".
+ */
+const demoFence = (attributes: string, file: string): string[] => {
+  const params = [...attributes.matchAll(ATTRIBUTE)].map(([, key, value]) => ({ key, value }));
+  const id = params.find((p) => p.key === 'id')?.value;
+  if (!id) throw new Error(`${file}: <AppDemo> needs an id`);
+  if (!isDemoId(id))
+    throw new Error(`${file}: unknown AppDemo id "${id}" (one of ${DEMO_IDS.join(', ')})`);
+  const rest = params.filter((p) => p.key !== 'id').map((p) => `${p.key}=${p.value}`);
+  return ['', '```' + DEMO_FENCE, id, ...rest, '```', ''];
+};
 
 /**
  * A guide's MDX body (frontmatter already cut) as app markdown. Fenced code is
@@ -178,6 +199,12 @@ export const mdxToMarkdown = (content: string, ctx: ConvertContext, file: string
     const app = APP_CALLOUT.exec(line);
     if (app) {
       out.push(...quote(ctx.appLabel, [appBrand(ctx.appFeature(app[1]))], file));
+      continue;
+    }
+
+    const demo = APP_DEMO.exec(line);
+    if (demo) {
+      out.push(...demoFence(demo[1], file));
       continue;
     }
 

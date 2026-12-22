@@ -93,4 +93,20 @@ describe('DocMarkdown', () => {
       [{ pathname: '/food/[id]', params: { id: 'oats' } }],
     ]);
   });
+
+  // A guide's live example (`demos/`): drawn in its frame, never as the fence's code.
+  it('draws a metri-demo block as its demo, and nothing for an id it does not know', async () => {
+    await renderWithProviders(
+      <DocMarkdown>{'Load it.\n\n```metri-demo\nplates\n```\n\nThen lift.'}</DocMarkdown>,
+    );
+    expect(screen.getAllByTestId('doc-demo')).toHaveLength(1);
+    expect(screen.queryByText(/metri-demo/)).toBeNull();
+
+    await renderWithProviders(
+      <DocMarkdown>{'Soon.\n\n```metri-demo\nnext-year\n```\n\nDone.'}</DocMarkdown>,
+    );
+    expect(screen.queryByTestId('doc-demo')).toBeNull();
+    expect(screen.queryByText(/metri-demo|next-year/)).toBeNull();
+    expect(screen.getByText(/Done\./)).toBeTruthy();
+  });
 });

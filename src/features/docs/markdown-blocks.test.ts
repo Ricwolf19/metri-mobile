@@ -90,6 +90,40 @@ describe('markdownBlocks', () => {
   });
 });
 
+describe('a live example fence', () => {
+  it('is lifted as a demo block with its id and params, between the prose around it', () => {
+    const body = 'Log a set.\n\n```metri-demo\nset-row\nunit=lb\nbad\n```\n\nThen rest.';
+    expect(markdownBlocks(body)).toEqual([
+      { kind: 'prose', markdown: 'Log a set.\n' },
+      { kind: 'demo', id: 'set-row', params: { unit: 'lb' } },
+      { kind: 'prose', markdown: '\nThen rest.' },
+    ]);
+  });
+
+  // An id this build does not know is still a demo block: DocDemo draws nothing, never the fence.
+  it('keeps an unknown id as a demo block, and a fence never closed ends the body', () => {
+    expect(markdownBlocks('```metri-demo\nnext-year\n')).toEqual([
+      { kind: 'demo', id: 'next-year', params: {} },
+    ]);
+  });
+
+  // CommonMark's closing rule: a run with an info string after it closes nothing.
+  it('closes a demo only on a bare fence, as any other fence', () => {
+    expect(markdownBlocks('```metri-demo\nrest\n```ts\n```\n\nAfter.')).toEqual([
+      { kind: 'demo', id: 'rest', params: {} },
+      { kind: 'prose', markdown: '\nAfter.' },
+    ]);
+  });
+
+  it('leaves any other fence, and a demo fence inside one, as prose', () => {
+    const body = '````md\n```metri-demo\nrest\n```\n````';
+    expect(markdownBlocks(body)).toEqual([{ kind: 'prose', markdown: body }]);
+    expect(markdownBlocks('```ts\nrest\n```')).toEqual([
+      { kind: 'prose', markdown: '```ts\nrest\n```' },
+    ]);
+  });
+});
+
 describe('parseCell', () => {
   it('reads a linked food as its name and its card', () => {
     expect(parseCell('[Rice, white (cooked)](/food/rice-white-cooked)')).toEqual({

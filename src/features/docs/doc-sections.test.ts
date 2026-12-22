@@ -5,6 +5,13 @@ import { en } from './content/en';
 import { es } from './content/es';
 
 describe('docSections', () => {
+  it('keeps a live example inside the ## piece it follows', () => {
+    const body = '## Log a set\n\nType it.\n\n```metri-demo\nset-row\n```\n\n## Rest\n\nWait.';
+    const pieces = docSections(body);
+    expect(pieces).toHaveLength(2);
+    expect(pieces[0]).toContain('```metri-demo\nset-row\n```');
+  });
+
   it('cuts before every second-level heading and loses nothing', () => {
     const body = 'Intro line.\n\n## One\nText\n\n### Sub\nMore\n## Two\nEnd';
     const parts = docSections(body);
