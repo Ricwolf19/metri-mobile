@@ -123,9 +123,9 @@ eaten, the next training with its Start, the week, your progress photos and a fe
 
 - **metrifitness.com's guides**, in the app and offline: training, nutrition, recovery, supplements,
   progress and a glossary, in both languages.
-- **The 17 calculators** of metrifitness.com (1RM, TDEE, macros, body fat, plates and more), with
+- **The calculators** of metrifitness.com (1RM, TDEE, macros, body fat, plates and more), with
   slider fields, in your units.
-- **The exercise library**: 97 exercises, the muscles each works and how to do it.
+- **The exercise library**: the muscles each exercise works and how to do it.
 - **Quick answers**, links to the knowledge check and your fitness roadmap on metrifitness.com, and a
   tip a day as a notification.
 
@@ -164,8 +164,8 @@ maintenance for now.
   it.
 - **Export is always free.** No account, no Premium, no exceptions: your data comes out as files
   and goes back in.
-- **Photos never leave the phone.** Progress photos and clips are never synced, never in an export
-  and never in your gallery, unless you share one yourself.
+- **Photos stay on the phone.** Progress photos and clips are never synced and never in your
+  gallery. One leaves only when you share it, or turn photos on in an export you make yourself.
 - **Sync is paused.** Premium cloud sync is paused for maintenance; what you log stays on the
   phone.
 
@@ -206,8 +206,8 @@ bun run ci           # verify + secret scan + expo-doctor, as CI runs it (pre-pu
 | `bun run db:generate`      | SQL migrations after an edit to `src/db/schema.ts`                        |
 | `bun scripts/sync-docs.ts` | The guides, regenerated from a metrifitness.com checkout beside this repo |
 
-**Contributing.** Read [`AGENTS.md`](./AGENTS.md) first: the layout, the commands and the rules
-the code keeps, for contributors and coding agents alike. Commits follow
+**Contributing.** Read [`AGENTS.md`](./AGENTS.md) first: the decisions, contracts and rules the
+code cannot say by itself, for contributors and coding agents alike. Commits follow
 [Conventional Commits](https://www.conventionalcommits.org), and release-please cuts the versions
 ([`CHANGELOG.md`](./CHANGELOG.md)).
 

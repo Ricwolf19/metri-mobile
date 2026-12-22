@@ -129,10 +129,9 @@ fotos de progreso y unas tarjetas para ti.
 
 - **Las guías de metrifitness.com**, dentro de la app y sin conexión: entrenamiento, nutrición,
   recuperación, suplementos, progreso y un glosario, en los dos idiomas.
-- **Las 17 calculadoras** de metrifitness.com (1RM, TDEE, macros, grasa corporal, discos y más), con
+- **Las calculadoras** de metrifitness.com (1RM, TDEE, macros, grasa corporal, discos y más), con
   deslizadores, en tus unidades.
-- **La biblioteca de ejercicios**: 97 ejercicios, los músculos que trabaja cada uno y cómo
-  hacerlo.
+- **La biblioteca de ejercicios**: los músculos que trabaja cada ejercicio y cómo hacerlo.
 - **Respuestas rápidas**, enlaces a la prueba de conocimientos y a tu ruta en metrifitness.com, y un
   consejo del día como notificación.
 
@@ -175,8 +174,9 @@ sigue en desarrollo, y por ahora la sincronización está en pausa por mantenimi
   local, nada sale de ahí.
 - **Exportar siempre es gratis.** Sin cuenta, sin Premium, sin excepciones: tus datos salen en
   archivos y vuelven a entrar.
-- **Tus fotos nunca salen del teléfono.** Las fotos y clips de progreso no se sincronizan, no van
-  en ninguna exportación y no llegan a tu galería, salvo que tú compartas una.
+- **Tus fotos se quedan en el teléfono.** Las fotos y clips de progreso no se sincronizan ni llegan
+  a tu galería. Una sale solo cuando tú la compartes, o si activas las fotos en una exportación
+  que hagas tú.
 - **La sincronización está en pausa.** Premium está en pausa por mantenimiento; lo que registras
   se queda en el teléfono.
 
