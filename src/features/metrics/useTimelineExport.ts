@@ -48,8 +48,9 @@ const weighInsOf = (userId: string): Map<string, number> =>
  * The Metrics tab's exports (owner's request, 2026-12-21), each behind the blocking overlay:
  * the whole timeline as one .json file, or that file in a .zip with the progress photos (and
  * the clips when asked) — streamed by the progress screen's own zip writer, a megabyte at a
- * time, with a running count. Photos behind the privacy lock are unlocked first; a cancelled
- * unlock exports nothing. Only a failure is told, and the files gone from the phone.
+ * time, with a running count. While photos sit behind the privacy lock, EVERY export asks for
+ * the unlock first — the .json alone carries the photos' poses, times and notes and the
+ * check-ins' notes; a cancelled unlock exports nothing. Only a failure is told, and the files gone from the phone.
  */
 export const useTimelineExport = (userId: string) => {
   const t = useT();
@@ -66,8 +67,13 @@ export const useTimelineExport = (userId: string) => {
     displayUnits: { body: settings.getUnits(), equipment: settings.getEquipmentUnits() },
   });
 
-  const exportJson = () => {
-    if (!userId || blocking.busy) return;
+  // Photos behind the privacy lock are the lock's to give, and the timeline file carries
+  // their poses, times and notes (and each check-in's note) even without the pictures: every
+  // export asks first, and a cancel is an answer — nothing leaves.
+  const unlocked = async () =>
+    !isLocked('photos') || (await authenticate(t('lock.prompt'), t('common.cancel')));
+
+  const startJson = () =>
     blocking.start(
       'json',
       shareExport(
@@ -80,18 +86,22 @@ export const useTimelineExport = (userId: string) => {
         t('metricsData.exportTitle'),
       ),
     );
+
+  const exportJson = async () => {
+    if (!userId || blocking.busy) return;
+    if (!(await unlocked())) return;
+    startJson();
   };
 
   const exportZip = async (clips: boolean) => {
     if (!userId || blocking.busy) return;
-    // The photos are the lock's to give: a cancel is an answer, and nothing leaves.
-    if (isLocked('photos') && !(await authenticate(t('lock.prompt'), t('common.cancel')))) return;
+    if (!(await unlocked())) return;
     const entries = groupCheckins(checkinsQuery(userId).all(), mediaQuery(userId).all()).map(
       (entry) => (clips ? entry : { ...entry, videos: [] }),
     );
     const media = planMediaExport(entries, weighInsOf(userId), today);
     if (!media.fileCount) {
-      exportJson();
+      startJson();
       return;
     }
     const plan = { ...media, root: timelineExportName(today) };
@@ -125,7 +135,7 @@ export const useTimelineExport = (userId: string) => {
   };
 
   return {
-    exportJson,
+    exportJson: () => void exportJson(),
     exportZip: (clips: boolean) => void exportZip(clips),
     busy: blocking.busy !== null,
     onShow: blocking.onShow,
