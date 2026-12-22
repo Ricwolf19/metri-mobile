@@ -25,8 +25,17 @@ const Metrics = () => {
           calendar first, then the body map, the heaviest block on the tab. Each
           heading sits `SectionLabel`'s own room (mt-9) under the block before it,
           as the week's sets inside the body map's section already did. */}
-      {METRICS_SECTIONS.map(({ id, Component }, i) => (
-        <Deferred key={id} order={i}>
+      {METRICS_SECTIONS.map(({ id, Component, Skeleton }, i) => (
+        <Deferred
+          key={id}
+          id={`metrics.${id}`}
+          order={i}
+          fallback={
+            <View className={i > 0 ? 'mt-9' : ''}>
+              <Skeleton />
+            </View>
+          }
+        >
           <FadeInUp delay={Math.min(i * 50, 150)}>
             <View className={i > 0 ? 'mt-9' : ''}>
               <Component />

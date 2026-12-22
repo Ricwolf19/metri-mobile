@@ -125,6 +125,7 @@ const plan: MediaExportPlan = {
       bodyWeightKg: 82.4,
       files: [
         {
+          id: 'm-a',
           src: 'docs/a.jpg',
           name: 'front.jpg',
           kind: 'photo',
@@ -134,6 +135,7 @@ const plan: MediaExportPlan = {
           bytes: 3,
         },
         {
+          id: 'm-v',
           src: 'docs/v.mp4',
           name: 'clip-1.mp4',
           kind: 'video',
@@ -151,6 +153,7 @@ const plan: MediaExportPlan = {
       bodyWeightKg: null,
       files: [
         {
+          id: 'm-gone',
           src: 'docs/gone.jpg',
           name: 'front.jpg',
           kind: 'photo',
@@ -188,6 +191,18 @@ describe('writeZips (iOS)', () => {
     ]);
     expect(same(zip['metri-progress-2026-12-10/2026-11-03/clip-1.mp4'], BIG)).toBe(true);
     expect(strFromU8(zip['metri-progress-2026-12-10/manifest.csv'])).toContain('Fasted,82.4');
+  });
+
+  // Owner's request, 2026-12-21: the Metrics timeline rides in the same zip as the photos.
+  it('adds a caller’s text files at the root, beside the manifest', async () => {
+    const out = await writer.writeZips(plan, () => {}, at, [
+      { name: 'timeline.json', text: '{"format":"metri-timeline"}' },
+    ]);
+    const zip = unzipSync(disk.get(out.uris[0]) ?? new Uint8Array(0));
+    expect(strFromU8(zip['metri-progress-2026-12-10/timeline.json'])).toBe(
+      '{"format":"metri-timeline"}',
+    );
+    expect(zip['metri-progress-2026-12-10/manifest.json']).toBeTruthy();
   });
 
   it('streams a whole clip when the platform gives no offset or size', async () => {

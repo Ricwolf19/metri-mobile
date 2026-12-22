@@ -12,6 +12,8 @@ import type { CheckinEntry } from './checkins';
 
 /** One file in the export. */
 type ExportFile = {
+  /** The media row's id: the Metrics timeline export names each item's path in its zip by it. */
+  id: string;
   /** The stored path (`mediaUri` resolves it). */
   src: string;
   /** "front.jpg", "photo-1.jpg", "clip-2.mp4". */
@@ -53,6 +55,7 @@ const byTaken = (a: ProgressPhoto, b: ProgressPhoto) => a.takenAt.getTime() - b.
 /** A check-in's files: a posed photo by its pose, the others numbered, clips numbered in order. */
 const filesOf = (entry: CheckinEntry): ExportFile[] => {
   const file = (m: ProgressPhoto, stem: string): ExportFile => ({
+    id: m.id,
     src: m.uri,
     name: `${stem}.${extensionOf(m.uri, m.kind)}`,
     kind: m.kind,

@@ -28,8 +28,8 @@ const weighInsOf = (userId: string): Map<string, number> =>
       .flatMap((m) => (m.weightKg != null ? [[m.date, m.weightKg] as const] : [])),
   );
 
-/** iOS: each zip to the share sheet in turn ("Save to Files"), deleted once it is answered. */
-const shareZips = async (uris: readonly string[], title: string): Promise<boolean> => {
+/** Each zip to the share sheet in turn ("Save to Files" on iOS), deleted once it is answered. */
+export const shareZips = async (uris: readonly string[], title: string): Promise<boolean> => {
   let failed = false;
   for (const uri of uris) {
     const outcome = await keepUnlockedWhile(() => shareFile(uri, 'zip', title));

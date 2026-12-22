@@ -24,6 +24,9 @@ export const useSheetJob = (): Run => useContext(SheetJob);
 type Props = {
   /** The module's data, named: "Your training data", "Your food data". The sheet's title too. */
   title: string;
+  /** What the sheet offers, under the title: "Export, import, fill it with AI" unless given
+   * (Metrics' only exports). */
+  line?: string;
   /** The jump-row stop this row is (`TabScreen`'s `jump`), as a `SectionLabel`'s `anchor`. */
   anchor?: string;
   /** Replaces the space above (`mt-9`, a section's, by default). */
@@ -40,7 +43,7 @@ type Props = {
  * sheet holding every option. Whatever needs to outlive the sheet — the blocking overlay and
  * the task behind it — stays with the caller, beside this row: the sheet unmounts as it closes.
  */
-export const DataEntryRow = ({ title, anchor, className, children }: Props) => {
+export const DataEntryRow = ({ title, line, anchor, className, children }: Props) => {
   const t = useT();
   const { muted } = useTheme();
   const attach = useJumpAnchor(anchor);
@@ -67,7 +70,7 @@ export const DataEntryRow = ({ title, anchor, className, children }: Props) => {
           <DatabaseIcon color={muted} size={18} />
           <View className="ml-3 min-w-0 flex-1 pr-2">
             <Text className={ITEM_TITLE}>{title}</Text>
-            <Text className={`mt-0.5 ${LEAD_TEXT}`}>{t('dataEntry.line')}</Text>
+            <Text className={`mt-0.5 ${LEAD_TEXT}`}>{line ?? t('dataEntry.line')}</Text>
           </View>
           <ChevronRightIcon color={muted} size={18} />
         </View>

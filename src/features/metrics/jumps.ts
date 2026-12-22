@@ -12,4 +12,5 @@ export const METRICS_JUMPS: readonly JumpItem[] = [
   { id: 'trends', label: 'metrics.trends' },
   { id: 'body', label: 'metrics.sectionBody' },
   { id: 'health', label: 'metrics.sectionHealth' },
+  { id: 'metricsData', label: 'jump.metricsData' },
 ];

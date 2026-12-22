@@ -170,13 +170,17 @@ const addText = (zip: Zip, path: string, text: string, modified: Date) => {
   entry.push(strToU8(text), true);
 };
 
-/** One zip: its check-ins under the plan's root folder, and the manifest of those. */
+/** A text file a caller adds at the zip's root folder, beside the manifest (the timeline's JSON). */
+export type ZipExtra = { name: string; text: string };
+
+/** One zip: its check-ins under the plan's root folder, the manifest of those, and `extras`. */
 const writeZip = async (
   plan: MediaExportPlan,
   checkins: ExportCheckin[],
   name: string,
   exportedAt: Date,
   step: () => void,
+  extras: readonly ZipExtra[],
 ): Promise<{ uri: string; missing: number }> => {
   const target = new File(Paths.cache, name);
   if (target.exists) target.delete();
@@ -206,6 +210,7 @@ const writeZip = async (
     const part = { ...plan, checkins, fileCount: checkins.reduce((n, c) => n + c.files.length, 0) };
     addText(zip, `${plan.root}/manifest.json`, manifestJson(part, exportedAt), exportedAt);
     addText(zip, `${plan.root}/manifest.csv`, manifestCsv(part), exportedAt);
+    for (const extra of extras) addText(zip, `${plan.root}/${extra.name}`, extra.text, exportedAt);
     zip.end();
     check();
   } catch (e) {
@@ -218,14 +223,17 @@ const writeZip = async (
 };
 
 /**
- * iOS: the tree as zips in the cache — one, or parts of whole check-ins when
- * the media passes `PART_BYTES` — for the caller to share one after another
- * and delete. A failure deletes the zips already built and rethrows.
+ * iOS (and the Metrics timeline export on both platforms): the tree as zips in
+ * the cache — one, or parts of whole check-ins when the media passes
+ * `PART_BYTES` — for the caller to share one after another and delete. Each
+ * part carries `extras` at its root. A failure deletes the zips already built
+ * and rethrows.
  */
 export const writeZips = async (
   plan: MediaExportPlan,
   onProgress: ExportProgress,
   exportedAt: Date,
+  extras: readonly ZipExtra[] = [],
 ): Promise<{ uris: string[]; missing: number }> => {
   const parts = splitPlan(plan, PART_BYTES);
   const uris: string[] = [];
@@ -238,7 +246,7 @@ export const writeZips = async (
   try {
     for (const [i, checkins] of parts.entries()) {
       const name = parts.length > 1 ? `${plan.root}-${i + 1}.zip` : `${plan.root}.zip`;
-      const zip = await writeZip(plan, checkins, name, exportedAt, step);
+      const zip = await writeZip(plan, checkins, name, exportedAt, step, extras);
       uris.push(zip.uri);
       missing += zip.missing;
     }
