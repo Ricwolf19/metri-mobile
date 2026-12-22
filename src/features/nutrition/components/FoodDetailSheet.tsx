@@ -18,7 +18,7 @@ import {
   SheetForm,
   TextLink,
 } from '@/components/ui';
-import { ITEM_TITLE, LABEL_TEXT, LEAD_TEXT } from '@/components/ui/typography';
+import { HINT_TEXT, ITEM_TITLE, LABEL_TEXT, LEAD_TEXT } from '@/components/ui/typography';
 import type { FoodLog, Meal } from '@/db/schema';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useI18n, useT } from '@/i18n';
@@ -57,6 +57,8 @@ type Props = {
   target: DetailTarget | null;
   /** The meal a food is logged to (the picker's); an entry carries its own. */
   meal: Meal;
+  /** The day a food is logged to; left out where the host only takes an amount. */
+  date?: string;
   onClose: () => void;
   /** A food's Add: the host writes it, then closes. `unitG` is the unit it was counted in
    * (`amounts.ts`): the same food added again in it joins the entry. */
@@ -102,6 +104,7 @@ const DetailForm = ({
   userId,
   target,
   meal: hostMeal,
+  date: hostDate,
   onClose,
   onLog,
   onLeave,
@@ -277,6 +280,7 @@ const DetailForm = ({
     haptic('tick');
     announce(starred ? t('foodFav.removed') : t('foodFav.added'));
   };
+  const adjustDate = entry ? entry.date : confirmLabel ? null : hostDate;
   const mealName = t(`diary.meal.${target.kind === 'food' ? hostMeal : meal}`);
 
   return (
@@ -402,6 +406,32 @@ const DetailForm = ({
               fullWidth
               onPress={() => setCopying(true)}
             />
+          </View>
+        ) : null}
+
+        {/* A recipe rarely comes out the same twice: this time's ingredients, the recipe kept. */}
+        {recipeId && adjustDate && grams != null ? (
+          <View className="mt-5">
+            <Button
+              label={t('recipe.adjust')}
+              variant="secondary"
+              fullWidth
+              onPress={() =>
+                onLeave({
+                  pathname: '/food/adjust/[id]',
+                  params: {
+                    id: recipeId,
+                    date: adjustDate,
+                    meal: entry ? entry.meal : hostMeal,
+                    grams: String(grams),
+                    ...(target.kind === 'entry'
+                      ? { entries: [target.entry.id, ...(target.entry.merged ?? [])].join(',') }
+                      : null),
+                  },
+                })
+              }
+            />
+            <Text className={`mt-1.5 ${HINT_TEXT}`}>{t('recipe.adjustHint')}</Text>
           </View>
         ) : null}
 

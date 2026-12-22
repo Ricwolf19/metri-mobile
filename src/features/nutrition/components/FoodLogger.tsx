@@ -146,6 +146,7 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
         userId={userId}
         target={detail}
         meal={meal}
+        date={date}
         onClose={() => setDetail(null)}
         onLog={(food, grams, unitG) => {
           log(food, grams, unitG);

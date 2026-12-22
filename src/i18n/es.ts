@@ -3595,6 +3595,15 @@ export const es: Record<TranslationKey, string> = {
   'recipe.source': 'Mi receta',
   'recipe.edit': 'Editar la receta',
   'recipe.accurate': 'Su información sale de sus ingredientes. Cámbialos en la receta.',
+  'recipe.adjust': 'Lo comí diferente',
+  'recipe.adjustHint': '¿Más de una cosa y nada de otra? Cámbialo solo por esta vez.',
+  'recipe.adjustTitle': 'Esta vez',
+  'recipe.adjustLead':
+    'Cambia lo que fue diferente. La receta se queda como está y esto llega a tu diario como sus ingredientes, así que después puedes corregir cualquiera.',
+  'recipe.adjustAte': 'Lo que comiste',
+  'recipe.adjustAteHint': 'Los ingredientes de la receta en los {g} g que comiste.',
+  'recipe.adjustSave': 'Actualizar {meal}',
+  'recipe.adjusted': '{meal}: actualizado con lo que comiste.',
   'foodStreak.days': 'Registraste comida {n} días seguidos.',
   'foodStreak.first': 'Registrado hoy: día 1 de tu racha.',
   'foodStreak.keep':

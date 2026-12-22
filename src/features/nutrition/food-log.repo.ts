@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, isNotNull, lte } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNotNull, lte } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import {
@@ -157,6 +157,31 @@ export const removeEntry = (
     for (const id of ids) tx.delete(foodLogs).where(eq(foodLogs.id, id)).run();
   });
   for (const id of ids) recordDeletion('food_logs', id);
+};
+
+/**
+ * A logged dish written back as what was really eaten (a recipe with more turkey and no potatoes):
+ * its rows go and its foods take their place in the meal, each its own entry to change later, in
+ * one transaction. The new rows keep the dish's moment, so the meal reads in the same order.
+ */
+export const replaceEntries = (
+  userId: string,
+  ids: readonly string[],
+  to: { date: string; meal: Meal },
+  items: readonly Omit<NewEntry, 'date' | 'meal'>[],
+): void => {
+  const gone = db.transaction((tx) => {
+    const rows = tx
+      .delete(foodLogs)
+      .where(and(eq(foodLogs.userId, userId), inArray(foodLogs.id, [...ids])))
+      .returning()
+      .all();
+    if (!rows.length) return [];
+    const at = Math.min(...rows.map((r) => r.createdAt.getTime()));
+    items.forEach((item, i) => writeEntry(tx, userId, { ...item, ...to }, new Date(at + i)));
+    return rows.map((r) => r.id);
+  });
+  for (const id of gone) recordDeletion('food_logs', id);
 };
 
 /** Live query: one day's entries in the order they were logged. */

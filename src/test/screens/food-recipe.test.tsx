@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
+import AdjustScreen from '@/app/food/adjust/[id]';
 import RecipeScreen from '@/app/food/recipe/[id]';
 import SavedMealScreen from '@/app/food/saved/[id]';
 import { scale } from '@/features/nutrition/diary';
@@ -37,6 +38,7 @@ jest.mock('@/db/useLiveQuery', () => ({
 jest.mock('@/features/nutrition/food-log.repo', () => ({
   customFoodsQuery: () => 'custom',
   addMealEntries: (...args: unknown[]) => mockAddMeal(...args),
+  replaceEntries: (...args: unknown[]) => mockReplace(...args),
 }));
 const mockSaveRecipe = jest.fn();
 jest.mock('@/features/nutrition/recipes.repo', () => ({
@@ -48,6 +50,7 @@ jest.mock('@/features/nutrition/recipes.repo', () => ({
 }));
 const mockUpdateMeal = jest.fn();
 const mockAddMeal = jest.fn();
+const mockReplace = jest.fn();
 jest.mock('@/features/nutrition/saved-meals.repo', () => ({
   ...jest.requireActual<object>('@/features/nutrition/saved-meals.repo'),
   savedMealQuery: () => 'saved',
@@ -319,5 +322,77 @@ describe('a saved meal', () => {
     await fireEvent.press(add);
     expect(mockAddMeal).toHaveBeenCalledTimes(1);
     expect(mockToast.success).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Owner: "I ate that recipe with more turkey and no potatoes". The recipe stays as it is.
+describe('a recipe eaten differently', () => {
+  const item = (name: string, grams: number, kcal: number, unitG: number | null = null) => ({
+    id: name,
+    recipeId: 'r1',
+    foodId: null,
+    name,
+    grams,
+    unitG,
+    kcal,
+    proteinG: 0,
+    carbsG: 0,
+    fatG: 0,
+    fiberG: 0,
+  });
+  const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
+
+  beforeEach(() => {
+    settings.setLocale('en');
+    jest.clearAllMocks();
+    // A 400 g pot; 200 g of it were eaten.
+    mockReads = {
+      recipe: [{ id: 'r1', name: 'Turkey bowl', servings: 2, cookedG: null, foodId: 'f1' }],
+      recipeItems: [item('Turkey', 200, 230), item('Potatoes', 200, 150)],
+    };
+    mockParams = { id: 'r1', date: '2026-12-21', meal: 'lunch', grams: '200' };
+  });
+
+  it("starts from the amount eaten, and replaces the entry with this time's ingredients", async () => {
+    mockParams = { ...mockParams, entries: 'e1,e2' };
+    await renderWithProviders(<AdjustScreen />);
+    const turkey = screen.getByLabelText('Amount of Turkey');
+    expect(turkey.props.value).toBe('100');
+    await fireEvent.changeText(turkey, '180');
+    await press('Remove Potatoes');
+    await press('Update Lunch');
+    expect(mockReplace).toHaveBeenCalledTimes(1);
+    const [userId, ids, to, lines] = mockReplace.mock.calls[0] as [
+      string,
+      string[],
+      object,
+      object[],
+    ];
+    expect([userId, ids, to]).toEqual(['u1', ['e1', 'e2'], { date: '2026-12-21', meal: 'lunch' }]);
+    expect(lines).toEqual([expect.objectContaining({ name: 'Turkey', grams: 180, kcal: 207 })]);
+    expect(mockSaveRecipe).not.toHaveBeenCalled();
+    expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('logs a dish not logged yet as its ingredients, once', async () => {
+    await renderWithProviders(<AdjustScreen />);
+    await press('Add to Lunch');
+    await press('Add to Lunch');
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(mockAddMeal).toHaveBeenCalledTimes(1);
+    expect(mockAddMeal.mock.calls[0][1]).toMatchObject({
+      date: '2026-12-21',
+      meal: 'lunch',
+      items: [
+        { name: 'Turkey', grams: 100, kcal: 115 },
+        { name: 'Potatoes', grams: 100, kcal: 75 },
+      ],
+    });
+  });
+
+  it('says so when the recipe is gone', async () => {
+    mockReads = {};
+    await renderWithProviders(<AdjustScreen />);
+    expect(screen.getByText('That recipe is no longer here. It was deleted.')).toBeTruthy();
   });
 });
