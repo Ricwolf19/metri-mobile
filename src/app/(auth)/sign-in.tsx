@@ -41,6 +41,13 @@ const SignIn = () => {
     params.verify && params.email ? { email: params.email, reason: 'signedUp' } : null,
   );
 
+  // A refusal is drawn under its field and spoken once (`Input` never speaks on its own).
+  const refuse = (next: NonNullable<typeof problem>) => {
+    setProblem(next);
+    announce(next.text);
+    return false as const;
+  };
+
   // `create`: one request per attempt — the keyboard's "go" and the button used
   // to race each other into two sign-ins. A refusal reopens the form.
   const form = useSaveForm<{ email: string; password: string }>({
@@ -48,10 +55,7 @@ const SignIn = () => {
     defaultValues: { email: params.email ?? '', password: '' },
     onSave: async ({ email, password }) => {
       const invalid = signInProblem({ email, password });
-      if (invalid) {
-        setProblem({ field: invalid.field, text: t(invalid.key) });
-        return false;
-      }
+      if (invalid) return refuse({ field: invalid.field, text: t(invalid.key) });
       setProblem(null);
       try {
         const { restored } = await signInRemote(email, password);
@@ -74,8 +78,7 @@ const SignIn = () => {
           return false;
         }
         const failed = authErrorProblem(e, 'auth.errGeneric');
-        setProblem({ field: failed.field, text: t(failed.key, failed.vars) });
-        return false;
+        return refuse({ field: failed.field, text: t(failed.key, failed.vars) });
       }
     },
   });

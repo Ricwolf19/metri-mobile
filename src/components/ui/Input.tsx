@@ -3,7 +3,6 @@ import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-nat
 
 import { SearchIcon } from '@/components/icons';
 import { useT } from '@/i18n';
-import { announce } from '@/lib/announce';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
@@ -63,12 +62,6 @@ export const Input = forwardRef<TextInput, Props>(function Input(
   const [focused, setFocused] = useState(false);
   const showToggle = (secureToggle ?? !!secureTextEntry) && !disabled;
   const multiline = !!rest.multiline;
-
-  // A new error is spoken: drawn under the field, it lands out of a screen
-  // reader's focus, which stays on the field or the button that saved.
-  useEffect(() => {
-    if (error) announce(error);
-  }, [error]);
 
   // Secure fields mask in JS (not natively) so the last typed character can
   // stay visible for a beat — typing feedback without exposing the whole value.

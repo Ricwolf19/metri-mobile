@@ -38,6 +38,13 @@ const SignUp = () => {
     null,
   );
 
+  // A refusal is drawn under its field and spoken once (`Input` never speaks on its own).
+  const refuse = (next: NonNullable<typeof problem>) => {
+    setProblem(next);
+    announce(next.text);
+    return false as const;
+  };
+
   // `create`: one request per attempt — the keyboard's "go" and the button used
   // to race each other into two sign-ups. A refusal reopens the form.
   const form = useSaveForm<SignUpDraft>({
@@ -47,10 +54,7 @@ const SignUp = () => {
       // The server's own rules (name, address, password 8–128), checked first so
       // the answer is in the person's language and under the right field.
       const invalid = signUpProblem(v);
-      if (invalid) {
-        setProblem({ field: invalid.field, text: t(invalid.key) });
-        return false;
-      }
+      if (invalid) return refuse({ field: invalid.field, text: t(invalid.key) });
       setProblem(null);
       try {
         const email = normalizeEmail(v.email);
@@ -73,8 +77,7 @@ const SignUp = () => {
         // answer, so only surprises are reported.
         if (!isExpectedRefusal(e)) captureError(e);
         const failed = authErrorProblem(e, 'auth.errSignUp');
-        setProblem({ field: failed.field, text: t(failed.key, failed.vars) });
-        return false;
+        return refuse({ field: failed.field, text: t(failed.key, failed.vars) });
       }
     },
   });

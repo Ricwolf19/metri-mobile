@@ -12,6 +12,7 @@ import { TermsCheckbox } from '@/features/auth/components/TermsCheckbox';
 import { DISPLAY_NAME_MAX } from '@/features/auth/credentials';
 import { useT } from '@/i18n';
 import { LocaleToggle } from '@/i18n/LocaleToggle';
+import { announce } from '@/lib/announce';
 
 /** Local-only start: a name and the terms — nothing to authenticate. A later account adopts this row (AGENTS.md). */
 const LocalSetup = () => {
@@ -20,6 +21,13 @@ const LocalSetup = () => {
   const t = useT();
   const [error, setError] = useState<string | null>(null);
 
+  // A refusal is drawn under the field and spoken once (`Input` never speaks on its own).
+  const refuse = (text: string) => {
+    setError(text);
+    announce(text);
+    return false as const;
+  };
+
   // `create`: ONE local row. The keyboard's "go" and the button could both
   // land before the first `startLocal` resolved, minting a second user and
   // orphaning the first (AGENTS.md: never two rows for one person).
@@ -27,14 +35,8 @@ const LocalSetup = () => {
     kind: 'create',
     defaultValues: { displayName: '', acceptedTerms: false },
     onSave: async ({ displayName, acceptedTerms }) => {
-      if (!displayName.trim()) {
-        setError(t('auth.errName'));
-        return false;
-      }
-      if (!acceptedTerms) {
-        setError(t('auth.errTerms'));
-        return false;
-      }
+      if (!displayName.trim()) return refuse(t('auth.errName'));
+      if (!acceptedTerms) return refuse(t('auth.errTerms'));
       setError(null);
       await startLocal(displayName.trim());
       router.replace('/(tabs)');

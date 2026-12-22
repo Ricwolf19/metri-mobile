@@ -4,9 +4,11 @@ import {
   useFormState,
   useWatch,
   type FieldValues,
+  type Path,
   type UseFormProps,
 } from 'react-hook-form';
 
+import { announce } from '@/lib/announce';
 import { captureError } from '@/lib/telemetry';
 
 /**
@@ -42,6 +44,22 @@ const isPromise = <R>(value: R | Promise<R>): value is Promise<R> =>
   typeof (value as Promise<R> | null)?.then === 'function';
 
 /**
+ * A broken rule's message, a nested field's walked depth first. `ref` is the field's element,
+ * never an error: walking a host instance could recurse through its cycles.
+ */
+const errorMessage = (error: unknown): string | undefined => {
+  if (!error || typeof error !== 'object') return undefined;
+  const message = (error as { message?: unknown }).message;
+  if (typeof message === 'string' && message) return message;
+  for (const [key, nested] of Object.entries(error)) {
+    if (key === 'ref') continue;
+    const found = errorMessage(nested);
+    if (found) return found;
+  }
+  return undefined;
+};
+
+/**
  * Every form's one wiring: react-hook-form underneath, plus the rules the
  * app's saves keep. Save only when something really changed (`isDirty`
  * compares the values with what was loaded, so typing a change back undoes
@@ -53,6 +71,13 @@ const isPromise = <R>(value: R | Promise<R>): value is Promise<R> =>
  * is created; to start over on other data, `reset(next)` from the event that
  * loads it. `saveNow` is the synchronous path `useUnsavedGuard`'s Save & leave
  * needs.
+ *
+ * A submit that meets invalid values says so ONCE: every rule is checked, so
+ * each field shows its message, and the FIRST field's message is announced —
+ * drawn under its field, it lands out of a screen reader's focus. `Input`
+ * never announces on its own (it spoke every field's error on each change, and
+ * one present at mount too). A screen that refuses inside `onSave` announces
+ * its own refusal.
  */
 export const useSaveForm = <T extends FieldValues>({
   onSave,
@@ -102,11 +127,30 @@ export const useSaveForm = <T extends FieldValues>({
 
   const prepare = (raw: T): T => (normalize ? normalize(raw) : raw);
 
+  // The FIRST field's message, in the form's own order (its values' keys, as the defaults
+  // list them) — RHF keeps its errors in the order they were found. Read live through
+  // `getFieldState`: the hook's `formState` is the render's snapshot.
+  const announceFirst = () => {
+    for (const name of Object.keys(form.getValues())) {
+      const message = errorMessage(form.getFieldState(name as Path<T>).error);
+      if (message) {
+        announce(message);
+        return;
+      }
+    }
+  };
+
+  const refuseInvalid = () => {
+    onInvalid?.();
+    // Every rule checked, so each field shows its message; then ONE is spoken.
+    void form.trigger().then(announceFirst).catch(captureError);
+  };
+
   /** The Save button and the keyboard's submit. `handler` runs a second action through the same gate (onboarding's Skip). */
   const submit = (handler: SaveHandler<T> = onSave) => {
     if (busy.current) return;
     if (!canSave) {
-      if (!isValid) onInvalid?.();
+      if (!isValid) refuseInvalid();
       return;
     }
     busy.current = true;
@@ -119,6 +163,7 @@ export const useSaveForm = <T extends FieldValues>({
         () => {
           busy.current = false;
           onInvalid?.();
+          announceFirst();
         },
       )()
       .catch(fail);
@@ -127,7 +172,7 @@ export const useSaveForm = <T extends FieldValues>({
   const saveNow = (): boolean => {
     if (busy.current) return false;
     if (!isValid) {
-      onInvalid?.();
+      refuseInvalid();
       return false;
     }
     if (kind === 'edit' ? !isDirty : saves > 0) return true;

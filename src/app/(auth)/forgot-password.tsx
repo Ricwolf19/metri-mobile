@@ -44,7 +44,9 @@ const ForgotPassword = () => {
     defaultValues: { email: params.email ?? '' },
     onSave: async ({ email }): Promise<false> => {
       if (!isEmail(email)) {
-        setStatus({ ok: false, text: t('auth.errEmail') });
+        const text = t('auth.errEmail');
+        setStatus({ ok: false, text });
+        announce(text);
         return false;
       }
       setStatus(null);
@@ -61,7 +63,9 @@ const ForgotPassword = () => {
           start(e.retryAfter ?? RESEND_COOLDOWN_S);
         }
         const failed = authErrorProblem(e, 'auth.errGeneric');
-        setStatus({ ok: false, text: t(failed.key, failed.vars) });
+        const text = t(failed.key, failed.vars);
+        setStatus({ ok: false, text });
+        announce(text);
       }
       return false;
     },
