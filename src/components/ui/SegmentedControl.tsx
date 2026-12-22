@@ -5,6 +5,7 @@ import type { IconProps } from '@/components/icons';
 import { haptic } from '@/lib/haptics';
 import { tokenHex } from '@/theme/tokens';
 
+import { FieldLabel } from './FieldLabel';
 import { ScrollRow } from './ScrollRow';
 import { segmentsFit } from './segment-fit';
 import { CONTROL_FONT_SCALE } from './typography';
@@ -64,10 +65,9 @@ const SegmentFace = ({
       <Text
         numberOfLines={1}
         maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-        className={[
-          small ? 'text-xs font-sans-semibold' : 'text-sm font-sans-semibold',
-          active ? 'text-ink-900' : 'text-ink-300',
-        ].join(' ')}
+        className={['text-sm font-sans-semibold', active ? 'text-ink-900' : 'text-ink-300'].join(
+          ' ',
+        )}
       >
         {segment.label}
       </Text>
@@ -119,14 +119,10 @@ export const SegmentedControl = <T extends string>({
   return (
     <View className="w-full">
       {label ? (
-        <Text
-          className={[
-            'mb-1.5 font-mono-medium text-xs uppercase tracking-wider',
-            disabled ? 'text-ink-500' : 'text-ink-300',
-          ].join(' ')}
-        >
-          {label}
-        </Text>
+        // The control below speaks this as its own name: read once, not twice.
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <FieldLabel label={label} disabled={disabled} />
+        </View>
       ) : null}
       {/* `collapsable={false}`: the disabled state dims this track (opacity), and a
           view whose opacity flips between 1 and below 1 stops and starts being a
@@ -138,6 +134,9 @@ export const SegmentedControl = <T extends string>({
           scrolling track stay inside its rounded border. */}
       <View
         collapsable={false}
+        // One group, named by the label above: "Side, Left, selected", not a loose "Left".
+        accessibilityRole="radiogroup"
+        accessibilityLabel={label}
         onLayout={(e) => setTrack(e.nativeEvent.layout.width - 2 * (BORDER + pad))}
         style={{ padding: pad }}
         className={[
@@ -184,10 +183,10 @@ export const SegmentedControl = <T extends string>({
                 accessibilityRole="button"
                 accessibilityLabel={seg.label}
                 accessibilityState={{ selected: active, disabled }}
-                // Rem is 14: `md` is a 17.5 dp line and `py-2.5` (8.75 dp each
-                // side), 35 dp; `sm` stays compact to the eye (it shares a line
-                // with other controls) at a 14 dp line and `py-1`, 21 dp. The
-                // slop brings either target to 45.
+                // A 20 dp line (`text-sm`, pinned to px): `md` adds `py-2.5`
+                // (8.75 dp each side, rem is 14), 37.5 dp; `sm` stays compact to
+                // the eye (it shares a line with other controls) at `py-1`,
+                // 27 dp. The slop brings them to 47.5 and 51.
                 hitSlop={small ? { top: 12, bottom: 12 } : { top: 5, bottom: 5 }}
                 // Fitted, the segments split the track equally (a basis of 0);
                 // scrolling, each takes its label's width and they only share

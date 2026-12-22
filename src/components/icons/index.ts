@@ -106,6 +106,10 @@ import {
   // A module's data in and out (the Train and Nutrition tabs' data row).
   Database,
   WifiOff,
+  // Where a food comes from, in the food search (`SourceTag`).
+  BookStack,
+  User,
+  Globe,
 } from 'iconoir-react-native';
 
 /** Square size in px (maps to width + height). */
@@ -244,3 +248,9 @@ export const BookmarkIcon = sized(Bookmark, 'BookmarkIcon');
 export const DatabaseIcon = sized(Database, 'DatabaseIcon');
 /** The phone is offline: the tab header's badge (`TabHeader`), never sync's state (`SyncLine`). */
 export const WifiOffIcon = sized(WifiOff, 'WifiOffIcon');
+/** A food from metri's built-in catalogue, in the food search (`SourceTag`). */
+export const CatalogIcon = sized(BookStack, 'CatalogIcon');
+/** The lifter's own: a food, a recipe or a meal they made, imported or saved (`SourceTag`). */
+export const UserIcon = sized(User, 'UserIcon');
+/** Found online: the opt-in online food search (`SourceTag`). */
+export const GlobeIcon = sized(Globe, 'GlobeIcon');

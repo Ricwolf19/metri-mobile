@@ -7,7 +7,7 @@ import { CONTROL_FONT_SCALE } from './typography';
 export const UnitSuffix = ({ label }: { label: string }) => (
   <Text
     maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-    className="font-mono-medium text-[11px] uppercase tracking-wider text-ink-400"
+    className="font-mono-medium text-xs uppercase tracking-wider text-ink-400"
   >
     {label}
   </Text>

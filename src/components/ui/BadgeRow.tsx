@@ -34,7 +34,7 @@ export const BADGE_PILL: Record<Tone, string> = {
   brand: 'border border-brand/25 bg-brand/10',
   info: 'border border-info/25 bg-info/10',
 };
-export const BADGE_TEXT = 'text-[11px] font-sans-medium';
+export const BADGE_TEXT = 'text-xs font-sans-medium';
 export const BADGE_LABEL: Record<Tone, string> = {
   muted: 'text-ink-300',
   brand: 'text-brand',
@@ -58,7 +58,7 @@ export const BadgeRow = ({ items, tone = 'muted', mono = false, bleed }: Props) 
           <Text
             numberOfLines={1}
             className={[
-              itemMono ? 'font-mono-medium text-[10px] tracking-wide' : BADGE_TEXT,
+              itemMono ? 'font-mono-medium text-xs tracking-wide' : BADGE_TEXT,
               BADGE_LABEL[itemTone],
             ].join(' ')}
           >

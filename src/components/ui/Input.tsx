@@ -3,10 +3,16 @@ import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-nat
 
 import { SearchIcon } from '@/components/icons';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
-import { CONTROL_FONT_SCALE, HINT_TEXT, LABEL_TEXT } from './typography';
+import { FieldLabel } from './FieldLabel';
+import { keepsKeyboard } from './KeyboardTapAway';
+import { CONTROL_FONT_SCALE, HINT_TEXT, withInk } from './typography';
+
+/** An error in the hint's size and the error red: a sentence, read as one. */
+const ERROR_TEXT = withInk(HINT_TEXT, 'text-red-400');
 
 /**
  * No `placeholder`: a field's name is its `label` and guidance or an example
@@ -56,6 +62,13 @@ export const Input = forwardRef<TextInput, Props>(function Input(
   const [hidden, setHidden] = useState(!!secureTextEntry);
   const [focused, setFocused] = useState(false);
   const showToggle = (secureToggle ?? !!secureTextEntry) && !disabled;
+  const multiline = !!rest.multiline;
+
+  // A new error is spoken: drawn under the field, it lands out of a screen
+  // reader's focus, which stays on the field or the button that saved.
+  useEffect(() => {
+    if (error) announce(error);
+  }, [error]);
 
   // Secure fields mask in JS (not natively) so the last typed character can
   // stay visible for a beat — typing feedback without exposing the whole value.
@@ -98,20 +111,20 @@ export const Input = forwardRef<TextInput, Props>(function Input(
   return (
     <View className="w-full">
       {label ? (
-        <Text
-          maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          // The field below carries this as its name; read once, not twice.
-          importantForAccessibility="no"
-          accessibilityElementsHidden
-          className={`mb-1.5 ${LABEL_TEXT}`}
-        >
-          {label}
-        </Text>
+        // The control below speaks this as its own name: read once, not twice.
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <FieldLabel label={label} disabled={disabled} />
+        </View>
       ) : null}
 
+      {/* A tap on the box — the field, its clear or show button — keeps the
+          keyboard; anywhere else dismisses it (`KeyboardTapAway`). */}
       <View
+        {...keepsKeyboard}
         className={[
-          'w-full flex-row items-center rounded-field border px-4',
+          // 48 dp, the platforms' field height; a note opens as a box of its own.
+          'w-full flex-row rounded-field border px-4',
+          multiline ? 'min-h-24 items-start' : 'min-h-12 items-center',
           disabled ? 'border-ink-700 bg-ink-850' : 'bg-ink-900',
           disabled
             ? ''
@@ -124,7 +137,7 @@ export const Input = forwardRef<TextInput, Props>(function Input(
         ].join(' ')}
       >
         {search ? (
-          <View className="mr-2.5">
+          <View className="mr-2.5 self-center">
             <SearchIcon color={muted} size={18} />
           </View>
         ) : null}
@@ -138,6 +151,9 @@ export const Input = forwardRef<TextInput, Props>(function Input(
           // The visible label above is a sibling, not the field's name: name the
           // field itself (a caller's own label still wins through `rest`).
           accessibilityLabel={label ?? search}
+          // The hint and the error are drawn under the field, out of its focus.
+          accessibilityHint={error ?? hint}
+          textAlignVertical={multiline ? 'top' : undefined}
           // Masking happens in JS above; the native flag would hide the tail too.
           secureTextEntry={false}
           autoCorrect={masked ? false : rest.autoCorrect}
@@ -157,7 +173,8 @@ export const Input = forwardRef<TextInput, Props>(function Input(
             rest.onBlur?.(e);
           }}
           className={[
-            'flex-1 py-3 text-base',
+            'flex-1 text-[16px]',
+            multiline ? 'min-h-24 pb-3 pt-3' : 'py-3',
             disabled ? 'text-ink-400' : 'text-ink-50',
             className ?? '',
           ].join(' ')}
@@ -165,6 +182,7 @@ export const Input = forwardRef<TextInput, Props>(function Input(
         {showToggle ? (
           <Pressable
             hitSlop={8}
+            className="min-h-11 justify-center self-center pl-2"
             onPress={() => setHidden((v) => !v)}
             accessibilityRole="button"
             accessibilityLabel={hidden ? t('input.showPassword') : t('input.hidePassword')}
@@ -182,7 +200,7 @@ export const Input = forwardRef<TextInput, Props>(function Input(
       </View>
 
       {error ? (
-        <Text className="mt-1.5 text-xs text-red-400">{error}</Text>
+        <Text className={`mt-1.5 ${ERROR_TEXT}`}>{error}</Text>
       ) : hint ? (
         <Text className={`mt-1.5 ${HINT_TEXT}`}>{hint}</Text>
       ) : null}

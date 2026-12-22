@@ -29,6 +29,23 @@ describe('Input naming', () => {
   });
 });
 
+describe('Input guidance', () => {
+  beforeEach(() => settings.setLocale('en'));
+
+  // Drawn under the field, the hint and the error were never heard from it.
+  it('speaks its hint, and its error in place of it', async () => {
+    const view = await renderWithProviders(<Input label="Name" hint="Optional." />);
+    expect(screen.getByLabelText('Name').props.accessibilityHint).toBe('Optional.');
+    await view.rerender(<Input label="Name" hint="Optional." error="Too long." />);
+    expect(screen.getByLabelText('Name').props.accessibilityHint).toBe('Too long.');
+  });
+
+  it('opens a multiline field with its text at the top', async () => {
+    await renderWithProviders(<Input label="Notes" multiline />);
+    expect(screen.getByLabelText('Notes').props.textAlignVertical).toBe('top');
+  });
+});
+
 describe('Input decimals', () => {
   beforeEach(() => settings.setLocale('en'));
 

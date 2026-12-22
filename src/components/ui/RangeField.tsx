@@ -17,6 +17,7 @@ import { useNumberFormat } from '@/lib/useNumberFormat';
 import { tokenHex } from '@/theme/tokens';
 
 import { Input } from './Input';
+import { keepsKeyboard } from './KeyboardTapAway';
 import {
   fractionOf,
   snapToRange,
@@ -96,6 +97,7 @@ type SliderProps = {
   label: string;
   spoken: string;
   disabled: boolean;
+  hint?: string;
 };
 
 /**
@@ -105,7 +107,7 @@ type SliderProps = {
  * itself, so it is drawn right from the first frame, before any measurement or
  * animation (AGENTS Motion); the measured width only turns a touch into a value.
  */
-const RangeSlider = ({ value, range, onPick, label, spoken, disabled }: SliderProps) => {
+const RangeSlider = ({ value, range, onPick, label, spoken, disabled, hint }: SliderProps) => {
   const width = useSharedValue(0);
   const position = useSharedValue(fractionOf(value, range));
   const dragging = useSharedValue(false);
@@ -133,6 +135,7 @@ const RangeSlider = ({ value, range, onPick, label, spoken, disabled }: SliderPr
       accessibilityRole="adjustable"
       accessibilityLabel={label}
       accessibilityValue={{ text: spoken }}
+      accessibilityHint={hint}
       accessibilityState={{ disabled }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => {
@@ -199,6 +202,8 @@ type Props = {
   /** Written after the value ("161 cm") and spoken with it. */
   unit?: string;
   disabled?: boolean;
+  /** A sentence of guidance under the slider (what the scale means), spoken with the field. */
+  hint?: string;
 };
 
 /**
@@ -224,6 +229,7 @@ export const RangeField = ({
   step = 1,
   unit,
   disabled = false,
+  hint,
 }: Props) => {
   const t = useT();
   const { num } = useNumberFormat();
@@ -309,7 +315,8 @@ export const RangeField = ({
           {unit ? <Text className={META_TEXT}> {unit}</Text> : null}
         </Text>
       </View>
-      <View className="flex-row items-center gap-2">
+      {/* The ± move the number being typed: they keep its keyboard. */}
+      <View {...keepsKeyboard} className="flex-row items-center gap-2">
         <Pressable
           onPress={() => nudge(-1)}
           disabled={disabled || atMin}
@@ -331,6 +338,7 @@ export const RangeField = ({
             className="text-center font-mono"
             maxLength={8}
             accessibilityLabel={named}
+            accessibilityHint={hint}
             disabled={disabled}
           />
         </View>
@@ -355,8 +363,10 @@ export const RangeField = ({
           label={label}
           spoken={spoken}
           disabled={disabled}
+          hint={hint}
         />
       </View>
+      {hint ? <Text className={`mt-1 ${HINT_TEXT}`}>{hint}</Text> : null}
     </View>
   );
 };

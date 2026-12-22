@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { ChevronDownIcon } from '@/components/icons';
 import { useTheme } from '@/theme/theme-context';
 
+import { FieldLabel } from './FieldLabel';
 import { OptionSheet } from './OptionSheet';
 import { CONTROL_FONT_SCALE, HINT_TEXT } from './typography';
 
@@ -14,7 +15,7 @@ type Props<T extends string> = {
   items: readonly SelectItem<T>[];
   value: T | undefined;
   onChange: (value: T) => void;
-  /** Guidance under the field ("Optional: …"); it wraps, never clips. */
+  /** Guidance under the field ("Optional. …"); it wraps, never clips. */
   hint?: string;
   /** The field's spoken name when a section label above names it instead of `label`. */
   accessibilityLabel?: string;
@@ -46,18 +47,10 @@ export const Select = <T extends string>({
   return (
     <View className="w-full">
       {label ? (
-        <Text
-          maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          // The trigger below carries this as its name; read once, not twice.
-          importantForAccessibility="no"
-          accessibilityElementsHidden
-          className={[
-            'mb-1.5 font-mono-medium text-xs uppercase tracking-wider',
-            disabled ? 'text-ink-500' : 'text-ink-300',
-          ].join(' ')}
-        >
-          {label}
-        </Text>
+        // The control below speaks this as its own name: read once, not twice.
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <FieldLabel label={label} disabled={disabled} />
+        </View>
       ) : null}
 
       <Pressable
@@ -68,7 +61,8 @@ export const Select = <T extends string>({
         accessibilityLabel={name ? (selected ? `${name}: ${selected.label}` : name) : undefined}
         accessibilityState={{ expanded: open, disabled }}
         className={[
-          'min-h-11 w-full flex-row items-center rounded-field border px-4 py-2.5',
+          // 48 dp, as tall as an `Input` beside it.
+          'min-h-12 w-full flex-row items-center rounded-field border px-4 py-2.5',
           disabled ? 'border-ink-700 bg-ink-850' : 'border-ink-500 bg-ink-900',
         ].join(' ')}
       >
@@ -76,7 +70,7 @@ export const Select = <T extends string>({
           numberOfLines={1}
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
           className={[
-            'min-w-0 flex-1 text-base',
+            'min-w-0 flex-1 text-[16px]',
             selected && !disabled ? 'text-ink-50' : 'text-ink-400',
           ].join(' ')}
         >

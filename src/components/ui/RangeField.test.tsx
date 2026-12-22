@@ -73,6 +73,23 @@ describe('RangeField', () => {
     expect(screen.getByText('80.5 kg', seen)).toBeTruthy();
   });
 
+  it('shows its hint under the slider and hands it to the field and the slider', async () => {
+    await renderWithProviders(
+      <RangeField
+        label="Pain"
+        hint="0 means no pain."
+        min={0}
+        max={10}
+        value={3}
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getByText('0 means no pain.')).toBeTruthy();
+    for (const named of screen.getAllByLabelText('Pain')) {
+      expect(named.props.accessibilityHint).toBe('0 means no pain.');
+    }
+  });
+
   it("writes the value in the lifter's number style, the field with its decimal separator", async () => {
     settings.setNumberFormat('point-comma');
     await renderWithProviders(<Weight initial={1234.5} />);

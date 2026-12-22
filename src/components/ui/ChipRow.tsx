@@ -7,6 +7,7 @@ import { useTheme } from '@/theme/theme-context';
 import { tokenHex } from '@/theme/tokens';
 
 import { ScrollRow } from './ScrollRow';
+import { CONTROL_FONT_SCALE } from './typography';
 
 export type ChipItem<T extends string> = {
   value: T;
@@ -65,8 +66,8 @@ export const ChipRow = <T extends string>({
               disabled={disabled}
               accessibilityRole="button"
               accessibilityState={{ selected: active, disabled }}
-              // A 33.5 dp pill (rem is 14: a 17.5 dp line, `py-2` 7 dp each side and
-              // a 1 dp border); the slop brings the target to 45.5.
+              // A 36 dp pill (a 20 dp line, `py-2` 7 dp each side at rem 14, and a
+              // 1 dp border); the slop brings the target to 48.
               hitSlop={{ top: 6, bottom: 6 }}
               // Each chip dims itself rather than a view around the strip: a Pressable is
               // always a stacking context, so its opacity flipping never re-hosts the label
@@ -84,6 +85,7 @@ export const ChipRow = <T extends string>({
                 </View>
               ) : null}
               <Text
+                maxFontSizeMultiplier={CONTROL_FONT_SCALE}
                 className={[
                   'text-sm font-sans-semibold',
                   active ? 'text-brand' : 'text-ink-300',

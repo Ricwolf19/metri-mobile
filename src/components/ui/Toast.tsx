@@ -36,7 +36,7 @@ import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { PAN_SLOP, swipeDismisses } from './toast-swipe';
 import { useTopBarHeight } from './top-bar-anchor';
-import { HINT_TEXT } from './typography';
+import { HINT_TEXT, ITEM_TITLE } from './typography';
 import { useTheme } from '@/theme/theme-context';
 import { tokenHex } from '@/theme/tokens';
 
@@ -202,6 +202,9 @@ const SwipeHint = () => {
   );
 };
 
+/** The provider's first id: one provider per launch, so the launch's first toast. */
+const FIRST_TOAST = 1;
+
 const ToastView = ({ toast, onDone }: { toast: Toast; onDone: (id: number) => void }) => {
   const t = useT();
   const { accent, brand } = useTheme();
@@ -265,8 +268,12 @@ const ToastView = ({ toast, onDone }: { toast: Toast; onDone: (id: number) => vo
               <Icon color={iconColor} size={16} strokeWidth={2.4} />
             </View>
             <View className="flex-1">
-              <Text className="text-sm font-sans-medium text-ink-100">{toast.message}</Text>
-              <Text className={`mt-0.5 ${HINT_TEXT}`}>{t('toast.swipeHint')}</Text>
+              <Text className={ITEM_TITLE}>{toast.message}</Text>
+              {/* Taught once: the launch's first toast says how to dismiss it, the
+                  rest keep to their message (the line under every one was noise). */}
+              {toast.id === FIRST_TOAST ? (
+                <Text className={`mt-0.5 ${HINT_TEXT}`}>{t('toast.swipeHint')}</Text>
+              ) : null}
             </View>
             {toast.action ? (
               <View className="ml-3 flex-row items-center gap-0.5">
@@ -294,7 +301,7 @@ const ToastView = ({ toast, onDone }: { toast: Toast; onDone: (id: number) => vo
 
 export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const nextId = useRef(1);
+  const nextId = useRef(FIRST_TOAST);
   const insets = useSafeAreaInsets();
 
   // ONE rule for every screen: right under the top chrome of the screen in

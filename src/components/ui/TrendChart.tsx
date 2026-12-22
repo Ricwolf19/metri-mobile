@@ -70,7 +70,7 @@ const LegendItem = ({ label, children }: { label: string; children: React.ReactN
     <Text
       numberOfLines={1}
       maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-      className="text-[11px] text-ink-400"
+      className="text-xs text-ink-400"
     >
       {label}
     </Text>
@@ -81,7 +81,7 @@ const AxisValue = ({ value }: { value: string }) => (
   <Text
     numberOfLines={1}
     maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-    className="text-right font-mono text-[10px] text-ink-400"
+    className="text-right font-mono text-xs text-ink-400"
   >
     {value}
   </Text>
@@ -271,14 +271,14 @@ export const TrendChart = ({
               <Text
                 numberOfLines={1}
                 maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-                className="shrink text-[10px] text-ink-400"
+                className="shrink text-xs text-ink-400"
               >
                 {xLabels[0]}
               </Text>
               <Text
                 numberOfLines={1}
                 maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-                className="shrink text-right text-[10px] text-ink-400"
+                className="shrink text-right text-xs text-ink-400"
               >
                 {xLabels[1]}
               </Text>

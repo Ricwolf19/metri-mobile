@@ -64,7 +64,7 @@ const LegendItem = ({ label, children }: { label: string; children: React.ReactN
     <Text
       numberOfLines={1}
       maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-      className="text-[11px] text-ink-400"
+      className="text-xs text-ink-400"
     >
       {label}
     </Text>
@@ -208,7 +208,7 @@ export const BarChart = ({
             numberOfLines={1}
             maxFontSizeMultiplier={CONTROL_FONT_SCALE}
             className={[
-              'flex-1 text-center text-[10px]',
+              'flex-1 text-center text-xs',
               i === lit ? 'text-ink-200' : 'text-ink-400',
             ].join(' ')}
           >
