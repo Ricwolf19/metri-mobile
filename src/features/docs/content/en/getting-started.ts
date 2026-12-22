@@ -553,15 +553,15 @@ Metrics is about the weeks and months, from the top down.
 ## Nutrition
 
 With no phase running, **Start your phase** leads the tab. **Today** follows,
-with the day's water, then calories, macros and fiber against your phase, then
+with the calories, macros and fiber against your phase, then the water, then
 the meals. The arrows step to other days. Each number turns green, orange or
 red by how far it sits from its target, always with words beside it. A day you
 didn't fully log can be marked unknown, so it stays out of your averages. A
 day you didn't eat can be marked fasted.
 
-The **+** on a meal opens the food search. It finds the built-in catalogue and
-your own foods offline, and chips narrow it by source. The online search is
-optional and stays off until you turn it on. Under the day sit **Phase &
+The **+** on a meal opens the food search. It finds your own foods offline,
+and chips narrow it by source. The online search and the built-in foods are
+optional and stay off until you turn them on. Under the day sit **Phase &
 targets**, the week's **Reports** and **Your food data**.
 
 [The food diary](/docs/how-food-diary),
@@ -766,8 +766,8 @@ choice is in [Cut, bulk or maintain?](/docs/choosing-your-phase) and
 
 ## The food diary
 
-**Today** is the day. Water comes first, then the calories as a ring and the
-macros and fiber as bars against your phase. The meals follow. They are
+**Today** is the day. The calories come first as a ring, with the
+macros and fiber as bars against your phase, then the water. The meals follow. They are
 breakfast, lunch, dinner, snacks, and Other for whatever fits none. The arrows
 step to another day.
 
@@ -784,9 +784,9 @@ it only flags going over. A day ahead is planned and never judged. Fiber's
 target is a floor, so any amount past it is good.
 
 The **+** on a meal opens the food search. **History** lists your favorites
-and recent foods, **Search** the catalogue and **My foods** what you made
-yourself. Chips narrow the results to the catalogue, your own foods or the
-online search. The online search is optional and off until you turn it on.
+and recent foods, **Search** your own foods and the online search, and **My
+foods** what you made yourself. Your list starts clean. The online search is
+optional and off until you turn it on, and so are the built-in foods.
 Scan a barcode, scan a package's label into a **New food**, or use **Quick
 add** for a meal you can't weigh. **Meal ideas and plans** are examples to log
 and then adjust to your targets.
@@ -810,7 +810,7 @@ and then adjust to your targets.
 
 ## Water
 
-Water sits first under **Today**. Add a glass with **+250 ml**, any other
+Water sits right under the day's calories. Add a glass with **+250 ml**, any other
 amount, or take the last one back. The daily target is the result you keep in
 the hydration calculator, with **Use as my water target**. Without one, the
 app estimates it from your weight and activity. With no weight yet, it is
@@ -1204,7 +1204,11 @@ other screen a bar under the top bar leads back to it too.
 
 ## Finding a program
 
-**All programs** opens the programs screen. It holds three groups.
+**All programs** opens the programs screen. **Find your plan** heads it. Six
+questions give you your level and the ready-made plan that fits it.
+[Choosing your program](/docs/choosing-your-program) explains how it decides.
+
+Under it come three groups.
 
 - **Start here with a ready-made plan** lists the gym programs. Foundations
   is the beginner's plan, and Progression is the next step.
@@ -1612,6 +1616,8 @@ reps. It speaks of patterns, never verdicts, and it never colours them.
 | **Sessions are going harder**        | Fewer reps with less in reserve at the same load or less           | Keep the load and look at sleep, food and rest |
 | **The sets may be too light**        | Every working set 4 or more from failure, for 3 sessions           | Add weight until the hardest sets leave 1 to 3 |
 | **Every set to failure**             | Every working set to failure, for 4 sessions                       | Leave 1 or 2 in reserve on most sets           |
+| **A heavy lift, always to failure**  | The same on a squat, a deadlift or a bent-over row, for 3 sessions | Leave 1 to 3 in reserve on that lift           |
+| **Most of your exercises go to failure** | More than half of what you trained in four weeks               | Keep failure for the small exercises           |
 
 \`\`\`metri-demo
 effort-check
@@ -1620,8 +1626,16 @@ effort-check
 It shows in three places. In the session, one line under an exercise's sets
 compares today with **Last training**. On the summary, the **Effort check**
 section lists the patterns this session closed. On the Metrics tab, under the
-exercise trends, it lists the ones still standing. A plan that asks for
-failure on purpose never reads as "every set to failure".
+exercise trends, it lists the ones still standing.
+
+### Failure isn't bad by itself
+
+What failure costs depends on the exercise. On a lateral raise or a hammer
+curl it costs little, so the check never flags it there. On a squat or a
+deadlift it takes longer to recover from, and technique tends to go first, so
+the check speaks sooner. A plan that asks for failure on purpose is never
+flagged for it. That covers Foundations, the beginner home plans and any
+exercise your own program sends to failure in every set.
 
 ## Related
 
@@ -2084,7 +2098,8 @@ The **⋯** beside a meal's name holds **Copy to other days** and **Save as a
 meal**. An empty meal whose day before had that meal offers **Same as
 yesterday**, which copies it in one tap.
 
-Under the meals, **Meal ideas and plans** opens ready-made examples to log.
+Under the meals, **Meal ideas and plans** opens ready-made examples to log,
+once you turn on the built-in foods in **Your food data**.
 [Recipes, saved meals, ideas and water](/docs/how-recipes-meals-water) covers
 them.
 
@@ -2188,13 +2203,13 @@ Tap **+** on a meal in the **Nutrition** tab. Home's meal buttons and the
 whole screen, over the diary.
 
 At the top sits the meal the food goes to. Tap it to switch to another meal.
-Under it come the search field and five tiles. They are **Scan barcode**,
-**Describe your meal**, **Quick add**, **New food** and **Meal ideas**. Then
-three tabs.
+Under it come the search field and four tiles. They are **Scan barcode**,
+**Describe your meal**, **Quick add** and **New food**. **Meal ideas** joins
+them when the built-in foods are on. Then three tabs.
 
 - **History** lists your favorites first, each with a star, then the foods
   you logged lately, at the amount you last logged.
-- **Search** lists the catalogue A to Z until you type a word.
+- **Search** lists your own foods A to Z until you type a word.
 - **My foods** holds what you made yourself, under **Foods**, **Meals** and
   **Recipes**.
 
@@ -2206,29 +2221,38 @@ The name that is exactly your word comes first, then names that start with
 it. Your own foods lead each group. A plural finds its singular, so "eggs"
 finds the egg. A food also answers to its name in the other language.
 
-Under the tabs, chips choose where the results come from.
+Your list starts clean, with only what you made, saved or imported. Everything
+else is a search away. Under the tabs, chips choose where the results come
+from.
 
-| Chip          | What it shows                                                                 |
-| ------------- | ----------------------------------------------------------------------------- |
-| **All**       | Everything below, your saved meals first                                      |
-| **Catalogue** | Over 5,000 built-in foods from USDA, plus packaged foods sold in Mexico       |
-| **Mine**      | Your own foods, recipes and saved meals                                       |
-| **Online**    | Only the online search, if you turned it on                                   |
+| Chip          | What it shows                                                            |
+| ------------- | ------------------------------------------------------------------------ |
+| **All**       | Everything below, your saved meals first                                 |
+| **Mine**      | Your own foods, recipes and saved meals                                  |
+| **Online**    | Only the online search, if you turned it on                              |
+| **Catalogue** | The built-in foods, while they are on                                    |
 
-Every row says its source with a glyph and a word. Nothing on these lists
-needs the internet, except the online results.
+Every row says its source with a glyph and a word.
 
 ### The online search
 
-It is optional and off until you turn it on. The first time a search comes
-up short, an invite reads **Not here? Search online too** and explains what it
-does, with the switch. **Online features** in Settings holds the same switch.
+It is optional and off until you turn it on. An invite in the search explains
+what it does, with the switch. **Online features** in Settings holds the same
+switch.
 
-Once it's on, packaged products come from Open Food Facts, straight from your
-phone. With a free account, restaurants and brands come from FatSecret
-through metrifitness.com. It only sends the words you search, and needs at
-least three letters. A food you pick is saved to **My foods**, so from then on
-it's found and logged offline.
+Once it's on, a word also searches metri's food library, the same one as on
+metrifitness.com. It holds thousands of USDA foods and dishes in both
+languages and packaged products sold in Mexico, from Open Food Facts. More
+foods, US brands among them, come from USDA FoodData Central through the same
+site. It only sends the words you search and the app's language, and it needs
+at least three letters. A food you pick works offline from then on.
+
+### The built-in foods
+
+The app also carries over 5,300 USDA foods and its meal ideas for when you
+have no connection. They stay out of your lists until you ask for them. Turn
+on **Built-in foods** in **Your food data**, at the end of the Nutrition tab,
+or from a search that finds nothing.
 
 ## Amounts and portions
 
@@ -2335,6 +2359,11 @@ All of them work offline. Logging a single food is in
 
 ## Which one to use
 
+A **food** is one item with its label, like a yogurt or a tortilla. A **recipe**
+is ingredients cooked into one dish, logged by the serving as one food. A
+**saved meal** is several foods you eat together, and each one lands in your
+diary as its own entry.
+
 | You want to log                                  | Use                 |
 | ------------------------------------------------ | ------------------- |
 | The same meal you had before, food by food       | A **saved meal**    |
@@ -2373,11 +2402,38 @@ changes every ingredient to make another number of servings, while one serving
 stays the same. Change an ingredient and the next serving you log follows. The
 entries already logged keep their numbers.
 
+### Ingredients counted in pieces
+
+An ingredient can be counted the way you cook it. Five tortillas are 5 of one
+that weighs 30 g. The weight of one piece comes from the food's own label, its
+serving or its household portions, so the calories follow the real food. If
+your tortillas weigh something else, make them a food of your own with their
+serving.
+
+### When you ate it differently
+
+A dish rarely comes out the same twice. Open the recipe, or its entry in your
+diary, and tap **I ate it differently**. Its ingredients show at the amount you
+had. Add turkey, take the potatoes out, change any amount. It lands in your
+diary as those ingredients, each its own entry, and the recipe stays as it is.
+
+You don't have to say your portion every time. A recipe opens at the amount
+you logged last, and you change it only when it was different.
+
+### Edit many at once
+
+**Your food data**, at the end of the Nutrition tab, has **Export foods and
+recipes (.json)**. Change the file yourself or give it to an AI with the prompt
+there, then import it. Before anything is written you see what is new and what
+changes. What the file changes is updated, what is new is added, and what it
+leaves out stays. Importing the same file twice changes nothing.
+
 ## Meal ideas and day plans
 
 **Meal ideas and plans**, under the meals in the diary, opens ready-made
-examples. The **Meal ideas** tile in the food search opens them too. They are
-examples to start from, not rules.
+examples. The **Meal ideas** tile in the food search opens them too. Both show
+once you turn on **Built-in foods** in **Your food data**. They are examples to
+start from, not rules.
 
 - **A meal idea** lists what is in it and what it adds up to. **Log this
   meal** logs each ingredient as its own entry, so you can drop or change one.
@@ -2392,7 +2448,7 @@ phase and it fits itself to you.
 
 ## Water
 
-The water card sits first under **Today**, because you drink all day long.
+The water card sits right under the day's calories.
 
 - **+250 ml** adds a glass.
 - **Other amount** adds any amount up to 5,000 ml.

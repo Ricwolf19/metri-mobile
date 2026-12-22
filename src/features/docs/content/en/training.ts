@@ -1283,4 +1283,99 @@ few weeks of learning the barbell lifts.
 - Schoenfeld BJ, et al. Effect of repetition duration during resistance training on muscle hypertrophy. Sports Med. 2015. doi:10.1007/s40279-015-0304-0
 - Reynolds JM, et al. Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry. J Strength Cond Res. 2006. doi:10.1519/R-15304.1`,
   },
+  {
+    id: 'choosing-your-program',
+    category: 'training',
+    order: 10,
+    title: 'Choosing your program',
+    description:
+      'Find your training level honestly, see which ready-made plan fits it, and know what to work on before you start or move up.',
+    tags: [
+      'program',
+      'level',
+      'beginner',
+      'intermediate',
+      'advanced',
+      'foundations',
+      'progression',
+      'home',
+      'start',
+    ],
+    body: `The best program is the one written for where you are now. One that is too easy
+wastes weeks. One that is too hard asks you to judge things you can't judge
+yet. This guide helps you find your level and the plan that fits it.
+
+## Your level is more than years
+
+Three things make it up.
+
+- **Steady training behind you.** Count the weeks you really trained, not the
+  years since you first joined a gym.
+- **The big lifts.** You know the squat, the bench press and the deadlift, or
+  their variants, and every rep looks the same.
+- **Reading your effort.** After a set you can say how many clean reps you had
+  left, and you are close. [Intensity & proximity to failure](/docs/training-intensity)
+  teaches it.
+
+| Level            | How it looks                                                                      |
+| ---------------- | --------------------------------------------------------------------------------- |
+| **Beginner**     | Under 6 months of steady training, or the big lifts are still new                 |
+| **Intermediate** | Months or years of steady training, and you know the lifts                        |
+| **Advanced**     | Over 2 years, solid technique on the big lifts, and you read your effort within a rep |
+
+A pause of 3 months or more counts. You lose some of what you built, and it
+comes back faster than it came. Start one step lower and expect to move up
+soon.
+
+## Which plan fits
+
+| You                                                      | At a gym        | At home                         |
+| -------------------------------------------------------- | --------------- | ------------------------------- |
+| Beginner                                                 | **Foundations** | **Metri Home**, 3 or 4 days     |
+| Intermediate, and you can judge your reps in reserve     | **Progression** | **Metri Home**, 5 days          |
+| Intermediate, but you can't judge them yet               | **Foundations** | **Metri Home**, 3 or 4 days     |
+| Advanced                                                 | **Progression**, or your own | **Metri Home**, 5 days, or your own |
+
+The reason is how each plan sets the effort. Foundations and the 3- and 4-day
+home plans take every working set to technical failure, so there is nothing to
+guess. Progression and the 5-day home plan say how many reps to leave in
+reserve. If you can't tell 1 from 4, their numbers mean little.
+
+No ready-made plan here is written for advanced lifters. Progression is the
+closest one, and a program you build yourself may suit you better.
+
+## Isn't failure bad, then?
+
+Not by itself. On the beginner plans the loads and the exercises are chosen for
+it, and it teaches you what a hard set feels like. What it costs depends on the
+exercise. A lateral raise to failure costs little. A heavy squat or deadlift to
+failure costs more, so outside a plan that asks for it, leave 1 to 3 reps in
+reserve there.
+
+## Let the app work it out
+
+**Find your plan** heads the programs screen, on the Train tab under **All
+programs**. It asks six questions and gives you your level, the reason, the
+plan that fits and what to work on first. Starting a ready-made plan offers it
+too, the first time. It only advises. You can start any plan you like.
+
+> **In the app:** Follow a program in the app: each week shows what's prescribed, and you log weight, reps and RIR against it, set by set, on one phone.
+
+## When to move up
+
+- You finished the plan, or most of it, without missing many sessions.
+- Your last sets still look like your first ones.
+- You can say how many reps you had left, and testing it now and then proves
+  you right.
+
+If one of them is missing, run the plan again with your new weights. That is
+progress too.
+
+## Related
+
+- [How a program works](/docs/how-a-program-works): blocks, splits and weeks.
+- [Progressive overload](/docs/progressive-overload): how the weights go up.
+- [Technique: ROM, TUT & tempo](/docs/lifting-technique): what a good rep is.
+- [Training at home](/docs/training-at-home): what it can and can't do.`,
+  },
 ];

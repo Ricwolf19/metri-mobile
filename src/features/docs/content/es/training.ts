@@ -1377,4 +1377,102 @@ unas semanas aprendiendo los levantamientos con barra.
 - Schoenfeld BJ, et al. Effect of repetition duration during resistance training on muscle hypertrophy. Sports Med. 2015. doi:10.1007/s40279-015-0304-0
 - Reynolds JM, et al. Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry. J Strength Cond Res. 2006. doi:10.1519/R-15304.1`,
   },
+  {
+    id: 'choosing-your-program',
+    category: 'training',
+    order: 10,
+    title: 'Cómo elegir tu programa',
+    description:
+      'Encuentra tu nivel de entrenamiento con honestidad, mira qué plan listo te queda y qué trabajar antes de empezar o de subir de nivel.',
+    tags: [
+      'programa',
+      'nivel',
+      'principiante',
+      'intermedio',
+      'avanzado',
+      'cimientos',
+      'progresión',
+      'casa',
+      'empezar',
+    ],
+    body: `El mejor programa es el que está escrito para donde estás ahora. Uno demasiado
+fácil desperdicia semanas. Uno demasiado difícil te pide calcular cosas que
+todavía no puedes calcular. Esta guía te ayuda a encontrar tu nivel y el plan
+que le queda.
+
+## Tu nivel es más que años
+
+Lo forman tres cosas.
+
+- **El entrenamiento constante que llevas.** Cuenta las semanas que de verdad
+  entrenaste, no los años desde que te inscribiste a un gimnasio.
+- **Los ejercicios grandes.** Conoces la sentadilla, el press de banca y el peso
+  muerto, o sus variantes, y todas tus repeticiones se ven igual.
+- **Leer tu esfuerzo.** Después de una serie puedes decir cuántas repeticiones
+  limpias te quedaban, y te acercas.
+  [Intensidad y cercanía al fallo](/docs/training-intensity) te lo enseña.
+
+| Nivel          | Cómo se ve                                                                              |
+| -------------- | --------------------------------------------------------------------------------------- |
+| **Principiante** | Menos de 6 meses de entrenamiento constante, o los ejercicios grandes aún son nuevos  |
+| **Intermedio** | Meses o años de entrenamiento constante, y conoces los ejercicios                       |
+| **Avanzado**   | Más de 2 años, buena técnica en los ejercicios grandes, y lees tu esfuerzo casi exacto  |
+
+Una pausa de 3 meses o más cuenta. Pierdes una parte de lo que construiste, y
+regresa más rápido de lo que llegó. Empieza un escalón más abajo y espera subir
+pronto.
+
+## Qué plan te queda
+
+| Tú                                                         | En un gimnasio  | En casa                         |
+| ---------------------------------------------------------- | --------------- | ------------------------------- |
+| Principiante                                               | **Cimientos**   | **metri Casa**, 3 o 4 días      |
+| Intermedio, y sabes calcular tus repeticiones en reserva   | **Progresión**  | **metri Casa**, 5 días          |
+| Intermedio, pero todavía no sabes calcularlas              | **Cimientos**   | **metri Casa**, 3 o 4 días      |
+| Avanzado                                                   | **Progresión**, o el tuyo | **metri Casa**, 5 días, o el tuyo |
+
+La razón es cómo mide el esfuerzo cada plan. Cimientos y los planes de casa de 3
+y 4 días llevan cada serie efectiva al fallo técnico, así que no hay nada que
+adivinar. Progresión y el plan de casa de 5 días dicen cuántas repeticiones
+dejar en reserva. Si no distingues 1 de 4, sus números dicen poco.
+
+Ningún plan listo de aquí está escrito para nivel avanzado. Progresión es el más
+cercano, y quizá te convenga más un programa que armes tú.
+
+## Entonces, ¿el fallo no es malo?
+
+No por sí solo. En los planes para principiantes las cargas y los ejercicios
+están elegidos para eso, y te enseña cómo se siente una serie dura. Lo que
+cuesta depende del ejercicio. Una elevación lateral al fallo cuesta poco. Una
+sentadilla o un peso muerto pesados al fallo cuestan más, así que fuera de un
+plan que lo pida, deja ahí de 1 a 3 repeticiones en reserva.
+
+## Deja que la app lo calcule
+
+**Encuentra tu plan** encabeza la pantalla de programas, en la pestaña Entrenar,
+dentro de **Todos los programas**. Te hace seis preguntas y te da tu nivel, la
+razón, el plan que te queda y qué trabajar primero. Empezar un plan listo
+también te lo ofrece, la primera vez. Solo aconseja. Puedes empezar el plan que
+quieras.
+
+> **En la app:** Sigue un programa en la app: cada semana te muestra lo que toca y ahí registras peso, repeticiones y RIR, serie por serie, en un solo teléfono.
+
+## Cuándo subir de nivel
+
+- Terminaste el plan, o casi todo, sin perder muchas sesiones.
+- Tus últimas series todavía se ven como las primeras.
+- Puedes decir cuántas repeticiones te quedaban, y probarlo de vez en cuando te
+  da la razón.
+
+Si te falta una, repite el plan con tus nuevos pesos. Eso también es progreso.
+
+## Relacionado
+
+- [Cómo funciona un programa](/docs/how-a-program-works): bloques, splits y
+  semanas.
+- [Sobrecarga progresiva](/docs/progressive-overload): cómo suben los pesos.
+- [Técnica: ROM, TUT y tempo](/docs/lifting-technique): qué es una buena
+  repetición.
+- [Entrenar en casa](/docs/training-at-home): lo que puede y lo que no.`,
+  },
 ];

@@ -577,16 +577,17 @@ pestaña.
 ## Nutrición
 
 Sin fase en curso, **Empieza tu fase** encabeza la pestaña. Luego viene
-**Hoy**, con el agua del día, después las calorías, los macros y la fibra
-frente a tu fase, y luego las comidas. Las flechas te llevan a otros días. Cada
+**Hoy**, con las calorías, los macros y la fibra frente a tu fase, después el
+agua y luego las comidas. Las flechas te llevan a otros días. Cada
 número se pinta de verde, naranja o rojo según qué tan lejos está de su meta,
 siempre con palabras al lado. Un día que no registraste completo se puede
 marcar como desconocido, para que quede fuera de tus promedios. Un día que no
 comiste se puede marcar como ayuno.
 
-El **+** de una comida abre la búsqueda de alimentos. Encuentra el catálogo de
-la app y tus propios alimentos sin conexión, y unos chips la filtran por
-origen. La búsqueda en línea es opcional y está apagada hasta que la activas.
+El **+** de una comida abre la búsqueda de alimentos. Encuentra tus propios
+alimentos sin conexión, y unos chips la filtran por origen. La búsqueda en
+línea y los alimentos incluidos son opcionales y están apagados hasta que los
+activas.
 Debajo del día están **Fase y metas**, los **Reportes** de la semana y **Tus
 datos de alimentación**.
 
@@ -805,8 +806,9 @@ cada decisión está en
 
 ## El diario de comidas
 
-**Hoy** es el día. Primero va el agua, luego las calorías en un anillo y los
-macros y la fibra en barras frente a tu fase. Después vienen las comidas. Son
+**Hoy** es el día. Primero van las calorías en un anillo, con los macros
+y la fibra en barras frente a tu fase, y luego el agua. Después vienen las
+comidas. Son
 desayuno, comida, cena, colaciones, y Otros para lo que no cabe en ninguna.
 Las flechas te llevan a otro día.
 
@@ -824,10 +826,10 @@ juzga. La meta de fibra es un mínimo, así que cualquier cantidad por encima
 cuenta como buena.
 
 El **+** de una comida abre la búsqueda de alimentos. **Historial** muestra
-tus favoritos y lo que registraste hace poco, **Buscar** el catálogo y **Mis
-alimentos** lo que hiciste tú. Unos chips filtran los resultados al catálogo, a
-tus alimentos o a la búsqueda en línea. La búsqueda en línea es opcional y está
-apagada hasta que la activas. Escanea un código de barras, escanea la
+tus favoritos y lo que registraste hace poco, **Buscar** tus alimentos y la
+búsqueda en línea, y **Mis alimentos** lo que hiciste tú. Tu lista empieza
+limpia. La búsqueda en línea es opcional y está apagada hasta que la activas,
+igual que los alimentos incluidos. Escanea un código de barras, escanea la
 etiqueta de un empaque para crear un **Nuevo alimento**, o usa **Registro
 rápido** para una comida que no puedes pesar. **Ideas de comidas y planes** son
 ejemplos para registrar y luego ajustar a tus metas.
@@ -853,7 +855,7 @@ leer el diario.
 
 ## El agua
 
-El agua va primero en **Hoy**. Suma un vaso con **+250 ml**, otra cantidad, o
+El agua va justo debajo de las calorías del día. Suma un vaso con **+250 ml**, otra cantidad, o
 quita el último. La meta diaria es el resultado que guardas en la calculadora
 de hidratación, con **Usar como mi meta de agua**. Sin él, la app la estima con
 tu peso y tu actividad. Sin peso todavía, son ocho vasos. El agua no tiene
@@ -1272,7 +1274,11 @@ también te lleva de vuelta.
 
 ## Encontrar un programa
 
-**Todos los programas** abre la pantalla de programas. Tiene tres grupos.
+**Todos los programas** abre la pantalla de programas. La encabeza **Encuentra
+tu plan**. Seis preguntas te dan tu nivel y el plan listo que te queda.
+[Cómo elegir tu programa](/docs/choosing-your-program) explica cómo decide.
+
+Debajo vienen tres grupos.
 
 - **Empieza aquí con un plan listo** reúne los programas de gimnasio. Cimientos
   es el plan para principiantes y Progresión es el siguiente paso.
@@ -1700,6 +1706,8 @@ reps. Habla de patrones, nunca de veredictos, y nunca les pone color.
 | **Las sesiones se están sintiendo más pesadas**     | Menos reps con menos reserva, con la misma carga o menos            | Mantén la carga y revisa sueño, comida y descansos       |
 | **Las series podrían ser muy ligeras**              | Cada serie efectiva a 4 o más del fallo, durante 3 sesiones         | Sube el peso hasta que las más duras dejen de 1 a 3      |
 | **Todas las series al fallo**                       | Cada serie efectiva al fallo, durante 4 sesiones                    | Deja 1 o 2 en reserva en la mayoría de las series        |
+| **Un ejercicio pesado, siempre al fallo**           | Lo mismo en sentadilla, peso muerto o remo inclinado, durante 3 sesiones | Deja de 1 a 3 en reserva en ese ejercicio           |
+| **La mayoría de tus ejercicios van al fallo**       | Más de la mitad de lo que entrenaste en cuatro semanas              | Guarda el fallo para los ejercicios pequeños             |
 
 \`\`\`metri-demo
 effort-check
@@ -1709,8 +1717,17 @@ Aparece en tres lugares. En la sesión, una línea bajo las series de un
 ejercicio compara hoy con **La última vez**. En el resumen, la sección
 **Revisión del esfuerzo** muestra los patrones que cerró esta sesión. En la
 pestaña Métricas, bajo las tendencias por ejercicio, muestra los que siguen en
-pie. Un plan que pide el fallo a propósito nunca se lee como «todas las series
-al fallo».
+pie.
+
+### El fallo no es malo por sí solo
+
+Lo que cuesta el fallo depende del ejercicio. En una elevación lateral o un
+curl martillo cuesta poco, así que la revisión nunca lo marca ahí. En una
+sentadilla o un peso muerto recuperarte toma más tiempo y la técnica suele irse
+primero, así que la revisión habla antes. Un plan que pide el fallo a propósito
+nunca se marca por eso. Eso incluye Cimientos, los planes de casa para
+principiantes y cualquier ejercicio que tu propio programa lleve al fallo en
+todas las series.
 
 ## Relacionado
 
@@ -2205,7 +2222,8 @@ El **⋯** junto al nombre de una comida tiene **Copiar a otros días** y
 ofrece **Igual que ayer**, que la copia en un toque.
 
 Debajo de las comidas, **Ideas de comidas y planes** abre ejemplos listos para
-registrar.
+registrar, cuando activas los alimentos incluidos en **Tus datos de
+alimentación**.
 [Recetas, comidas guardadas, ideas y agua](/docs/how-recipes-meals-water)
 los explica.
 
@@ -2312,14 +2330,16 @@ Inicio y el atajo **Registrar comida** del ícono de la app abren la misma
 búsqueda. Ocupa toda la pantalla, encima del diario.
 
 Arriba está la comida a la que va el alimento. Tócala para cambiar a otra
-comida. Debajo vienen el campo de búsqueda y cinco botones. Son **Escanear
-código**, **Describe tu comida**, **Registro rápido**, **Nuevo alimento** e
-**Ideas de comidas**. Luego vienen tres pestañas.
+comida. Debajo vienen el campo de búsqueda y cuatro botones. Son **Escanear
+código**, **Describe tu comida**, **Registro rápido** y **Nuevo alimento**.
+**Ideas de comidas** se suma cuando los alimentos incluidos están activados.
+Luego vienen tres pestañas.
 
 - **Historial** lista primero tus favoritos, cada uno con una estrella, y luego
   los alimentos que registraste hace poco, en la cantidad que registraste la
   última vez.
-- **Buscar** lista el catálogo de la A a la Z hasta que escribes una palabra.
+- **Buscar** lista tus propios alimentos de la A a la Z hasta que escribes una
+  palabra.
 - **Mis alimentos** guarda lo que hiciste tú, en **Alimentos**, **Comidas** y
   **Recetas**.
 
@@ -2332,30 +2352,39 @@ empiezan con ella. Tus propios alimentos encabezan cada grupo. Un plural
 encuentra su singular, así que "huevos" encuentra el huevo. Un alimento
 también responde a su nombre en el otro idioma.
 
-Debajo de las pestañas, unos chips eligen de dónde vienen los resultados.
+Tu lista empieza limpia, solo con lo que creaste, guardaste o importaste. Todo
+lo demás está a una búsqueda. Debajo de las pestañas, unos chips eligen de
+dónde vienen los resultados.
 
-| Chip         | Qué muestra                                                                     |
-| ------------ | ------------------------------------------------------------------------------- |
-| **Todo**     | Todo lo de abajo, primero tus comidas guardadas                                 |
-| **Catálogo** | Más de 5,000 alimentos incluidos del USDA, más productos empacados de México    |
-| **Míos**     | Tus propios alimentos, recetas y comidas guardadas                              |
-| **En línea** | Solo la búsqueda en línea, si la activaste                                      |
+| Chip         | Qué muestra                                                               |
+| ------------ | ------------------------------------------------------------------------- |
+| **Todo**     | Todo lo de abajo, primero tus comidas guardadas                           |
+| **Míos**     | Tus propios alimentos, recetas y comidas guardadas                        |
+| **En línea** | Solo la búsqueda en línea, si la activaste                                |
+| **Catálogo** | Los alimentos incluidos, mientras estén activados                         |
 
-Cada fila dice su fuente con un símbolo y una palabra. Nada en estas listas
-necesita internet, salvo los resultados en línea.
+Cada fila dice su fuente con un símbolo y una palabra.
 
 ### La búsqueda en línea
 
-Es opcional y está apagada hasta que la activas. La primera vez que una
-búsqueda se queda corta, aparece **¿No está? Busca también en línea**, que
+Es opcional y está apagada hasta que la activas. Una invitación en la búsqueda
 explica qué hace, con el interruptor. **Funciones en línea**, en Ajustes,
 tiene el mismo interruptor.
 
-Ya activada, los productos empacados vienen de Open Food Facts, directo desde
-tu teléfono. Con una cuenta gratuita, los restaurantes y las marcas vienen de
-FatSecret a través de metrifitness.com. Solo envía las palabras que buscas, y
-necesita al menos tres letras. Un alimento que eliges se guarda en **Mis
-alimentos**, así que desde entonces se encuentra y se registra sin conexión.
+Ya activada, una palabra también busca en la biblioteca de alimentos de metri,
+la misma de metrifitness.com. Tiene miles de alimentos y platillos del USDA en
+los dos idiomas y productos empacados que se venden en México, de Open Food
+Facts. Más alimentos, entre ellos marcas de Estados Unidos, vienen de USDA
+FoodData Central a través del mismo sitio. Solo envía las palabras que buscas y
+el idioma de la app, y necesita al menos tres letras. Un alimento que eliges
+funciona sin conexión desde entonces.
+
+### Los alimentos incluidos
+
+La app también trae más de 5,300 alimentos del USDA y sus ideas de comidas,
+para cuando no tienes conexión. No aparecen en tus listas hasta que los pides.
+Activa **Alimentos incluidos** en **Tus datos de alimentación**, al final de la
+pestaña Nutrición, o desde una búsqueda que no encuentra nada.
 
 ## Cantidades y porciones
 
@@ -2471,6 +2500,12 @@ en [Buscar y registrar comida](/docs/how-logging-food).
 
 ## Cuál usar
 
+Un **alimento** es un solo producto con su etiqueta, como un yogur o una
+tortilla. Una **receta** son ingredientes cocinados en un solo platillo, que
+registras por porción como un alimento. Una **comida guardada** son varios
+alimentos que comes juntos, y cada uno queda en tu diario como su propio
+registro.
+
 | Quieres registrar                                     | Usa                    |
 | ----------------------------------------------------- | ---------------------- |
 | La misma comida que ya hiciste, alimento por alimento | Una **comida guardada** |
@@ -2512,11 +2547,39 @@ o menos** cambia cada ingrediente para hacer otro número de porciones, y una
 porción sigue igual. Cambia un ingrediente y la siguiente porción que
 registres lo sigue. Los registros que ya hiciste conservan sus números.
 
+### Ingredientes contados por pieza
+
+Un ingrediente se puede contar como lo cocinas. Cinco tortillas son 5 de una
+que pesa 30 g. El peso de una pieza viene de la etiqueta del propio alimento,
+de su porción o de sus medidas caseras, así que las calorías siguen al alimento
+real. Si tus tortillas pesan otra cosa, créalas como un alimento tuyo con su
+porción.
+
+### Cuando lo comiste diferente
+
+Un platillo casi nunca sale igual dos veces. Abre la receta, o su registro en
+tu diario, y toca **Lo comí diferente**. Ves sus ingredientes en la cantidad
+que comiste. Agrega pavo, quita las papas, cambia cualquier cantidad. Llega a
+tu diario como esos ingredientes, cada uno como su propio registro, y la receta
+se queda como está.
+
+No tienes que decir tu porción cada vez. Una receta se abre en la cantidad que
+registraste la última vez, y la cambias solo cuando fue diferente.
+
+### Editar muchos a la vez
+
+**Tus datos de alimentación**, al final de la pestaña Nutrición, tiene
+**Exportar alimentos y recetas (.json)**. Cambia el archivo tú o dáselo a una IA
+con el prompt que está ahí, y luego impórtalo. Antes de escribir nada ves qué es
+nuevo y qué cambia. Lo que el archivo cambia se actualiza, lo nuevo se agrega y
+lo que no incluye se queda. Importar el mismo archivo dos veces no cambia nada.
+
 ## Ideas de comidas y planes de día
 
 **Ideas de comidas y planes**, debajo de las comidas del diario, abre ejemplos
 listos. El botón **Ideas de comidas** de la búsqueda de alimentos también los
-abre. Son ejemplos para empezar, no reglas.
+abre. Los dos aparecen cuando activas **Alimentos incluidos** en **Tus datos de
+alimentación**. Son ejemplos para empezar, no reglas.
 
 - **Una idea de comida** lista lo que lleva y cuánto suma. **Registrar esta
   comida** registra cada ingrediente aparte, así que puedes quitar o cambiar
@@ -2532,7 +2595,7 @@ Empieza una fase y se ajusta a ti.
 
 ## Agua
 
-La tarjeta de agua va primero en **Hoy**, porque tomas agua todo el día.
+La tarjeta de agua va justo debajo de las calorías del día.
 
 - **+250 ml** agrega un vaso.
 - **Otra cantidad** agrega cualquier cantidad hasta 5,000 ml.
