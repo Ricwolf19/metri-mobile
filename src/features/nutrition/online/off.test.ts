@@ -31,6 +31,7 @@ describe('parseOffSearch', () => {
       restaurant: false,
       amount: { grams: 150, text: null },
       kcal: 177,
+      macros: { proteinG: 15, carbsG: 9, fatG: 9 },
       per100: { kcal: 118, proteinG: 10, carbsG: 6, fatG: 6, fiberG: 0 },
       servingG: 150,
     });

@@ -1,0 +1,27 @@
+{
+  "food": {
+    "id": "330137",
+    "source": "usda",
+    "dataType": "Foundation",
+    "name": "Yogurt, Greek, plain, nonfat",
+    "brand": null,
+    "restaurant": false,
+    "per100": {
+      "kcal": 61,
+      "proteinG": 10.3,
+      "carbsG": 3.6,
+      "fatG": 0.4,
+      "fiberG": null,
+      "sugarsG": 3.3,
+      "satFatG": 0.1,
+      "sodiumMg": 36
+    },
+    "servingG": 156,
+    "servings": [
+      {
+        "text": "1 container",
+        "grams": 156
+      }
+    ]
+  }
+}

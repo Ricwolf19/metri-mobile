@@ -1,0 +1,27 @@
+{
+  "food": {
+    "id": "2038865",
+    "source": "usda",
+    "dataType": "Branded",
+    "name": "Greek yogurt",
+    "brand": "Chobani",
+    "restaurant": false,
+    "per100": {
+      "kcal": 80,
+      "proteinG": 8.7,
+      "carbsG": 10.7,
+      "fatG": 0,
+      "fiberG": 0,
+      "sugarsG": 8.7,
+      "satFatG": 0,
+      "sodiumMg": 43
+    },
+    "servingG": 150,
+    "servings": [
+      {
+        "text": "1 container",
+        "grams": 150
+      }
+    ]
+  }
+}

@@ -29,11 +29,13 @@ describe('OnlineConsentSheet', () => {
     await renderWithProviders(
       <OnlineConsentSheet feature="foodSearch" visible onClose={jest.fn()} />,
     );
-    expect(screen.getByText(/we recommend it/)).toBeTruthy();
-    expect(screen.getByText('Open Food Facts.')).toBeTruthy();
-    expect(screen.getByText('FatSecret.')).toBeTruthy();
+    expect(screen.getByText(/We recommend it/)).toBeTruthy();
+    expect(screen.getByText('Open Food Facts')).toBeTruthy();
+    expect(screen.getByText('metrifitness.com')).toBeTruthy();
+    expect(screen.getByText('USDA FoodData Central')).toBeTruthy();
+    expect(screen.queryByText('FatSecret')).toBeNull();
     expect(screen.getByText(/Only the words you search/)).toBeTruthy();
-    expect(screen.getByText(/your account’s session/)).toBeTruthy();
+    expect(screen.getByText(/a food’s id when you pick one\. No account data/)).toBeTruthy();
     expect(screen.getByText('Off: nothing leaves your phone.')).toBeTruthy();
     expect(storage.getBoolean(KEY)).toBeUndefined();
   });

@@ -7,6 +7,7 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
 import type { OnlineFood } from '../online/types';
+import { SOURCE_WORD, SourceTag } from './SourceTag';
 
 type Props = {
   food: OnlineFood;
@@ -22,8 +23,10 @@ type Props = {
 
 /**
  * One online result under the offline ones: its brand (or restaurant) above its name, the amount
- * its energy is for and that energy. It has no +: an online food is logged only once it is one of
- * the lifter's own, so the tap saves it and opens its detail.
+ * its energy is for and that energy, then its protein, carbs and fat for that amount (a "—" for
+ * one the source leaves out, "unknown" when spoken) beside its source. It has no +: an online
+ * food is logged only once it is one of the lifter's own, so the tap saves it and opens its
+ * detail.
  */
 export const OnlineFoodRow = ({ food, onPick, saving, disabled, index, count }: Props) => {
   const t = useT();
@@ -34,6 +37,13 @@ export const OnlineFoodRow = ({ food, onPick, saving, disabled, index, count }: 
       ? t('foodLog.oneServing', { g: food.servingG })
       : t('foodLog.gramsAmount', { g: food.amount.grams ?? 100 }));
   const energy = t('foodLog.kcal', { n: food.kcal });
+  // A macro the source leaves out (a USDA hit may) reads as unknown, never as 0.
+  const macroLine = (unknown: string) => {
+    const g = (n: number | null) => (n == null ? unknown : Math.round(n));
+    const { proteinG, carbsG, fatG } = food.macros;
+    return t('diary.macroLine', { p: g(proteinG), c: g(carbsG), f: g(fatG) });
+  };
+  const macros = macroLine('—');
   const maker = [food.brand, food.restaurant ? t('foodOnline.restaurant') : null]
     .filter(Boolean)
     .join(' · ');
@@ -44,7 +54,16 @@ export const OnlineFoodRow = ({ food, onPick, saving, disabled, index, count }: 
         onPress={onPick}
         disabled={disabled}
         accessibilityRole="button"
-        accessibilityLabel={[maker, food.name, amount, energy].filter(Boolean).join(', ')}
+        accessibilityLabel={[
+          maker,
+          food.name,
+          amount,
+          energy,
+          macroLine(t('foodOnline.unknownMacro')),
+          t(SOURCE_WORD.online),
+        ]
+          .filter(Boolean)
+          .join(', ')}
         accessibilityHint={t('foodOnline.pickHint')}
         accessibilityState={{ disabled, busy: saving }}
         className={[
@@ -58,12 +77,18 @@ export const OnlineFoodRow = ({ food, onPick, saving, disabled, index, count }: 
               {maker}
             </Text>
           ) : null}
-          <Text className="text-base text-ink-50" numberOfLines={2}>
+          <Text className="text-base font-sans-medium text-ink-50" numberOfLines={2}>
             {food.name}
           </Text>
-          <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="mt-1 text-sm text-ink-400">
-            <Text className="font-sans-semibold text-ink-200">{amount}</Text> · {energy}
+          <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="mt-1 text-sm text-ink-200">
+            <Text className="font-sans-semibold text-ink-100">{amount}</Text> · {energy}
           </Text>
+          <View className="mt-0.5 flex-row flex-wrap items-center gap-x-3">
+            <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className={META_TEXT}>
+              {macros}
+            </Text>
+            <SourceTag source="online" />
+          </View>
         </View>
         {saving ? (
           <ActivityIndicator color={brand} size="small" />

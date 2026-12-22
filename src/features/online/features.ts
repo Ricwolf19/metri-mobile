@@ -34,11 +34,15 @@ export const ONLINE_FEATURES: Record<OnlineFeature, { key: string } & FeatureCop
     hint: 'online.foodSearch.hint',
     lead: 'online.foodSearch.lead',
     switchLabel: 'online.foodSearch.switch',
+    // PROVISIONAL: the owner has not reviewed this legal copy yet. This copy makes no claim
+    // `legal/content.ts` does not (that page carries metrifitness.com's privacy text word for
+    // word), beyond naming the food id a pick sends.
     reaches: [
       { name: 'Open Food Facts', line: 'online.foodSearch.off' },
-      { name: 'FatSecret', line: 'online.foodSearch.fatsecret' },
+      { name: 'metrifitness.com', line: 'online.foodSearch.metri' },
+      { name: 'USDA FoodData Central', line: 'online.foodSearch.usda' },
     ],
-    sends: ['online.foodSearch.sendsWords', 'online.foodSearch.sendsSession'],
+    sends: ['online.foodSearch.sendsWords', 'online.foodSearch.sendsUsda'],
     keeps: 'online.foodSearch.saves',
   },
 };

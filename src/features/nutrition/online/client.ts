@@ -2,21 +2,21 @@ import { API_URL, APP_VERSION, WEB_URL } from '@/lib/env';
 import { isNetworkFailure } from '@/lib/network-errors';
 import type { LocaleCode } from '@/lib/storage';
 
-import { fsFoodPath, fsSearchPath, parseFsFood, parseFsSearch } from './fatsecret';
 import { offSearchUrl, parseOffSearch } from './off';
-import { createRateGate } from './rate-gate';
+import { createCooldown, createRateGate, retryAfterMs } from './rate-gate';
 import type { OnlineFood, OnlineFoodDetail } from './types';
+import { parseUsdaFood, parseUsdaSearch, usdaFoodPath, usdaSearchPath } from './usda';
 
 /**
  * The online food search's requests, made only while the lifter has it ON (`useOnlineFeature`)
  * and the phone is online. Open Food Facts is asked straight from the phone with the search
- * words and the app's name; FatSecret through metrifitness.com with the words and the account's
- * session cookie (the one the profile and sync calls send), for account holders only. Nothing
- * else is sent: no diary, no identity beyond that session.
+ * words and the app's name; USDA FoodData Central through metrifitness.com with the words or a
+ * food id alone, for account holders only. Nothing else is sent: no diary, no identity.
  *
- * Every failure here is an ANSWER, never a report: no signal, a refusal (401, 429, 503), a
- * timeout or Open Food Facts' budget spent all throw `OnlineUnavailable` or a network error,
- * which `isQuietFailure` recognises; the section then says the search is unavailable.
+ * Every failure here is an ANSWER, never a report: no signal, a refusal (400, 404, 429, 502,
+ * 503), a timeout, a 429's cooldown or Open Food Facts' budget spent all throw
+ * `OnlineUnavailable` or a network error, which `isQuietFailure` recognises; the section then
+ * says the search is unavailable.
  */
 
 /** Open Food Facts asks for an app name and a way to reach its makers: the site, no person. */
@@ -28,9 +28,13 @@ const TIMEOUT_MS = 10_000;
 /** Under Open Food Facts' 10 searches a minute per IP (their API rules). */
 const offBudget = createRateGate({ max: 10, windowMs: 60_000 });
 
-/** An expected "not now": a refusal, a timeout, a spent budget, no session. Never reported. */
+/** An expected "not now": a refusal, a timeout, a spent budget. Never reported. */
 class OnlineUnavailable extends Error {
-  constructor(readonly status: number | null) {
+  constructor(
+    readonly status: number | null,
+    /** A refusal's `Retry-After`, as sent. */
+    readonly retryAfter: string | null = null,
+  ) {
     super(`online food search unavailable${status == null ? '' : ` (${status})`}`);
     this.name = 'OnlineUnavailable';
   }
@@ -54,13 +58,13 @@ const getJson = async (
   const own = new AbortController();
   const cancel = () => own.abort();
   signal?.addEventListener('abort', cancel);
-  // Cancelled before it went out (while the session was read): an abort fires its event once,
+  // Cancelled before it went out: an abort fires its event once,
   // so the request would otherwise run to its timeout for nothing.
   if (signal?.aborted) cancel();
   const timer = setTimeout(cancel, TIMEOUT_MS);
   try {
     const res = await fetch(url, { headers, signal: own.signal });
-    if (!res.ok) throw new OnlineUnavailable(res.status);
+    if (!res.ok) throw new OnlineUnavailable(res.status, res.headers.get('Retry-After'));
     return await res.json();
   } catch (error) {
     if (signal?.aborted || error instanceof OnlineUnavailable) throw error;
@@ -88,29 +92,40 @@ export const searchOff = async (
 };
 
 /**
- * The account's session, as the profile and sync calls send it; none means no FatSecret. The auth
- * client is loaded on the first FatSecret request rather than imported: every screen that logs
- * food reaches this module, and none of them needs the auth client's native storage bound until
- * an account holder searches (nor do their component tests).
+ * USDA FoodData Central's generic and branded foods, through metrifitness.com (owner's decision,
+ * 2026-12-21, replacing FatSecret). The routes are public: nothing but the words (or the food id)
+ * and the app's Accept go out — no session, no account data. The CALLER still asks only for an
+ * account holder (`OnlineFoodResults`): local lifters never reach metri's server (root
+ * AGENTS.md), an owner's call pending (`src/features/nutrition/AGENTS.md`). The proxy allows 100
+ * requests an hour per internet address; its 429 shuts it on the phone for its `Retry-After`
+ * (`usdaCooldown`; ten minutes at most, a minute when unreadable: `retryAfterMs`).
  */
-const sessionHeaders = async (): Promise<Record<string, string>> => {
-  const { authClient } = await import('@/features/auth/auth-client');
-  const cookie = authClient.getCookie();
-  if (!cookie) throw new OnlineUnavailable(401);
-  return { Accept: 'application/json', Cookie: cookie };
+const usdaCooldown = createCooldown();
+const USDA_HEADERS = { Accept: 'application/json' };
+
+const askUsda = async (path: string, signal?: AbortSignal): Promise<unknown> => {
+  if (!usdaCooldown.open()) throw new OnlineUnavailable(429);
+  try {
+    return await getJson(`${API_URL}${path}`, USDA_HEADERS, signal);
+  } catch (error) {
+    if (error instanceof OnlineUnavailable && error.status === 429) {
+      usdaCooldown.hold(retryAfterMs(error.retryAfter));
+    }
+    throw error;
+  }
 };
 
-/** Generic, branded and restaurant foods from FatSecret, through metrifitness.com. */
-export const searchFatSecret = async (query: string, signal?: AbortSignal): Promise<OnlineFood[]> =>
-  parseFsSearch(await getJson(`${API_URL}${fsSearchPath(query)}`, await sessionHeaders(), signal));
+/** Generic and branded foods from USDA FoodData Central, through metrifitness.com. */
+export const searchUsda = async (query: string, signal?: AbortSignal): Promise<OnlineFood[]> =>
+  parseUsdaSearch(await askUsda(usdaSearchPath(query), signal));
 
 /**
- * One FatSecret food per 100 g, read when it is picked; null when FatSecret gives it no weight
- * (the proxy's 404), so there is nothing per 100 g to save.
+ * One USDA food per 100 g, read when it is picked; null when the proxy answers 404 (no such food,
+ * or one missing its energy or a macro), so there is nothing per 100 g to save.
  */
-export const fetchFatSecretFood = async (id: string): Promise<OnlineFoodDetail | null> => {
+export const fetchUsdaFood = async (id: string): Promise<OnlineFoodDetail | null> => {
   try {
-    return parseFsFood(await getJson(`${API_URL}${fsFoodPath(id)}`, await sessionHeaders()));
+    return parseUsdaFood(await askUsda(usdaFoodPath(id)));
   } catch (error) {
     if (error instanceof OnlineUnavailable && error.status === 404) return null;
     throw error;

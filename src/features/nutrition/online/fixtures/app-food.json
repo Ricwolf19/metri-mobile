@@ -1,0 +1,27 @@
+{
+  "food": {
+    "id": "170903",
+    "source": "usda",
+    "dataType": "SR Legacy",
+    "name": "Yogurt, Greek, plain, lowfat",
+    "brand": null,
+    "restaurant": false,
+    "per100": {
+      "kcal": 73,
+      "proteinG": 10,
+      "carbsG": 3.9,
+      "fatG": 1.9,
+      "fiberG": 0,
+      "sugarsG": 3.6,
+      "satFatG": 1.2,
+      "sodiumMg": 34
+    },
+    "servingG": 200,
+    "servings": [
+      {
+        "text": "1 container (7 oz)",
+        "grams": 200
+      }
+    ]
+  }
+}

@@ -10,32 +10,41 @@ import type { Per100 } from '../foods';
  */
 export type OnlineFood = {
   source: FoodSource;
-  /** The source's own id: an Open Food Facts barcode, a FatSecret `food_id`. */
+  /** The source's own id: an Open Food Facts barcode, a USDA `fdcId`. */
   ref: string;
   name: string;
   /** The brand, or the restaurant chain; null for a generic food. */
   brand: string | null;
-  /** A restaurant chain's (FatSecret's flag). */
+  /** A restaurant chain's (the proxy's flag: always false for USDA's foods). */
   restaurant: boolean;
   /** The amount the row's energy is for: its grams when known, else the source's own words
    * ("1 sandwich"). */
   amount: { grams: number | null; text: string | null };
   /** Energy of `amount`, kcal. */
   kcal: number;
-  /** Per 100 g when the result carries it (Open Food Facts); a FatSecret hit's comes with its
+  /** Protein, carbs and fat of `amount`, grams; null where the source does not say (a USDA hit
+   * may leave one out), shown as unknown, never as 0. */
+  macros: OnlineMacros;
+  /** Per 100 g when the result carries it (Open Food Facts); a USDA hit's comes with its
    * detail, read when it is picked. */
   per100: Per100 | null;
   /** The package's or the restaurant's own serving, in grams, when known. */
   servingG: number | null;
 };
 
-/** What a picked FatSecret food adds to its hit: per 100 g and its serving's grams. */
+type OnlineMacros = {
+  proteinG: number | null;
+  carbsG: number | null;
+  fatG: number | null;
+};
+
+/** What a picked USDA food adds to its hit: per 100 g and its serving's grams. */
 export type OnlineFoodDetail = { per100: Per100; servingG: number | null };
 
 /** The longest name kept, as the food import's (`food-import.ts`, `LIMIT.name`). */
 export const MAX_NAME = 120;
 
-/** A source's JSON object. The readers below are the two parsers' (`off.ts`, `fatsecret.ts`). */
+/** A source's JSON object. The readers below are the two parsers' (`off.ts`, `usda.ts`). */
 export type Json = Record<string, unknown>;
 
 export const isObject = (value: unknown): value is Json =>

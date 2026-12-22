@@ -1,0 +1,102 @@
+{
+  "foods": [
+    {
+      "id": "2035482",
+      "source": "usda",
+      "dataType": "Branded",
+      "name": "Greek yogurt",
+      "brand": "Ocean Spray",
+      "restaurant": false,
+      "serving": {
+        "text": "2 Tbsp",
+        "grams": 30
+      },
+      "kcal": 140,
+      "proteinG": 1,
+      "carbsG": 21,
+      "fatG": 6
+    },
+    {
+      "id": "373595",
+      "source": "usda",
+      "dataType": "Branded",
+      "name": "Greek yogurt",
+      "brand": "Trader Joe's",
+      "restaurant": false,
+      "serving": {
+        "text": "1 container",
+        "grams": 227
+      },
+      "kcal": 300,
+      "proteinG": 11,
+      "carbsG": 27.9,
+      "fatG": 16
+    },
+    {
+      "id": "2038865",
+      "source": "usda",
+      "dataType": "Branded",
+      "name": "Greek yogurt",
+      "brand": "Chobani",
+      "restaurant": false,
+      "serving": {
+        "text": "1 container",
+        "grams": 150
+      },
+      "kcal": 120,
+      "proteinG": 13,
+      "carbsG": 16.1,
+      "fatG": 0
+    },
+    {
+      "id": "2475934",
+      "source": "usda",
+      "dataType": "Branded",
+      "name": "Greek yogurt",
+      "brand": "Olympiana",
+      "restaurant": false,
+      "serving": {
+        "text": "1 container",
+        "grams": 170
+      },
+      "kcal": 111,
+      "proteinG": 20.1,
+      "carbsG": 7,
+      "fatG": 0
+    },
+    {
+      "id": "2038866",
+      "source": "usda",
+      "dataType": "Branded",
+      "name": "Greek yogurt",
+      "brand": "Chobani",
+      "restaurant": false,
+      "serving": {
+        "text": "1 container",
+        "grams": 150
+      },
+      "kcal": 140,
+      "proteinG": 11,
+      "carbsG": 18,
+      "fatG": 3
+    },
+    {
+      "id": "468388",
+      "source": "usda",
+      "dataType": "Branded",
+      "name": "Greek yogurt",
+      "brand": "Fresh & Easy",
+      "restaurant": false,
+      "serving": {
+        "text": "5.3 oz",
+        "grams": 150
+      },
+      "kcal": 110,
+      "proteinG": 12,
+      "carbsG": 15,
+      "fatG": 0
+    }
+  ],
+  "page": 0,
+  "hasMore": true
+}

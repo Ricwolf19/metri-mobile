@@ -10,10 +10,12 @@ import type { SourceResult } from '../online/search-cache';
 import type { OnlineFood } from '../online/types';
 import { OnlineFoodRow } from './OnlineFoodRow';
 
-/** Each source by its own name, as its credit names it. */
+/** Each source by its own name, as its credit names it (`fatsecret` is no longer searched, but
+ * the type is stored text and keeps it). */
 const SOURCE_NAME: Record<FoodSource, string> = {
   off: 'Open Food Facts',
   fatsecret: 'FatSecret',
+  usda: 'USDA FoodData Central',
 };
 
 type Props = {

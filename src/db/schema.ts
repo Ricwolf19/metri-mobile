@@ -756,15 +756,18 @@ export const foodBarcodes = sqliteTable(
 
 export type FoodBarcode = typeof foodBarcodes.$inferSelect;
 
-/** An online food search's source (`features/nutrition/online/`): Open Food Facts or FatSecret.
- * Stored text: add, never rename. */
-export type FoodSource = 'off' | 'fatsecret';
+/** An online food search's source (`features/nutrition/online/`): Open Food Facts, or USDA
+ * FoodData Central through metrifitness.com (2026-12-21). `fatsecret` is no longer searched (it
+ * was until 2026-12-21) but foods saved from it keep their row and its credit. Stored text: add,
+ * never rename. */
+export type FoodSource = 'off' | 'fatsecret' | 'usda';
 
 /**
  * Where one of the lifter's own foods came from when the opt-in online food search saved it
  * (`features/nutrition/online/`): its source and the source's own id (an Open Food Facts
- * barcode, a FatSecret `food_id` — storable for good under FatSecret's terms). Picking the same
- * food again finds this row instead of saving a copy, and the food's detail credits its source.
+ * barcode, a USDA `fdcId`; a FatSecret `food_id` on a food saved before 2026-12-21). Picking
+ * the same food again finds this row instead of saving a copy, and the food's detail credits its
+ * source.
  * LOCAL ONLY, never in `SYNC_TABLES` and in no export: it only says where a food came from, and
  * after an import the next pick links it again by name and values. A food's rows go with it
  * (`deleteCustomFood`); one left pointing at a food that is gone is read as no link.

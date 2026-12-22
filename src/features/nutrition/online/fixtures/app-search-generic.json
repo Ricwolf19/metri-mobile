@@ -1,0 +1,70 @@
+{
+  "foods": [
+    {
+      "id": "170903",
+      "source": "usda",
+      "dataType": "SR Legacy",
+      "name": "Yogurt, Greek, plain, lowfat",
+      "brand": null,
+      "restaurant": false,
+      "serving": {
+        "text": "100 g",
+        "grams": 100
+      },
+      "kcal": 73,
+      "proteinG": 10,
+      "carbsG": 3.9,
+      "fatG": 1.9
+    },
+    {
+      "id": "330137",
+      "source": "usda",
+      "dataType": "Foundation",
+      "name": "Yogurt, Greek, plain, nonfat",
+      "brand": null,
+      "restaurant": false,
+      "serving": {
+        "text": "100 g",
+        "grams": 100
+      },
+      "kcal": 61,
+      "proteinG": 10.3,
+      "carbsG": 3.6,
+      "fatG": 0.4
+    },
+    {
+      "id": "2705424",
+      "source": "usda",
+      "dataType": "Survey (FNDDS)",
+      "name": "Yogurt, Greek, nonfat milk, plain",
+      "brand": null,
+      "restaurant": false,
+      "serving": {
+        "text": "100 g",
+        "grams": 100
+      },
+      "kcal": 59,
+      "proteinG": 10.3,
+      "carbsG": 3.6,
+      "fatG": 0.4
+    },
+    {
+      "id": "171312",
+      "source": "usda",
+      "dataType": "SR Legacy",
+      "name": "Yogurt, Greek, nonfat, plain, CHOBANI",
+      "brand": null,
+      "restaurant": false,
+      "serving": {
+        "text": "100 g",
+        "grams": 100
+      },
+      "kcal": 54,
+      "proteinG": 9.5,
+      "carbsG": 3.4,
+      "fatG": 0.2
+    }
+  ],
+  "page": 0,
+  "hasMore": true
+}

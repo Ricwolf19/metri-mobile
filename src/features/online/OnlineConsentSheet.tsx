@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
-import { ScrollArea, Sheet, SwitchRow } from '@/components/ui';
-import { BODY_TEXT, ITEM_TITLE } from '@/components/ui/typography';
+import { BulletList, ScrollArea, Sheet, SwitchRow } from '@/components/ui';
+import { BODY_TEXT, ITEM_TITLE, LEAD_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 
 import { ONLINE_FEATURES, useOnlineFeature, type OnlineFeature } from './features';
@@ -33,7 +33,7 @@ export const OnlineConsentSheet = ({ feature, visible, onClose }: Props) => {
     <Sheet visible={visible} onClose={close} title={t(copy.title)}>
       <ScrollArea inSheet>
         <View className="gap-5 pb-6 pt-2">
-          <Text className={BODY_TEXT}>{t(copy.lead)}</Text>
+          <Text className={LEAD_TEXT}>{t(copy.lead)}</Text>
           <View className="border-y border-ink-700 py-3">
             <SwitchRow
               title={t(copy.switchLabel)}
@@ -44,20 +44,18 @@ export const OnlineConsentSheet = ({ feature, visible, onClose }: Props) => {
           </View>
           <View className="gap-2">
             <Text className={ITEM_TITLE}>{t('online.reaches')}</Text>
+            {/* The provider's name on its own line, then what it does: run into
+                the sentence as "{name}. ", the two read as one. */}
             {copy.reaches.map(({ name, line }) => (
-              <Text key={name} className={BODY_TEXT}>
-                <Text className="font-sans-semibold text-ink-50">{name}. </Text>
-                {t(line)}
-              </Text>
+              <View key={name} accessible>
+                <Text className={ITEM_TITLE}>{name}</Text>
+                <Text className={BODY_TEXT}>{t(line)}</Text>
+              </View>
             ))}
           </View>
           <View className="gap-2">
             <Text className={ITEM_TITLE}>{t('online.sends')}</Text>
-            {copy.sends.map((line) => (
-              <Text key={line} className={BODY_TEXT}>
-                {t(line)}
-              </Text>
-            ))}
+            <BulletList items={copy.sends.map((line) => t(line))} />
           </View>
           {copy.keeps ? <Text className={BODY_TEXT}>{t(copy.keeps)}</Text> : null}
         </View>

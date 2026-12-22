@@ -18,6 +18,7 @@ const { createCustomFood, customFoodsQuery, deleteCustomFood } = await import('.
 const A = 'u-a';
 const B = 'u-b';
 
+/** A FatSecret pick, as saved before 2026-12-21: its rows are stored text and still read. */
 const BIG_MAC: OnlineFood = {
   source: 'fatsecret',
   ref: '6779',
@@ -26,12 +27,30 @@ const BIG_MAC: OnlineFood = {
   restaurant: true,
   amount: { grams: null, text: '1 sandwich' },
   kcal: 590,
+  macros: { proteinG: 25, carbsG: 46, fatG: 34 },
   per100: null,
   servingG: null,
 };
 const BIG_MAC_100: OnlineFoodDetail = {
   per100: { kcal: 269.4, proteinG: 11.4, carbsG: 21, fatG: 15.5, fiberG: 1.4 },
   servingG: 219,
+};
+
+const CHICKEN: OnlineFood = {
+  source: 'usda',
+  ref: '6779',
+  name: 'Chicken, broilers or fryers, breast, meat only, cooked, roasted',
+  brand: null,
+  restaurant: false,
+  amount: { grams: 100, text: '100 g' },
+  kcal: 165,
+  macros: { proteinG: 31, carbsG: 0, fatG: 3.6 },
+  per100: null,
+  servingG: null,
+};
+const CHICKEN_100: OnlineFoodDetail = {
+  per100: { kcal: 165, proteinG: 31, carbsG: 0, fatG: 3.6, fiberG: 0 },
+  servingG: 100,
 };
 
 const YOGURT: OnlineFood = {
@@ -42,6 +61,7 @@ const YOGURT: OnlineFood = {
   restaurant: false,
   amount: { grams: 150, text: null },
   kcal: 177,
+  macros: { proteinG: 15, carbsG: 9, fatG: 9 },
   per100: { kcal: 118, proteinG: 10, carbsG: 6, fatG: 6, fiberG: 0 },
   servingG: 150,
 };
@@ -150,5 +170,17 @@ describe('saveOnlineFood', () => {
     const again = saveOnlineFood(A, BIG_MAC, BIG_MAC_100);
     expect(again.id).not.toBe(first.id);
     expect(foodSourceQuery(A, again.id).all()).toEqual([{ source: 'fatsecret' }]);
+  });
+
+  // Owner's decision, 2026-12-21: USDA replaced FatSecret; a source is part of the link, so an
+  // fdcId that happens to equal an old FatSecret food_id never finds the FatSecret food.
+  it('saves a USDA pick under its own source, beside an old FatSecret link with the same id', () => {
+    const old = saveOnlineFood(A, BIG_MAC, BIG_MAC_100);
+    const chicken = saveOnlineFood(A, CHICKEN, CHICKEN_100);
+    expect(chicken.id).not.toBe(old.id);
+    expect(chicken).toMatchObject({ kcal: 165, proteinG: 31, servingG: 100 });
+    expect(foodSourceQuery(A, chicken.id).all()).toEqual([{ source: 'usda' }]);
+    expect(foodSourceQuery(A, old.id).all()).toEqual([{ source: 'fatsecret' }]);
+    expect(saveOnlineFood(A, BIG_MAC, BIG_MAC_100).id).toBe(old.id);
   });
 });

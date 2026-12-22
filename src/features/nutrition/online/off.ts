@@ -122,6 +122,11 @@ export const parseOffSearch = (body: unknown, locale: LocaleCode): OnlineFood[] 
         restaurant: false,
         amount: { grams, text: null },
         kcal: Math.round((per100.kcal * grams) / 100),
+        macros: {
+          proteinG: round1((per100.proteinG * grams) / 100),
+          carbsG: round1((per100.carbsG * grams) / 100),
+          fatG: round1((per100.fatG * grams) / 100),
+        },
         per100,
         servingG,
       },

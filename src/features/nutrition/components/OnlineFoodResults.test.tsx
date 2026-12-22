@@ -16,10 +16,10 @@ jest.mock('@/lib/useIsOffline', () => ({ useIsOffline: () => mockOffline }));
 const mockCapture = jest.fn();
 jest.mock('@/lib/telemetry', () => ({ captureError: (e: unknown) => mockCapture(e) }));
 const mockOff = jest.fn<(q: string) => Promise<OnlineFood[]>>();
-const mockFs = jest.fn<(q: string) => Promise<OnlineFood[]>>();
+const mockUsda = jest.fn<(q: string) => Promise<OnlineFood[]>>();
 jest.mock('../online/client', () => ({
   searchOff: (q: string) => mockOff(q),
-  searchFatSecret: (q: string) => mockFs(q),
+  searchUsda: (q: string) => mockUsda(q),
   isQuietFailure: (e: unknown) => e instanceof Error && e.name === 'OnlineUnavailable',
 }));
 
@@ -31,17 +31,19 @@ const YOGURT: OnlineFood = {
   restaurant: false,
   amount: { grams: 150, text: null },
   kcal: 177,
+  macros: { proteinG: 15, carbsG: 9, fatG: 9 },
   per100: { kcal: 118, proteinG: 10, carbsG: 6, fatG: 6, fiberG: 0 },
   servingG: 150,
 };
-const BIG_MAC: OnlineFood = {
-  source: 'fatsecret',
-  ref: '6779',
-  name: 'Big Mac',
-  brand: "McDonald's",
-  restaurant: true,
-  amount: { grams: null, text: '1 sandwich' },
-  kcal: 590,
+const CHOBANI: OnlineFood = {
+  source: 'usda',
+  ref: '2038865',
+  name: 'Greek yogurt',
+  brand: 'Chobani',
+  restaurant: false,
+  amount: { grams: 150, text: '1 container' },
+  kcal: 120,
+  macros: { proteinG: 13, carbsG: 16.1, fatG: 0 },
   per100: null,
   servingG: null,
 };
@@ -63,7 +65,7 @@ beforeEach(() => {
   mockOffline = false;
   jest.clearAllMocks();
   mockOff.mockResolvedValue([YOGURT]);
-  mockFs.mockResolvedValue([BIG_MAC]);
+  mockUsda.mockResolvedValue([CHOBANI]);
 });
 
 // The answers are kept per query for the app's run: each test searches words of its own.
@@ -84,6 +86,27 @@ describe('OnlineFoodResults', () => {
     expect(mockOff).not.toHaveBeenCalled();
   });
 
+  // Owner's request, 2026-12-21: on the Online filter every state says what it is.
+  it('alone on its filter, says how to turn it on once turned off, asking nothing', async () => {
+    storage.set(SettingKeys.onlineFoodSearch, false);
+    const p = props('yogurt');
+    await renderWithProviders(<OnlineFoodResults {...p} alone />);
+    expect(screen.getByText('Online search is off')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Turn it on' }));
+    expect(p.onLearnMore).toHaveBeenCalledTimes(1);
+    expect(mockOff).not.toHaveBeenCalled();
+  });
+
+  it('alone, says why nothing shows: a word too short, or no connection', async () => {
+    storage.set(SettingKeys.onlineFoodSearch, true);
+    const { rerender } = await renderWithProviders(<OnlineFoodResults {...props('ya')} alone />);
+    expect(screen.getByText('Type at least 3 letters to search online.')).toBeTruthy();
+    mockOffline = true;
+    await rerender(<OnlineFoodResults {...props('yakult')} alone />);
+    expect(screen.getByText(/^You’re offline, so nothing can be searched online/)).toBeTruthy();
+    expect(mockOff).not.toHaveBeenCalled();
+  });
+
   it('says it is offline instead of searching', async () => {
     storage.set(SettingKeys.onlineFoodSearch, true);
     mockOffline = true;
@@ -92,29 +115,58 @@ describe('OnlineFoodResults', () => {
     expect(mockOff).not.toHaveBeenCalled();
   });
 
-  // Local lifters never reach metri's server: Open Food Facts only, and a line on the account.
-  it('searches Open Food Facts for a local lifter, never FatSecret', async () => {
+  // Local lifters never reach metri's server: Open Food Facts only, and a line on the account —
+  // the USDA proxy's routes are public, but whether a local lifter may reach them is the owner's
+  // call, still pending (src/features/nutrition/AGENTS.md).
+  it('searches Open Food Facts for a local lifter, never metrifitness.com', async () => {
     storage.set(SettingKeys.onlineFoodSearch, true);
     const p = props('griego');
     await renderWithProviders(<OnlineFoodResults {...p} />);
     const row = await screen.findByRole('button', { name: /Yogur Griego natural/ });
     expect(mockOff).toHaveBeenCalledWith('griego');
-    expect(mockFs).not.toHaveBeenCalled();
+    expect(mockUsda).not.toHaveBeenCalled();
     expect(screen.getByText('Product data: Open Food Facts contributors (ODbL)')).toBeTruthy();
-    expect(screen.getByText(/Create a free account to search restaurants/)).toBeTruthy();
+    expect(screen.getByText(/Create a free account to search USDA’s foods/)).toBeTruthy();
     await fireEvent.press(row);
     expect(p.onPick).toHaveBeenCalledWith(YOGURT);
   });
 
-  it('adds FatSecret’s restaurants for an account holder, credited', async () => {
+  it('adds USDA’s foods and brands for an account holder, credited', async () => {
     storage.set(SettingKeys.onlineFoodSearch, true);
     mockAccount = true;
-    await renderWithProviders(<OnlineFoodResults {...props('big mac')} />);
+    await renderWithProviders(<OnlineFoodResults {...props('chobani')} />);
     expect(
-      await screen.findByRole('button', { name: /McDonald's · Restaurant, Big Mac, 1 sandwich/ }),
+      await screen.findByRole('button', {
+        name: /Chobani, Greek yogurt, 1 container, 120 kcal, P 13 · C 16 · F 0/,
+      }),
     ).toBeTruthy();
-    expect(mockFs).toHaveBeenCalledWith('big mac');
-    expect(screen.getByText('Powered by fatsecret Platform API')).toBeTruthy();
+    expect(mockUsda).toHaveBeenCalledWith('chobani');
+    expect(screen.getByText('Foods and brands')).toBeTruthy();
+    expect(screen.getByText('Food data: USDA FoodData Central')).toBeTruthy();
+  });
+
+  // USDA may leave a hit's macro out: unknown, shown as unknown, never as a 0.
+  it('shows a macro the hit leaves out as unknown, never 0', async () => {
+    storage.set(SettingKeys.onlineFoodSearch, true);
+    mockAccount = true;
+    mockUsda.mockResolvedValue([{ ...CHOBANI, macros: { proteinG: 13, carbsG: null, fatG: 0 } }]);
+    await renderWithProviders(<OnlineFoodResults {...props('skyr')} />);
+    expect(
+      await screen.findByRole('button', { name: /120 kcal, P 13 · C unknown · F 0, Online/ }),
+    ).toBeTruthy();
+    expect(screen.getByText('P 13 · C — · F 0')).toBeTruthy();
+  });
+
+  // A 429 (its Retry-After honoured in the client) or a 503 is an answer, never a report.
+  it('says USDA is unavailable when the proxy refuses, and reports nothing', async () => {
+    storage.set(SettingKeys.onlineFoodSearch, true);
+    mockAccount = true;
+    mockUsda.mockRejectedValue(unavailable());
+    await renderWithProviders(<OnlineFoodResults {...props('avena')} />);
+    await waitFor(() =>
+      expect(screen.getByText('Can’t search USDA FoodData Central right now.')).toBeTruthy(),
+    );
+    expect(mockCapture).not.toHaveBeenCalled();
   });
 
   // A refusal or no signal is an answer: a quiet line, never a report.

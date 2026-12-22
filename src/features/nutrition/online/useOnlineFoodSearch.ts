@@ -3,7 +3,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import type { LocaleCode } from '@/lib/storage';
 import { captureError } from '@/lib/telemetry';
 
-import { isQuietFailure, searchFatSecret, searchOff } from './client';
+import { isQuietFailure, searchOff, searchUsda } from './client';
 import { createSearchCache, type SourceResult } from './search-cache';
 import type { OnlineFood } from './types';
 
@@ -54,21 +54,21 @@ type Options = {
   locale: LocaleCode;
   /** On, online and worth asking: the caller's gate (`OnlineFoodResults`). */
   active: boolean;
-  /** An account holder's search also asks FatSecret through metrifitness.com. */
-  withFatSecret: boolean;
+  /** An account holder's search also asks USDA FoodData Central through metrifitness.com. */
+  withUsda: boolean;
 };
 
 /**
  * The online results for `query`, per source: loading until a source answers, then its foods or
- * a quiet failure; null for a source not asked (inactive, or FatSecret without an account). A
+ * a quiet failure; null for a source not asked (inactive, or USDA without an account). A
  * newer query cancels the older one's requests (`AbortController`), so a slow answer for "pizz"
  * never lands under "pizza".
  */
-export const useOnlineFoodSearch = ({ query, locale, active, withFatSecret }: Options) => {
+export const useOnlineFoodSearch = ({ query, locale, active, withUsda }: Options) => {
   useSyncExternalStore(cache.subscribe, cache.version);
   const words = query.trim().toLowerCase();
   const offKey = `off|${locale}|${words}`;
-  const fsKey = `fatsecret|${words}`;
+  const usdaKey = `usda|${words}`;
   const asked = active && words.length >= MIN_ONLINE_QUERY;
 
   useEffect(() => {
@@ -76,17 +76,17 @@ export const useOnlineFoodSearch = ({ query, locale, active, withFatSecret }: Op
     const controller = new AbortController();
     const timer = setTimeout(() => {
       ask(offKey, (signal) => searchOff(words, locale, signal), controller.signal);
-      if (withFatSecret) {
-        ask(fsKey, (signal) => searchFatSecret(words, signal), controller.signal);
+      if (withUsda) {
+        ask(usdaKey, (signal) => searchUsda(words, signal), controller.signal);
       }
     }, ONLINE_PAUSE_MS);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [asked, words, locale, withFatSecret, offKey, fsKey]);
+  }, [asked, words, locale, withUsda, offKey, usdaKey]);
 
   const off: SourceResult | null = asked ? cache.read(offKey) : null;
-  const fatsecret: SourceResult | null = asked && withFatSecret ? cache.read(fsKey) : null;
-  return { asked, off, fatsecret };
+  const usda: SourceResult | null = asked && withUsda ? cache.read(usdaKey) : null;
+  return { asked, off, usda };
 };
