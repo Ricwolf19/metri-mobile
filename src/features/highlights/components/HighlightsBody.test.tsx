@@ -15,7 +15,7 @@ jest.mock('expo-router', () => ({
 jest.mock('@/lib/useFocusRead', () => ({ useFocusRead: (read: () => unknown) => read() }));
 jest.mock('@/lib/useTodayKey', () => ({ useTodayKey: () => '2026-12-21' }));
 jest.mock('@/features/training/useActiveEffort', () => ({
-  useActiveEffort: () => ({ mode: 'rir', failureByDesign: false }),
+  useActiveEffort: () => 'rir',
 }));
 let mockLocked = false;
 jest.mock('@/features/timeline/usePhotosLocked', () => ({ usePhotosLocked: () => mockLocked }));
@@ -30,7 +30,7 @@ jest.mock('../highlights.repo', () => ({
     byExercise: new Map(),
     names: new Map(),
     loadless: () => false,
-    failureByDesign: false,
+    rules: {},
     trainingDays: [],
     weighIns: [],
     tape: [],

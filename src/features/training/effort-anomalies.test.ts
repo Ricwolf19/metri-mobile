@@ -5,6 +5,7 @@ import {
   effortAnomalies,
   exerciseAnomalies,
   liveEffortNote,
+  mostToFailure,
   topSet,
   underCalled,
   wentHarder,
@@ -155,9 +156,49 @@ describe('exerciseAnomalies', () => {
     expect(exerciseAnomalies('curl', history)).toMatchObject([
       { kind: 'alwaysFailure', severity: 'low' },
     ]);
-    expect(exerciseAnomalies('curl', history, { failureByDesign: true })).toEqual([]);
+    expect(exerciseAnomalies('curl', history, { failureByDesign: () => true })).toEqual([]);
     // Four sessions, but in two weeks.
     expect(exerciseAnomalies('curl', [fail(13), fail(9), fail(4), fail(0)])).toEqual([]);
+  });
+
+  // Owner: failure is no fault by itself. It costs a hammer curl nothing and a deadlift days.
+  it('never flags failure on a small exercise, and flags a heavy lift sooner', () => {
+    const fail = (d: number) => session(d, [60, 10, 'F'], [60, 9, 'F']);
+    const month = [fail(28), fail(21), fail(14), fail(7), fail(0)];
+    expect(exerciseAnomalies('curl', month, { failureCost: () => 'low' })).toEqual([]);
+    const heavy = { failureCost: () => 'high' as const };
+    expect(exerciseAnomalies('squat', [fail(14), fail(7), fail(0)], heavy)).toMatchObject([
+      { kind: 'heavyFailure', severity: 'low' },
+    ]);
+    expect(exerciseAnomalies('squat', month, heavy)).toMatchObject([
+      { kind: 'heavyFailure', severity: 'medium' },
+    ]);
+    // Two hard days, or one set kept back: no pattern.
+    expect(exerciseAnomalies('squat', [fail(7), fail(0)], heavy)).toEqual([]);
+    const back = session(7, [60, 10, 'F'], [60, 9, 2]);
+    expect(exerciseAnomalies('squat', [fail(14), back, fail(0)], heavy)).toEqual([]);
+    // The plan asks for it on this one.
+    const asked = { ...heavy, failureByDesign: (id: string) => id === 'squat' };
+    expect(exerciseAnomalies('squat', month, asked)).toEqual([]);
+    expect(exerciseAnomalies('deadlift', month, asked)).toHaveLength(1);
+  });
+
+  // Moving on from Foundations: its sessions did what it asked, and only what came after counts.
+  it('judges each session by the plan it was trained under', () => {
+    const fail = (d: number) => session(d, [60, 10, 'F'], [60, 9, 'F']);
+    const history = [fail(35), fail(28), fail(21), fail(14), fail(7), fail(0)];
+    const until = (day: number) => ({
+      failureCost: () => 'high' as const,
+      failureByDesign: (_: string, logId: string) => Number(logId.slice(1)) >= day,
+    });
+    expect(exerciseAnomalies('squat', history, until(7))).toEqual([]);
+    expect(exerciseAnomalies('squat', history, until(21))).toMatchObject([
+      { kind: 'heavyFailure', sessions: [{ logId: 'd14' }, { logId: 'd7' }, { logId: 'd0' }] },
+    ]);
+    const all = new Map(['a', 'b', 'c', 'd', 'e'].map((id) => [id, history]));
+    const month = { now: TODAY, withinDays: 28 };
+    expect(mostToFailure(all, { ...month, ...until(0) })).toBeNull();
+    expect(mostToFailure(all, { ...month, ...until(7) })).toEqual({ failed: 5, exercises: 5 });
   });
 
   it('skips unrated sessions rather than reading them as failure', () => {
@@ -168,6 +209,34 @@ describe('exerciseAnomalies', () => {
       session(0, [60, 10]),
     ];
     expect(exerciseAnomalies('curl', history)).toEqual([]);
+  });
+});
+
+describe('mostToFailure', () => {
+  const now = TODAY;
+  const at = (effort: number | 'F') => [session(3, [60, 10, effort], [60, 9, effort])];
+  const lifter = (failed: number, kept: number) =>
+    new Map<string, RatedSession[]>([
+      ...Array.from({ length: failed }, (_, i) => [`f${i}`, at('F')] as const),
+      ...Array.from({ length: kept }, (_, i) => [`k${i}`, at(2)] as const),
+    ]);
+
+  it('speaks once most exercises go to failure, and not for a few', () => {
+    expect(mostToFailure(lifter(4, 2), { now, withinDays: 28 })).toEqual({
+      failed: 4,
+      exercises: 6,
+    });
+    expect(mostToFailure(lifter(2, 4), { now, withinDays: 28 })).toBeNull();
+    // Too few exercises to say "most".
+    expect(mostToFailure(lifter(4, 0), { now, withinDays: 28 })).toBeNull();
+  });
+
+  it('leaves out what the plan sends to failure, old sessions and unrated sets', () => {
+    const all = lifter(6, 0);
+    expect(mostToFailure(all, { now, withinDays: 28, failureByDesign: () => true })).toBeNull();
+    expect(mostToFailure(all, { now, withinDays: 2 })).toBeNull();
+    const unrated = new Map([...all.keys()].map((id) => [id, [session(3, [60, 10])]]));
+    expect(mostToFailure(unrated, { now, withinDays: 28 })).toBeNull();
   });
 });
 

@@ -1,5 +1,6 @@
 import { DAY_MS } from '@/lib/date';
 
+import type { FailureCost } from './failure-cost';
 import {
   COMPARABLE_N,
   NORMAL_VARIATION,
@@ -24,7 +25,7 @@ import {
  * reps (`COMPARABLE_N`, the strength estimate's own band): a layoff or a new
  * rep range is a change of plan, not a reading.
  *
- * The four kinds, conservative on purpose (a false alarm teaches the lifter to
+ * The five kinds, conservative on purpose (a false alarm teaches the lifter to
  * ignore the check):
  * - `underestimated` (the owner's core case): the load went up at as many reps
  *   or more, or the reps went up at the same load, and the reserve logged did
@@ -41,9 +42,13 @@ import {
  *   `TOO_LIGHT_SESSIONS` sessions spanning at least `TOO_LIGHT_SPAN_DAYS`, so
  *   a planned deload week (one or two sessions inside a week) never reads.
  * - `alwaysFailure`: every working set to failure for `FAILURE_SESSIONS`
- *   sessions spanning at least three weeks. Never flagged where the plan asks
- *   for it (`failureByDesign`: the beginner presets send every set to failure
- *   on purpose, owner's call 2026-12-01).
+ *   sessions spanning at least three weeks.
+ * - `heavyFailure`: the same on a lift where failure costs the most
+ *   (`failure-cost.ts`: squats, deadlifts), said sooner, after `HEAVY_SESSIONS`
+ *   sessions over a week.
+ * Failure is no fault by itself (owner): an exercise it costs little on (a
+ * lateral raise, a hammer curl) is never flagged, nor one whose plan asks for it
+ * (`failureByDesign`: the beginner presets, and any slot prescribed to failure).
  * Severity is `medium` once a pattern runs longer (`*_MEDIUM`); it orders the
  * findings and picks the words, never a colour of alarm.
  * @see src/features/training/AGENTS.md "Effort anomalies"
@@ -66,8 +71,21 @@ const TOO_LIGHT_MEDIUM = 5;
 const FAILURE_SESSIONS = 4;
 const FAILURE_SPAN_DAYS = 21;
 const FAILURE_MEDIUM_DAYS = 42;
+const HEAVY_SESSIONS = 3;
+const HEAVY_SPAN_DAYS = 7;
+const HEAVY_MEDIUM = 5;
 
-export type EffortAnomalyKind = 'underestimated' | 'harder' | 'tooLight' | 'alwaysFailure';
+/** How the check reads a set to failure, per exercise (`effort-rules.repo.ts` builds it). */
+export type FailureRules = {
+  /** Whether the plan THAT session was trained under asks for it on this exercise: a lifter who has
+   * just moved on from a beginner preset did what it asked, whatever they run today. */
+  failureByDesign?: (exerciseId: string, logId: string) => boolean;
+  /** What it costs there; `moderate` where nobody says. */
+  failureCost?: (exerciseId: string) => FailureCost;
+};
+
+export type EffortAnomalyKind =
+  'underestimated' | 'harder' | 'tooLight' | 'alwaysFailure' | 'heavyFailure';
 type AnomalySeverity = 'low' | 'medium';
 
 /** A session's top working set, as the finding names it. */
@@ -191,7 +209,7 @@ const spanDays = (run: readonly Read[]): number =>
 export const exerciseAnomalies = (
   exerciseId: string,
   sessions: readonly RatedSession[],
-  opts: { failureByDesign?: boolean } = {},
+  rules: FailureRules = {},
 ): EffortAnomaly[] => {
   const reads: Read[] = sessions.flatMap((session) => {
     const top = topSet(session.sets);
@@ -212,10 +230,17 @@ export const exerciseAnomalies = (
   for (const run of sessionRuns(reads, (s) => s.rir >= TOO_LIGHT_RIR))
     if (run.length >= TOO_LIGHT_SESSIONS && spanDays(run) >= TOO_LIGHT_SPAN_DAYS)
       push('tooLight', run, run.length >= TOO_LIGHT_MEDIUM);
-  if (!opts.failureByDesign)
-    for (const run of sessionRuns(reads, (s) => s.rir === 0))
-      if (run.length >= FAILURE_SESSIONS && spanDays(run) >= FAILURE_SPAN_DAYS)
+  const cost = rules.failureCost?.(exerciseId) ?? 'moderate';
+  if (cost !== 'low') {
+    const free = reads.filter((r) => !rules.failureByDesign?.(exerciseId, r.session.logId));
+    for (const run of sessionRuns(free, (s) => s.rir === 0)) {
+      if (cost === 'high') {
+        if (run.length >= HEAVY_SESSIONS && spanDays(run) >= HEAVY_SPAN_DAYS)
+          push('heavyFailure', run, run.length >= HEAVY_MEDIUM);
+      } else if (run.length >= FAILURE_SESSIONS && spanDays(run) >= FAILURE_SPAN_DAYS)
         push('alwaysFailure', run, spanDays(run) >= FAILURE_MEDIUM_DAYS);
+    }
+  }
   return out;
 };
 
@@ -231,9 +256,11 @@ export const byWeight = (a: EffortAnomaly, b: EffortAnomaly): number =>
 /** Every exercise's findings, ordered (`byWeight`). */
 export const effortAnomalies = (
   byExercise: ReadonlyMap<string, readonly RatedSession[]>,
-  opts: { failureByDesign?: boolean } = {},
+  rules: FailureRules = {},
 ): EffortAnomaly[] =>
-  [...byExercise].flatMap(([id, sessions]) => exerciseAnomalies(id, sessions, opts)).sort(byWeight);
+  [...byExercise]
+    .flatMap(([id, sessions]) => exerciseAnomalies(id, sessions, rules))
+    .sort(byWeight);
 
 /**
  * The findings still standing: each exercise's run that reaches its newest
@@ -242,7 +269,7 @@ export const effortAnomalies = (
  */
 export const currentAnomalies = (
   byExercise: ReadonlyMap<string, readonly RatedSession[]>,
-  opts: { now: number; withinDays: number; failureByDesign?: boolean },
+  opts: FailureRules & { now: number; withinDays: number },
 ): EffortAnomaly[] =>
   [...byExercise]
     .flatMap(([id, sessions]) => {
@@ -251,6 +278,39 @@ export const currentAnomalies = (
       return exerciseAnomalies(id, sessions, opts).filter((a) => anomalyEnd(a) === last.finishedAt);
     })
     .sort(byWeight);
+
+/** Exercises the overall reading needs before it says "most". */
+const MOST_MIN_EXERCISES = 5;
+/** …and the share of them taken to failure. */
+const MOST_SHARE = 0.6;
+/** An exercise is "taken to failure" from this share of its working sets. */
+const TAKEN_SHARE = 0.8;
+
+/**
+ * Failure on MOST exercises at once (owner): no single one need be a problem, but together it is
+ * more than most plans ask for. Counts every exercise rated in the window, the small ones too, in the
+ * sessions whose plan did not ask for failure on it; null while it is not most of them.
+ */
+export const mostToFailure = (
+  byExercise: ReadonlyMap<string, readonly RatedSession[]>,
+  opts: FailureRules & { now: number; withinDays: number },
+): { failed: number; exercises: number } | null => {
+  const from = opts.now - opts.withinDays * DAY_MS;
+  let exercises = 0;
+  let failed = 0;
+  for (const [id, sessions] of byExercise) {
+    const sets = sessions
+      .filter((s) => s.finishedAt >= from && !opts.failureByDesign?.(id, s.logId))
+      .flatMap((s) => s.sets)
+      .filter((s) => s.logged);
+    if (!sets.length) continue;
+    exercises += 1;
+    if (sets.filter((s) => s.rir === 0).length >= sets.length * TAKEN_SHARE) failed += 1;
+  }
+  return exercises >= MOST_MIN_EXERCISES && failed >= exercises * MOST_SHARE
+    ? { failed, exercises }
+    : null;
+};
 
 /** The in-session note: what the set just logged says against last time. */
 export type LiveEffortNote =

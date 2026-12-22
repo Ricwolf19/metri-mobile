@@ -46,6 +46,11 @@ const COPY: Record<
     body: 'effortCheck.lightBody',
     action: 'effortCheck.lightAction',
   },
+  heavyFailure: {
+    title: 'effortCheck.heavyTitle',
+    body: 'effortCheck.heavyBody',
+    action: 'effortCheck.heavyAction',
+  },
   alwaysFailure: {
     title: 'effortCheck.failureTitle',
     body: 'effortCheck.failureBody',

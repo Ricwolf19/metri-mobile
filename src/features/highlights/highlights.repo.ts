@@ -17,6 +17,7 @@ import { goalsQuery } from '@/features/body/body-goals.repo';
 import { addDays } from '@/features/body/weekly';
 import { marksBetweenQuery } from '@/features/nutrition/day-marks.repo';
 import { sessionRecordsFor } from '@/features/timeline/timeline.repo';
+import { effortRules } from '@/features/training/effort-rules.repo';
 import { dateFromKey } from '@/features/training/dates';
 import { groupByExercise } from '@/features/training/stats.repo';
 import { isLoadless, rateSessions, type RatedSession } from '@/features/training/strength';
@@ -35,7 +36,7 @@ import { periodRange, type HighlightSources, type Period } from './highlights';
 export const highlightSources = (
   userId: string,
   period: Period,
-  opts: { today: string; locale: Locale; failureByDesign: boolean },
+  opts: { today: string; locale: Locale },
 ): HighlightSources & { names: ReadonlyMap<string, string> } => {
   const { from, to } = periodRange(period);
   const fromAt = dateFromKey(from);
@@ -142,7 +143,7 @@ export const highlightSources = (
     byExercise,
     names: grouped.names,
     loadless: (id) => isLoadless(grouped.equipment.get(id)),
-    failureByDesign: opts.failureByDesign,
+    rules: effortRules(userId),
     trainingDays: db
       .select({ date: trainingDays.date, status: trainingDays.status })
       .from(trainingDays)

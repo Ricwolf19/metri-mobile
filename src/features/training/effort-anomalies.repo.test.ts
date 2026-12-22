@@ -61,7 +61,7 @@ describe('sessionAnomalies', () => {
     // Later sessions (and another lifter's) never change what this one said.
     logSession(23, 107.5, 0);
     logSession(10, 200, 2, OTHER);
-    const found = sessionAnomalies(U, third, ['bench'], { failureByDesign: false });
+    const found = sessionAnomalies(U, third, ['bench'], {});
     expect(found).toMatchObject([{ exerciseId: 'bench', kind: 'underestimated' }]);
     expect(found[0].sessions.map((s) => s.logId).at(-1)).toBe(third.id);
   });
@@ -70,6 +70,6 @@ describe('sessionAnomalies', () => {
     const first = logSession(2, 100, 2);
     logSession(9, 102.5, 2);
     logSession(16, 105, 2);
-    expect(sessionAnomalies(U, first, ['bench'], { failureByDesign: false })).toEqual([]);
+    expect(sessionAnomalies(U, first, ['bench'], {})).toEqual([]);
   });
 });

@@ -3,19 +3,12 @@ import type { EffortMode } from '@/db/schema';
 
 import { effortModeFor } from './effort-mode';
 import { activeEnrollmentQuery } from './enroll';
-import { isBeginnerPreset } from './programs';
 
 /**
- * How the running program reads effort, for the effort check outside a
- * session: its mode (the words a finding writes an effort in) and whether it
- * sends every set to failure on purpose (the beginner presets), which is then
- * never a finding. With no program: the professional scale, nothing by design.
+ * How the running program logs effort, for the words of the effort check outside a session: the
+ * professional scale with no program.
  */
-export const useActiveEffort = (userId: string): { mode: EffortMode; failureByDesign: boolean } => {
+export const useActiveEffort = (userId: string): EffortMode => {
   const { data } = useLiveQuery(activeEnrollmentQuery(userId), [userId]);
-  const enrollment = data[0] ?? null;
-  return {
-    mode: effortModeFor(enrollment?.programId, enrollment?.effortMode),
-    failureByDesign: isBeginnerPreset(enrollment?.programId),
-  };
+  return effortModeFor(data[0]?.programId, data[0]?.effortMode);
 };

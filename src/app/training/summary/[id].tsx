@@ -31,13 +31,13 @@ import { SummaryFooter } from '@/features/training/components/SummaryFooter';
 import { SummaryRecords } from '@/features/training/components/SummaryRecords';
 import { SummaryTopExercise } from '@/features/training/components/SummaryTopExercise';
 import { SummaryVsLast } from '@/features/training/components/SummaryVsLast';
+import { effortRules } from '@/features/training/effort-rules.repo';
 import { sessionAnomalies } from '@/features/training/effort-anomalies.repo';
 import { effortModeFor } from '@/features/training/effort-mode';
 import { enrollmentQuery } from '@/features/training/enroll';
 import { isFreeSession } from '@/features/training/free-session';
 import { dayDisplayName } from '@/features/training/labels';
 import { PainCheck } from '@/features/training/injuries/components/PainCheck';
-import { isBeginnerPreset } from '@/features/training/programs';
 import { getWorkoutDay } from '@/features/training/programs.repo';
 import { fromKgHalf } from '@/features/training/progression';
 import { canReopenFromSummary } from '@/features/training/session-end';
@@ -107,8 +107,7 @@ const SessionSummaryScreen = () => {
   );
 
   // The effort check: the patterns this session's ratings close (owner's request, 2026-12-21).
-  // The beginner presets send every set to failure on purpose, so that is never a finding there.
-  const programId = enrollmentRows[0]?.programId ?? null;
+  // Failure the plan asks for, or on a small exercise, is never one (`effortRules`).
   const anomalies = useMemo(
     () =>
       owned && log?.status === 'completed'
@@ -116,11 +115,11 @@ const SessionSummaryScreen = () => {
             userId,
             log,
             sets.filter((s) => !s.isWarmup).map((s) => s.exerciseId),
-            { failureByDesign: isBeginnerPreset(programId) },
+            effortRules(userId),
           )
         : [],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [userId, signature, programId],
+    [userId, signature],
   );
 
   if (!user || !log || log.userId !== user.id) return <LeaveTo href="/training" />;

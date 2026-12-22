@@ -75,15 +75,23 @@ anomalies"). The suggestion's algorithm is `docs/set-suggestion.md`.
 
 ## The effort check (`effort-anomalies.ts`)
 
-- Its four kinds, thresholds and their evidence are in the module header. Keep it conservative: a
+- Its five kinds, thresholds and their evidence are in the module header. Keep it conservative: a
   false alarm teaches the lifter to ignore it.
 - **Rated sets only**: an unrated set reads as failure and would invent every pattern.
 - A pair starting at failure (a measurement) or "5+" (a lower bound) never counts as
   `underestimated`, the owner's core case.
-- `alwaysFailure` is never flagged where the plan asks for it (`failureByDesign`).
+- **Failure is no fault by itself** (owner). It is judged by what it costs on the exercise
+  (`failure-cost.ts`): never flagged on a small one (a lateral raise, a hammer curl), sooner on a
+  heavy lift the spine carries (`heavyFailure`: a squat, a deadlift).
+- Failure the plan asks for is never flagged, by the plan each SESSION was trained under, so moving on
+  from Foundations never turns its sets into a warning: everything on a beginner preset, and on any program the
+  exercises it sends there in EVERY set (a top set alone asks nothing of the back-off sets).
+  `effort-rules.repo.ts` builds both rules, for every surface.
+- `mostToFailure` says when most exercises go to failure at once. It is about none of them alone, so
+  it counts the small ones too.
 - In the session, one set is enough for the gentle line, which says "may" (`liveEffortNote`). The
   reports on the summary, Metrics and Highlights wait for the pattern.
 - The line is announced once, appended to the logged set's own announcement, only when it appears or
   changes kind.
 - The words are written at render in the session's effort mode (`effort-anomaly-copy.ts`). Outside a
-  session, the mode and `failureByDesign` come from `useActiveEffort`.
+  session, the mode comes from `useActiveEffort`.

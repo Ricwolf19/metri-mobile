@@ -30,7 +30,7 @@ const base = (over: Partial<HighlightSources> = {}): HighlightSources => ({
   records: new Map(),
   byExercise: new Map(),
   loadless: () => false,
-  failureByDesign: false,
+  rules: {},
   trainingDays: [],
   weighIns: [],
   tape: [],
@@ -254,8 +254,9 @@ describe('the training blocks', () => {
       buildHighlights(base({ byExercise: new Map([['curl', history]]) })).anomalies,
     ).toMatchObject([{ kind: 'alwaysFailure' }]);
     expect(
-      buildHighlights(base({ byExercise: new Map([['curl', history]]), failureByDesign: true }))
-        .anomalies,
+      buildHighlights(
+        base({ byExercise: new Map([['curl', history]]), rules: { failureByDesign: () => true } }),
+      ).anomalies,
     ).toEqual([]);
   });
 });

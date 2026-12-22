@@ -31,12 +31,11 @@ export const HighlightsBody = ({ userId, period }: { userId: string; period: Per
   const t = useT();
   const { locale } = useI18n();
   const today = useTodayKey();
-  const effort = useActiveEffort(userId);
-  const failureByDesign = effort.failureByDesign;
+  const effortMode = useActiveEffort(userId);
   const read = useCallback(() => {
-    const sources = highlightSources(userId, period, { today, locale, failureByDesign });
+    const sources = highlightSources(userId, period, { today, locale });
     return { h: buildHighlights(sources), names: sources.names };
-  }, [userId, period, today, locale, failureByDesign]);
+  }, [userId, period, today, locale]);
   const { h, names } = useFocusRead(read);
   const gymUnit = useEquipmentUnits().units;
   const nameOf = (id: string) => exerciseDisplayName({ id, name: names.get(id) ?? id }, locale);
@@ -61,7 +60,7 @@ export const HighlightsBody = ({ userId, period }: { userId: string; period: Per
             anomalies={h.anomalies}
             nameOf={nameOf}
             unit={gymUnit}
-            mode={effort.mode}
+            mode={effortMode}
           />
         </>
       ) : null}

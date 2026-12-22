@@ -25,7 +25,7 @@ const { buildHighlights } = await import('./highlights');
 const U = 'u-1';
 const OTHER = 'u-2';
 const NOV = { kind: 'month', key: '2026-11' } as const;
-const opts = { today: '2026-12-21', locale: 'en' as const, failureByDesign: false };
+const opts = { today: '2026-12-21', locale: 'en' as const };
 
 const wipe = () => {
   for (const table of [

@@ -14,6 +14,7 @@ import {
   anomalyEnd,
   effortAnomalies,
   type EffortAnomaly,
+  type FailureRules,
 } from '@/features/training/effort-anomalies';
 import type { ExerciseRecord } from '@/features/training/records';
 import {
@@ -128,8 +129,8 @@ export type HighlightSources = {
   /** The period's sessions per exercise, rated, oldest first. */
   byExercise: ReadonlyMap<string, readonly RatedSession[]>;
   loadless: (exerciseId: string) => boolean;
-  /** The beginner presets send every set to failure on purpose: never an effort finding. */
-  failureByDesign: boolean;
+  /** How the effort check reads a set to failure on each exercise. */
+  rules: FailureRules;
   trainingDays: readonly { date: string; status: TrainingDayStatus }[];
   weighIns: readonly { date: string; weightKg: number | null }[];
   tape: readonly { date: string; site: string; valueCm: number }[];
@@ -644,7 +645,7 @@ export const buildHighlights = (s: HighlightSources): Highlights => {
     tape: tapeOf(s.tape, s.goals, range),
     photos: photosOf(s.checkins, s.media, range),
     nutrition: nutritionOf(s.food, s.marks, s.goals, range, s.today),
-    anomalies: effortAnomalies(s.byExercise, { failureByDesign: s.failureByDesign })
+    anomalies: effortAnomalies(s.byExercise, s.rules)
       .filter((a) => anomalyEnd(a) >= fromMs && anomalyEnd(a) < toMs)
       .slice(0, TOP_ANOMALIES),
   };

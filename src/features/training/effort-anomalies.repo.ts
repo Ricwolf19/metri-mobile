@@ -1,6 +1,11 @@
 import { DAY_MS } from '@/lib/date';
 
-import { exerciseAnomalies, byWeight, type EffortAnomaly } from './effort-anomalies';
+import {
+  byWeight,
+  exerciseAnomalies,
+  type EffortAnomaly,
+  type FailureRules,
+} from './effort-anomalies';
 import { ratedSessionsOf } from './strength.repo';
 
 /** How far back a session's effort check reads: long enough for any run to show. */
@@ -17,7 +22,7 @@ export const sessionAnomalies = (
   userId: string,
   log: { id: string; startedAt: Date },
   exerciseIds: readonly string[],
-  opts: { failureByDesign: boolean },
+  rules: FailureRules,
 ): EffortAnomaly[] => {
   const since = new Date(log.startedAt.getTime() - SESSION_LOOKBACK_DAYS * DAY_MS);
   const at = log.startedAt.getTime();
@@ -27,7 +32,7 @@ export const sessionAnomalies = (
         (s) => s.startedAt <= at,
       );
       if (!history.some((s) => s.logId === log.id)) return [];
-      return exerciseAnomalies(exerciseId, history, opts).filter(
+      return exerciseAnomalies(exerciseId, history, rules).filter(
         (a) => a.sessions[a.sessions.length - 1].logId === log.id,
       );
     })

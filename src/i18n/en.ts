@@ -1727,6 +1727,17 @@ export const en = {
     'For {sessions} sessions over about {weeks} weeks, from {from} to {to}, every working set went to failure.',
   'effortCheck.failureAction':
     'Failure on every set costs recovery. Try leaving 1 or 2 reps in reserve on most sets and keep failure for the last one.',
+  'effortCheck.heavyTitle': 'A heavy lift, always to failure',
+  'effortCheck.heavyBody':
+    'For {sessions} sessions, from {from} to {to}, every working set went to failure, and your plan does not ask for it here. On a lift this heavy, failure takes longer to recover from, and technique tends to break first.',
+  'effortCheck.heavyAction':
+    'Leave 1 to 3 reps in reserve on this one. You can grow just as well, and the next session starts fresher. Save failure for smaller exercises.',
+  'effortCheck.mostTitle': 'Most of your exercises go to failure',
+  'effortCheck.mostMeta': '{failed} of {exercises} exercises in four weeks',
+  'effortCheck.mostBody':
+    'That is more than most plans ask for. It is not wrong by itself. On small exercises, such as lateral raises or hammer curls, failure costs little and works well.',
+  'effortCheck.mostAction':
+    'Keep it on the small ones. On squats, deadlifts, rows and presses, leave 1 to 3 reps in reserve unless your plan asks for failure.',
   'effortCheck.liveUnder':
     "Set {n} was {to}, against {from} last time. You did more with as much left in reserve. Last time's rating may have been low, and you may be able to add weight.",
   'effortCheck.liveHarder':

@@ -1759,6 +1759,17 @@ export const es: Record<TranslationKey, string> = {
     'Durante {sessions} sesiones en unas {weeks} semanas, de {from} a {to}, cada serie efectiva llegó al fallo.',
   'effortCheck.failureAction':
     'Llegar al fallo en todas las series cuesta recuperación. Prueba dejar 1 o 2 repeticiones en reserva en la mayoría y guarda el fallo para la última.',
+  'effortCheck.heavyTitle': 'Un ejercicio pesado, siempre al fallo',
+  'effortCheck.heavyBody':
+    'Durante {sessions} sesiones, de {from} a {to}, cada serie efectiva llegó al fallo y tu plan no lo pide aquí. En un ejercicio tan pesado, recuperarte del fallo toma más tiempo y la técnica suele romperse primero.',
+  'effortCheck.heavyAction':
+    'Deja de 1 a 3 repeticiones en reserva en este. Puedes crecer igual y llegas más fresco a la siguiente sesión. Guarda el fallo para ejercicios más pequeños.',
+  'effortCheck.mostTitle': 'La mayoría de tus ejercicios van al fallo',
+  'effortCheck.mostMeta': '{failed} de {exercises} ejercicios en cuatro semanas',
+  'effortCheck.mostBody':
+    'Es más de lo que pide la mayoría de los planes. No está mal por sí solo. En ejercicios pequeños, como elevaciones laterales o curl martillo, el fallo cuesta poco y funciona bien.',
+  'effortCheck.mostAction':
+    'Déjalo en los pequeños. En sentadillas, pesos muertos, remos y presses, deja de 1 a 3 repeticiones en reserva salvo que tu plan pida el fallo.',
   'effortCheck.liveUnder':
     'La serie {n} fue {to}, contra {from} la vez pasada. Hiciste más con la misma reserva. Quizá la vez pasada calificaste de menos y puedes subir de peso.',
   'effortCheck.liveHarder':

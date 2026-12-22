@@ -1,6 +1,6 @@
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useRouter } from 'expo-router';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Text, View } from 'react-native';
 
 import { ChevronRightIcon } from '@/components/icons';
@@ -15,7 +15,8 @@ import {
 import { useAuth } from '@/features/auth/auth-context';
 import { ManualButton } from '@/features/manuals/ManualButton';
 import { EffortCheckList } from '@/features/training/components/EffortCheckList';
-import { currentAnomalies } from '@/features/training/effort-anomalies';
+import { currentAnomalies, mostToFailure } from '@/features/training/effort-anomalies';
+import { effortRules } from '@/features/training/effort-rules.repo';
 import { activeExercises, mostImproved } from '@/features/training/exercise-trend';
 import { exerciseDisplayName } from '@/features/training/labels';
 import { fromKgHalf } from '@/features/training/progression';
@@ -25,6 +26,7 @@ import { useActiveEffort } from '@/features/training/useActiveEffort';
 import { useI18n, useT } from '@/i18n';
 import { dateFromKey } from '@/features/training/dates';
 import { DAY_MS } from '@/lib/date';
+import { useFocusRead } from '@/lib/useFocusRead';
 import { useEquipmentUnits } from '@/lib/useUnits';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
@@ -49,6 +51,7 @@ export const ExerciseTrendsSection = () => {
   const t = useT();
   const { locale } = useI18n();
   const { user } = useAuth();
+  const userId = user?.id ?? '';
   const { muted } = useTheme();
   const { units: unit } = useEquipmentUnits();
   const today = useTodayKey();
@@ -80,12 +83,12 @@ export const ExerciseTrendsSection = () => {
   const nameOf = (id: string) => exerciseDisplayName({ id, name: names.get(id) ?? id }, locale);
   // The effort check (owner's request, 2026-12-21): ratings of the last four
   // weeks that do not add up, read from the rows already here.
-  const effort = useActiveEffort(user?.id ?? '');
-  const anomalies = currentAnomalies(byExercise, {
-    now,
-    withinDays: EFFORT_CHECK_DAYS,
-    failureByDesign: effort.failureByDesign,
-  }).slice(0, MAX_ROWS);
+  const effortMode = useActiveEffort(userId);
+  // Read again on each focus: a program edited or an exercise's muscles changed moves them.
+  const rules = useFocusRead(useCallback(() => effortRules(userId), [userId]));
+  const window = { ...rules, now, withinDays: EFFORT_CHECK_DAYS };
+  const anomalies = currentAnomalies(byExercise, window).slice(0, MAX_ROWS);
+  const most = mostToFailure(byExercise, window);
 
   return (
     <>
@@ -151,10 +154,16 @@ export const ExerciseTrendsSection = () => {
       ) : (
         <EmptyState hint={t('metrics.trendsEmpty')} />
       )}
-      {anomalies.length ? (
+      {anomalies.length || most ? (
         <>
           <SectionLabel label={t('effortCheck.title')} hint={t('effortCheck.metricsHint')} />
-          <EffortCheckList anomalies={anomalies} nameOf={nameOf} unit={unit} mode={effort.mode} />
+          <EffortCheckList
+            anomalies={anomalies}
+            most={most}
+            nameOf={nameOf}
+            unit={unit}
+            mode={effortMode}
+          />
         </>
       ) : null}
     </>
