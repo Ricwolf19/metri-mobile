@@ -4,7 +4,7 @@ import { buildCalendar, judgedTrend, verdictFor } from './calendar';
 import { interpretWeek } from './interpret';
 import { suggestPhase } from './phase';
 import { clampRate, suggestRate } from './rate';
-import { enabledSites, keySiteFor } from './sites';
+import { keySiteFor } from './sites';
 import { adjustCarbs, energyTarget, refreshedTargets, suggestAdjustment } from './targets';
 import { fromCm, lengthUnitFor, toCm } from './units';
 import { addDays, daysBetween, isWaterJump, weekIndexOf, weeklyAverages } from './weekly';
@@ -326,22 +326,6 @@ describe('interpretWeek', () => {
 });
 
 describe('sites and units', () => {
-  it('always includes the core set and only the pro sites switched on', () => {
-    expect(enabledSites([])).toHaveLength(7);
-    expect(enabledSites(['neck', 'calf'])).toEqual([
-      'chest',
-      'waist',
-      'hips',
-      'arm_left',
-      'arm_right',
-      'leg_left',
-      'leg_right',
-      'neck',
-      'calf',
-    ]);
-    expect(enabledSites(['not-a-site'])).toHaveLength(7);
-  });
-
   it('watches the waist for men and the hips for women', () => {
     expect(keySiteFor('male')).toBe('waist');
     expect(keySiteFor('female')).toBe('hips');

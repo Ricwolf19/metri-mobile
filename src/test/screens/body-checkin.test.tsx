@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { screen, within } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 
 import BodyCheckin from '@/app/body/checkin';
 import { settings } from '@/lib/storage';
@@ -18,10 +18,11 @@ jest.mock('expo-router', () => ({
   useNavigation: () => ({ addListener: () => () => {}, isFocused: () => true }),
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
 }));
-// Every read of the day finds nothing saved.
+// Every read of the day finds what `mockRows` holds: nothing saved, unless a test says so.
+let mockRows: object[] = [];
 jest.mock('@/db/client', () => {
   const chain: object = new Proxy(() => chain, {
-    get: (_target, key) => (key === 'then' ? undefined : key === 'all' ? () => [] : chain),
+    get: (_target, key) => (key === 'then' ? undefined : key === 'all' ? () => mockRows : chain),
     apply: () => chain,
   });
   return { db: chain, sqlite: {} };
@@ -35,6 +36,7 @@ jest.mock('@/features/auth/auth-context', () => ({
 }));
 // A full tape would refresh the energy snapshot (and reach the account's profile sync).
 jest.mock('@/features/calculators/energy-snapshot.repo', () => ({ storeEnergySnapshot: () => {} }));
+jest.mock('@/components/ui/Sheet', () => jest.requireActual('@/test/sheet-stub'));
 jest.mock('@/components/ui', () => ({
   ...jest.requireActual<object>('@/components/ui'),
   useUnsavedGuard: () => ({ leave: (go: () => void) => go() }),
@@ -62,5 +64,53 @@ describe('the check-in day', () => {
       .getAllByText(/.+/)
       .filter((node) => node !== action);
     expect(classes(date)).toEqual(expect.arrayContaining(['min-w-0', 'flex-1']));
+  });
+});
+
+// Owner's request, 2026-12-21: one check-in, the sites grouped by region, a how-to per site.
+describe('the check-in tape', () => {
+  beforeEach(() => {
+    settings.setLocale('en');
+    settings.setUnits('kg');
+    mockRows = [];
+  });
+
+  it('asks for the same eight sites, under their three regions, with no site picker', async () => {
+    await renderWithProviders(<BodyCheckin />);
+    for (const region of ['Upper body', 'Waist and hips', 'Legs']) {
+      expect(screen.getByRole('header', { name: region })).toBeTruthy();
+    }
+    for (const site of [
+      'Neck',
+      'Shoulders',
+      'Chest',
+      'Right arm',
+      'Waist',
+      'Hips',
+      'Right thigh',
+      'Calf',
+    ]) {
+      expect(screen.getByLabelText(`${site} (cm)`)).toBeTruthy();
+    }
+    expect(screen.getAllByRole('button', { name: /^How to measure: / })).toHaveLength(8);
+    expect(screen.queryByLabelText('Left arm (cm)')).toBeNull();
+    expect(screen.queryByText(/Choose which sites/)).toBeNull();
+    expect(screen.getByText('Before you start')).toBeTruthy();
+  });
+
+  it('opens how to measure a site, in words a lifter can read', async () => {
+    await renderWithProviders(<BodyCheckin />);
+    await fireEvent.press(screen.getByRole('button', { name: 'How to measure: Waist' }));
+    expect(screen.getByText('Where the tape goes')).toBeTruthy();
+    expect(screen.getByText('How to stand')).toBeTruthy();
+    expect(screen.getByText(/Breathe out normally/)).toBeTruthy();
+  });
+
+  // A site the check-in no longer asks for is never dropped from a day that holds it.
+  it('still shows a retired site on a day that holds a reading for it', async () => {
+    mockRows = [{ id: 'm1', site: 'arm_left', valueCm: 35.5, date: '2026-12-01' }];
+    await renderWithProviders(<BodyCheckin />);
+    expect(screen.getByLabelText('Left arm (cm)').props.value).toBe('35.5');
+    expect(screen.getByText(/No longer part of the check-in/)).toBeTruthy();
   });
 });

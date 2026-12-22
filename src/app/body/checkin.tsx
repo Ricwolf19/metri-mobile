@@ -8,18 +8,20 @@ import { ControlledInput, useSaveForm } from '@/components/form';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
+  Card,
   DatePicker,
   HoldButton,
   Screen,
   SectionLabel,
-  TextLink,
   UnitSuffix,
   useUnsavedGuard,
 } from '@/components/ui';
-import { BODY_TEXT, CARD_TITLE, HINT_TEXT } from '@/components/ui/typography';
+import { BODY_TEXT, CARD_TITLE, HINT_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { db } from '@/db/client';
 import { bodyMeasurements, bodyMetrics } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
+import { BODY_MANUALS } from '@/features/body/manuals';
+import { ManualButton } from '@/features/manuals/ManualButton';
 import { lbToKg } from '@/features/bmr/calc';
 import {
   formulaFromProfile,
@@ -38,8 +40,17 @@ import {
   parseReading,
   type CheckinDraft,
 } from '@/features/body/checkin-draft';
+import { SiteField } from '@/features/body/components/SiteField';
+import { SiteHowSheet } from '@/features/body/components/SiteHowSheet';
 import { navyFromTape } from '@/features/body/navy';
-import { enabledSites, siteHintKey, siteLabelKey, type SiteId } from '@/features/body/sites';
+import {
+  checkinSites,
+  MEASUREMENT_SITES,
+  regionColor,
+  regionLabelKey,
+  sitesByRegion,
+  type SiteId,
+} from '@/features/body/sites';
 import { fromCm, lengthUnitFor, toCm } from '@/features/body/units';
 import { dateFromKey, localDateKey } from '@/features/training/dates';
 import { fromKg } from '@/features/training/progression';
@@ -50,8 +61,20 @@ import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTodayKey } from '@/lib/useTodayKey';
 
-/** What is already saved for a day, as the strings the form edits. */
-const loadDraft = (userId: string, date: string, sites: SiteId[], units: 'kg' | 'lb') => {
+/** The check-in's "before you start", in the order a lifter meets them. */
+const BEFORE_KEYS = [
+  'body.before.when',
+  'body.before.tape',
+  'body.before.stand',
+  'body.before.side',
+  'body.before.twice',
+] as const;
+
+/**
+ * What is already saved for a day, as the strings the form edits, and the sites the day shows:
+ * the check-in's own, plus any other the day holds a reading for (`checkinSites`).
+ */
+const loadDraft = (userId: string, date: string, units: 'kg' | 'lb') => {
   const [metric] = db
     .select()
     .from(bodyMetrics)
@@ -62,6 +85,7 @@ const loadDraft = (userId: string, date: string, sites: SiteId[], units: 'kg' | 
     .from(bodyMeasurements)
     .where(and(eq(bodyMeasurements.userId, userId), eq(bodyMeasurements.date, date)))
     .all();
+  const sites = checkinSites(tape.map((r) => r.site));
   const draft: CheckinDraft = {
     weight: metric?.weightKg != null ? String(fromKg(metric.weightKg, units)) : '',
     sites: {},
@@ -70,7 +94,7 @@ const loadDraft = (userId: string, date: string, sites: SiteId[], units: 'kg' | 
     const row = tape.find((r) => r.site === site);
     if (row) draft.sites[site] = String(fromCm(row.valueCm, units));
   }
-  return { draft, metricId: metric?.id ?? null };
+  return { draft, sites, metricId: metric?.id ?? null };
 };
 
 /**
@@ -89,14 +113,19 @@ const BodyCheckin = () => {
   const today = useTodayKey();
   const units = settings.getUnits();
   const userId = user?.id ?? '';
-  const [sites] = useState(() => enabledSites(settings.getEnabledProSites()));
 
   // A link may open a past day (the timeline's weigh-in and tape rows); a bad
   // or future date opens today.
   const params = useLocalSearchParams<{ date?: string }>();
   const [date, setDate] = useState(() => checkinOpenDay(params.date, today));
   const [pickingDate, setPickingDate] = useState(false);
-  const [loaded, setLoaded] = useState(() => loadDraft(userId, date, sites, units));
+  const [loaded, setLoaded] = useState(() => loadDraft(userId, date, units));
+  const { sites } = loaded;
+  // The how-to sheet's site outlives its close, so the sheet falls with its words.
+  const [how, setHow] = useState<{ site: SiteId | null; open: boolean }>({
+    site: null,
+    open: false,
+  });
 
   // Body fat from a tape (US Navy method). A complete tape is saved
   // automatically with the day — the estimate and the calculator agree by
@@ -187,7 +216,7 @@ const BodyCheckin = () => {
       }
     }
     // What the day holds now is the baseline for the next change.
-    setLoaded(loadDraft(userId, date, sites, units));
+    setLoaded(loadDraft(userId, date, units));
     announce(t('body.checkinSaved'));
   };
 
@@ -205,7 +234,7 @@ const BodyCheckin = () => {
   const changeDate = (next: Date) => {
     // The future has no readings; clamp instead of refusing the wheel.
     const key = localDateKey(next) > today ? today : localDateKey(next);
-    const fresh = loadDraft(userId, key, sites, units);
+    const fresh = loadDraft(userId, key, units);
     setDate(key);
     setLoaded(fresh);
     form.reset(fresh.draft);
@@ -213,10 +242,13 @@ const BodyCheckin = () => {
 
   const removeDay = () => {
     if (loaded.metricId) deleteBodyMetric(loaded.metricId);
+    // Every catalogue site, not only the fields shown: "this day's readings" is all of them.
     saveMeasurements(
       userId,
       date,
-      Object.fromEntries(sites.map((s) => [s, null])) as Partial<Record<SiteId, null>>,
+      Object.fromEntries(MEASUREMENT_SITES.map((s) => [s.id, null])) as Partial<
+        Record<SiteId, null>
+      >,
     );
     announce(t('body.dayDeleted'));
     changeDate(dateFromKey(date));
@@ -266,7 +298,9 @@ const BodyCheckin = () => {
         </View>
       ) : null}
 
-      <SectionLabel label={t('body.weight')} hint={t('body.weighInHint')} />
+      {/* Every section past the first is ruled: on a form with no cards, the line is
+          where one ends (owner's request, 2026-12-21). The tape's regions keep their rails. */}
+      <SectionLabel label={t('body.weight')} hint={t('body.weighInHint')} rule />
       <ControlledInput
         control={form.control}
         name="weight"
@@ -277,22 +311,60 @@ const BodyCheckin = () => {
         maxLength={6}
       />
 
-      <SectionLabel label={t('body.tape')} hint={t('body.tapeHint')} />
-      <View className="gap-4">
-        {sites.map((site) => (
-          <View key={site}>
-            <ControlledInput
-              control={form.control}
-              name={`sites.${site}`}
-              label={`${t(siteLabelKey(site))} · ${lengthUnit}`}
-              keyboardType="decimal-pad"
-              maxLength={6}
-            />
-            <Text className="mt-1 text-[11px] leading-4 text-ink-300">{t(siteHintKey(site))}</Text>
+      <SectionLabel
+        label={t('body.tape')}
+        hint={t('body.tapeHint')}
+        info={<ManualButton manual={BODY_MANUALS.checkin} />}
+        rule
+      />
+      <Card className="gap-2">
+        <Text accessibilityRole="header" className={ITEM_TITLE}>
+          {t('body.beforeTitle')}
+        </Text>
+        {BEFORE_KEYS.map((key) => (
+          <View key={key} className="flex-row gap-2.5">
+            <Text importantForAccessibility="no" className="text-sm leading-6 text-ink-400">
+              •
+            </Text>
+            <Text className={`flex-1 ${BODY_TEXT}`}>{t(key)}</Text>
           </View>
         ))}
-        <TextLink label={t('body.manageSites')} onPress={() => router.push('/body/sites')} />
-      </View>
+      </Card>
+      {/* Grouped by region (owner's request, 2026-12-21: one wall of like fields): each group
+          headed by its name and its colour, the colour running down its edge, and every site
+          marked on a figure. The name carries it; the colour only helps the eye. */}
+      {sitesByRegion(sites).map(({ region, sites: regionSites }) => (
+        <View key={region} className="mt-7">
+          <View accessible accessibilityRole="header" className="flex-row items-center gap-2.5">
+            <View
+              className="h-3 w-3 rounded-full"
+              style={{ backgroundColor: regionColor(region) }}
+            />
+            <Text className="text-base font-sans-bold text-ink-50">
+              {t(regionLabelKey(region))}
+            </Text>
+          </View>
+          <View
+            className="ml-1 mt-3 gap-6 border-l-2 pl-4"
+            style={{ borderLeftColor: regionColor(region) }}
+          >
+            {regionSites.map((site) => (
+              <SiteField
+                key={site}
+                site={site}
+                control={form.control}
+                unit={lengthUnit}
+                onHow={(next) => setHow({ site: next, open: true })}
+              />
+            ))}
+          </View>
+        </View>
+      ))}
+      <SiteHowSheet
+        site={how.site}
+        visible={how.open}
+        onClose={() => setHow((h) => ({ ...h, open: false }))}
+      />
 
       {navyNow != null ? (
         <View className="mt-4">
@@ -301,7 +373,7 @@ const BodyCheckin = () => {
         </View>
       ) : null}
 
-      <SectionLabel label={t('body.photos')} hint={t('body.photosHint')} />
+      <SectionLabel label={t('body.photos')} hint={t('body.photosHint')} rule />
       <Button
         label={t('body.openPhotos')}
         variant="secondary"

@@ -19,7 +19,6 @@ import {
   type Equipment,
   type Meal,
 } from '@/db/schema';
-import { MEASUREMENT_SITES } from '@/features/body/sites';
 import { FOODS } from '@/features/nutrition/foods.data';
 import { markTrainingDay } from '@/features/training/adherence.repo';
 import { localDateKey } from '@/features/training/dates';
@@ -261,14 +260,14 @@ export const seedDemoData = (userId: string, locale: Locale): DemoSeedSummary | 
       .onConflictDoNothing()
       .run();
     const waist = 92 - (WEEKS - w) * 0.3;
-    for (const site of MEASUREMENT_SITES.filter((s) => s.set === 'core').slice(0, 3)) {
-      const valueCm = site.id === 'waist' ? waist : site.id === 'hips' ? 98 : 101;
+    for (const site of ['chest', 'waist', 'hips'] as const) {
+      const valueCm = site === 'waist' ? waist : site === 'hips' ? 98 : 101;
       db.insert(bodyMeasurements)
         .values({
           id: randomId(),
           userId,
           date,
-          site: site.id,
+          site,
           valueCm: Math.round(valueCm * 10) / 10,
         })
         .onConflictDoNothing()
