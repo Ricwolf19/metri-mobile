@@ -76,13 +76,15 @@ export const createCustomExercise = (userId: string, input: ExerciseInput): Exer
 /**
  * The enrollments the lifter ended. Their copies stay so they can be picked up
  * again (`resume.repo.ts`), but they are no program in use: an exercise only
- * they plan may still be deleted, and their slots of it go with it.
+ * they plan may still be deleted, and their slots of it go with it. The
+ * lifter's OWN only: sync can hold another account's rows, and its ended
+ * copies are neither this lifter's to free an exercise by nor to delete from.
  */
-const endedCopyIds = (): string[] =>
+const endedCopyIds = (userId: string): string[] =>
   db
     .select({ id: userPrograms.id })
     .from(userPrograms)
-    .where(eq(userPrograms.status, 'abandoned'))
+    .where(and(eq(userPrograms.userId, userId), eq(userPrograms.status, 'abandoned')))
     .all()
     .map((r) => r.id);
 
@@ -142,7 +144,7 @@ const dropEndedSlotsOf = (id: string, ended: readonly string[]): void => {
 export const deleteCustomExercise = (id: string, userId: string): boolean => {
   const ex = getExercise(id);
   if (!ex || ex.userId !== userId || !ex.isCustom) return false;
-  const ended = endedCopyIds();
+  const ended = endedCopyIds(userId);
   if (isExerciseInUse(id, ended)) return false;
   dropEndedSlotsOf(id, ended);
   db.delete(exercises)

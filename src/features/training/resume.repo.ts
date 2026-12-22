@@ -5,7 +5,7 @@ import type { TFunction } from '@/i18n';
 import { programs, routines, userPrograms, workoutLogs, type UserProgram } from '@/db/schema';
 
 import { localDateKey } from './adherence.repo';
-import { settleAutoAdherenceThrough } from './auto-adherence.repo';
+import { reconcileAutoAdherence, settleAutoAdherenceThrough } from './auto-adherence.repo';
 import { abandonEnrollment, refreshTrainingWeekdays } from './enroll';
 import { routinesQuery } from './authoring.repo';
 import { FREE_SESSION_ID } from './free-session';
@@ -53,9 +53,11 @@ export type ResumeOutcome = 'resumed' | 'sessionOpen' | 'gone';
  * running now is ended first (the caller confirms: the same answer as starting
  * another program, and the one ended can be continued in turn); refused while
  * a program's session is open, as ending a program is (a free session belongs
- * to none). The days the program was ended are never judged: the calendar's
- * automatic marks start again from today (`settleAutoAdherenceThrough`), so the
- * gap is not filled in as missed. One transaction.
+ * to none). The running program's passed planned days are judged first
+ * (`reconcileAutoAdherence`, before it is ended); the days the continued program
+ * was ended are never judged: the calendar's automatic marks start again from
+ * today (`settleAutoAdherenceThrough`), so the gap is not filled in as missed.
+ * One transaction.
  */
 export const resumeEnrollment = (
   userId: string,
@@ -81,6 +83,10 @@ export const resumeEnrollment = (
     .all();
   if (openProgramSession.length) return 'sessionOpen';
   db.transaction(() => {
+    // The running program's planned days that passed are judged FIRST, while it is still the
+    // active one: the settle below moves the bookmark to yesterday, which would leave them
+    // unjudged for good once the program is ended.
+    reconcileAutoAdherence(userId, today);
     const running = db
       .select({ id: userPrograms.id })
       .from(userPrograms)

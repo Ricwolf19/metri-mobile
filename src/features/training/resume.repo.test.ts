@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -162,6 +162,30 @@ describe('continuing an ended program', () => {
     ).toContain('2026-11-30');
   });
 
+  // Senior review, 2026-12-21: the settle moved the bookmark past the running program's
+  // passed planned days before anything judged them, so they never read missed.
+  it("judges the running program's passed planned days before it is ended", () => {
+    const first = enroll('First').enrollment;
+    abandonEnrollment(first.id);
+    const second = enroll('Second').enrollment;
+    db.update(userPrograms)
+      .set({ startedAt: new Date(2026, 10, 2, 9) })
+      .where(eq(userPrograms.id, second.id))
+      .run();
+    // Judged through Sunday 1 Nov; Monday 2 Nov (planned) has passed by Tuesday, unjudged.
+    reconcileAutoAdherence(USER, '2026-11-02');
+    expect(db.select().from(trainingDays).all()).toEqual([]);
+
+    expect(resumeEnrollment(USER, first.id, '2026-11-03')).toBe('resumed');
+    expect(
+      db
+        .select()
+        .from(trainingDays)
+        .all()
+        .map((d) => [d.date, d.status]),
+    ).toEqual([['2026-11-02', 'skipped']]);
+  });
+
   it('cannot continue an enrollment an older build ended (its copy deleted), nor one whose program is gone', () => {
     const legacy = enroll('Legacy').enrollment;
     abandonEnrollment(legacy.id);
@@ -175,6 +199,36 @@ describe('continuing an ended program', () => {
     expect(copyRoutines(enrollment.id)).toHaveLength(2);
     expect(resumeEnrollment(USER, enrollment.id)).toBe('gone');
     expect(resumableEnrollmentsQuery(USER).all()).toEqual([]);
+  });
+
+  // Senior review, 2026-12-21: every account's ended copies counted as "ended", so another
+  // account's ended copy freed this lifter's exercise and lost its slots with it.
+  it("never reads another account's ended copy as this lifter's", () => {
+    db.insert(exercises)
+      .values({ id: 'ex-1', name: 'My Move', category: 'core', isCustom: true, userId: USER })
+      .run();
+    const { enrollment } = enroll();
+    // The template plans it too: delete that first, as the editor would.
+    db.delete(workoutDayExercises)
+      .where(
+        and(eq(workoutDayExercises.exerciseId, 'ex-1'), isNull(workoutDayExercises.userProgramId)),
+      )
+      .run();
+    // The copy belongs to another account on this device, ended there.
+    db.update(userPrograms)
+      .set({ userId: 'u-2', status: 'abandoned' })
+      .where(eq(userPrograms.id, enrollment.id))
+      .run();
+    const copySlots = () =>
+      db
+        .select()
+        .from(workoutDayExercises)
+        .where(eq(workoutDayExercises.userProgramId, enrollment.id))
+        .all();
+    expect(copySlots().length).toBeGreaterThan(0);
+
+    expect(deleteCustomExercise('ex-1', USER)).toBe(false);
+    expect(copySlots().length).toBeGreaterThan(0);
   });
 
   it('lets a custom exercise only an ended program plans be deleted, its slots with it', () => {
