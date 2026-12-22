@@ -244,8 +244,8 @@ export const JumpRow = ({ items, active, leads, onJump, onList, strip }: RowProp
             accessibilityState={{ selected: lit }}
             accessibilityLabel={lit ? t('jump.current', { section: label }) : undefined}
             accessibilityHint={lit ? t('jump.listHint') : t('jump.hint')}
-            // A 33.5 dp pill (rem is 14: a 17.5 dp line, `py-2` 7 dp each side and
-            // a 1 dp border); the slop brings the target to 45.5.
+            // A 36 dp pill (a 20 dp line, `py-2` 7 dp each side at rem 14, and a
+            // 1 dp border); the slop brings the target to 48.
             hitSlop={{ top: 6, bottom: 6 }}
             className={[
               'shrink-0 flex-row items-center gap-1 rounded-full border py-2',

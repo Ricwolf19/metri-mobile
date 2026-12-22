@@ -68,3 +68,23 @@ describe('tailwind spacing', () => {
     expect(dp('2')).toBe(TOP_BAR_GAP); // pt-2
   });
 });
+
+describe('tailwind type', () => {
+  // Type is pinned to px, not rem (owner's report, 2026-12-21): at a 14 dp rem
+  // `text-xs` drew 10.5 dp and `text-sm` 12.25, under the platforms' floors.
+  it("draws each text step at Tailwind's nominal px with its line height", () => {
+    expect(theme.fontSize.xs).toEqual(['12px', { lineHeight: '16px' }]);
+    expect(theme.fontSize.sm).toEqual(['14px', { lineHeight: '20px' }]);
+    expect(theme.fontSize.base).toEqual(['16px', { lineHeight: '24px' }]);
+    expect(theme.fontSize.lg).toEqual(['18px', { lineHeight: '28px' }]);
+    expect(theme.fontSize.xl).toEqual(['20px', { lineHeight: '28px' }]);
+    expect(theme.fontSize['2xl']).toEqual(['24px', { lineHeight: '32px' }]);
+  });
+
+  it('pins the numbered line heights to the px they name', () => {
+    expect(theme.lineHeight[4]).toBe('16px');
+    expect(theme.lineHeight[5]).toBe('20px');
+    expect(theme.lineHeight[6]).toBe('24px');
+    expect(theme.lineHeight[9]).toBe('36px');
+  });
+});

@@ -13,6 +13,7 @@ import {
   META_TEXT,
   SECTION_TITLE,
   VALUE_TEXT,
+  withInk,
 } from './typography';
 
 type Rgb = [number, number, number];
@@ -85,5 +86,48 @@ describe('the text hierarchy', () => {
     expect(VALUE_TEXT).toContain('font-sans-bold');
     expect(CARD_TITLE).toContain('font-sans-semibold');
     expect(LABEL_TEXT).not.toMatch(/font-sans-(semibold|bold)/);
+  });
+});
+
+/** The dp a role draws at: an arbitrary `text-[Npx]`, or a pinned step (`tailwind.config.js`). */
+const STEPS: Record<string, number> = { xs: 12, sm: 14, base: 16, lg: 18, xl: 20 };
+const sizeOf = (classes: string): number => {
+  const px = /text-\[(\d+)px\]/.exec(classes);
+  if (px) return Number(px[1]);
+  const step = /\btext-(xs|sm|base|lg|xl)\b/.exec(classes);
+  expect(step).not.toBeNull();
+  return STEPS[step![1]];
+};
+
+describe('the type scale', () => {
+  // Owner's report, 2026-12-21: lead and hint sat 1.75 dp apart, and every hint,
+  // label and meta line under Material's 12 sp floor.
+  it('steps the sizes down from page to meta', () => {
+    expect([LARGE_TITLE, SECTION_TITLE, CARD_TITLE, ITEM_TITLE].map(sizeOf)).toEqual([
+      28, 20, 16, 15,
+    ]);
+    expect([BODY_TEXT, LEAD_TEXT, HINT_TEXT, LABEL_TEXT, META_TEXT].map(sizeOf)).toEqual([
+      15, 14, 13, 12, 12,
+    ]);
+  });
+
+  it('never draws a role under 12 dp', () => {
+    for (const classes of [BODY_TEXT, LEAD_TEXT, HINT_TEXT, LABEL_TEXT, META_TEXT]) {
+      expect(sizeOf(classes)).toBeGreaterThanOrEqual(12);
+    }
+  });
+});
+
+describe('withInk', () => {
+  it("swaps a role's ink and keeps its size", () => {
+    expect(withInk(HINT_TEXT, 'text-red-400')).toBe('text-[13px] leading-[19px] text-red-400');
+    expect(withInk(LABEL_TEXT, 'text-ink-500')).toBe(
+      'font-mono-medium text-xs uppercase tracking-wider text-ink-500',
+    );
+  });
+
+  it('adds the ink to a role that carries none, and drops it for an empty one', () => {
+    expect(withInk('text-xs', 'text-accent')).toBe('text-xs text-accent');
+    expect(withInk(BODY_TEXT, '')).toBe('text-[15px] leading-[23px]');
   });
 });

@@ -42,6 +42,8 @@ export const THEME_VARS: Record<string, string> = {
   // Tailwind's own red-400, the `text-red-400` of an error or a sign-out: listed
   // so a glyph beside that text (an icon's `color`) is the same red.
   '--red-400': '248 113 113',
+  // Tailwind's own amber-400, the warning `Notice`'s glyph beside its amber card.
+  '--amber-400': '251 191 36',
   // Nutrition's data colours (2026-12-01), Tailwind stock tones that clear 3:1 on the
   // card: each names a SERIES (a meal, a macro, water), never a state, so none is a state's
   // own tone — lime (active), the info sky-400, red (no red on food); `colors.test.ts` holds it.
@@ -62,6 +64,13 @@ export const THEME_VARS: Record<string, string> = {
   '--status-good': '74 222 128', // green-400
   '--status-caution': '251 146 60', // orange-400
   '--status-alert': '248 113 113', // red-400, the error red
+  // The body check-in's REGION colours (owner's request, 2026-12-21): where a tape site sits —
+  // upper body, waist and hips, legs — on its marker and its group's heading, always beside the
+  // name. A series like nutrition's, so never lime, sky or red; Tailwind stock tones that clear
+  // 3:1 on the card and the page. Mapped in `body/sites.ts`; `sites.test.ts` holds them.
+  '--region-upper': '196 181 253', // violet-300
+  '--region-middle': '252 211 77', // amber-300
+  '--region-legs': '94 234 212', // teal-300
 };
 
 const channels = (token: string): number[] => (THEME_VARS[token] ?? '0 0 0').split(' ').map(Number);

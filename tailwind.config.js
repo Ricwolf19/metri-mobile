@@ -18,6 +18,34 @@ module.exports = {
         11: '44px',
         12: '48px',
       },
+      // Type is NOT rem-based (owner's report, 2026-12-21): at a 14 dp rem the
+      // stock steps came out ~12.5 % small (`text-xs` 10.5 dp, `text-sm` 12.25,
+      // `text-base` 14), under Material's 12 sp floor and its 14 sp body. Each
+      // size is pinned to Tailwind's nominal px (= dp) with its line height, and
+      // the `leading-*` steps to the px they name, so a hand-written
+      // `text-sm leading-5` keeps Tailwind's 14/20. Spacing above stays rem.
+      fontSize: {
+        xs: ['12px', { lineHeight: '16px' }],
+        sm: ['14px', { lineHeight: '20px' }],
+        base: ['16px', { lineHeight: '24px' }],
+        lg: ['18px', { lineHeight: '28px' }],
+        xl: ['20px', { lineHeight: '28px' }],
+        '2xl': ['24px', { lineHeight: '32px' }],
+        '3xl': ['30px', { lineHeight: '36px' }],
+        '4xl': ['36px', { lineHeight: '40px' }],
+        '5xl': ['48px', { lineHeight: '1' }],
+        '6xl': ['60px', { lineHeight: '1' }],
+      },
+      lineHeight: {
+        3: '12px',
+        4: '16px',
+        5: '20px',
+        6: '24px',
+        7: '28px',
+        8: '32px',
+        9: '36px',
+        10: '40px',
+      },
       colors: {
         // Primary accent — the dumbbell green from the logo.
         lime: {

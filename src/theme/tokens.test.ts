@@ -90,4 +90,12 @@ describe('the reds', () => {
     }
     expect(tokenHex('--red-400')).toBe('#f87171');
   });
+
+  it("lists Tailwind's own amber-400 for a warning's glyph", () => {
+    const load = createRequire(import.meta.url);
+    const theme = resolveConfig(load('../../tailwind.config.js')).theme as unknown as {
+      colors: { amber: Record<string, string> };
+    };
+    expect(tokenHex('--amber-400')).toBe(theme.colors.amber['400']);
+  });
 });
