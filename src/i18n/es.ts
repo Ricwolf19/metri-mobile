@@ -2118,7 +2118,7 @@ export const es: Record<TranslationKey, string> = {
   'equipment.barbell': 'Barra',
   'equipment.dumbbell': 'Mancuerna',
   'equipment.machine': 'Máquina',
-  'equipment.cable': 'Cable',
+  'equipment.cable': 'Polea',
   'equipment.bodyweight': 'Peso corporal',
   'equipment.kettlebell': 'Kettlebell',
   'equipment.band': 'Banda elástica',
