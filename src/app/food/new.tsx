@@ -212,7 +212,11 @@ const FoodForm = ({
 
   // The unit sits in the field, not the label: "Protein g" wrapped in Spanish and the
   // rows' fields fell out of line.
-  const field = (label: string, name: NumberField, unit?: string, required = false) => (
+  const field = (
+    label: string,
+    name: NumberField,
+    { unit, required = false }: { unit?: string; required?: boolean } = {},
+  ) => (
     <View className="flex-1">
       <ControlledInput
         control={form.control}
@@ -273,16 +277,16 @@ const FoodForm = ({
       <SectionLabel label={t('diary.per100Label')} hint={t('diary.per100Hint')} />
       <View className="gap-3">
         <View className="flex-row items-start gap-2">
-          {field(t('goal.kcal'), 'kcal', undefined, true)}
-          {field(t('goal.protein'), 'protein', 'g')}
+          {field(t('goal.kcal'), 'kcal', { required: true })}
+          {field(t('goal.protein'), 'protein', { unit: 'g' })}
         </View>
         <View className="flex-row items-start gap-2">
-          {field(t('goal.carbs'), 'carbs', 'g')}
-          {field(t('goal.fat'), 'fat', 'g')}
+          {field(t('goal.carbs'), 'carbs', { unit: 'g' })}
+          {field(t('goal.fat'), 'fat', { unit: 'g' })}
         </View>
         <View className="flex-row items-start gap-2">
-          {field(t('diary.fiber'), 'fiber', 'g')}
-          {field(t('diary.servingG'), 'serving', 'g')}
+          {field(t('diary.fiber'), 'fiber', { unit: 'g' })}
+          {field(t('diary.servingG'), 'serving', { unit: 'g' })}
         </View>
         <Text className={HINT_TEXT}>{t('diary.servingHint')}</Text>
       </View>

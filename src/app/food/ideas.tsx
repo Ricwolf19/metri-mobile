@@ -60,7 +60,7 @@ const FoodIdeas = () => {
       <NavRow
         key={meal.id}
         title={mealName(meal, locale)}
-        line={`${num(totals.kcal)} kcal · ${t('diary.macroLine', {
+        line={`${t('foodLog.kcal', { n: num(totals.kcal) })} · ${t('diary.macroLine', {
           p: Math.round(totals.proteinG),
           c: Math.round(totals.carbsG),
           f: Math.round(totals.fatG),
