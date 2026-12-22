@@ -2,6 +2,7 @@ import { useState, type Component } from 'react';
 import {
   cancelAnimation,
   Easing,
+  ReduceMotion,
   scrollTo,
   useAnimatedReaction,
   useSharedValue,
@@ -13,7 +14,10 @@ import {
 /** How long a strip glides to a followed item: Android's own smooth scroll. */
 const GLIDE_MS = 250;
 
-const GLIDE = { duration: GLIDE_MS, easing: Easing.out(Easing.cubic) };
+/** Both moves' ease-out: a flick's deceleration too, so it leaves at the finger's speed (`fling-glide.ts`). */
+const EASE_OUT = Easing.out(Easing.cubic);
+
+const GLIDE = { duration: GLIDE_MS, easing: EASE_OUT };
 
 /**
  * The glide's two moves. A module-scope factory, so the shared-value writes
@@ -27,8 +31,28 @@ const makeScrollGlide = (glide: SharedValue<number>) => ({
     glide.value = from;
     glide.value = withTiming(to, GLIDE);
   },
+  /**
+   * A flick let go (`flingGlide`'s target and duration): glide on from the
+   * release, decelerating to rest. A worklet, started from the scroll
+   * handler's end of the drag on the UI thread; its first frame's instant
+   * scroll also ends any native fling, so the two never run at once. Under
+   * reduced motion it lands at once (`ReduceMotion.System`).
+   */
+  flingTo: (from: number, to: number, duration: number) => {
+    'worklet';
+    cancelAnimation(glide);
+    glide.value = from;
+    glide.value = withTiming(to, {
+      duration,
+      easing: EASE_OUT,
+      reduceMotion: ReduceMotion.System,
+    });
+  },
   /** A finger took the strip (`onScrollBeginDrag`): the glide lets it go where it is. */
-  stop: () => cancelAnimation(glide),
+  stop: () => {
+    'worklet';
+    cancelAnimation(glide);
+  },
 });
 
 type ScrollGlide = ReturnType<typeof makeScrollGlide>;

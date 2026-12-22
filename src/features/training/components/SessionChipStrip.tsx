@@ -24,6 +24,12 @@ import { SCREEN_GUTTER } from '@/components/ui';
 import { autoscrollSpeed } from '@/components/ui/autoscroll-speed';
 import { edgeRoom } from '@/components/ui/edge-fade';
 import { EdgeFade } from '@/components/ui/EdgeFade';
+import {
+  releaseGlide,
+  startTrack,
+  trackStep,
+  type VelocityTrack,
+} from '@/components/ui/fling-glide';
 import { onReorderDrop, onReorderLift, onReorderStep } from '@/components/ui/reorder-haptics';
 import {
   centredOffset,
@@ -274,6 +280,9 @@ const InPlayChip = (props: Omit<ChipProps, 'lifted' | 'onLongPress'>) => {
  * faster the nearer the finger is to the side (`autoscrollSpeed`) — and the
  * drop hands the new order over. A screen reader moves a chip one place at a time
  * through its named actions.
+ *
+ * A flick carries on by the strip's own glide (`fling-glide.ts`, owner's
+ * request 2026-12-21): the native fling was lost under the gesture stack.
  */
 export const SessionChipStrip = ({ active, missed, focused, onPress, onReorder, onAdd }: Props) => {
   const t = useT();
@@ -345,9 +354,26 @@ export const SessionChipStrip = ({ active, missed, focused, onPress, onReorder, 
   const scrolled = useSharedValue(0);
   const roomStart = useSharedValue(0);
   const roomEnd = useSharedValue(0);
+  // A flick carries on (owner's request, 2026-12-21: a fast one stopped dead
+  // once the finger let go): the drag's speed is tracked from its own scroll
+  // samples, and its end glides on by `flingGlide`, a frame at a time like
+  // the follow — the strip's own scrolling, never a native fling the gesture
+  // stack can cut. A slow drag still tracks the finger 1:1 and ends there.
+  const dragging = useSharedValue(false);
+  const track = useSharedValue<VelocityTrack>(startTrack(0, 0));
   const onScroll = useAnimatedScrollHandler({
+    onBeginDrag: (e) => {
+      dragging.value = true;
+      track.value = startTrack(e.contentOffset.x, Date.now());
+    },
+    onEndDrag: (e) => {
+      dragging.value = false;
+      const fling = releaseGlide(e, track.value, Date.now());
+      if (fling) glide.flingTo(e.contentOffset.x, fling.to, fling.duration);
+    },
     onScroll: (e) => {
       scrolled.value = e.contentOffset.x;
+      if (dragging.value) track.value = trackStep(track.value, e.contentOffset.x, Date.now());
       const room = edgeRoom(
         e.layoutMeasurement.width,
         e.contentSize.width,
