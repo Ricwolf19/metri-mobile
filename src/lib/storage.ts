@@ -35,8 +35,8 @@ export const SettingKeys = {
   numberFormat: 'settings.numberFormat',
   // `settings.pinnedActions` is retired (Home's quick actions are gone since 2026-12-01):
   // never reuse the id.
-  // Optional tape sites the user switched on (see features/body/sites).
-  proSites: 'body.proSites',
+  // `body.proSites` is retired (the check-in asks every lifter for the same sites since
+  // 2026-12-21, features/body/sites): never reuse the id.
   onboarded: 'settings.onboarded',
   premiumIntroSeen: 'settings.premiumIntroSeen',
   dismissedAnnouncements: 'announcements.dismissed',
@@ -91,6 +91,9 @@ export const SettingKeys = {
   // Private sections that ask for the phone's biometrics / PIN (see features/app-lock).
   lockPhotos: 'lock.photos',
   lockSettings: 'lock.settings',
+  // The progress camera's overlay (pose guide or last photo, shown, strength) as JSON, read
+  // through `readOverlayLook` (features/photos/capture-flow).
+  captureOverlay: 'photos.captureOverlay',
   // An opt-in online feature's switch (see features/online): absent until the lifter decides
   // (the feature's invite shows), then their on/off. Read through `useOnlineFeature`.
   onlineFoodSearch: 'online.foodSearch',
@@ -101,6 +104,9 @@ export const SettingKeys = {
   inboxRead: 'inbox.read',
   inboxDismissed: 'inbox.dismissed',
   inboxNewsSeen: 'inbox.newsSeen',
+  // The last laid-out height of each `Deferred` block, per window width and font scale: a
+  // capped JSON map (see components/ui/deferred-heights), so its placeholder holds that height.
+  deferredHeights: 'ui.deferredHeights',
   // `quiz.scores` is retired (the knowledge check lives on metrifitness.com): never reuse the id.
 } as const;
 
@@ -190,12 +196,6 @@ export const settings = {
   },
   setNumberFormat(format: NumberFormat) {
     storage.set(SettingKeys.numberFormat, format);
-  },
-  getEnabledProSites(): string[] {
-    return parseJsonArray<string>(storage.getString(SettingKeys.proSites), []);
-  },
-  setEnabledProSites(ids: string[]) {
-    storage.set(SettingKeys.proSites, JSON.stringify(ids));
   },
   hasOnboarded(): boolean {
     return storage.getBoolean(SettingKeys.onboarded) ?? false;
@@ -301,6 +301,13 @@ export const settings = {
   },
   setSectionLock(section: 'photos' | 'settings', value: boolean) {
     storage.set(section === 'photos' ? SettingKeys.lockPhotos : SettingKeys.lockSettings, value);
+  },
+  /** The progress camera's overlay as stored, unvalidated — read it through `readOverlayLook`. */
+  getCaptureOverlay(): unknown {
+    return parseJson<unknown>(storage.getString(SettingKeys.captureOverlay), null);
+  },
+  setCaptureOverlay(look: unknown) {
+    storage.set(SettingKeys.captureOverlay, JSON.stringify(look));
   },
   /** Per-event notification config (see features/notifications/events). */
   getEventConfig<T>(eventId: string, defaults: T): T {
