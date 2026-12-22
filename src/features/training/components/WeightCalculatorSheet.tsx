@@ -486,6 +486,9 @@ const LoadSheetForm = ({
         onApply={() => form.submit()}
         applyLabel={stackOnly ? t('load.saveStack') : t('training.applyWeight')}
         applyDisabled={!canApply || !form.canSave}
+        // Built one-handed between sets: the ✓ sits where the thumb is
+        // (owner's request, 2026-12-21), not across the header.
+        applyAt="thumb"
         dirty={form.isDirty}
       >
         {v.mode === 'barbell' ? (

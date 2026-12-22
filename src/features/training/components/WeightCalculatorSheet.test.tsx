@@ -194,7 +194,7 @@ describe('WeightCalculatorSheet', () => {
       expect(await focused()).toEqual([]);
       expect(field.props.value).toBe('');
       // It reads apart from "Add a dumbbell", which keeps one with the rack.
-      expect(screen.getByText(/For this set only — it is not added to the rack/)).toBeTruthy();
+      expect(screen.getByText(/For this set only. It is not added to the rack/)).toBeTruthy();
     });
 
     it('logs a dumbbell as typed, to the cent, and never adds it to the rack', async () => {
@@ -378,7 +378,7 @@ describe('WeightCalculatorSheet', () => {
       const focused = watchFocus();
       await open({ equipment: 'band', initialWeight: '' });
       expect(screen.getAllByText('Band weight')).toHaveLength(2);
-      expect(screen.getByText("Optional — the band's rated weight, if you know it")).toBeTruthy();
+      expect(screen.getByText("Optional. The band's rated weight, if you know it.")).toBeTruthy();
       expect(await focused()).toEqual(['Exact weight']);
       expect(screen.queryByText('Plates · kg')).toBeNull();
       expect(screen.queryAllByRole('button', { name: /^Add one/ })).toHaveLength(0);

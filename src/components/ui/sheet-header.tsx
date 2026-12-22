@@ -16,8 +16,20 @@ type Apply =
       applyLabel: string;
       /** Shut and dimmed: `!form.canSave`, nothing chosen yet. */
       applyDisabled?: boolean;
+      /**
+       * Where the ✓ sits. `header` (the default) ends the header in it. `thumb`
+       * lifts it out to a round lime button in the sheet's bottom-right corner,
+       * over the body, clear of the safe area and the keyboard (owner's request,
+       * 2026-12-21: a sheet used one-handed between sets — the session's load
+       * sheet — had its ✓ at the top, out of the thumb's reach). Then the header
+       * keeps only the X, in the corner, spoken "Cancel": one ✓, never two.
+       */
+      applyAt?: ApplyAt;
     }
-  | { onApply?: never; applyLabel?: never; applyDisabled?: never };
+  | { onApply?: never; applyLabel?: never; applyDisabled?: never; applyAt?: never };
+
+/** Where a sheet's ✓ sits: the header's trailing end, or the bottom-right thumb zone. */
+type ApplyAt = 'header' | 'thumb';
 
 /**
  * What a sheet's header holds besides its X and its chevron. Set on `<Sheet>`
@@ -42,6 +54,7 @@ type HeaderState = {
   hasApply: boolean;
   applyLabel?: string;
   applyDisabled: boolean;
+  applyAt: ApplyAt;
   dirty: boolean;
 };
 
@@ -63,6 +76,7 @@ const same = (a: HeaderState | null, b: HeaderState | null): boolean =>
     a.hasApply === b.hasApply &&
     a.applyLabel === b.applyLabel &&
     a.applyDisabled === b.applyDisabled &&
+    a.applyAt === b.applyAt &&
     a.dirty === b.dirty);
 
 /**
@@ -78,6 +92,7 @@ export const useSheetHeader = ({
   onApply,
   applyLabel,
   applyDisabled = false,
+  applyAt = 'header',
   dirty = false,
 }: SheetHeaderProps) => {
   const host = useContext(SheetHeaderContext);
@@ -90,8 +105,8 @@ export const useSheetHeader = ({
     if (onApply) host?.setApply(onApply);
   });
   useLayoutEffect(() => {
-    host?.register(claims ? { title, hasApply, applyLabel, applyDisabled, dirty } : null);
-  }, [host, claims, title, hasApply, applyLabel, applyDisabled, dirty]);
+    host?.register(claims ? { title, hasApply, applyLabel, applyDisabled, applyAt, dirty } : null);
+  }, [host, claims, title, hasApply, applyLabel, applyDisabled, applyAt, dirty]);
   useLayoutEffect(() => (host ? () => host.register(null) : undefined), [host]);
 };
 
@@ -117,6 +132,7 @@ export const useSheetHeaderHost = (own: SheetHeaderProps) => {
         hasApply: own.onApply != null,
         applyLabel: own.applyLabel,
         applyDisabled: own.applyDisabled ?? false,
+        applyAt: own.applyAt ?? 'header',
         dirty: own.dirty ?? false,
       };
   const ownApply = own.onApply;

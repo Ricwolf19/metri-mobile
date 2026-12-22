@@ -72,7 +72,7 @@ export const ScrollArea = ({
   const [edges] = useState(() => makeEdgeTracker(hiddenAbove, hiddenBelow, EDGE));
   // The sheet's bottom safe area: the list reaches through it, its content
   // passing under the navigation bar to fade at the sheet's physical edge.
-  const { inset: bleed, covered } = useSheetBleed(inSheet && !beforeFooter);
+  const { inset: bleed, covered, endRoom } = useSheetBleed(inSheet && !beforeFooter);
   const box: ViewStyle = !inSheet
     ? { maxHeight }
     : bleed
@@ -126,8 +126,9 @@ export const ScrollArea = ({
         >
           {children}
           {/* The room the bleed took from under the last row, after anything a
-              caller pads: it still scrolls clear of the navigation bar. */}
-          {bleed ? <View style={{ height: bleed }} /> : null}
+              caller pads: it still scrolls clear of the navigation bar — and
+              of the thumb ✓ floating over the corner (`endRoom`). */}
+          {bleed + endRoom ? <View style={{ height: bleed + endRoom }} /> : null}
         </ScrollView>
         <EdgeFade edge="top" surface={surface} room={hiddenAbove} />
         <EdgeFade edge="bottom" surface={surface} room={hiddenBelow} covered={covered} />

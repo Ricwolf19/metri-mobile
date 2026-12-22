@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { ChipRow, SCREEN_GUTTER, Sheet } from '@/components/ui';
+import { ChipRow, SCREEN_GUTTER, Sheet, SheetEndRoom } from '@/components/ui';
 import { SWAP_REASONS, type SwapReason } from '@/db/schema';
 import type { SwapScope } from '@/features/training/session.repo';
 import { useT, type TranslationKey } from '@/i18n';
@@ -59,6 +59,8 @@ export const SwapScopeSheet = ({ visible, exerciseName, onClose, onConfirm }: Pr
       title={t('training.swapScopeTitle', { name: exerciseName })}
       onApply={confirm}
       applyLabel={t('training.swapConfirm')}
+      // Asked mid-session, phone in one hand: the ✓ in the thumb's corner.
+      applyAt="thumb"
     >
       <View className="px-5 pb-6">
         <Text className="mt-2 text-xs font-sans-semibold uppercase tracking-wider text-ink-300">
@@ -96,6 +98,7 @@ export const SwapScopeSheet = ({ visible, exerciseName, onClose, onConfirm }: Pr
               ? t('training.swapSessionHint')
               : t('training.swapSessionsHint')}
         </Text>
+        <SheetEndRoom />
       </View>
     </Sheet>
   );

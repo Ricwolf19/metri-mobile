@@ -44,7 +44,7 @@ export const SheetForm = ({
   // tall), and with the keyboard up, the only time this reveals, that strip
   // sits under the keyboard: no room a field or its Save can be seen in.
   // The same rule as the ScrollArea this renders (`useSheetBleed`).
-  const underKeyboard = useSheetBleed(true).inset;
+  const { inset: underKeyboard, endRoom } = useSheetBleed(true);
   const contentRef = useRef<View>(null);
   const offset = useRef(0);
   // The scrollable height as the scroll view reports it, which counts the
@@ -70,9 +70,10 @@ export const SheetForm = ({
             const y = fieldRevealOffset({
               top,
               height,
-              // Both without the strip under the keyboard: what the lifter sees.
-              content: scrollable.current - underKeyboard,
-              viewport: viewport - underKeyboard,
+              // Both without the strip under the keyboard, nor the corner the
+              // thumb ✓ floats over (`endRoom`): what the lifter sees.
+              content: scrollable.current - underKeyboard - endRoom,
+              viewport: viewport - underKeyboard - endRoom,
               offset: offset.current,
             });
             if (y != null) scroll.scrollTo({ y, animated: true });
@@ -92,8 +93,8 @@ export const SheetForm = ({
         if (e.height > 0) runOnJS(reveal)();
       },
     },
-    // Re-bound when the inset changes: `reveal` reads it.
-    [underKeyboard],
+    // Re-bound when the inset or the end room changes: `reveal` reads them.
+    [underKeyboard, endRoom],
   );
 
   return (
