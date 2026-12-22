@@ -158,8 +158,10 @@ const StartProgram = () => {
     });
   // Before a ready-made plan starts (owner): once, whether the lifter wants to check their level;
   // and, when their answers point elsewhere, which plan. Advice, never a gate: one tap goes on.
+  // Starting the running plan over asks nothing: they already chose it.
   const start = () => {
-    const advice = fitAdvice(programId, readFitAnswers(settings.getProgramFit()));
+    const again = enrollment?.programId === programId;
+    const advice = again ? null : fitAdvice(programId, readFitAnswers(settings.getProgramFit()));
     if (!advice || (advice.kind === 'ask' && settings.hasAskedProgramFit())) {
       confirm();
       return;

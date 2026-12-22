@@ -27,8 +27,8 @@ file before changing what it lists.
 - Metri Home presets are listed apart, "Train at home" (`isHomePreset`).
 - **The level check advises, never gates** (owner; `program-fit.ts`, `/training/fit`): six answers give
   a level, a plan and what to work on. A first start of a preset offers it once, and one the answers
-  don't match says so, always with "Start this one". Adding a preset means giving it a place in
-  `programFit` and in the guide `choosing-your-program`.
+  don't match says so, always with "Start this one". Starting the running preset over asks nothing.
+  Adding a preset means giving it a place in `programFit` and in the guide `choosing-your-program`.
 
 ## Seed ids and phase names
 

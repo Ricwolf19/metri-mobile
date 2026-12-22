@@ -23,7 +23,8 @@ jest.mock('expo-router', () => ({
 jest.mock('@/lib/telemetry', () => ({ captureError: () => {} }));
 jest.mock('@/lib/announce', () => ({ announce: () => {} }));
 jest.mock('@/db/client', () => ({ db: { transaction: (run: () => void) => run() }, sqlite: {} }));
-jest.mock('@/db/useLiveQuery', () => ({ useLiveQuery: () => ({ data: [] }) }));
+let mockRunning: { id: string; programId: string }[] = [];
+jest.mock('@/db/useLiveQuery', () => ({ useLiveQuery: () => ({ data: mockRunning }) }));
 jest.mock('@/features/auth/auth-context', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 jest.mock('@/features/training/programs.repo', () => ({
   getProgram: (id: string) => ({ id, name: id }),
@@ -80,6 +81,7 @@ describe('starting a program', () => {
     settings.setLocale('en');
     jest.clearAllMocks();
     mockId = 'metri-foundations';
+    mockRunning = [];
   });
 
   it('offers the level check once, and starts all the same', async () => {
@@ -116,6 +118,15 @@ describe('starting a program', () => {
     await other.unmount();
 
     mockId = 'metri-progression';
+    await render();
+    await press('Start program');
+    expect(mockEnroll).toHaveBeenCalledTimes(1);
+  });
+
+  // They already chose it: the answers may point elsewhere and it still starts over.
+  it('asks nothing when the running plan starts over', async () => {
+    settings.setProgramFit(TRAINED);
+    mockRunning = [{ id: 'up1', programId: 'metri-foundations' }];
     await render();
     await press('Start program');
     expect(mockEnroll).toHaveBeenCalledTimes(1);
