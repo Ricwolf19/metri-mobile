@@ -13,6 +13,8 @@ type Props = {
   /** What it starts, spoken ("Start Full body A"); the label alone says only "Start". */
   accessibilityLabel?: string;
   disabled?: boolean;
+  /** The word on it, "Start" by default; an ended program's says "Continue". */
+  label?: string;
 };
 
 /**
@@ -21,7 +23,7 @@ type Props = {
  * its own. Owner's call, 2026-12-01: the 56 dp Play and the full-width Start
  * pulled the eye from the plan they belong to.
  */
-export const StartButton = ({ onPress, accessibilityLabel, disabled = false }: Props) => {
+export const StartButton = ({ onPress, accessibilityLabel, disabled = false, label }: Props) => {
   const t = useT();
   const { brandContrast } = useTheme();
   return (
@@ -31,7 +33,7 @@ export const StartButton = ({ onPress, accessibilityLabel, disabled = false }: P
         variant="brand"
         size="sm"
         fullWidth={false}
-        label={t('training.start')}
+        label={label ?? t('training.start')}
         leftIcon={<PlaySolidIcon size={14} color={brandContrast} />}
         hitSlop={HIT_SLOP}
         accessibilityLabel={accessibilityLabel}

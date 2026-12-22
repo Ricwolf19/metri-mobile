@@ -102,6 +102,7 @@ const EVENTS: TimelineEvent[] = [
     logId: 's1',
     dayName: 'Push day',
     dayOrder: 0,
+    free: false,
     durationSeconds: 3120,
     setCount: 18,
     volumeKg: 4320,

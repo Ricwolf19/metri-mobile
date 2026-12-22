@@ -76,8 +76,12 @@ export const DayDetailSheet = ({
   const detail = useMemo(() => (user && date ? getDayDetail(user.id, date) : null), [user, date]);
   const displayName = (ex: { exerciseId: string; name: string }) =>
     exerciseDisplayName({ id: ex.exerciseId, name: ex.name }, locale);
-  const splitName = (w: { dayName: string; dayOrder: number | null }) =>
-    w.dayOrder != null ? dayDisplayName({ name: w.dayName, orderIndex: w.dayOrder }, t) : w.dayName;
+  const splitName = (w: { dayName: string; dayOrder: number | null; free: boolean }) =>
+    w.free
+      ? t('freeSession.title')
+      : w.dayOrder != null
+        ? dayDisplayName({ name: w.dayName, orderIndex: w.dayOrder }, t)
+        : w.dayName;
   // The detail is a one-shot read, so a deleted session is hidden here rather
   // than waiting for a re-read the sheet has no signal to make.
   const [deleted, setDeleted] = useState<ReadonlySet<string>>(new Set());

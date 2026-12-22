@@ -12,7 +12,6 @@ import {
   type EffortMode,
   type UserProgram,
 } from '@/db/schema';
-import { recordDeletion } from '@/features/sync/tombstones';
 import type { Locale } from '@/i18n';
 import { randomId } from '@/lib/crypto';
 
@@ -479,43 +478,13 @@ export const refreshTrainingWeekdays = (userProgramId: string): void => {
     .run();
 };
 
-/** Abandon an enrollment and delete its owned copy of the program structure. */
+/**
+ * End (abandon) an enrollment. Its sessions stay, and so does its copy of the
+ * program, where it stood (owner's request, 2026-12-21): Continue picks it up
+ * at the same phase and week (`resumeEnrollment`). Before 1.32 this deleted the
+ * copy, so an enrollment ended by an older build cannot be continued.
+ */
 export const abandonEnrollment = (userProgramId: string): void => {
-  // Capture ids first so the deletions can be tombstoned for sync.
-  const cfgIds = db
-    .select({ id: weekConfigs.id })
-    .from(weekConfigs)
-    .where(eq(weekConfigs.userProgramId, userProgramId))
-    .all()
-    .map((r) => r.id);
-  const slotIds = db
-    .select({ id: workoutDayExercises.id })
-    .from(workoutDayExercises)
-    .where(eq(workoutDayExercises.userProgramId, userProgramId))
-    .all()
-    .map((r) => r.id);
-  const dayIds = db
-    .select({ id: workoutDays.id })
-    .from(workoutDays)
-    .where(eq(workoutDays.userProgramId, userProgramId))
-    .all()
-    .map((r) => r.id);
-  const routineIds = db
-    .select({ id: routines.id })
-    .from(routines)
-    .where(eq(routines.userProgramId, userProgramId))
-    .all()
-    .map((r) => r.id);
-
-  db.delete(weekConfigs).where(eq(weekConfigs.userProgramId, userProgramId)).run();
-  db.delete(workoutDayExercises).where(eq(workoutDayExercises.userProgramId, userProgramId)).run();
-  db.delete(workoutDays).where(eq(workoutDays.userProgramId, userProgramId)).run();
-  db.delete(routines).where(eq(routines.userProgramId, userProgramId)).run();
-  recordDeletion('week_configs', cfgIds);
-  recordDeletion('workout_day_exercises', slotIds);
-  recordDeletion('workout_days', dayIds);
-  recordDeletion('routines', routineIds);
-
   db.update(userPrograms)
     .set({ status: 'abandoned', updatedAt: new Date() })
     .where(eq(userPrograms.id, userProgramId))

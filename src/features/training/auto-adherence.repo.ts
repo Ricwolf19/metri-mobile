@@ -80,3 +80,16 @@ export const reconcileAutoAdherence = (userId: string, today = localDateKey()): 
   if (!judgedThrough || yesterday > judgedThrough) writeJudgedThrough(userId, yesterday);
   return plan.length;
 };
+
+/**
+ * Settle every day before `today` as judged, writing nothing on them: the
+ * bookmark moves to yesterday (never back). Continuing an ended program calls
+ * it (`resumeEnrollment`): while it was ended nothing was planned, so the gap
+ * must not be filled in as missed the next time the marks run.
+ */
+export const settleAutoAdherenceThrough = (userId: string, today = localDateKey()): void => {
+  if (!userId) return;
+  const judgedThrough = readJudgedThrough(userId);
+  const yesterday = shiftDateKey(today, -1);
+  if (!judgedThrough || yesterday > judgedThrough) writeJudgedThrough(userId, yesterday);
+};

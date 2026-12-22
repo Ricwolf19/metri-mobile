@@ -32,6 +32,7 @@ import { recordDeletion } from '@/features/sync/tombstones';
 import { dayQuery, markTrainingDay, releaseTrainingDay } from './adherence.repo';
 import { advanceUserProgram, rewindUserProgram } from './enroll';
 import { defaultRestFor, legacyRestFor } from './exercise-rest';
+import { FREE_SESSION_ID, FREE_SESSION_WEEK, isFreeSession } from './free-session';
 import { setVolumeKg } from './load';
 import { presetPhaseOrders } from './programs';
 import { plannedSets } from './rest-summary';
@@ -160,6 +161,29 @@ export const startWorkout = (
   return row;
 };
 
+/**
+ * Begin a FREE session (`free-session.ts`): tied to no program, it opens with
+ * no exercises and the lifter adds them (`addSessionExercise`). Null while
+ * another session is open: there is one in-progress session per lifter.
+ */
+export const startFreeSession = (userId: string): WorkoutLog | null => {
+  if (!userId || activeWorkoutQuery(userId).all().length) return null;
+  const [row] = db
+    .insert(workoutLogs)
+    .values({
+      id: randomId(),
+      userId,
+      userProgramId: FREE_SESSION_ID,
+      workoutDayId: FREE_SESSION_ID,
+      weekNumber: FREE_SESSION_WEEK,
+      status: 'in_progress',
+      plannedSnapshot: [],
+    })
+    .returning()
+    .all();
+  return row;
+};
+
 /** Whether the lifter warmed up before the session; null re-asks. Asked once from the card at the top. */
 export const setWarmupDone = (id: string, done: boolean | null): void => {
   db.update(workoutLogs)
@@ -213,6 +237,17 @@ export const finishWorkout = (id: string, rating?: number, notes?: string): void
     })
     .where(eq(workoutLogs.id, id))
     .run();
+
+  // A free session is off the plan: its day reads "other activity" (`active`,
+  // neutral for the streak, never a make-up for a planned day), and only when
+  // the day holds no mark yet — a program session that day stays "trained".
+  // No program moves.
+  if (isFreeSession(log)) {
+    if (!dayQuery(log.userId, day).all().length) {
+      markTrainingDay(log.userId, { date: day, status: 'active', workoutLogId: log.id });
+    }
+    return;
+  }
 
   // Close the adherence loop: the session's day reads "trained". A re-finish
   // writes only a day left unmarked — a mark the lifter changed since is theirs.
@@ -271,6 +306,8 @@ export const workingSetsOf = (workoutLogId: string): SetLog[] =>
 export const previousSplitSession = (
   log: Pick<WorkoutLog, 'id' | 'userId' | 'userProgramId' | 'workoutDayId' | 'startedAt'>,
 ): { log: WorkoutLog; sets: SetLog[] } | null => {
+  // A free session has no split to have run before: nothing to compare it with.
+  if (isFreeSession(log)) return null;
   const before = and(
     eq(workoutLogs.userId, log.userId),
     eq(workoutLogs.status, 'completed'),
@@ -435,6 +472,37 @@ export const programSessionsQuery = (userProgramId: string) =>
     .groupBy(workoutLogs.id)
     .orderBy(desc(workoutLogs.completedAt));
 
+/**
+ * Live query of the lifter's finished FREE sessions, newest first, in
+ * `programSessionsQuery`'s shape (no split, no phase): the history lists them
+ * under a heading of their own.
+ */
+export const freeSessionsQuery = (userId: string) =>
+  db
+    .select({
+      id: workoutLogs.id,
+      workoutDayId: workoutLogs.workoutDayId,
+      weekNumber: workoutLogs.weekNumber,
+      completedAt: workoutLogs.completedAt,
+      durationSeconds: workoutLogs.durationSeconds,
+      routineId: sql<string | null>`null`,
+      dayName: sql<string | null>`null`,
+      dayOrder: sql<number | null>`null`,
+      setCount: sql<number>`count(${setLogs.id})`,
+      volumeKg: sql<number>`coalesce(sum(${setLogs.weightKg} * ${setLogs.reps} * coalesce(json_extract(${setLogs.load}, '$.hands'), 1)), 0)`,
+    })
+    .from(workoutLogs)
+    .leftJoin(setLogs, and(eq(setLogs.workoutLogId, workoutLogs.id), eq(setLogs.isWarmup, false)))
+    .where(
+      and(
+        eq(workoutLogs.userId, userId),
+        eq(workoutLogs.userProgramId, FREE_SESSION_ID),
+        eq(workoutLogs.status, 'completed'),
+      ),
+    )
+    .groupBy(workoutLogs.id)
+    .orderBy(desc(workoutLogs.completedAt));
+
 export type ProgramSession = Awaited<
   ReturnType<ReturnType<typeof programSessionsQuery>['all']>
 >[number];
@@ -566,7 +634,8 @@ export type PreviousSession = {
    * session's own — the chips name it ("Last training · Phase 1",
    * `routineDisplayName`). Null from the session's own phase, from another
    * program (`otherProgram`), and once the split they were logged on is gone
-   * (an abandoned plan takes its tree along): nothing is left to name.
+   * (a phase deleted, or a plan an older build ended — it took its tree along):
+   * nothing is left to name.
    */
   otherPhase: Pick<Routine, 'name' | 'orderIndex'> | null;
 };
@@ -736,13 +805,16 @@ export const previousSessionSets = (
   exerciseIds: readonly string[],
 ): Map<string, PreviousSession> => {
   const place = planPlace(log);
+  // A free session is logged, never continued from (owner's request, 2026-12-21):
+  // a program's session never reads one back. A free session reads anything.
+  const anywhere = isFreeSession(log) ? undefined : ne(workoutLogs.userProgramId, FREE_SESSION_ID);
   const tiers: (SQL | undefined)[] = place?.ranked
     ? [
         inArray(workoutLogs.workoutDayId, place.splitDayIds),
         inArray(workoutLogs.workoutDayId, place.phaseDayIds),
-        undefined,
+        anywhere,
       ]
-    : [undefined];
+    : [anywhere];
   const found = new Map<string, PreviousSession>();
   for (const exerciseId of new Set(exerciseIds)) {
     // The first tier holding one wins; the later ones are never queried.

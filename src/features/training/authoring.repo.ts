@@ -145,7 +145,10 @@ export const updateProgram = (programId: string, patch: Partial<ProgramInput>): 
 /**
  * Delete a template program and every template-scoped row beneath it. Refuses
  * (returns false) while an active/paused enrollment still points at it — the
- * live copy shares `programId`, and the enrollment would be left headless.
+ * live copy shares `programId`, and the enrollment would be left headless. An
+ * ENDED enrollment's copy stays — its sessions still read their splits' names
+ * from it — but with the program gone it can no longer be continued
+ * (`resumableEnrollmentsQuery` needs the program).
  */
 export const deleteProgramTree = (programId: string): boolean => {
   const inUse = db

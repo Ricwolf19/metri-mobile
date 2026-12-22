@@ -18,6 +18,7 @@ import {
 } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
+  BlockingOverlay,
   Button,
   Card,
   ChoiceCarousel,
@@ -31,7 +32,7 @@ import {
   TextLink,
   useDialog,
 } from '@/components/ui';
-import { CARD_TITLE, HINT_TEXT, META_TEXT } from '@/components/ui/typography';
+import { CARD_TITLE, HINT_TEXT, LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { NearbyLinks } from '@/features/nearby/NearbyLinks';
 import { canShareProgram } from '@/features/plan/program-share';
@@ -61,6 +62,8 @@ import {
   scheduleLabel,
 } from '@/features/training/labels';
 import { getProgram, getProgramTree } from '@/features/training/programs.repo';
+import { resumableEnrollmentsQuery, resumePlace } from '@/features/training/resume.repo';
+import { useResumeProgram } from '@/features/training/useResumeProgram';
 import { useSuggestionSetting } from '@/features/training/useSuggestionSetting';
 import { programSheetHtml } from '@/features/print/program-sheet';
 import { programSheetInput } from '@/features/print/program-sheet-data';
@@ -98,6 +101,12 @@ const ProgramDetail = () => {
   const { data: enrollments } = useLiveQuery(activeEnrollmentQuery(user?.id ?? ''), [user?.id]);
   const enrollment = enrollments[0] ?? null;
   const enrolledHere = enrollment?.programId === programId;
+  // An ended run of this program, to pick up where it was left (owner's request, 2026-12-21).
+  const { data: resumables } = useLiveQuery(resumableEnrollmentsQuery(user?.id ?? ''), [user?.id]);
+  const ended = enrolledHere
+    ? null
+    : (resumables.find((r) => r.enrollment.programId === programId)?.enrollment ?? null);
+  const resumer = useResumeProgram(user?.id ?? '');
   // Its exercises that load a problem the lifter reported (owner's call, 2026-12-10).
   const locks = useInjuryLocks(user?.id ?? '');
 
@@ -163,9 +172,13 @@ const ProgramDetail = () => {
   };
   const primaryLabel = enrolledHere
     ? t('training.enrolled')
-    : enrollment
-      ? t('training.switch')
-      : t('training.enroll');
+    : ended
+      ? t('resume.startOver')
+      : enrollment
+        ? t('training.switch')
+        : t('training.enroll');
+  // Where the ended run stood: its phase and the week of the whole program.
+  const endedPlace = ended ? resumePlace(ended, t) : null;
 
   // The tree on screen — the enrolled copy when it runs here — is what travels and prints.
   const shownCopy = enrolledHere && enrollment ? enrollment.id : null;
@@ -383,7 +396,23 @@ const ProgramDetail = () => {
       ) : null}
 
       <View className="mt-6 gap-3">
-        <Button variant="brand" size="lg" label={primaryLabel} onPress={onPrimary} />
+        {ended && endedPlace ? (
+          <>
+            <Text className={LEAD_TEXT}>{t('resume.detailLead', { place: endedPlace })}</Text>
+            <Button
+              variant="brand"
+              size="lg"
+              label={t('resume.detailCta')}
+              onPress={() => resumer.resume(ended, () => router.dismissTo('/training'))}
+            />
+          </>
+        ) : null}
+        <Button
+          variant={ended ? 'secondary' : 'brand'}
+          size="lg"
+          label={primaryLabel}
+          onPress={onPrimary}
+        />
         <View className="flex-row gap-3">
           {shareable ? (
             <View className="min-w-0 flex-1">
@@ -409,6 +438,11 @@ const ProgramDetail = () => {
         ) : null}
       </View>
       {pdf.overlay}
+      <BlockingOverlay
+        visible={resumer.resuming}
+        onShow={resumer.onShow}
+        label={t('resume.continuing')}
+      />
     </Screen>
   );
 };

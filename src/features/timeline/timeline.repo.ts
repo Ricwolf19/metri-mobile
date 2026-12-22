@@ -47,6 +47,8 @@ export const timelineSessionsQuery = (userId: string, from: Date) =>
       startedAt: workoutLogs.startedAt,
       completedAt: workoutLogs.completedAt,
       durationSeconds: workoutLogs.durationSeconds,
+      // A free session's sentinel (`free-session.ts`): it has no split to name.
+      userProgramId: workoutLogs.userProgramId,
       dayName: workoutDays.name,
       dayOrder: workoutDays.orderIndex,
       setCount: sql<number>`count(${setLogs.id})`,

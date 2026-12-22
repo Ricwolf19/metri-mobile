@@ -5,6 +5,7 @@ import { randomId } from '@/lib/crypto';
 import { addSlot } from './authoring.repo';
 import { getExerciseSetting, slotSeed } from './exercise-settings.repo';
 import { getExercise } from './exercises.repo';
+import { FREE_ADDED_SETS, isFreeSession } from './free-session';
 import { exerciseDisplayName } from './labels';
 import {
   appendSnapshotSlot,
@@ -27,6 +28,8 @@ const ADDED_SETS: SetGroup[] = [{ sets: 1, reps: 8, rirMin: 2, rirMax: 2 }];
  * (`addSlot`, editable later like any other) and the snapshot points at it, so
  * the next session of the split opens with it — today it is still the one set.
  * Templates are never touched: a session only ever runs on an enrolled copy.
+ * A FREE session has no split to keep anything in: its exercises are today's
+ * only, and they ask for no effort (`FREE_ADDED_SETS`).
  */
 export const addSessionExercise = (input: {
   logId: string;
@@ -41,7 +44,8 @@ export const addSessionExercise = (input: {
   if (!log || log.status !== 'in_progress' || !exercise) return null;
   const added = { at: Date.now() };
   const restSeconds = exerciseRestSeconds(userId, exerciseId);
-  if (keep) {
+  const free = isFreeSession(log);
+  if (keep && !free) {
     const slot = addSlot(log.workoutDayId, log.userProgramId, exerciseId, restSeconds);
     const planned = plannedSlotFor(slot.id, log.weekNumber, locale);
     if (planned) {
@@ -55,7 +59,7 @@ export const addSessionExercise = (input: {
     slotId: randomId(),
     exerciseId,
     name: exerciseDisplayName(exercise, locale),
-    setGroups: ADDED_SETS,
+    setGroups: free ? FREE_ADDED_SETS : ADDED_SETS,
     restSeconds,
     // Cues are a routine's instructions: an exercise from outside the plan has none.
     badges: [],

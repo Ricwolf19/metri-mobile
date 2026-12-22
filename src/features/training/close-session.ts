@@ -2,9 +2,16 @@ import { endRest, endSession } from '@/features/notifications/rest-notification'
 import { captureError } from '@/lib/telemetry';
 
 import { reconcileAutoAdherence } from './auto-adherence.repo';
+import { isFreeSession } from './free-session';
 import { restTaken } from './rest-taken';
 import { isReopened } from './session-end';
-import { abandonWorkout, finishWorkout, getWorkout, markRemainingSkipped } from './session.repo';
+import {
+  abandonWorkout,
+  finishWorkout,
+  getWorkout,
+  markRemainingSkipped,
+  workingSetsOf,
+} from './session.repo';
 import { clearSessionDrafts } from './workout-drafts';
 
 type SessionOutcome = 'finish' | 'abandon';
@@ -18,6 +25,8 @@ type SessionOutcome = 'finish' | 'abandon';
  * Finishing closes whatever is still open as MISSED first, on every path (the
  * stale prompt used to leave the rows unfilled). A REOPENED session refuses to
  * be abandoned: abandoning deletes every set, and it was a complete session.
+ * A FREE session finished with nothing logged is discarded instead: there is
+ * nothing to register, and an empty "other activity" would claim the day.
  * Returns whether the session closed; one already closed is left alone.
  */
 export const closeSession = (outcome: SessionOutcome, logId: string, userId: string): boolean => {
@@ -25,6 +34,10 @@ export const closeSession = (outcome: SessionOutcome, logId: string, userId: str
   // Closed already (a second tap, the stale prompt racing the screen): nothing
   // to tear down, and no snapshot rewritten for sync to push again.
   if (!log || log.status !== 'in_progress') return false;
+  const empty = isFreeSession(log) && !isReopened(log) && !workingSetsOf(logId).length;
+  if (outcome === 'finish' && empty) {
+    return closeSession('abandon', logId, userId);
+  }
   if (outcome === 'finish') {
     markRemainingSkipped(logId);
     finishWorkout(logId);

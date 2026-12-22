@@ -7,7 +7,7 @@ import {
   type KeyboardAwareScrollViewRef,
 } from 'react-native-keyboard-controller';
 
-import { CheckIcon, XIcon } from '@/components/icons';
+import { CheckIcon, PlusIcon, XIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   BlockingOverlay,
@@ -22,10 +22,11 @@ import {
   useKeyboardTakeover,
   useSheetOwnsKeyboard,
 } from '@/components/ui';
-import { ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
+import { CARD_TITLE, ITEM_TITLE, LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import type { Exercise, PlannedSlot, SetLog, WorkoutLog } from '@/db/schema';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
+import { ManualButton } from '@/features/manuals/ManualButton';
 import {
   endRest,
   extendRest,
@@ -52,10 +53,12 @@ import {
 import { effortModeFor } from '@/features/training/effort-mode';
 import { enrollmentQuery } from '@/features/training/enroll';
 import { isExerciseDone } from '@/features/training/exercise-done';
+import { isFreeSession } from '@/features/training/free-session';
 import { notedExercisesQuery } from '@/features/training/exercise-notes.repo';
 import { exerciseSettingsQuery } from '@/features/training/exercise-settings.repo';
 import { exerciseFactsQuery } from '@/features/training/exercises.repo';
 import { lockNames } from '@/features/training/injuries/locks';
+import { TRAINING_MANUALS } from '@/features/training/manuals';
 import { useInjuryLocks } from '@/features/training/injuries/useInjuryLocks';
 import {
   dayDisplayName,
@@ -240,7 +243,10 @@ const WorkoutSession = () => {
     userProgramId,
   ]);
   const enrollment = enrollmentRows[0] ?? null;
-  const effortMode = effortModeFor(enrollment?.programId, enrollment?.effortMode);
+  // A free session (no program, `free-session.ts`) is logging only: effort is
+  // never required, its exercises are today's, and nothing asks about the plan.
+  const free = isFreeSession(log);
+  const effortMode = free ? 'free' : effortModeFor(enrollment?.programId, enrollment?.effortMode);
   // A beginner's Foundations session opens its sets empty unless the lifter
   // switched prefill on in Settings.
   const { enabled: prefill } = useSetPrefill(enrollment?.programId);
@@ -364,7 +370,7 @@ const WorkoutSession = () => {
     workoutId: workout.id,
     startedAt: workout.startedAt.getTime(),
     title: t('session.notifTitle'),
-    day: day ? dayDisplayName(day, t) : undefined,
+    day: free ? t('freeSession.title') : day ? dayDisplayName(day, t) : undefined,
     next,
     doneLabel: t('training.restLast'),
   });
@@ -507,6 +513,11 @@ const WorkoutSession = () => {
   // must not ring over it.
   const requestFinish = () => {
     if (restState.get()?.workoutId === log.id) void endRest();
+    // A free session with nothing logged has nothing to save: ending it discards it.
+    if (free && doneSets === 0 && !reopened) {
+      cancel();
+      return;
+    }
     if (settled) {
       finishNow();
       return;
@@ -709,6 +720,8 @@ const WorkoutSession = () => {
   // is today's or the split's from now on. The page stays where it was.
   const reorderChips = (activeIds: string[]) => {
     writeActiveOrder(activeIds);
+    // A free session has no split to keep an order in.
+    if (free) return;
     const order = mergeOrder(
       planned.map((p) => p.slotId),
       new Set(missed.map((p) => p.slotId)),
@@ -740,6 +753,11 @@ const WorkoutSession = () => {
       });
       if (entry) setPageSlot(entry.slotId);
     };
+    // A free session has no split to keep it in: it is today's, without asking.
+    if (free) {
+      add(false);
+      return;
+    }
     dialog.show({
       title: t('training.addScopeTitle', { name: exerciseDisplayName(exercise, locale) }),
       message: t('training.addScopeBody'),
@@ -790,14 +808,20 @@ const WorkoutSession = () => {
       header={
         <TopBar
           showBack
-          title={day ? dayDisplayName(day, t) : t('training.workout')}
+          title={
+            free ? t('freeSession.title') : day ? dayDisplayName(day, t) : t('training.workout')
+          }
           titleScroll
-          subtitle={[
-            t('training.weekN', { n: log.weekNumber }),
-            isRmTestWeek(routine, log.weekNumber) ? t('training.rmTest') : null,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
+          subtitle={
+            free
+              ? t('freeSession.sub')
+              : [
+                  t('training.weekN', { n: log.weekNumber }),
+                  isRmTestWeek(routine, log.weekNumber) ? t('training.rmTest') : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+          }
           right={
             // Finish sits in the corner, where a confirming check is looked for;
             // abandon steps inward and confirms. A reopened session has no
@@ -835,7 +859,9 @@ const WorkoutSession = () => {
             <ElapsedClock startedAt={log.startedAt} />
             <Text className="text-xs text-ink-600">·</Text>
             <Text className="font-mono-medium text-xs tabular-nums text-ink-300">
-              {t('training.setsOf', { done: doneSets, total: totalPlannedSets })}
+              {free
+                ? t('freeSession.setCount', { n: doneSets })
+                : t('training.setsOf', { done: doneSets, total: totalPlannedSets })}
             </Text>
           </View>
         </View>
@@ -855,6 +881,8 @@ const WorkoutSession = () => {
           >
             {planned.length ? t('training.exerciseOf', { n: idx + 1, total: planned.length }) : ''}
           </Text>
+          {/* The session's manual: in the pinned strip, never among the set rows. */}
+          <ManualButton manual={TRAINING_MANUALS.session} />
         </View>
       </View>
 
@@ -920,7 +948,21 @@ const WorkoutSession = () => {
           </View>
         )}
 
-        {planned.length === 0 ? (
+        {planned.length === 0 && free ? (
+          // A free session opens empty: its first exercise is the lifter's to pick.
+          <Card className="mt-2">
+            <Text className={CARD_TITLE}>{t('freeSession.emptyTitle')}</Text>
+            <Text className={`mt-1 ${LEAD_TEXT}`}>{t('freeSession.emptyBody')}</Text>
+            <View className="mt-4">
+              <Button
+                variant="brand"
+                label={t('freeSession.addFirst')}
+                leftIcon={<PlusIcon color={brandContrast} size={16} />}
+                onPress={() => setAddOpen(true)}
+              />
+            </View>
+          </Card>
+        ) : planned.length === 0 ? (
           <Text className="mt-10 text-center text-sm text-ink-300">{t('training.empty')}</Text>
         ) : current ? (
           <>
@@ -944,6 +986,7 @@ const WorkoutSession = () => {
               prefill={prefill}
               suggest={suggest}
               effortMode={effortMode}
+              logOnly={free}
               facts={factsById.get(current.exerciseId) ?? null}
               loadSetting={settingById.get(current.exerciseId) ?? null}
               userId={user.id}

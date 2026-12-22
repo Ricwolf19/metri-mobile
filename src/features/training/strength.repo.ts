@@ -43,7 +43,8 @@ export const ratedSessionsOf = (
  * newest session ever with its first set for "Last time …" once that is all
  * there is. Reads only the lookback (bounded in SQL), ONE row for the newest
  * session when the lookback holds none, and the working sets of the
- * lookback's logs (any exercise) for each session's position.
+ * lookback's logs (any exercise) for each session's position. Free sessions
+ * stay out (`planOnly`).
  */
 export const suggestionHistory = (
   userId: string,
@@ -53,11 +54,11 @@ export const suggestionHistory = (
 ): SuggestionHistory => {
   const from = new Date(before.getTime() - SUGGESTION_LOOKBACK_DAYS * DAY_MS);
   const recent = rateSessions(
-    groupSessions(exerciseHistoryQuery(userId, exerciseId, { from, before }).all()),
+    groupSessions(exerciseHistoryQuery(userId, exerciseId, { from, before, planOnly: true }).all()),
   ).reverse();
   const newest =
     recent[0] ??
-    rateSessions(groupSessions(newestSessionSetQuery(userId, exerciseId, before).all()))[0];
+    rateSessions(groupSessions(newestSessionSetQuery(userId, exerciseId, before, true).all()))[0];
   const logIds = recent.map((s) => s.logId);
   const position = logIds.length
     ? db

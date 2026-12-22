@@ -1,10 +1,12 @@
-import { and, asc, eq, inArray, or, isNull } from 'drizzle-orm';
+import { and, asc, eq, inArray, notInArray, or, isNull } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import {
   exerciseNotes,
   exerciseSettings,
   exercises,
+  userPrograms,
+  weekConfigs,
   workoutDayExercises,
   type Equipment,
   type Exercise,
@@ -71,25 +73,78 @@ export const createCustomExercise = (userId: string, input: ExerciseInput): Exer
   return row;
 };
 
-/** True when an exercise is referenced by any routine slot (blocks deletion). */
-const isExerciseInUse = (id: string): boolean => {
+/**
+ * The enrollments the lifter ended. Their copies stay so they can be picked up
+ * again (`resume.repo.ts`), but they are no program in use: an exercise only
+ * they plan may still be deleted, and their slots of it go with it.
+ */
+const endedCopyIds = (): string[] =>
+  db
+    .select({ id: userPrograms.id })
+    .from(userPrograms)
+    .where(eq(userPrograms.status, 'abandoned'))
+    .all()
+    .map((r) => r.id);
+
+/** True when an exercise is referenced by a routine slot outside an ended copy (blocks deletion). */
+const isExerciseInUse = (id: string, ended: readonly string[]): boolean => {
   const [row] = db
     .select({ id: workoutDayExercises.id })
     .from(workoutDayExercises)
-    .where(eq(workoutDayExercises.exerciseId, id))
+    .where(
+      and(
+        eq(workoutDayExercises.exerciseId, id),
+        ended.length
+          ? or(
+              isNull(workoutDayExercises.userProgramId),
+              notInArray(workoutDayExercises.userProgramId, [...ended]),
+            )
+          : undefined,
+      ),
+    )
     .limit(1)
     .all();
   return !!row;
 };
 
+/** An ended copy's slots of a deleted exercise, with their weeks (tombstoned for sync). */
+const dropEndedSlotsOf = (id: string, ended: readonly string[]): void => {
+  if (!ended.length) return;
+  const slotIds = db
+    .select({ id: workoutDayExercises.id })
+    .from(workoutDayExercises)
+    .where(
+      and(
+        eq(workoutDayExercises.exerciseId, id),
+        inArray(workoutDayExercises.userProgramId, [...ended]),
+      ),
+    )
+    .all()
+    .map((r) => r.id);
+  if (!slotIds.length) return;
+  const cfgIds = db
+    .select({ id: weekConfigs.id })
+    .from(weekConfigs)
+    .where(inArray(weekConfigs.workoutDayExerciseId, slotIds))
+    .all()
+    .map((r) => r.id);
+  db.delete(weekConfigs).where(inArray(weekConfigs.workoutDayExerciseId, slotIds)).run();
+  recordDeletion('week_configs', cfgIds);
+  db.delete(workoutDayExercises).where(inArray(workoutDayExercises.id, slotIds)).run();
+  recordDeletion('workout_day_exercises', slotIds);
+};
+
 /**
  * Delete a user-owned exercise. Returns false (a no-op) when it isn't the user's
- * or it's still referenced by a routine, so the caller can warn.
+ * or it's still referenced by a routine, so the caller can warn. A program the
+ * lifter ended keeps no hold on it: its slots of the exercise go too.
  */
 export const deleteCustomExercise = (id: string, userId: string): boolean => {
   const ex = getExercise(id);
   if (!ex || ex.userId !== userId || !ex.isCustom) return false;
-  if (isExerciseInUse(id)) return false;
+  const ended = endedCopyIds();
+  if (isExerciseInUse(id, ended)) return false;
+  dropEndedSlotsOf(id, ended);
   db.delete(exercises)
     .where(and(eq(exercises.id, id), eq(exercises.userId, userId)))
     .run();

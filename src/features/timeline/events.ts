@@ -16,6 +16,7 @@ import { addDays, MIN_WEIGH_INS, weekIndexOf } from '@/features/body/weekly';
 import { MEALS, mealOf } from '@/features/nutrition/diary';
 import { POSES } from '@/features/photos/checkins';
 import { localDateKey } from '@/features/training/dates';
+import { isFreeSession } from '@/features/training/free-session';
 import type { ExerciseRecord } from '@/features/training/records';
 import { recordedDurationSeconds } from '@/features/training/session-end';
 
@@ -57,6 +58,8 @@ export type SessionEvent = Dated & {
   /** The split's stored name and order (`dayDisplayName`); null once the split is gone. */
   dayName: string | null;
   dayOrder: number | null;
+  /** A free session (`free-session.ts`): tied to no program, it is named as one. */
+  free: boolean;
   durationSeconds: number;
   setCount: number;
   /** Unrounded: the row rounds once, in the display unit. */
@@ -174,6 +177,8 @@ export type TimelineSources = {
     startedAt: Date;
     completedAt: Date | null;
     durationSeconds: number | null;
+    /** The session's enrollment; a free session carries `FREE_SESSION_ID`. */
+    userProgramId?: string;
     dayName: string | null;
     dayOrder: number | null;
     setCount: number;
@@ -305,6 +310,7 @@ const sessionEvents = (s: TimelineSources): SessionEvent[] =>
       logId: log.id,
       dayName: log.dayName,
       dayOrder: log.dayOrder,
+      free: isFreeSession(log),
       durationSeconds: recordedDurationSeconds(log, end.getTime()),
       setCount: log.setCount,
       volumeKg: log.volumeKg,

@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { EditIcon, PlusIcon, SkipIcon, SwapIcon } from '@/components/icons';
+import { EditIcon, InfoCircleIcon, PlusIcon, SkipIcon, SwapIcon } from '@/components/icons';
 import {
   BadgeRow,
   OnSurface,
@@ -20,7 +20,7 @@ import {
   useDialog,
   useToast,
 } from '@/components/ui';
-import { CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
+import { BODY_TEXT, CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
 import type {
   EffortMode,
   Equipment,
@@ -41,6 +41,8 @@ import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 import { dumbbellRack } from '../dumbbell-rack';
+import { liveEffortNote, type LiveEffortNote } from '../effort-anomalies';
+import { liveNoteCopy } from '../effort-anomaly-copy';
 import { effortRequired, isNoEffort } from '../effort-mode';
 import { exerciseDone, isExerciseDone } from '../exercise-done';
 import { upsertExerciseSetting } from '../exercise-settings.repo';
@@ -95,7 +97,7 @@ import {
 } from '../session.repo';
 import { bumpValue, nextSetPrefill, weightText } from '../set-prefill';
 import { expandRows, setRows } from '../set-rows';
-import { isLoadless } from '../strength';
+import { isLoadless, rateSets } from '../strength';
 import { ratedSessionsOf } from '../strength.repo';
 import { useSetSuggestion } from '../useSetSuggestion';
 import { similarExercises, swapOptions } from '../variants';
@@ -134,8 +136,8 @@ import { WeightCalculatorSheet } from './WeightCalculatorSheet';
 /** How long the "change it on the exercise page" hint stays after a load kind is chosen. */
 const LOAD_HINT_MS = 12_000;
 
-/** A glyph button in the page's action row (note, swap, skip): a real 40 dp box, no slop. */
-const HEADER_BTN = 'h-10 w-10 items-center justify-center rounded-full active:bg-ink-700';
+/** A glyph button in the page's action row (note, swap, skip): a real 44 dp box, no slop. */
+const HEADER_BTN = 'h-11 w-11 items-center justify-center rounded-full active:bg-ink-700';
 
 /** What the lifter reports after a set; `rir: null` = deliberately skipped. */
 export type RequestEffort = () => Promise<Effort | null>;
@@ -178,6 +180,8 @@ type CardProps = {
    * effort on the card reads.
    */
   effortMode: EffortMode;
+  /** A free session (`free-session.ts`): logging only, so no set row names a target. */
+  logOnly?: boolean;
   /** How the exercise is loaded and whether each side is logged on its own. */
   facts: { equipment: Equipment | null; unilateral: boolean } | null;
   /** The owner's defaults for the exercise on the card (its last load config). */
@@ -254,6 +258,7 @@ export const ExerciseCard = ({
   prefill,
   suggest,
   effortMode,
+  logOnly = false,
   facts,
   loadSetting,
   userId,
@@ -359,6 +364,19 @@ export const ExerciseCard = ({
   const badges = sessionBadges(planned.badges);
 
   const previousSets = previous?.sets ?? [];
+  // The effort check's in-session line (owner's request, 2026-12-21): today's
+  // sets against the same sets last time, said once a set did more at no less
+  // reserve. Pure and cheap: a handful of sets each side.
+  const previousRated = useMemo(
+    () => (previous ? { at: previous.finishedAt.getTime(), sets: rateSets(previous.sets) } : null),
+    [previous],
+  );
+  const noteOf = (logged: readonly SetLog[]): LiveEffortNote | null =>
+    previousRated
+      ? liveEffortNote(previousRated, rateSets(logged), sessionStartedAt.getTime())
+      : null;
+  const effortNote = noteOf(working);
+  const noteContext = { t, unit, style: nf.style, mode: effortMode };
 
   // The finish card's numbers: today's sets against the plan and "Last
   // training", and the record against the exercise's history — read once the
@@ -740,6 +758,10 @@ export const ExerciseCard = ({
           skipped: skippedSet.size,
           skippedWhole: !!planned.skipped,
         });
+      // The effort check speaks only when its line appears or changes kind: a
+      // line that stays from set to set is read once, never per set.
+      const note = noteOf([...working, logged]);
+      const noteNews = note && note.kind !== effortNote?.kind ? note : null;
       announce(
         [
           setLoggedAnnouncement(
@@ -759,6 +781,7 @@ export const ExerciseCard = ({
                 total: rows.length,
               })
             : null,
+          noteNews ? liveNoteCopy(noteNews, noteContext) : null,
         ]
           .filter(Boolean)
           .join(' '),
@@ -878,11 +901,21 @@ export const ExerciseCard = ({
   const pendingExercise = pendingVariant ? getExercise(pendingVariant) : null;
   const pickVariant = (id: string) => {
     if (id === planned.exerciseId || !getExercise(id)) return;
+    // A free session (`logOnly`) has no plan for a swap to reach beyond today, so the
+    // scope sheet ("for how long") has nothing to ask: the swap is today's, at once.
+    if (logOnly) {
+      swapTo(id, { reason: 'preference', scope: { kind: 'session' } });
+      return;
+    }
     setPendingVariant(id);
   };
-  const confirmSwap = ({ reason, scope }: { reason: SwapReason; scope: SwapScope }) => {
-    const e = pendingVariant ? getExercise(pendingVariant) : null;
+  const confirmSwap = (choice: { reason: SwapReason; scope: SwapScope }) => {
+    const id = pendingVariant;
     setPendingVariant(null);
+    if (id) swapTo(id, choice);
+  };
+  const swapTo = (id: string, { reason, scope }: { reason: SwapReason; scope: SwapScope }) => {
+    const e = getExercise(id);
     if (!e) return;
     applySwap({
       logId: workoutLogId,
@@ -1065,7 +1098,7 @@ export const ExerciseCard = ({
           <ExerciseFrames visualId={visualId} accessibilityLabel={planned.name} autoplay={false} />
         </View>
       ) : null}
-      {/* The exercise's actions, centred under it. Each glyph owns a real 40 dp
+      {/* The exercise's actions, centred under it. Each glyph owns a real 44 dp
           box with no slop; the doc button keeps its own 8 dp slop, which the
           gap holds clear of its neighbour's box. */}
       <View className="flex-row items-center justify-center gap-3">
@@ -1224,7 +1257,7 @@ export const ExerciseCard = ({
         {model.map(({ i, logged }) => {
           const key = `${i}`;
           const row = rows[i] ?? null;
-          const legend = row ? targetLine(row, t) : null;
+          const legend = row && !logOnly ? targetLine(row, t) : null;
           if (skippedSet.has(i)) {
             return (
               <SkippedRow
@@ -1291,6 +1324,18 @@ export const ExerciseCard = ({
           );
         })}
       </View>
+
+      {effortNote && !planned.skipped ? (
+        // Information, never an alarm: the sky glyph and the words, no box.
+        <View className="mt-3 flex-row gap-2" testID="effort-note">
+          <View className="pt-1">
+            <InfoCircleIcon color={info} size={16} />
+          </View>
+          <Text className={`min-w-0 flex-1 ${BODY_TEXT}`}>
+            {liveNoteCopy(effortNote, noteContext)}
+          </Text>
+        </View>
+      ) : null}
 
       {doneStats ? (
         // The finish: what the sets added up to, then "Add a set" (the extra

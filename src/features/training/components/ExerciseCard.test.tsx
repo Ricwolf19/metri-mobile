@@ -42,11 +42,11 @@ jest.mock('../session.repo', () => ({
   deleteSet: (id: string) => mockDeleteSet(id),
   skipSnapshotSet: jest.fn(),
   skipSnapshotExercise: jest.fn(),
-  applySwap: jest.fn(),
+  applySwap: (input: unknown) => mockApplySwap(input),
   overrideSnapshotLock: (...args: unknown[]) => mockOverrideLock(...args),
 }));
 jest.mock('../exercises.repo', () => ({
-  getExercise: () => null,
+  getExercise: (id: string) => mockLibrary.get(id) ?? null,
   exercisesQuery: () => ({ all: () => [] }),
 }));
 jest.mock('../exercise-settings.repo', () => ({ upsertExerciseSetting: jest.fn() }));
@@ -63,6 +63,9 @@ const mockHistory: { current: SuggestionHistory } = {
   current: { sessions: [], lastEver: null },
 };
 
+// The exercises the card can read (its own and what a swap offers); empty unless a test fills it.
+const mockLibrary = new Map<string, object>();
+const mockApplySwap = jest.fn();
 const mockDialog = { confirm: jest.fn(), show: jest.fn() };
 const mockOverrideLock = jest.fn();
 const mockToast = { error: jest.fn(), success: jest.fn(), show: jest.fn() };
@@ -196,8 +199,8 @@ describe('ExerciseCard', () => {
 
     // A screen reader heard "Weight" and nothing said it could stay empty.
     it.each<['bodyweight' | 'band', string]>([
-      ['bodyweight', 'Optional — leave it empty for body weight'],
-      ['band', "Optional — the band's rated weight, if you know it"],
+      ['bodyweight', 'Optional. Leave it empty for body weight.'],
+      ['band', "Optional. The band's rated weight, if you know it."],
     ])('tells a screen reader a %s weight is optional', async (equipment, hint) => {
       await card({ facts: { equipment, unilateral: false }, sets: [] });
       expect(screen.getByLabelText('Weight (kg)').props.accessibilityHint).toBe(hint);
@@ -222,6 +225,34 @@ describe('ExerciseCard', () => {
       expect(screen.getByLabelText('Weight (kg)').props.accessibilityHint).toBe(
         'Opens the plates and pins',
       );
+    });
+  });
+
+  // Owner's request, 2026-12-21: a gentle line when a set does not add up with last time.
+  describe('the effort check', () => {
+    const rated = (id: string, n: number, kg: number, rir: number): SetLog => ({
+      ...set(id, n, kg),
+      rir,
+    });
+    const previous = {
+      logId: 'before',
+      finishedAt: new Date(-7 * 86_400_000),
+      sets: [rated('p1', 1, 20, 2), rated('p2', 2, 20, 2), rated('p3', 3, 20, 2)],
+      otherProgram: false,
+      otherPhase: null,
+    };
+
+    it('says so under the sets when more was done at no less reserve', async () => {
+      await card({ previous, sets: [rated('s1', 1, 22.5, 2)] });
+      expect(screen.getByTestId('effort-note')).toBeTruthy();
+      expect(
+        screen.getByText(/^Set 1 was 22\.5 kg × 8 @ RIR 2, against 20 kg × 8 @ RIR 2 last time\./),
+      ).toBeTruthy();
+    });
+
+    it('stays quiet on a set that reads true', async () => {
+      await card({ previous, sets: [rated('s1', 1, 22.5, 1)] });
+      expect(screen.queryByTestId('effort-note')).toBeNull();
     });
   });
 
@@ -422,6 +453,48 @@ describe('ExerciseCard', () => {
 
   // Owner's call, 2026-12-03: the chip strip names the exercise; the page
   // repeats it for a screen reader only.
+  describe('a swap', () => {
+    const LIB = (id: string, name: string) => ({
+      id,
+      name,
+      category: 'chest',
+      primaryMuscles: ['chest'],
+      secondaryMuscles: [],
+      isCustom: true,
+    });
+    beforeEach(() => {
+      mockApplySwap.mockClear();
+      mockLibrary.set('test-press', LIB('test-press', 'Test press'));
+      mockLibrary.set('alt-press', LIB('alt-press', 'Alt press'));
+    });
+    afterEach(() => mockLibrary.clear());
+    const pickAlt = async (props: Partial<Props>) => {
+      await card({ planned: { ...PLANNED, alternativeExerciseIds: ['alt-press'] }, ...props });
+      await fireEvent.press(screen.getByRole('button', { name: 'Alternatives' }));
+      await fireEvent.press(screen.getByRole('button', { name: /^Alt press/ }));
+    };
+
+    it('asks for how long in a program session', async () => {
+      await pickAlt({});
+      expect(screen.getByText('Swap to Alt press')).toBeTruthy();
+      expect(mockApplySwap).not.toHaveBeenCalled();
+    });
+
+    // A free session has no plan beyond today: the scope sheet asked a question with one answer.
+    it('swaps for today at once in a free session', async () => {
+      await pickAlt({ logOnly: true });
+      expect(screen.queryByText('Swap to Alt press')).toBeNull();
+      expect(mockApplySwap).toHaveBeenCalledWith(
+        expect.objectContaining({
+          logId: LOG,
+          slotId: 'slot-1',
+          exerciseId: 'alt-press',
+          scope: { kind: 'session' },
+        }),
+      );
+    });
+  });
+
   describe('its name', () => {
     it('is no title on the page, only a header a screen reader lands on', async () => {
       await card();

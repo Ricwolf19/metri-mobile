@@ -4,6 +4,7 @@ import { db } from '@/db/client';
 import { exercises, setLogs, users, workoutDays, workoutLogs, type LoadDetail } from '@/db/schema';
 
 import { dayBounds } from './dates';
+import { isFreeSession } from './free-session';
 import { setVolumeKg } from './load';
 
 /**
@@ -31,6 +32,8 @@ type WorkoutDaySummary = {
   dayName: string;
   /** For the "split-N" display fallback when the split was never named. */
   dayOrder: number | null;
+  /** A free session (`free-session.ts`): no split, named as what it is. */
+  free: boolean;
   durationSeconds: number | null;
   setCount: number;
   volumeKg: number;
@@ -96,6 +99,7 @@ export const getDayDetail = (userId: string, dateKey: string): DayDetail => {
       logId: log.id,
       dayName: day?.name ?? '—',
       dayOrder: day?.orderIndex ?? null,
+      free: isFreeSession(log),
       durationSeconds: log.durationSeconds,
       setCount: sets.length,
       // Unrounded: the sheet rounds in the display unit; whole kg first read a lb

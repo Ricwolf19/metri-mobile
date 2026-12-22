@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, like, lt, lte } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, like, lt, lte, sql } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import {
@@ -13,6 +13,7 @@ import { recordDeletion } from '@/features/sync/tombstones';
 import { randomId } from '@/lib/crypto';
 
 import { dayBounds, localDateKey } from './dates';
+import { FREE_SESSION_ID, isFreeSession } from './free-session';
 import { streakFromEntries } from './streak';
 
 /**
@@ -77,8 +78,10 @@ export const markTrainingDay = (userId: string, input: MarkDayInput): TrainingDa
 
 /**
  * Detach a deleted session from the day it satisfied. Another session finished
- * that day takes its place; with none left the mark goes too, so the day reads
- * as unanswered again instead of claiming work that no longer exists.
+ * that day takes its place — a program's before a free one — with none left the
+ * mark goes too, so the day reads as unanswered again instead of claiming work
+ * that no longer exists. A "trained" day handed to a free session reads
+ * "other activity", what that session marks by itself (`finishWorkout`).
  */
 export const releaseTrainingDay = (userId: string, workoutLogId: string): void => {
   const [day] = db
@@ -90,7 +93,11 @@ export const releaseTrainingDay = (userId: string, workoutLogId: string): void =
 
   const [start, end] = dayBounds(day.date);
   const [other] = db
-    .select({ id: workoutLogs.id, workoutDayId: workoutLogs.workoutDayId })
+    .select({
+      id: workoutLogs.id,
+      userProgramId: workoutLogs.userProgramId,
+      workoutDayId: workoutLogs.workoutDayId,
+    })
     .from(workoutLogs)
     .where(
       and(
@@ -100,13 +107,19 @@ export const releaseTrainingDay = (userId: string, workoutLogId: string): void =
         lt(workoutLogs.completedAt, end),
       ),
     )
-    .orderBy(desc(workoutLogs.completedAt))
+    .orderBy(sql`${workoutLogs.userProgramId} = ${FREE_SESSION_ID}`, desc(workoutLogs.completedAt))
     .limit(1)
     .all();
 
   if (other) {
+    const free = isFreeSession(other);
     db.update(trainingDays)
-      .set({ workoutLogId: other.id, workoutDayId: other.workoutDayId, updatedAt: new Date() })
+      .set({
+        workoutLogId: other.id,
+        workoutDayId: free ? null : other.workoutDayId,
+        ...(free && day.status === 'trained' ? { status: 'active' as const } : {}),
+        updatedAt: new Date(),
+      })
       .where(eq(trainingDays.id, day.id))
       .run();
     return;
