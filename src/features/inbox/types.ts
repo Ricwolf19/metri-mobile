@@ -23,7 +23,8 @@ export type InboxTarget =
   | 'food'
   | 'progress'
   | 'roadmap'
-  | 'quiz';
+  | 'quiz'
+  | 'highlights';
 
 /** `insight`: read from the data. `reminder`: something to do. `news`: something to know about. */
 export type InboxKind = 'insight' | 'reminder' | 'news';
@@ -81,6 +82,8 @@ export type InboxMessage = Base &
         unknownDays?: number;
       }
     | { rule: 'weigh-in'; days: number }
+    // A month (or, in January, the year) just closed: its highlights are ready (2026-12-21).
+    | { rule: 'highlights'; period: string }
     | { rule: 'roadmap' }
     | { rule: 'quiz' }
   );
@@ -98,6 +101,7 @@ export const RULE_META: Record<InboxRule, { kind: InboxKind; target: InboxTarget
   'volume-none': { kind: 'insight', target: 'metrics' },
   'kcal-off': { kind: 'insight', target: 'nutrition' },
   'protein-low': { kind: 'insight', target: 'nutrition' },
+  highlights: { kind: 'insight', target: 'highlights' },
   roadmap: { kind: 'news', target: 'roadmap' },
   quiz: { kind: 'news', target: 'quiz' },
 };

@@ -257,9 +257,12 @@ describe('inboxInputs', () => {
       'not-training:2026-11-30',
       'weigh-in:2026-11-30',
       'volume-none:2026-11-30',
+      // The first week of December: November held a finished session.
+      'highlights:2026-11',
       'roadmap',
       'quiz',
     ]);
+    expect(inboxInputs(U, '2026-12-08').closed).toBeNull();
   });
 
   // A day the lifter marked themselves is their word on it: a sick day stops the nudge.

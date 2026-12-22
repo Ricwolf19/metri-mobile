@@ -173,6 +173,19 @@ describe('the cached notes', () => {
     expect(parseCache(stored)?.messages.map((m) => m.id)).toEqual(['roadmap']);
   });
 
+  it('drops a highlights note with no period, which its copy would throw on', () => {
+    const stored = {
+      v: CACHE_VERSION,
+      userId: 'u1',
+      day: '2026-12-02',
+      messages: [
+        { id: 'highlights:2026-11', date: '2026-12-02', rule: 'highlights', period: '2026-11' },
+        { id: 'highlights:x', date: '2026-12-02', rule: 'highlights' },
+      ],
+    };
+    expect(parseCache(stored)?.messages.map((m) => m.id)).toEqual(['highlights:2026-11']);
+  });
+
   it('drops a step it cannot read, and reads no steps as none', () => {
     const stored = {
       v: CACHE_VERSION,

@@ -11,7 +11,7 @@ import type { InboxMessage } from './types';
 vi.mock('expo-constants', () => ({ default: { expoConfig: { extra: {} } } }));
 
 const { WEB_URL } = await import('@/lib/env');
-const { messageCopy, newsLink, targetLink } = await import('./copy');
+const { messageCopy, messageLink, newsLink, targetLink } = await import('./copy');
 const { WHATS_NEW } = await import('./whats-new');
 
 const translator =
@@ -35,6 +35,8 @@ const EVERY_RULE: InboxMessage[] = [
   { id: 'j', date: D, rule: 'weigh-in', days: 12 },
   { id: 'k', date: D, rule: 'roadmap' },
   { id: 'l', date: D, rule: 'quiz' },
+  { id: 'm', date: D, rule: 'highlights', period: '2026-11' },
+  { id: 'n', date: D, rule: 'highlights', period: '2026' },
 ];
 
 describe('the words of a note', () => {
@@ -54,7 +56,7 @@ describe('the words of a note', () => {
   it('names the muscle and the range', () => {
     expect(messageCopy(EVERY_RULE[2], t)).toEqual({
       title: 'Chest: over 20 sets this week',
-      body: '21 sets since Monday. Past the 10–20 range, more sets rarely help: more weight, or more reps on the same sets, is the progress that counts.',
+      body: '21 sets since Monday. Past the 10–20 range, more sets rarely help. More weight, or more reps on the same sets, is the progress that counts.',
     });
     expect(messageCopy(EVERY_RULE[3], t).body).toMatch(/^Chest, Quads, with up to 22\.5 sets/);
   });
@@ -71,7 +73,7 @@ describe('the words of a note', () => {
   it('says how many days were unknown, and nothing when none were', () => {
     expect(messageCopy(EVERY_RULE[6], t).body).not.toMatch(/unknown/);
     expect(messageCopy(EVERY_RULE[8], t).body).toMatch(
-      /close the gap\. 2 days this week are unknown: the average leaves them out/,
+      /close the gap\. 2 days this week are unknown\. The average leaves them out/,
     );
     expect(
       messageCopy({ ...EVERY_RULE[6], rule: 'kcal-off', unknownDays: 1 } as InboxMessage, t).body,
@@ -108,5 +110,16 @@ describe('where a tap goes', () => {
         'en',
       ),
     ).toBeNull();
+  });
+});
+
+// Owner's request, 2026-12-21.
+describe('a highlights note', () => {
+  it('names a year, and opens the period it is about', () => {
+    expect(messageCopy(EVERY_RULE[13], t).title).toBe('Your 2026 in metri is ready');
+    expect(messageLink(EVERY_RULE[12], 'en')).toEqual({
+      href: { pathname: '/highlights', params: { period: '2026-11' } },
+    });
+    expect(messageLink(EVERY_RULE[0], 'en')).toEqual({ href: '/(tabs)/training' });
   });
 });

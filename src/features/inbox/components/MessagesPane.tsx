@@ -21,7 +21,14 @@ import { announce } from '@/lib/announce';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useTheme } from '@/theme/theme-context';
 
-import { KIND_LABEL, messageCopy, startCopy, targetLink, type InboxLink } from '../copy';
+import {
+  KIND_LABEL,
+  messageCopy,
+  messageLink,
+  startCopy,
+  targetLink,
+  type InboxLink,
+} from '../copy';
 import {
   START_STEPS,
   START_TARGET,
@@ -40,7 +47,7 @@ import {
   restoreItems,
   useInboxState,
 } from '../store';
-import { RULE_META, type InboxKind, type InboxMessage, type InboxTarget } from '../types';
+import { RULE_META, type InboxKind, type InboxMessage } from '../types';
 import { DeletedRow } from './DeletedRow';
 import { DeletedSection } from './DeletedSection';
 import { InboxRow, type InboxGlyph } from './InboxRow';
@@ -102,9 +109,9 @@ export const MessagesPane = ({ userId, visit, onVisit, onFollow }: Props) => {
   const readNow = notes.read.filter((m) => !visit.has(m.id));
   const away = deletedMessageMarks(deletedMarks, messages, tasks);
 
-  const open = (id: string, target: InboxTarget) => {
+  const open = (id: string, link: InboxLink) => {
     markMessagesRead([id]);
-    onFollow(targetLink(target, locale));
+    onFollow(link);
   };
   const toggleRead = (id: string) => {
     if (read.has(id)) {
@@ -149,7 +156,7 @@ export const MessagesPane = ({ userId, visit, onVisit, onFollow }: Props) => {
     const id = startTaskId(task.step);
     const { title, body } = startCopy(task.step, t);
     if (visit.has(id)) return <DeletedRow key={id} title={title} onUndo={() => restore(id)} />;
-    const go = () => open(id, START_TARGET[task.step]);
+    const go = () => open(id, targetLink(START_TARGET[task.step], locale));
     return (
       <InboxRow
         key={id}
@@ -181,8 +188,9 @@ export const MessagesPane = ({ userId, visit, onVisit, onFollow }: Props) => {
     if (visit.has(m.id)) {
       return <DeletedRow key={m.id} title={title} onUndo={() => restore(m.id)} />;
     }
-    const { kind, target } = RULE_META[m.rule];
-    const go = () => open(m.id, target);
+    const { kind } = RULE_META[m.rule];
+    const link = messageLink(m, locale);
+    const go = () => open(m.id, link);
     return (
       <InboxRow
         key={m.id}
@@ -192,7 +200,7 @@ export const MessagesPane = ({ userId, visit, onVisit, onFollow }: Props) => {
         body={body}
         unread={!read.has(m.id)}
         unreadLabel={t('inbox.unread')}
-        external={'url' in targetLink(target, locale)}
+        external={'url' in link}
         onOpen={go}
         // A reminder is something to do; an insight or a page is something to look at.
         actions={[goAction(t, kind === 'reminder', title, go)]}

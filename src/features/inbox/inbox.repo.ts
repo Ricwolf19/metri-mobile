@@ -1,4 +1,17 @@
-import { and, desc, eq, getTableName, isNotNull, lte, ne, or, type SQL } from 'drizzle-orm';
+import {
+  and,
+  count,
+  desc,
+  eq,
+  getTableName,
+  gte,
+  isNotNull,
+  lt,
+  lte,
+  ne,
+  or,
+  type SQL,
+} from 'drizzle-orm';
 import type { SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core';
 
 import { db } from '@/db/client';
@@ -21,12 +34,13 @@ import { addDays } from '@/features/body/weekly';
 import { marksByDate } from '@/features/nutrition/day-marks';
 import { marksBetweenQuery } from '@/features/nutrition/day-marks.repo';
 import { entriesBetweenQuery } from '@/features/nutrition/food-log.repo';
-import { localDateKey } from '@/features/training/dates';
+import { parsePeriod, periodRange } from '@/features/highlights/highlights';
+import { dateFromKey, localDateKey } from '@/features/training/dates';
 import { activeEnrollmentQuery } from '@/features/training/enroll';
 import { loadedSets, muscleIndex } from '@/features/training/stats.repo';
 import { dayStartMs } from '@/lib/date';
 
-import { UNDER_TRAINED_DAYS, type InboxInputs } from './rules';
+import { closedPeriodOn, UNDER_TRAINED_DAYS, type InboxInputs } from './rules';
 import type { StartStep } from './start';
 
 /**
@@ -135,6 +149,31 @@ const weekPlannedSets = (
         }))
     : [];
 
+/**
+ * The period a highlights note would offer today (`closedPeriodOn`) and how
+ * many sessions the lifter finished in it: one bounded count, outside a
+ * month's first week no read at all.
+ */
+const closedSessions = (userId: string, today: string): InboxInputs['closed'] => {
+  const key = closedPeriodOn(today);
+  const period = parsePeriod(key);
+  if (!key || !period) return null;
+  const { from, to } = periodRange(period);
+  const [row] = db
+    .select({ n: count() })
+    .from(workoutLogs)
+    .where(
+      and(
+        eq(workoutLogs.userId, userId),
+        eq(workoutLogs.status, 'completed'),
+        gte(workoutLogs.completedAt, dateFromKey(from)),
+        lt(workoutLogs.completedAt, dateFromKey(to)),
+      ),
+    )
+    .all();
+  return { key, sessions: row?.n ?? 0 };
+};
+
 /** Everything the rules need for `userId` on `today` ('YYYY-MM-DD'). */
 export const inboxInputs = (userId: string, today: string): InboxInputs => {
   const [enrollment] = activeEnrollmentQuery(userId).all();
@@ -160,6 +199,7 @@ export const inboxInputs = (userId: string, today: string): InboxInputs => {
     food: entriesBetweenQuery(userId, addDays(today, -7), addDays(today, -1)).all(),
     marks: marksByDate(marksBetweenQuery(userId, addDays(today, -7), addDays(today, -1)).all()),
     lastWeighInOn: lastWeighInOn(userId),
+    closed: closedSessions(userId, today),
   };
 };
 

@@ -6,7 +6,7 @@ import { muscleHeadKey, type MuscleHead } from '@/features/training/muscles';
 import type { Locale, TFunction, TranslationKey } from '@/i18n';
 
 import type { StartStep } from './start';
-import type { InboxKind, InboxMessage, InboxTarget } from './types';
+import { RULE_META, type InboxKind, type InboxMessage, type InboxTarget } from './types';
 import type { WhatsNewItem } from './whats-new';
 
 /**
@@ -31,10 +31,18 @@ const TARGET_LINKS: Record<InboxTarget, (locale: Locale) => InboxLink> = {
   progress: () => ({ href: '/progress' }),
   roadmap: (locale) => ({ url: roadmapUrl(locale) }),
   quiz: (locale) => ({ url: quizUrl(locale) }),
+  // The month just closed, the page's default; a note names its own period (`messageLink`).
+  highlights: () => ({ href: '/highlights' }),
 };
 
 export const targetLink = (target: InboxTarget, locale: Locale): InboxLink =>
   TARGET_LINKS[target](locale);
+
+/** A note's destination: its rule's, with the period for a highlights note. */
+export const messageLink = (m: InboxMessage, locale: Locale): InboxLink =>
+  m.rule === 'highlights'
+    ? { href: { pathname: '/highlights', params: { period: m.period } } }
+    : targetLink(RULE_META[m.rule].target, locale);
 
 /** A what's-new item's destination in `locale`, or null when it has none. */
 export const newsLink = (item: WhatsNewItem, locale: Locale): InboxLink | null =>
@@ -124,6 +132,15 @@ export const messageCopy = (m: InboxMessage, t: TFunction): { title: string; bod
         title: t('inbox.weighIn.title', { days: m.days }),
         body: t('inbox.weighIn.body'),
       };
+    case 'highlights': {
+      const year = !m.period.includes('-');
+      return {
+        title: year
+          ? t('inbox.highlights.titleYear', { year: m.period })
+          : t('inbox.highlights.titleMonth'),
+        body: t('inbox.highlights.body'),
+      };
+    }
     case 'roadmap':
       return { title: t('inbox.roadmap.title'), body: t('inbox.roadmap.body') };
     case 'quiz':

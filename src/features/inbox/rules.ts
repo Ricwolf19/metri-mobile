@@ -58,6 +58,12 @@ const MIN_LOGGED_DAYS = 4;
  */
 const WEIGH_IN_GAP_DAYS = 10;
 
+/**
+ * A closed month's highlights are news for its first week: later, the page is
+ * one tap away on Metrics and the note would be stale.
+ */
+const HIGHLIGHTS_NOTE_DAYS = 7;
+
 /** A diary entry as the reports read it. */
 type FoodEntry = Parameters<typeof weekReport>[0][number];
 
@@ -103,6 +109,11 @@ export type InboxInputs = {
   marks?: MarksByDate;
   /** The day of the last weigh-in; null with none. */
   lastWeighInOn: string | null;
+  /**
+   * The period that just closed (`closedPeriodOn`) and the sessions finished
+   * in it; null outside a month's first week.
+   */
+  closed?: { key: string; sessions: number } | null;
 };
 
 /** The later of two 'YYYY-MM-DD' keys, either missing. */
@@ -293,6 +304,23 @@ export const weighIn = (inputs: InboxInputs): InboxMessage | null => {
   return { id: `weigh-in:${weekStartOf(today)}`, date: today, rule: 'weigh-in', days };
 };
 
+/**
+ * The period whose highlights a day's note offers: in a month's first
+ * `HIGHLIGHTS_NOTE_DAYS`, the month before — in January, the whole year
+ * before, which holds that December. Null on any later day.
+ */
+export const closedPeriodOn = (today: string): string | null => {
+  const [y, m, d] = today.split('-').map(Number);
+  if (d > HIGHLIGHTS_NOTE_DAYS) return null;
+  return m === 1 ? String(y - 1) : `${y}-${String(m - 1).padStart(2, '0')}`;
+};
+
+/** A closed period with a finished session in it: its highlights are ready, once. */
+export const highlightsNote = ({ today, closed }: InboxInputs): InboxMessage | null =>
+  closed && closed.sessions > 0 && closed.key === closedPeriodOn(today)
+    ? { id: `highlights:${closed.key}`, date: today, rule: 'highlights', period: closed.key }
+    : null;
+
 /** The roadmap on metrifitness.com, once: where to start and what to do next. */
 const roadmap = ({ today }: InboxInputs): InboxMessage => ({
   id: 'roadmap',
@@ -304,7 +332,17 @@ const roadmap = ({ today }: InboxInputs): InboxMessage => ({
 const quiz = ({ today, lastSessionOn }: InboxInputs): InboxMessage | null =>
   lastSessionOn ? { id: 'quiz', date: today, rule: 'quiz' } : null;
 
-const RULE_FNS = [notTraining, weighIn, volumeHigh, volumeNone, kcalOff, proteinLow, roadmap, quiz];
+const RULE_FNS = [
+  notTraining,
+  weighIn,
+  volumeHigh,
+  volumeNone,
+  kcalOff,
+  proteinLow,
+  highlightsNote,
+  roadmap,
+  quiz,
+];
 
 /** Every note the inputs call for today. */
 export const inboxMessages = (inputs: InboxInputs): InboxMessage[] =>

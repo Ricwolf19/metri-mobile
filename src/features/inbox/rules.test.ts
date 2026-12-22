@@ -7,6 +7,8 @@ import type { LoadedSet, MuscleIndex } from '@/features/training/muscle-load';
 import { METRI_FOUNDATIONS } from '@/features/training/programs/metri-foundations';
 
 import {
+  closedPeriodOn,
+  highlightsNote,
   inboxMessages,
   kcalOff,
   longestPlannedGap,
@@ -387,5 +389,28 @@ describe('inboxMessages', () => {
     ]);
     // One note per rule per week, at most: the ids carry the week.
     expect(new Set(all.map((m) => m.id)).size).toBe(all.length);
+  });
+});
+
+// Owner's request, 2026-12-21: a closed month's (in January, the year's) highlights, once.
+describe('highlightsNote', () => {
+  it('offers the month just closed in its first week, the year in January', () => {
+    expect(closedPeriodOn('2026-12-02')).toBe('2026-11');
+    expect(closedPeriodOn('2026-12-07')).toBe('2026-11');
+    expect(closedPeriodOn('2026-12-08')).toBeNull();
+    expect(closedPeriodOn('2027-01-03')).toBe('2026');
+  });
+
+  it('speaks once per period, only after a session in it', () => {
+    expect(highlightsNote(inputs({ closed: { key: '2026-11', sessions: 3 } }))).toEqual({
+      id: 'highlights:2026-11',
+      date: TODAY,
+      rule: 'highlights',
+      period: '2026-11',
+    });
+    expect(highlightsNote(inputs({ closed: { key: '2026-11', sessions: 0 } }))).toBeNull();
+    expect(highlightsNote(inputs())).toBeNull();
+    // A count read for another day's period never speaks for today's.
+    expect(highlightsNote(inputs({ closed: { key: '2026-10', sessions: 3 } }))).toBeNull();
   });
 });

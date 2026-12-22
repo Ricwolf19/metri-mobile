@@ -42,7 +42,9 @@ const isMessage = (value: unknown): value is InboxMessage => {
     typeof m.date === 'string' &&
     DAY_KEY.test(m.date) &&
     // A list lookup, never `m.rule in RULE_META`: a stored 'constructor' would find one.
-    RULES.includes(m.rule as InboxRule)
+    RULES.includes(m.rule as InboxRule) &&
+    // The one note whose copy reads a field (`messageCopy`): without it the row would throw.
+    (m.rule !== 'highlights' || typeof m.period === 'string')
   );
 };
 
