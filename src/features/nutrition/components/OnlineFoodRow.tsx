@@ -7,7 +7,8 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
 import type { OnlineFood } from '../online/types';
-import { SOURCE_WORD, SourceTag } from './SourceTag';
+import { SOURCE_WORD } from './source-labels';
+import { SourceTag } from './SourceTag';
 
 type Props = {
   food: OnlineFood;

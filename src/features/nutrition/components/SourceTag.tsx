@@ -1,24 +1,12 @@
-import type { ComponentType } from 'react';
 import { Text, View } from 'react-native';
 
-import { BookmarkIcon, CatalogIcon, GlobeIcon, UserIcon, type IconProps } from '@/components/icons';
+import { BookmarkIcon } from '@/components/icons';
 import { CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
-import { useT, type TranslationKey } from '@/i18n';
+import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
 import type { ResultSource } from '../food-sources';
-
-export const SOURCE_ICON: Record<ResultSource, ComponentType<IconProps>> = {
-  catalog: CatalogIcon,
-  mine: UserIcon,
-  online: GlobeIcon,
-};
-
-export const SOURCE_WORD: Record<ResultSource, TranslationKey> = {
-  catalog: 'foodSource.catalog',
-  mine: 'foodSource.mine',
-  online: 'foodSource.online',
-};
+import { SOURCE_ICON, SOURCE_WORD } from './source-labels';
 
 /**
  * Where a search result comes from, as its glyph AND its word (never a colour: the tag is the

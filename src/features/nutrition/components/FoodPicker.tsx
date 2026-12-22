@@ -16,7 +16,7 @@ import {
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import type { Meal, SavedMeal } from '@/db/schema';
 import { useLiveQuery } from '@/db/useLiveQuery';
-import { useI18n, useT, type TranslationKey } from '@/i18n';
+import { useI18n, useT } from '@/i18n';
 import { FRESH_LIST } from '@/lib/fresh-list';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useDebounced } from '@/lib/useDebounced';
@@ -36,7 +36,7 @@ import { recipesQuery } from '../recipes.repo';
 import { lineOf, savedMealItemsQuery, savedMealsQuery, type FoodLine } from '../saved-meals.repo';
 import { FoodRow } from './FoodRow';
 import { SavedMealRow } from './SavedMealRow';
-import { SOURCE_ICON } from './SourceTag';
+import { SOURCE_CHIP, SOURCE_ICON } from './source-labels';
 
 /** The tiles a search with no result offers: make the missing food, or log its numbers. */
 const NO_RESULT_ACTIONS: ReadonlySet<string> = new Set(['new', 'quick']);
@@ -99,14 +99,6 @@ const PREPARE_MS = 400;
 type Row =
   | { kind: 'food'; food: Food; last: number | null; favorite?: boolean }
   | { kind: 'meal'; meal: SavedMeal; items: FoodLine[] };
-
-/** The Search tab's source chips: All, then each source by its glyph and word. */
-const SOURCE_CHIP: Record<SourceFilter, TranslationKey> = {
-  all: 'foodSource.all',
-  catalog: 'foodSource.catalog',
-  mine: 'foodSource.mineChip',
-  online: 'foodSource.online',
-};
 
 const keyOf = (row: Row): string => (row.kind === 'food' ? row.food.id : `meal:${row.meal.id}`);
 

@@ -16,7 +16,8 @@ import { scale } from '../diary';
 import { foodTitle, servingText, targetShare, type Serving } from '../food-log';
 import type { ResultSource } from '../food-sources';
 import type { Food } from '../foods';
-import { SOURCE_WORD, SourceTag } from './SourceTag';
+import { SOURCE_WORD } from './source-labels';
+import { SourceTag } from './SourceTag';
 
 type Props = {
   food: Food;
