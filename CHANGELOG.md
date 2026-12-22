@@ -1,5 +1,52 @@
 # Changelog
 
+## [1.32.0](https://github.com/Ricwolf19/metri-mobile/compare/metri-v1.31.0...metri-v1.32.0) (2026-12-22)
+
+
+### Features
+
+* **body:** measure eight sites, one way ([2507107](https://github.com/Ricwolf19/metri-mobile/commit/250710755e8fe7e2dcf5d51c839523737dd75fec))
+* **calculators:** add the kitchen unit converter ([b14e1be](https://github.com/Ricwolf19/metri-mobile/commit/b14e1be7c601029d47ca818ace256f6d6f536feb))
+* **docs:** draw live demos inside a guide ([595788d](https://github.com/Ricwolf19/metri-mobile/commit/595788dbd90177d9ea2d587f30df9084dc78b659))
+* **docs:** lead every manual to its guide ([db0c16a](https://github.com/Ricwolf19/metri-mobile/commit/db0c16a5bde3b4452861f304d16341311a2bdb9c))
+* **docs:** sync the how-to guides from the site ([f5eb9ae](https://github.com/Ricwolf19/metri-mobile/commit/f5eb9aed44f76e0ccdb83dc16bda050462467521))
+* **highlights:** recap each month and year ([3e64988](https://github.com/Ricwolf19/metri-mobile/commit/3e6498843ac87b361a57a11746da0e7057258630))
+* **i18n:** word the new features in both languages ([1824721](https://github.com/Ricwolf19/metri-mobile/commit/18247216f83b03ec98b9dbeb87557cf7be525355))
+* **metrics:** export the full timeline ([4927878](https://github.com/Ricwolf19/metri-mobile/commit/49278783a15bac88de2e034b471bbe39b3a3447d))
+* **nutrition:** marks in their cards and a source filter ([7efbff0](https://github.com/Ricwolf19/metri-mobile/commit/7efbff021a67d3cb3e1a9bc93b891f768d13e47d))
+* **nutrition:** offer the usda search to every lifter ([45057a5](https://github.com/Ricwolf19/metri-mobile/commit/45057a5bef1c4aef16bc870c8bab5ba582785eaa))
+* **nutrition:** search usda fooddata central online ([6d37cc6](https://github.com/Ricwolf19/metri-mobile/commit/6d37cc6098fff37b597173538aa57b6244079131))
+* **photos:** a pose guide and replacing one pose ([8137e69](https://github.com/Ricwolf19/metri-mobile/commit/8137e69b4340266061a69cde2e4421f1a7760f65))
+* **session:** confirm a load sheet with the thumb ([648536e](https://github.com/Ricwolf19/metri-mobile/commit/648536e361be8c8ba7b1bf4a172a69d59d73135e))
+* **session:** let a flick carry the exercise strip ([fb4eacb](https://github.com/Ricwolf19/metri-mobile/commit/fb4eacba699e46d53d184b545220d6d6bce5419e))
+* **session:** put the reps before the load ([d9e0b84](https://github.com/Ricwolf19/metri-mobile/commit/d9e0b84f80fa8beb40130e1924423628465790db))
+* **training:** add one-arm, cable and machine variants ([91aece3](https://github.com/Ricwolf19/metri-mobile/commit/91aece3d7f9c2c12cb061c6cd4ba32856a6e4130))
+* **training:** check effort reports that don't add up ([248449e](https://github.com/Ricwolf19/metri-mobile/commit/248449e0d3078257064c7d5e2a50fd52db5c6a97))
+* **training:** give the programs a screen of their own ([d1ad8b2](https://github.com/Ricwolf19/metri-mobile/commit/d1ad8b21b1187d97bfa3f89cb8ad450abeb8624a))
+* **training:** log a free session and continue a program ([cf0f404](https://github.com/Ricwolf19/metri-mobile/commit/cf0f404eebada9b453ca80170429c0ec6d95ae2a))
+* **training:** show similar exercises and a kit filter ([4b157d5](https://github.com/Ricwolf19/metri-mobile/commit/4b157d52335a34760af8d9264d9af0f93f0dd19e))
+* **ui:** add field labels, notices, nav rows and lists ([5b7be6f](https://github.com/Ricwolf19/metri-mobile/commit/5b7be6f29c96a8a8c570837c5394ecbcd73a00c6))
+* **ui:** apply the new roles and rules to screens ([2555b85](https://github.com/Ricwolf19/metri-mobile/commit/2555b85e4da95da2175e8eff15887c90a6a72df9))
+* **ui:** hold the real size while a block loads ([10d8936](https://github.com/Ricwolf19/metri-mobile/commit/10d89365ff3700d182fd3920920e60e71514512f))
+* **ui:** pin the type scale to platform sizes ([b8ecbac](https://github.com/Ricwolf19/metri-mobile/commit/b8ecbac8435869798f53caff101caf50d1af7841))
+
+
+### Bug Fixes
+
+* **home:** draw the carousel whole on its first frame ([8b8663d](https://github.com/Ricwolf19/metri-mobile/commit/8b8663ddb1a0498bbd63a7822e2f17c96891b5c1))
+* **i18n:** call the cable machine polea in spanish ([8c3dd98](https://github.com/Ricwolf19/metri-mobile/commit/8c3dd980f3dc7347a6e727baf86e6588a706261a))
+* **metrics:** unlock photos before any timeline export ([fe1dbde](https://github.com/Ricwolf19/metri-mobile/commit/fe1dbde089103177630c633688e6e6ca173b94aa))
+* **telemetry:** keep query strings out of reports ([8f38db4](https://github.com/Ricwolf19/metri-mobile/commit/8f38db48136630ee1a4b907e791680f60fa600bd))
+* **training:** judge the running program before resuming ([6d879aa](https://github.com/Ricwolf19/metri-mobile/commit/6d879aaf168fa83dbd63c540318d7dd7b1074eed))
+* **ui:** announce a refused submit once ([a610a4d](https://github.com/Ricwolf19/metri-mobile/commit/a610a4d3bc13ffef44b67857e0a73d32e7ef429f))
+* **ui:** announce segments as radio buttons ([b70f769](https://github.com/Ricwolf19/metri-mobile/commit/b70f76962a6e7e08c204cb32c6b3453ad4a3ed4c))
+* **ui:** open overlays once the keyboard is down ([5999b83](https://github.com/Ricwolf19/metri-mobile/commit/5999b83e24504eec6fd0891310945beab1e42df3))
+
+
+### Performance Improvements
+
+* **spotlight:** fold the guide terms once ([2adf8c7](https://github.com/Ricwolf19/metri-mobile/commit/2adf8c7d9c3971756cec4d8bd4536beea32d9072))
+
 ## [1.31.0](https://github.com/Ricwolf19/metri-mobile/compare/metri-v1.30.0...metri-v1.31.0) (2026-12-10)
 
 
