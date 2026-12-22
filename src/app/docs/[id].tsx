@@ -19,6 +19,7 @@ import {
   TOP_BAR_GAP,
   useScrollEdge,
 } from '@/components/ui';
+import { LARGE_TITLE } from '@/components/ui/typography';
 import { getDocById, getDocs, type DocSection } from '@/features/docs';
 import { docNeighbours } from '@/features/docs/catalog';
 import { DocBody, type PieceFrame } from '@/features/docs/DocBody';
@@ -174,7 +175,7 @@ const GuidePage = ({ doc, section }: { doc: DocSection; section?: string }) => {
         contentContainerClassName="px-5 pb-12"
       >
         <View style={{ height: TOP_BAR_GAP }} />
-        <Text accessibilityRole="header" className="text-3xl font-sans-bold leading-9 text-ink-50">
+        <Text accessibilityRole="header" className={LARGE_TITLE}>
           {doc.title}
         </Text>
         <Text className="mt-3 text-base leading-6 text-ink-300">{doc.description}</Text>

@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { en } from './content/en';
 import { es } from './content/es';
+import { localSection, parseDocLink } from './doc-link';
+import { docOutline } from './doc-sections';
 
 // The calculator registry names its glyphs beside the doc ids; the glyphs draw
 // on React Native, which this runner does not load.
@@ -84,6 +86,9 @@ const hardCodedLinks = (): { at: string; id: string }[] =>
 
 const ids = (docs: typeof en) => new Set(docs.map((d) => d.id));
 
+const outlineLength = (docs: typeof en, id: string) =>
+  docOutline(docs.find((d) => d.id === id)?.body ?? '').length;
+
 describe('doc links in app code', () => {
   // A screen's "Read the guide" to a doc that is not there opens an empty page.
   it('open docs that exist, in both languages', () => {
@@ -99,9 +104,18 @@ describe('doc links in app code', () => {
       // The guides each step of starting a phase suggests.
       ...phaseStepLinks(),
     ];
-    for (const { at, id } of links) {
-      expect(enIds.has(id), `${at} -> /docs/${id}`).toBe(true);
-      expect(esIds.has(id), `${at} -> /docs/${id} (es)`).toBe(true);
+    for (const { at, id: link } of links) {
+      // `'<id>#<section>'` (`DocLink`): the guide, then a section it has in both languages.
+      const { id, section } = parseDocLink(link);
+      expect(enIds.has(id), `${at} -> /docs/${link}`).toBe(true);
+      expect(esIds.has(id), `${at} -> /docs/${link} (es)`).toBe(true);
+      if (!section) continue;
+      expect(localSection('en', id, section), `${at} -> /docs/${link}`).toBe(section);
+      expect(localSection('es', id, section), `${at} -> /docs/${link} (es)`).toBeTruthy();
+      // Spanish is found by the English heading's PLACE: both outlines must list as many.
+      expect(outlineLength(es, id), `${at} -> /docs/${link} (es outline)`).toBe(
+        outlineLength(en, id),
+      );
     }
   });
 
@@ -115,6 +129,9 @@ describe('doc links in app code', () => {
         'training-at-home',
         'when-to-test-rm',
         'reading-your-numbers',
+        // An empty state's "How it works" and a manual's guide, at their sections.
+        'how-training-programs#finding-a-program',
+        'how-the-session#logging-a-set',
       ]),
     );
     expect(Object.keys(CALC_DOC).length).toBeGreaterThan(0);

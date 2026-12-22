@@ -1,11 +1,18 @@
-import { FlashList } from '@shopify/flash-list';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
 
 import { BookIcon, HelpIcon, ListIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { IconButton, Input, Screen, SectionLabel, SegmentedControl } from '@/components/ui';
+import {
+  EmptyState,
+  IconButton,
+  Input,
+  Screen,
+  SectionLabel,
+  SegmentedControl,
+} from '@/components/ui';
 import { CALC_CONTENT } from '@/features/calculators/content';
 import { CALC_META } from '@/features/calculators/registry';
 import type { CalcId } from '@/features/calculators/types';
@@ -14,11 +21,13 @@ import { docsByCategory } from '@/features/docs/catalog';
 import { DocRow } from '@/features/docs/DocRow';
 import { useReadDocs } from '@/features/docs/read-marks';
 import { TopicBrowser } from '@/features/docs/TopicBrowser';
+import { HowItWorksCard } from '@/features/explore/HowItWorksCard';
 import { KnowledgeCheckCard } from '@/features/explore/KnowledgeCheckCard';
 import { QuickAnswersCard } from '@/features/explore/QuickAnswersCard';
 import { ToolCard, type Tool } from '@/features/explore/ToolCard';
 import { CATEGORY_LABEL, TOOL_GROUPS } from '@/features/explore/topics';
 import { useI18n, useT } from '@/i18n';
+import { FRESH_LIST } from '@/lib/fresh-list';
 import { fold } from '@/lib/text';
 import { tokenHex } from '@/theme/tokens';
 
@@ -121,6 +130,12 @@ const Explore = () => {
   // Accents folded, as `searchDocs` folds the guides: "proteina" finds "Proteína".
   const needle = fold(query.trim());
 
+  // A new word or shelf is a new list: it starts at its first rows (`FRESH_LIST` keeps it there).
+  const list = useRef<FlashListRef<Row>>(null);
+  useEffect(() => {
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [needle, shelf]);
+
   const rows = useMemo<Row[]>(() => {
     if (needle) {
       const guides = searchDocs(docs, needle);
@@ -175,6 +190,7 @@ const Explore = () => {
         return (
           <View className="mt-5 gap-3">
             <QuickAnswersCard />
+            <HowItWorksCard read={read} />
             <KnowledgeCheckCard />
           </View>
         );
@@ -199,7 +215,9 @@ const Explore = () => {
         return <ToolCard tool={item.tool} />;
       case 'empty':
         return (
-          <Text className="mt-10 text-center text-sm text-ink-300">{t('explore.noResults')}</Text>
+          <View className="mt-10">
+            <EmptyState hint={t('explore.noResults')} />
+          </View>
         );
     }
   };
@@ -243,7 +261,9 @@ const Explore = () => {
         </View>
       )}
       <FlashList
+        ref={list}
         data={rows}
+        maintainVisibleContentPosition={FRESH_LIST}
         renderItem={renderRow}
         keyExtractor={(row) => row.key}
         getItemType={(row) => row.kind}

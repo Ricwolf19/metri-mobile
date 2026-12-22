@@ -9,7 +9,7 @@ import {
   ChevronUpIcon,
 } from '@/components/icons';
 import { PICKER_STOPS, ScrollArea, Sheet } from '@/components/ui';
-import { META_TEXT } from '@/components/ui/typography';
+import { LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import { CATEGORY_LABEL } from '@/features/explore/topics';
 import { useI18n, useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -161,7 +161,7 @@ export const TopicBrowser = ({ visible, onClose, currentId, onJump }: Props) => 
                                 accessibilityRole="button"
                                 className="ml-6 min-h-11 flex-row items-center gap-2 border-l border-ink-700 py-2 pl-4"
                               >
-                                <Text className="flex-1 text-sm text-ink-300">{heading.title}</Text>
+                                <Text className={`flex-1 ${LEAD_TEXT}`}>{heading.title}</Text>
                                 <ChevronRightIcon color={muted} size={14} />
                               </Pressable>
                             ))

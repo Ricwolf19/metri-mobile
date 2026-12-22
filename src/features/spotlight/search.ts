@@ -37,6 +37,8 @@ export type SpotlightSources = {
   screens: readonly SpotlightHit[];
   exercises: readonly SpotlightHit[];
   docs: readonly DocSection[];
+  /** A guide's app-side words (`GUIDE_TERMS`): a guide one of them names leads its group. */
+  guideTerms?: Readonly<Record<string, readonly string[]>>;
   calculators: readonly SpotlightHit[];
 };
 
@@ -78,6 +80,33 @@ const score = (hit: SpotlightHit, q: string, words: readonly string[]): number |
   return best;
 };
 
+/** Shorter than this, a query names no app word: "a" sits in nearly all of them. */
+const TERM_MIN = 3;
+
+/**
+ * The guides: those an app word names first (the query starting one of its
+ * words, or every typed word in it), then the knowledge base's own ranking,
+ * each guide once.
+ */
+const guides = (sources: SpotlightSources, q: string): DocSection[] => {
+  const words = q.split(/\s+/).filter(Boolean);
+  const named =
+    q.length >= TERM_MIN && sources.guideTerms
+      ? sources.docs.filter((d) =>
+          (sources.guideTerms?.[d.id] ?? []).some((term) => {
+            const key = fold(term);
+            return (
+              key.split(WORD).some((w) => w.startsWith(q)) ||
+              key.startsWith(q) ||
+              (words.length > 1 && words.every((w) => key.includes(w)))
+            );
+          }),
+        )
+      : [];
+  const seen = new Set(named.map((d) => d.id));
+  return [...named, ...searchDocs(sources.docs, q).filter((d) => !seen.has(d.id))];
+};
+
 const rank = (items: readonly SpotlightHit[], q: string): SpotlightHit[] => {
   const words = q.split(/\s+/).filter(Boolean);
   return items
@@ -99,7 +128,7 @@ export const spotlightSearch = (
     { key: 'actions', hits: rank(sources.actions, q).slice(0, perGroup) },
     { key: 'screens', hits: rank(sources.screens, q).slice(0, perGroup) },
     { key: 'exercises', hits: rank(sources.exercises, q).slice(0, perGroup) },
-    { key: 'guides', hits: searchDocs(sources.docs, q).slice(0, perGroup).map(guideHit) },
+    { key: 'guides', hits: guides(sources, q).slice(0, perGroup).map(guideHit) },
     { key: 'calculators', hits: rank(sources.calculators, q).slice(0, perGroup) },
   ];
   return groups.filter((g) => g.hits.length > 0);

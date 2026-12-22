@@ -7,19 +7,30 @@ import { describe, expect, it } from 'vitest';
 import { en } from '@/i18n/en';
 import { es } from '@/i18n/es';
 import { en as enDocs } from '@/features/docs/content/en';
+import { localSection, parseDocLink } from '@/features/docs/doc-link';
 import { es as esDocs } from '@/features/docs/content/es';
+import { BODY_MANUALS } from '@/features/body/manuals';
+import { HIGHLIGHTS_MANUALS } from '@/features/highlights/manuals';
+import { HOME_MANUALS } from '@/features/home/manuals';
 import { METRICS_JUMPS } from '@/features/metrics/jumps';
 import { METRICS_MANUALS } from '@/features/metrics/manuals';
 import { NUTRITION_JUMPS } from '@/features/nutrition/jumps';
 import { NUTRITION_MANUALS } from '@/features/nutrition/manuals';
+import { PHOTOS_MANUALS } from '@/features/photos/manuals';
 import { trainingJumps } from '@/features/training/jumps';
 import { TRAINING_MANUALS } from '@/features/training/manuals';
 
-import type { Manual } from './types';
+import type { Manual, ManualLine } from './types';
+
+const lineKeys = (line: ManualLine) => (typeof line === 'string' ? [line] : [line.term, line.text]);
 
 const MANUALS: Record<string, Record<string, Manual>> = {
+  body: BODY_MANUALS,
+  highlights: HIGHLIGHTS_MANUALS,
+  home: HOME_MANUALS,
   metrics: METRICS_MANUALS,
   nutrition: NUTRITION_MANUALS,
+  photos: PHOTOS_MANUALS,
   training: TRAINING_MANUALS,
 };
 
@@ -27,7 +38,13 @@ const all = Object.entries(MANUALS).flatMap(([feature, manuals]) =>
   Object.entries(manuals).map(([id, manual]) => ({ id: `${feature}.${id}`, manual })),
 );
 
-const keysOf = (m: Manual) => [m.title, m.what, ...(m.how ? [m.how] : []), ...m.read, m.act];
+const keysOf = (m: Manual) => [
+  m.title,
+  m.what,
+  ...(m.how ? [m.how] : []),
+  ...m.read.flatMap(lineKeys),
+  m.act,
+];
 
 /** Every `.ts`/`.tsx` under `src/`, tests left out. */
 const SRC = fileURLToPath(new URL('../../', import.meta.url));
@@ -54,7 +71,12 @@ describe('section manuals', () => {
     for (const { id, manual } of all) {
       expect(manual.read.length, id).toBeGreaterThanOrEqual(2);
       expect(manual.read.length, id).toBeLessThanOrEqual(4);
-      for (const key of manual.read) expect(en[key].length, `${id} -> ${key}`).toBeLessThan(220);
+      for (const line of manual.read) {
+        const text = lineKeys(line)
+          .map((key) => en[key])
+          .join(' ');
+        expect(text.length, `${id} -> ${lineKeys(line).join(' + ')}`).toBeLessThan(220);
+      }
     }
   });
 
@@ -62,9 +84,30 @@ describe('section manuals', () => {
     const [enIds, esIds] = [new Set(enDocs.map((d) => d.id)), new Set(esDocs.map((d) => d.id))];
     for (const { id, manual } of all) {
       if (!manual.docId) continue;
-      expect(enIds.has(manual.docId), `${id} -> /docs/${manual.docId}`).toBe(true);
-      expect(esIds.has(manual.docId), `${id} -> /docs/${manual.docId} (es)`).toBe(true);
+      const doc = parseDocLink(manual.docId).id;
+      expect(enIds.has(doc), `${id} -> /docs/${manual.docId}`).toBe(true);
+      expect(esIds.has(doc), `${id} -> /docs/${manual.docId} (es)`).toBe(true);
     }
+  });
+
+  // A "Read the guide" opens the guide at the manual's section, in either language.
+  it('open the guide at a section it has, in both languages', () => {
+    for (const { id, manual } of all) {
+      const link = manual.docId && parseDocLink(manual.docId);
+      if (!link || !link.section) continue;
+      expect(localSection('en', link.id, link.section), `${id} -> ${manual.docId}`).toBe(
+        link.section,
+      );
+      expect(
+        localSection('es', link.id, link.section),
+        `${id} -> ${manual.docId} (es)`,
+      ).toBeTruthy();
+    }
+  });
+
+  // The session, the logger, the check-in, photos, Home and the highlights read too (2026-12-21).
+  it('point every manual at a guide', () => {
+    for (const { id, manual } of all) expect(manual.docId, id).toBeTruthy();
   });
 });
 
@@ -72,7 +115,7 @@ describe("the tabs' jump rows", () => {
   const rows = {
     metrics: METRICS_JUMPS,
     nutrition: NUTRITION_JUMPS,
-    training: trainingJumps({ program: true, recommended: true, atHome: true }),
+    training: trainingJumps({ program: true, resume: false }),
   };
   // Every place a jump lands: each section, then the subsections its sheet lists.
   const stops = Object.entries(rows).map(
@@ -100,10 +143,34 @@ describe("the tabs' jump rows", () => {
     }
   });
 
-  it('list only the Train sections on the page', () => {
-    const ids = trainingJumps({ program: false, recommended: true, atHome: false }).map(
-      (i) => i.id,
-    );
-    expect(ids).toEqual(['recommended', 'yourPrograms', 'warmups', 'injuries', 'trainingData']);
+  // The catalogue is a screen of its own (owner's request, 2026-12-21): the tab is the daily work.
+  it('list only the Train sections on the page, in its order', () => {
+    const ids = (shown: Parameters<typeof trainingJumps>[0]) =>
+      trainingJumps(shown).map((i) => i.id);
+    expect(ids({ program: true, resume: true })).toEqual([
+      'program',
+      'free',
+      'programs',
+      'warmups',
+      'injuries',
+      'trainingData',
+    ]);
+    // Nothing running: the program to continue, then the programs before the free session.
+    expect(ids({ program: false, resume: true })).toEqual([
+      'program',
+      'programs',
+      'free',
+      'warmups',
+      'injuries',
+      'trainingData',
+    ]);
+    expect(trainingJumps({ program: false, resume: true })[0].label).toBe('resume.title');
+    expect(ids({ program: false, resume: false })).toEqual([
+      'programs',
+      'free',
+      'warmups',
+      'injuries',
+      'trainingData',
+    ]);
   });
 });

@@ -19,6 +19,7 @@ import {
   HomeIcon,
   type IconProps,
   ListIcon,
+  MapIcon,
   MetriIcon,
   PlayIcon,
   PlusIcon,
@@ -32,6 +33,7 @@ import { getDocs } from '@/features/docs';
 import { exerciseDisplayName } from '@/features/training/labels';
 import type { Locale, TFunction, TranslationKey } from '@/i18n';
 
+import { GUIDE_TERMS } from './guide-terms';
 import type { SpotlightHit, SpotlightSources } from './search';
 
 type Entry = { id: string; key: TranslationKey; href: Href; icon: ComponentType<IconProps> };
@@ -49,6 +51,8 @@ const ACTIONS: Entry[] = [
   { id: 'checkin', key: 'spotlight.actionCheckin', href: '/body/checkin', icon: ScaleIcon },
   { id: 'photo', key: 'spotlight.actionPhoto', href: '/progress/capture', icon: CameraIcon },
   { id: 'program', key: 'editor.newProgram', href: '/training/edit/new', icon: PlusIcon },
+  // Guides & tools opens on its "How metri works" card, under the quick answers.
+  { id: 'how', key: 'explore.howTitle', href: '/explore', icon: MapIcon },
 ];
 
 /** Every screen a search can land on; the title keys already exist for each. */
@@ -59,6 +63,7 @@ const SCREENS: Entry[] = [
   { id: 'nutrition', key: 'tab.nutrition', href: '/(tabs)/nutrition', icon: AppleIcon },
   // The knowledge base: a nested screen since it left the tab bar (2026-12-01).
   { id: 'explore', key: 'explore.title', href: '/explore', icon: BookIcon },
+  { id: 'programs', key: 'programs.title', href: '/training/programs', icon: SparksIcon },
   { id: 'library', key: 'exercise.library', href: '/training/exercises', icon: ListIcon },
   { id: 'warmups', key: 'warmup.title', href: '/training/warmups', icon: FlameIcon },
   { id: 'history', key: 'training.sessions', href: '/training/history', icon: HistoryIcon },
@@ -113,6 +118,7 @@ export const spotlightSources = (
     href: { pathname: '/training/exercise/[id]', params: { id: e.id } },
   })),
   docs: getDocs(locale),
+  guideTerms: GUIDE_TERMS,
   calculators: CALC_META.map((m) => ({
     id: m.id,
     kind: 'calculator',

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import type { DocSection } from '@/features/docs';
+import { en as enDocs } from '@/features/docs/content/en';
+import { es as esDocs } from '@/features/docs/content/es';
+
+import { GUIDE_TERMS } from './guide-terms';
 
 import {
   hitKey,
@@ -125,6 +129,47 @@ describe('spotlightSearch', () => {
       })),
     };
     expect(spotlightSearch('screen', many, 3)[0].hits).toHaveLength(3);
+  });
+});
+
+// The app's words for its screens find the "How metri works" guide that walks through them.
+describe('the guides an app word names', () => {
+  const guidesFor = (query: string, docs: readonly DocSection[]) =>
+    spotlightSearch(query, { ...sources, docs, guideTerms: GUIDE_TERMS })
+      .find((g) => g.key === 'guides')
+      ?.hits.map((h) => h.id) ?? [];
+
+  it('name guides that exist in both languages', () => {
+    for (const id of Object.keys(GUIDE_TERMS)) {
+      expect(
+        enDocs.some((d) => d.id === id),
+        id,
+      ).toBe(true);
+      expect(
+        esDocs.some((d) => d.id === id),
+        `${id} (es)`,
+      ).toBe(true);
+    }
+  });
+
+  it.each([
+    ['log a set', 'how-the-session'],
+    ['plates', 'how-sets-load-effort'],
+    ['RIR', 'how-sets-load-effort'],
+    ['free session', 'how-free-session'],
+    ['injury', 'how-free-session'],
+    ['scan', 'how-logging-food'],
+    ['scan', 'how-training-programs'],
+    ['recipe', 'how-recipes-meals-water'],
+    ['water', 'how-recipes-meals-water'],
+    ['unknown day', 'how-food-diary'],
+    ['export', 'how-your-data'],
+    ['highlights', 'how-metrics-reports'],
+    ['registrar una serie', 'how-the-session'],
+    ['lesion', 'how-free-session'],
+  ])('finds %s -> %s', (query, id) => {
+    expect(guidesFor(query, enDocs)).toContain(id);
+    expect(guidesFor(query, esDocs)).toContain(id);
   });
 });
 

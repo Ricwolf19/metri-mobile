@@ -3,12 +3,19 @@ import { Text, View } from 'react-native';
 
 import { BookIcon, ChevronRightIcon } from '@/components/icons';
 import { PICKER_STOPS, PressableScale, ScrollArea, Sheet } from '@/components/ui';
-import { BODY_TEXT, HINT_TEXT, ITEM_TITLE } from '@/components/ui/typography';
+import {
+  BODY_TEXT,
+  CARD_TITLE,
+  HINT_TEXT,
+  ITEM_TITLE,
+  SECTION_TITLE,
+} from '@/components/ui/typography';
 import { getDocById } from '@/features/docs';
+import { docRoute, parseDocLink } from '@/features/docs/doc-link';
 import { useI18n, useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
-import type { Manual } from './types';
+import type { Manual, ManualLine } from './types';
 
 type Props = {
   manual: Manual;
@@ -16,15 +23,39 @@ type Props = {
   onClose: () => void;
 };
 
-/** One part of the manual under its heading. */
+/** One part of the manual under its heading: more room above it than under, so it heads what follows. */
 const Part = ({ heading, children }: { heading: string; children: React.ReactNode }) => (
-  <View className="mt-5">
-    <Text accessibilityRole="header" className={ITEM_TITLE}>
+  <View className="mt-6">
+    <Text accessibilityRole="header" className={CARD_TITLE}>
       {heading}
     </Text>
-    <View className="mt-1.5">{children}</View>
+    <View className="mt-2">{children}</View>
   </View>
 );
+
+/** A reading bullet: a sentence, or a term as its title with its meaning under it. */
+const Line = ({ line }: { line: ManualLine }) => {
+  const t = useT();
+  return (
+    <View className="flex-row gap-2.5">
+      <Text
+        importantForAccessibility="no"
+        accessibilityElementsHidden
+        className="text-[15px] leading-[23px] text-accent"
+      >
+        {'\u2022'}
+      </Text>
+      {typeof line === 'string' ? (
+        <Text className={`min-w-0 flex-1 ${BODY_TEXT}`}>{t(line)}</Text>
+      ) : (
+        <View accessible className="min-w-0 flex-1">
+          <Text className={ITEM_TITLE}>{t(line.term)}</Text>
+          <Text className={BODY_TEXT}>{t(line.text)}</Text>
+        </View>
+      )}
+    </View>
+  );
+};
 
 /**
  * A section's manual, a screen of its own once it runs past half (`openFull`, owner's call,
@@ -38,19 +69,22 @@ export const ManualSheet = ({ manual, visible, onClose }: Props) => {
   const { locale } = useI18n();
   const router = useRouter();
   const { muted } = useTheme();
-  const guide = manual.docId ? getDocById(locale, manual.docId) : null;
+  const link = manual.docId;
+  const guide = link ? getDocById(locale, parseDocLink(link).id) : null;
 
-  // The sheet closes first: a Modal stays drawn over a pushed screen.
-  const openGuide = (id: string) => {
+  // The sheet closes first: a Modal stays drawn over a pushed screen. The guide
+  // opens at the section the manual names, in the reader's language.
+  const openGuide = () => {
+    if (!link) return;
     onClose();
-    router.push({ pathname: '/docs/[id]', params: { id } });
+    router.push(docRoute(locale, link));
   };
 
   return (
     <Sheet visible={visible} onClose={onClose} snapPoints={PICKER_STOPS} openFull>
       <ScrollArea inSheet>
         <View className="pb-6">
-          <Text accessibilityRole="header" className="text-xl font-sans-bold text-ink-50">
+          <Text accessibilityRole="header" className={SECTION_TITLE}>
             {t(manual.title)}
           </Text>
           <Part heading={t('manual.whatHeading')}>
@@ -62,14 +96,9 @@ export const ManualSheet = ({ manual, visible, onClose }: Props) => {
             </Part>
           ) : null}
           <Part heading={t('manual.readHeading')}>
-            <View className="gap-2">
-              {manual.read.map((key) => (
-                <View key={key} className="flex-row gap-2.5">
-                  <Text importantForAccessibility="no" className="text-sm leading-6 text-ink-500">
-                    •
-                  </Text>
-                  <Text className={`flex-1 ${BODY_TEXT}`}>{t(key)}</Text>
-                </View>
+            <View accessibilityRole="list" className="gap-2.5">
+              {manual.read.map((line) => (
+                <Line key={typeof line === 'string' ? line : line.term} line={line} />
               ))}
             </View>
           </Part>
@@ -77,7 +106,7 @@ export const ManualSheet = ({ manual, visible, onClose }: Props) => {
             <Text className={BODY_TEXT}>{t(manual.act)}</Text>
           </Part>
           {guide ? (
-            <PressableScale onPress={() => openGuide(guide.id)} accessibilityRole="link">
+            <PressableScale onPress={openGuide} accessibilityRole="link">
               <View className="mt-6 min-h-11 flex-row items-center rounded-field border border-ink-700 bg-ink-850 py-3 pl-4 pr-3">
                 <BookIcon color={muted} size={18} />
                 <View className="ml-3 flex-1">
