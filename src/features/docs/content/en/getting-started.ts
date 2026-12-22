@@ -266,32 +266,35 @@ Nothing else, and no marketing.
     ],
     body: `The metri app is where a plan turns into days. It logs your training, your body
 and your food on your phone, works fully offline and needs no account. It is a
-free Android beta; an iPhone version is not out yet.
+free Android beta. An iPhone version is not out yet.
 
 ## What it is for
 
 The guides tell you to log weight × reps, to judge the scale by its weekly
-average and to move calories in small steps. The app is where that happens: set
+average and to move calories in small steps. The app is where that happens, set
 by set at the gym, weigh-in by weigh-in in the morning, meal by meal at the
-table. The website explains and works numbers out; the app keeps the record.
+table. The website explains and works numbers out. The app keeps the record.
 
 ## Its tabs
 
-Four tabs hold the daily work. At the top of each, a bell opens your inbox
-(your first steps, notes the app works out from your own data, and what's new), a book opens
-Guides & tools and a gear opens the menu: Search, Settings, Sync,
-Notifications, your plan, the beta program, and the terms and privacy.
+Four tabs hold the daily work. At the top of each, a bell opens your inbox, a
+book opens Guides & tools and a gear opens the menu. The inbox holds your first
+steps, notes the app works out from your own data, and what's new. The menu
+holds Settings, Account & sync, Notifications, and Terms & Privacy. Search
+opens when you pull down at the top of a tab.
 
 | Tab                | What it keeps                                                                                                   |
 | ------------------ | --------------------------------------------------------------------------------------------------------------- |
-| **Home**           | Your day: the food eaten against your phase, the session up next, the training calendar and your progress photos |
-| **Train**          | Programs, ready-made or your own, the workout with its rest timer and load sheet, and your training history      |
-| **Metrics**        | Where your training lands, muscle by muscle, how each lift is trending, and your weigh-ins next to the tape      |
-| **Nutrition**      | The day's food and water against your phase, weekly reports, the phase and its targets, and your food data       |
-| **Guides & tools** | Behind the book: the same guides and calculators as metrifitness.com, offline, plus the exercise library               |
+| **Home**           | Your day, with the session up next, a weigh-in or check-in when one is due, the food eaten against your phase, the days to fill in, the timeline and your progress photos |
+| **Train**          | Programs, ready-made or your own, the free session, the workout with its rest timer and load sheet, warm-ups, injuries and pain, and your training data |
+| **Metrics**        | The training calendar, the timeline and your highlights, where your training lands muscle by muscle, how each lift is trending, the effort check, and your weigh-ins next to the tape |
+| **Nutrition**      | The day's food and water against your phase, the food search, the phase and its targets, weekly reports, and your food data |
+| **Guides & tools** | Behind the book, the same guides and calculators as metrifitness.com, offline, plus the exercise library        |
 
 [Using the app](/docs/app-guide) walks through each one, screen by screen, with
-the habits that make daily use faster.
+the habits that make daily use faster. It also links the step-by-step guide for
+each part, from [the session](/docs/how-the-session) to
+[your data and settings](/docs/how-your-data).
 
 ## When to use it
 
@@ -299,9 +302,11 @@ the habits that make daily use faster.
 - You want the scale read as a weekly average, with the tape beside it.
 - You log food and want each day to add up against your phase.
 - You want it at the gym, offline, with the phone locked between sets.
+- You train around an injury, on holiday or at another gym, and want that
+  session counted too.
 
 Reach for the website instead to work something out once, to read on a bigger
-screen, or before you have a plan: the [roadmap](/roadmap) and the
+screen, or before you have a plan. The [roadmap](/roadmap) and the
 [knowledge check](/quiz) live there.
 
 > **In the app:** Follow a program in the app: each week shows what's prescribed, and you log weight, reps and RIR against it, set by set, on one phone.
@@ -310,32 +315,36 @@ screen, or before you have a plan: the [roadmap](/roadmap) and the
 
 | Mode             | What you get                                                                                                                         | Where your data lives                                                     |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| **Local**        | Every app feature: programs, logging, rest timer, calendar, food diary, body log, calculators, guides, export and import             | Only on your phone, plus any file you export                              |
+| **Local**        | Every app feature, such as programs, logging, the rest timer, the calendar, the food diary, the body log, calculators, guides, export and import | Only on your phone, plus any file you export                              |
 | **Free account** | Everything above, plus password recovery, profile restore after a reinstall, and your history, favorites and roadmap on metrifitness.com | On your phone, plus your profile and what you save on metrifitness.com, on your account  |
-| **Premium**      | Everything above, plus automatic cloud sync and backup of the app's training, body and food data (paused for now), and a read-only view of it on metrifitness.com | On your phone; photos and reminders always stay there                     |
+| **Premium**      | Everything above, plus automatic cloud sync and backup of the app's training, body and food data (paused for now), and a read-only view of it on metrifitness.com | On your phone. Photos and reminders always stay there                     |
 
-- **A free account**: sign up on metrifitness.com or in the app, with an email and
-  a password or with Google or GitHub. No card, nothing to pay. On the website
-  it keeps your calculation history, favorites, knowledge-check attempts and
-  roadmap; [What metrifitness.com is](/docs/metri-web#your-account) has the rest.
-- **Premium** is a work in progress: it's still being built, so there is
+- **A free account** is made on metrifitness.com or in the app, with an email
+  and a password or with Google or GitHub. No card, nothing to pay. On the
+  website it keeps your calculation history, favorites, knowledge-check
+  attempts and roadmap. [What metrifitness.com is](/docs/metri-web#your-account)
+  has the rest.
+- **Premium** is a work in progress. It's still being built, so there is
   nothing to request yet. When its first test phase opens, it will be
   announced, and you'll be able to ask to join it with a free account.
 
 ## Your data
 
-Everything lives on your phone. Without an account the app does everything; a
+Everything lives on your phone. Without an account the app does everything. A
 free account keeps your profile on your account, so a new install gets it
-back. Lose the phone without a backup file and the data goes with it. Each tab
-exports its own data, and a full backup moves everything in one file, with or
-without an account.
+back. Lose the phone without a backup file and the data goes with it. Train
+and Nutrition each export and import their own data. Metrics exports your full
+timeline as one file to read. A full backup moves everything in one file, with
+or without an account. [Your data and settings](/docs/how-your-data) covers
+each one.
 
 **Premium sync is paused for now.** It is a Premium feature and a work in
 progress, meant to back up the app's training, body and food data to your
 account and bring it to every phone you sign in on. While it's paused,
 nothing syncs, and what you log stays on the phone you logged it on. With
-Premium, a thin line over the tabs shows sync at work and **Sync** in the menu
-says where it stands; while it's paused, no line shows and the menu says so.
+Premium, a thin line over the tabs shows sync at work. **Account & sync** in
+the menu says where it stands. While it's paused, no line shows and the menu
+says so.
 
 Progress photos, clips and reminders never leave the phone, Premium included.
 To keep photos when you change phones, copy them yourself.
@@ -364,11 +373,13 @@ check the file you got is the one that was built.
 
 ## Updating the app
 
-Most updates arrive over the air: the app downloads them in the background
+Most updates arrive over the air. The app downloads them in the background
 and applies them the next time it starts. A version that changes native code
-needs a new APK. Signed in, the app checks for a new version once a day and
-shows a card that says which kind it is: **Restart to update** when it's
-already downloaded, **Download update** when it needs the new APK. The
+needs a new APK. Signed in, the app checks for a new version once a day. It
+offers each one once when you open the app, never during a workout, and keeps
+a card on Home after that. The card says which kind it is. **Restart to
+update** means it's already downloaded, and **Download update** means it needs
+the new APK. The
 download page always links the newest version. Install an APK over the current
 app, without uninstalling first, and your data stays on the phone.
 
@@ -404,277 +415,258 @@ app, without uninstalling first, and your data stays on the phone.
       'widget',
       'icons',
     ],
-    body: `The app has four tabs along the bottom: **Home**, **Train**, **Metrics** and
-**Nutrition**. At the top of each sit a **bell**, which opens your inbox, a
-**book**, which opens Guides & tools, and a **gear**, which opens the menu.
-This guide walks through them in the order you'll meet them, then the few
-signals the app uses and the habits that make daily use faster. What the app
-is for, its plans and where your data lives are in
+    body: `The app has four tabs along the bottom. They are **Home**, **Train**,
+**Metrics** and **Nutrition**. At the top of each sit a **bell**, which opens
+your inbox, a **book**, which opens Guides & tools, and a **gear**, which opens
+the menu. This guide walks through them in the order you'll meet them. Each
+tab's part ends with links to the guides that cover it step by step.
+What the app is for, its plans and where your data lives are in
 [The metri app](/docs/metri-app).
 
 ## Home
 
-Home is your day at a glance, in the order you use it. **Food today** puts the
-calories you have eaten against your phase's target, with one button per meal
-that opens the food search for it. **Next training** shows the split up next
-with **Start**, or **Continue** while a session is open. The **calendar** is
-the week strip; tap **Month** for the whole month. Then come your **progress
-photos**.
+Home is your day at a glance, in the order you use it.
 
-At the end, a carousel changes every few seconds: guides for the phase you are
-running, the tip of the day, the home-screen widget and, in the evening, a
-nudge while nothing is logged yet, if you keep the food diary (a phase
-running, or food logged in the last two weeks). Touch it to hold it still, or
-swipe through it.
+- **Next training** shows the split up next with **Start**, or **Continue**
+  while a session is open. With no program running, or the week done, it also
+  starts a free session.
+- A banner asks for a **weigh-in** or a **check-in** on the days one is due.
+  It goes once the reading is in, and its cross hides it until tomorrow.
+- **Food today** puts the calories you have eaten against your phase's target.
+  It has one button per meal that opens the food search for it.
+- **Days to fill in** lists the past week's days whose food or water is
+  missing or marked unknown. It shows only while there is one, and a tap opens
+  that day on the Nutrition tab.
+- **Your history** opens the **Timeline** and your **progress photos**.
+- **For you** is a carousel that changes every few seconds. It holds guides
+  for the phase you're running, the tip of the day and, until you add it, the
+  home-screen widget. Touch it to hold it still, or swipe through it.
 
-### The calendar
-
-One dot per day: **lime**, trained; **red**, a planned day you missed;
-**gray**, rest. A planned day that passes with nothing logged is marked missed
-for you, and only planned days can break a streak. Train a day or two late and
-the missed day before it counts as moved, so the streak holds.
-
-Tap any day for its details: every set you logged, a share button on each
-session, the day's food and water, and a way to mark a past day by hand. A red
-day only changes with a reason.
+The training calendar lives on the Metrics tab.
+[The session](/docs/how-the-session), [The food diary](/docs/how-food-diary)
+and [Body log and progress photos](/docs/how-body-photos) cover what Home
+opens.
 
 ## Train
 
-Train is where programs live, one section after another: your **current
-program**, the **ready-made plans**, **Train at home**, **your programs**,
-**Warm-up & mobility** and your training data. A program is a tree:
+Train is your daily training, one section after another.
+
+- **Current program** shows the phase, the week you're on, the split up next
+  with **Start**, and **This week**. With no program running, **Choose a
+  program** takes its place. A program you ended waits under **Pick up where
+  you left off**, with the phase and week it stood on.
+- **Free session** holds **Train without a plan**, for a holiday, another gym
+  or a day around an injury. It counts for your records and volume. Your
+  program stays where it was.
+- **Programs** opens **All programs**. That screen lists the ready-made plans,
+  **Train at home** and your own programs. **Create your own** and **Scan a
+  program** close the list.
+- **Warm-up & mobility** holds ready-made routines and your own.
+- **Injuries & pain** records what hurts. Every exercise that loads that area
+  is then marked locked. The lock never blocks you. The first set of a locked
+  exercise offers a swap that spares the area, and **Adapt your program**
+  swaps it out of the program itself.
+- **Your training data** is the last row. It exports, imports and fills a file
+  with AI.
+
+A program is a tree.
 
 | Level        | What it holds                                                   |
 | ------------ | --------------------------------------------------------------- |
 | **Phase**    | A block of weeks with one goal (strength, then volume, say)     |
-| **Split**    | One session in the week: Push, Pull, Legs, or AM / PM           |
+| **Split**    | One session in the week, such as Push, Pull, Legs, or AM / PM   |
 | **Exercise** | Sets, rep range, RIR target, rest time                          |
 
-In the editors, long-press a row and drag it to reorder phases, splits or
-exercises. Structure changes (add, delete, reorder) save right away; text and
-numbers save when you press Save.
+**Start program** checks the program first. Every phase needs splits, and every
+split needs exercises. Then it asks for the days you train, and that schedule
+drives your calendar. One program runs at a time. Ending one keeps every
+workout you logged, and **Continue** picks it up later at the same week. A
+program's page also holds **Effort logging**, **Print / PDF** and, on a program
+of your own, **Suggest weights** and **Share by QR**.
 
-**Start** on a program checks it first (every phase needs splits, every split
-needs exercises), then asks for the **days you train**: every phase with the
-same number of splits trains on those days, in split order, and the hour is up
-to you. That schedule drives your calendar, and your phone's calendar too if
-you turn that on. One program is active at a time; switching replaces it, and
-abandoning keeps every workout you logged.
-[How a program works](/docs/how-a-program-works) explains the shape behind it.
+[Programs and your week](/docs/how-training-programs),
+[Training off-plan](/docs/how-free-session) and
+[How a program works](/docs/how-a-program-works) cover programs.
 
-A program's screen also holds how its sets are logged (below), **Print / PDF**
-for a sheet with a box per set to write the weight in, and, on a program of
-your own, **Share by QR**, which another phone reads with **Scan a program**
-on Train. The ready-made plans are already on every phone.
-
-At the end of the tab, **Your training data** exports your programs, sessions,
-sets, adherence, exercise notes and settings, and your own warm-ups as one
-.json file, and imports one: from the app, from a full backup, or from an AI
-(**Fill it with AI** copies a ready-made prompt that writes the file). Only
-the training in a file is read, and importing the same file twice duplicates
-it.
-
-### The workout screen
+### The session screen
 
 One exercise per page, with a strip of chips to move between them. Each shows
 its planned sets and **Last training**, what you did the time before. For each
-set you log the weight, the reps and, when the plan asks, the effort:
+set you log the reps, the load and, when the plan asks, the effort. Tap the
+load to open the load sheet. It picks plates on a bar, the pin on a machine
+and a dumbbell off your rack. The **−** and **+** on the bar at the bottom step
+the reps and the weight without opening anything.
 
-- **The weight**: tap it to open the load sheet. On a bar it picks the plates
-  and says what goes on each side; on a machine, the pin or the plates; on
-  dumbbells, one off your rack. Each also takes an exact weight. The load
-  added to a body-weight exercise, a band's rating and a kettlebell are
-  numbers you type; under added weight the sheet lists the plates that make
-  it, and tapping plates adds them up. The **±** on the bar at the bottom step
-  the weight without opening anything.
-- **The effort**: each program logs it its own way, set on its screen under
-  **Effort logging**: **Professional** (reps in reserve, from failure to 5+),
-  **Simple** (failure, hard, moderate or easy) or **Free** (only when you want
-  to). The beginner plans, Foundations and the 3- and 4-day home plans, start
-  on Simple.
+Each program logs effort its own way, under **Effort logging**. It is
+**Professional** (reps in reserve), **Simple** (failure, hard, moderate or
+easy) or **Free** (only when you want to). Add a set, skip one, or swap an
+exercise for one of its alternatives. On a program of your own, **Suggest
+weights** adds a suggested load to the set you're on.
 
-Add a set when the plan falls short, skip one, or swap an exercise for one of
-its alternatives. **Fill in the next set**, in Settings, opens each set on your
-last numbers; it starts off on the beginner plans, so you fill in every set
-yourself. On a program of your own, **Suggest weights** adds a suggested load
-to the set you're on, explained in
-[Records, progress and suggested loads](/docs/records-and-suggestions).
+The session finishes itself once its last planned set is logged or skipped.
+The check at the top finishes it early. The summary shows volume, working
+sets, duration and new records. Your **share card**, the **Effort check** and
+**Any pain or discomfort?** follow.
 
-The session finishes itself once its last planned set is logged or skipped;
-the check at the top finishes it early. The summary shows volume, working
-sets, duration and new records, with your **share card** under them: tap it,
-or **Share** at the bottom, to pick a style (the summary, your records, or a
-sticker with no background to lay over your own photo) and a format (a story
-or a square).
+[The session](/docs/how-the-session),
+[Sets, load and effort](/docs/how-sets-load-effort),
+[Swaps, variants and warm-ups](/docs/how-swaps-warmups) and
+[Suggestions, records and trends](/docs/how-progression) cover the session.
 
 ### The rest timer
 
-After a set the **rest timer** starts with the exercise's rest, on the bar at
-the bottom. **−** and **+** shift it by 30 s (hold one to pick another step,
-from 15 s to 2 min, once or as your new step), and **Skip** ends it; no rest
-runs past 5:00. On Android it also posts a lock-screen notification with a
-live countdown and **Skip**, **+30 s** and **+1 min** buttons, so the phone
-can stay on the bench. Tapping it brings you back to the next set; when time
-is up it rings and reads "Rest over".
+After a set the **rest timer** starts on the bar at the bottom, with the
+exercise's rest. **Skip rest** ends it. The **±** beside the countdown opens
+**Adjust the rest**, which shifts it or sets a time of its own. No rest runs
+past 5:00. On Android the rest also runs in a notification with **Skip**,
+**+30 s** and **+1 min**, so the phone can stay locked on the bench. When time
+is up it rings and reads **Rest over**.
 
 > **In the app:** The app's rest timer starts when a set ends, names the next one and runs in the notification shade with +30 s and skip, so the phone can stay locked.
 
 ## Metrics
 
-Metrics is about the weeks and months: where your training lands and how your
-body is changing.
+Metrics is about the weeks and months, from the top down.
 
-- **The body map**: the work you logged, muscle by muscle, on a figure of the
-  body, with this week's sets per muscle under it. Tap a muscle for the numbers
-  behind it.
-- **Exercise trends**: what you trained lately, and which lifts raised their
-  estimated max the most over the last three months.
-- **Body**: your weigh-ins as a weekly average, always next to your key tape
-  site, with **Weigh in** and **Check-in** under them; see
-  [Body log, phases and the food diary](/docs/body-and-nutrition).
-- **Activity & sleep**: on Android, your steps, active energy and sleep, read
-  from Health Connect once you connect it. The app keeps none of it.
+- **Calendar** opens on the week strip, and **Month** shows the whole month.
+  Each day carries one mark for trained, missed, rest or other activity. A
+  missed day you make up within two days counts as moved, so your streak
+  holds. Tap any day for its sets, food and water, and a way to mark a past
+  day by hand.
+- **Timeline** puts your whole history on one rail, newest first.
+- **Highlights** puts a month or a year on one page.
+- **The body map** colours each muscle by the work you logged. **Sets per
+  muscle this week** sits under it.
+- **Exercise trends** shows what you trained lately and which lifts improved
+  most. The **Effort check** under it appears only when your ratings don't add
+  up with the load and the reps.
+- **Body** opens on the weigh-in and the check-in, each saying whether it is
+  due. Your weekly-average weight always sits beside your key tape site.
+- **Activity & sleep** reads your steps, active energy and sleep from Health
+  Connect on Android. The app keeps none of it.
+- **Your full timeline** is the last row. It exports your whole history as one
+  file to read.
+
+[Metrics, reports and highlights](/docs/how-metrics-reports) and
+[Body log and progress photos](/docs/how-body-photos) cover the tab.
 
 ## Nutrition
 
-Nutrition opens on **Today**: calories, macros and water against your phase,
-and the day's meals. Under it sit the week's **Reports**, **Phase & targets**
-(your cut, maintenance, recomp or bulk, with its calories, macros and energy)
-and **Your food data**. All of it has its own guide:
+With no phase running, **Start your phase** leads the tab. **Today** follows,
+with the day's water, then calories, macros and fiber against your phase, then
+the meals. The arrows step to other days. Each number turns green, orange or
+red by how far it sits from its target, always with words beside it. A day you
+didn't fully log can be marked unknown, so it stays out of your averages. A
+day you didn't eat can be marked fasted.
+
+The **+** on a meal opens the food search. It finds the built-in catalogue and
+your own foods offline, and chips narrow it by source. The online search is
+optional and stays off until you turn it on. Under the day sit **Phase &
+targets**, the week's **Reports** and **Your food data**.
+
+[The food diary](/docs/how-food-diary),
+[Finding and logging food](/docs/how-logging-food) and
+[Recipes, saved meals, ideas and water](/docs/how-recipes-meals-water) cover
+the tab. The phase itself is in
 [Body log, phases and the food diary](/docs/body-and-nutrition).
 
 ## Progress photos
 
-Photos open from Home. A check-in holds one photo per pose (front, back, left
-side, right side and flexed) and short silent clips. The camera shows your last photo of
-the same pose as a faint guide, and **Compare** puts two check-ins side by
-side, as a slider, a fade or a grid. Photos never leave the phone unless you
-share one yourself, and the privacy lock in Settings can keep them behind your
-fingerprint, face or PIN.
+Photos open from Home. A check-in holds one photo per pose and short silent
+clips. The poses are front, back, left side, right side and flexed. The
+camera's **Pose guide** draws how to stand, and **Last photo** lays your last
+photo of the same pose over the view. **Replace this pose** changes one photo
+and leaves the rest of the check-in as it was. **Compare** puts two check-ins
+together, side by side, as a slider, a fade or a grid. Photos never leave the
+phone unless you share one yourself. The privacy lock in Settings can keep
+them behind your fingerprint, face or PIN.
+[Body log and progress photos](/docs/how-body-photos) covers them.
 
 ## The inbox
 
 Tap the **bell** at the top of any tab. A lime number on it counts what you
-haven't read yet. The inbox has two lists:
+haven't read yet. The inbox has two lists.
 
-- **Messages**: first, while any is left, **Getting started**: seven first
-  steps (fill in your profile, pick a program and your training days, log a
-  first workout, a first weigh-in, start a nutrition phase, log a first food,
-  take a first progress photo), each ticking itself off once done, with **Do
-  it** to go there. Then the notes the app works out on the phone, once a day
-  and again each time you open the inbox, from your own training, food and
-  weigh-ins, when something is worth a look: several
-  days without a session on a training day, a muscle past its sets for the
-  week or one your plan trains that got no set lately, calories off your
-  phase's target or protein short on most of the days you logged, no weigh-in
-  for a while during a phase, and, once each, the roadmap and the knowledge
-  check on the website. Each kind comes at most once a week. Each note has
-  **Open** (or **Do it**), **Mark as read** and a cross to dismiss it; **Undo**
-  brings it back, and **Show dismissed** lists the rest with **Restore**.
-- **What's new**: what changed in the app, newest first, and news from
-  metrifitness.com. **See every release** opens the full list.
+- **Messages** opens on **Getting started** while a step is left. It holds
+  seven first steps, each ticking itself off once done, with **Do it** to go
+  there. Then come notes the app works out on the phone from your own
+  training, food and weigh-ins. A note comes when something is worth a look,
+  such as a muscle past its sets for the week or no weigh-in for a while. In a
+  month's first week, one says your highlights are ready. Each kind comes at
+  most once a week.
+- **What's new** lists what changed in the app, newest first, and news from
+  metrifitness.com.
 
-**Mark all as read** clears the number. Nothing in the inbox is sent or
-fetched: the notes are worked out and kept on the phone, and the website only
-opens when you tap a link to it.
+Each list has **Unread**, **Read** and **Deleted**. **Mark all as read** clears
+the number, and **Delete all read** moves the read ones to **Deleted**. That
+section stays folded, and **Restore** brings one back. Nothing in the inbox is
+sent or fetched. The website only opens when you tap a link to it.
 
 ## Guides & tools
 
 Tap the **book** at the top of any tab. Guides & tools is split like this
-site, under the same names. **Guides** opens on the **quick answers**, then
-the knowledge check, whose card opens the [knowledge check](/quiz) and the
-[roadmap](/roadmap) on the website, then lists every guide under the
-website's sections, each with a one-line description and a check once you
-have read it to the end. **Tools** holds the calculators in the website's
-three groups and the exercise library. The search above both finds anything,
-by name or by tag.
+site, under the same names. **Guides** opens on the **quick answers** and the
+knowledge check, whose card opens the [knowledge check](/quiz) and the
+[roadmap](/roadmap) on the website. Then it lists every guide under the
+website's sections, with a check on the ones you read to the end. **Tools**
+holds the calculators and the exercise library. The search above both finds
+anything, by name or by tag.
 
-A calculator can save its result to your profile, where your phase and its
-targets pick it up, and the hydration calculator can set your daily water
-target. The **list** at the top right opens every guide as a tree: tap a
-section to fold it open, a guide to read it, or the arrow beside a guide to
-jump straight to one of its sections. A guide shows **On this page** under its
-title, and the guides before and after it in its section at the end. On any
-other screen, the book opens that screen's own guide.
+A calculator can save its result to your profile, where your phase picks it
+up. The hydration calculator can set your daily water target. The **list** at
+the top right opens every guide as a tree. On any other screen, the book opens
+that screen's own guide.
 
 ## Settings and the menu
 
-The gear opens the menu: **Search**, **Settings**, **Sync**,
-**Notifications**, **Plan**, the **Beta program** and **Terms & Privacy**.
-**Search** opens the search you also reach by pulling down at the top of a
-tab. **Sync** says in words where Premium's cloud sync stands, and opens its
-details. The **Beta program** explains how updates reach you, with the newest
-APK and the changelog. **Settings** holds:
+The gear opens the menu. It holds **Settings**, **Account & sync**,
+**Notifications** and **Terms & Privacy**, plus **Sign out** once you have an
+account. **Account & sync** opens one sheet with **Sync**, **Plan**, the **Beta
+program** and, without an account, **Create a free account**. **Sync** says in
+words where Premium's cloud sync stands. **Plan** holds the full backup and the
+printable body report.
 
-- **Units**: kg or lb for the whole app (body weight, goals, check-ins and
-  the calculators' body numbers), and one for your gym's equipment: plates,
-  bars, dumbbells, every number about your sets and the loads in the training
-  calculators.
-- **Time format**: 12-hour or 24-hour.
-- **Date format**: system, day/month/year, month/day/year, year-month-day,
-  short month or full.
-- **Number format**: system, 1,234.5, 1.234,5 or 1 234,5.
-- **Language**: English or Spanish.
-- **Workout**: **Fill in the next set**.
-- **Body metrics**: sex, age, height, weight and activity, which the
-  calculators and your phase start from.
-- **Privacy lock**: your fingerprint, face or phone PIN before your progress
-  photos or Settings open.
-- **Updates**: the version you have, the newest one, and with an account the
-  new-version emails.
-- **Send feedback**, which opens the website's contact page.
-- **Account**: create one, sign out, or see where the password is managed.
+**Settings** holds your units, the time, date and number formats, the
+language, **Fill in the next set** and your body metrics. It also holds the
+**Privacy lock**, **Online features**, **Updates** and **Send feedback**.
+**Notifications** has one switch for all of them, then the weigh-in, body
+measurements, food and water, and daily tip reminders, each with its own
+controls. **Training days in my calendar** puts your next four weeks of
+training in a "metri" calendar on the phone.
 
-**Notifications** has one switch for all of them, then one per reminder, each
-with its own controls:
-
-- **Weigh-in**: on the days and at the time you pick; Monday, Wednesday and
-  Friday at 07:30 until you change them, the three weigh-ins a week the
-  weekly average needs.
-- **Body measurements**: one to four times a month, at the time you pick: you
-  choose the first day and the rest spread evenly through the month (twice is
-  the 1st and the 15th). Once, on the 1st at 07:30, until you change it.
-- **Daily tip**: one short read a day, at a different moment between 09:00
-  and 20:00.
-- **Phone calendar**: not a notification. It puts the next four weeks of your
-  training days in a "metri" calendar on the phone, as all-day events.
-
-**Plan**: the full backup, everything in one .json file, out and back in with
-no account, and the printable body report. It also shows which plan you're on
-and that Premium is a work in progress. Training and food carry their own import and export at
-the end of their tabs.
+[Your data and settings](/docs/how-your-data) covers each export, the full
+backup and every setting.
 
 ## Signals worth knowing
 
-The app keeps a small set of visual signals and uses them everywhere:
+The app keeps a small set of visual signals and uses them everywhere.
 
 | Signal                                | Meaning                                                                            |
 | ------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Lime button**                       | The one primary action on the screen; there is never more than one                 |
-| **Lime underlined text**              | Opens a guide: "Read more", "Read the guide"                                       |
-| **Red button that fills as you hold** | Irreversible (delete, abandon, discard); let go early and nothing happens          |
-| **Badge on the bell**                 | Notes and news you haven't read yet; tap the bell to read them                     |
-| **Line over the tabs**                | Premium's sync at work; none shows while sync is [paused](/docs/metri-app#your-data), and **Sync** in the menu always says where it stands |
-| **Toast under the top bar**           | News the screen can't show, such as an error or a prompt copied; swipe it up to close |
+| **Lime button**                       | The one primary action on the screen. There is never more than one                 |
+| **Lime underlined text**              | A link, such as "Read the guide"                                                   |
+| **Red button that fills as you hold** | Irreversible, such as delete, abandon or discard. Let go early and nothing happens |
+| **Badge on the bell**                 | Notes and news you haven't read yet                                                |
+| **Green, orange or red in the diary** | How far a number sits from its target, always with words beside it                 |
+| **Line over the tabs**                | Premium's sync at work. None shows while sync is [paused](/docs/metri-app#your-data) |
+| **Toast at the top**                  | News the screen can't show, such as an error or a prompt copied. Swipe it up to close |
 
 Nothing bounces. If something animates for longer than a blink, it's asking
 you to wait, for example while a workout is saved.
 
 ## Practical tips
 
-- **Search**: at the top of any tab, pull down until it says
-  **Release to search**, then let go. One search finds quick actions, screens,
-  exercises, guides and calculators; with nothing typed it shows your recent
-  picks and the quick actions. **Search** in the menu opens it too.
+- **Search** from the top of any tab. Pull down until it says **Release to
+  search**, then let go. One search finds quick actions, screens, exercises,
+  guides and calculators. With a screen reader, the gear carries a Search
+  action.
 - **Long-press the app icon** for Train, Check-in, Log food and Progress
   photo.
 - **Leaving an editor with changes** asks Save & leave, Discard or Cancel.
   Nothing is lost by accident.
-- **The Android widget** shows your streak and next session on the home
-  screen: long-press the home screen, open Widgets and add metri.
-- **The calendar follows the schedule** you set when you started the program.
-  Move a split to another weekday in the program editor and the calendar
-  moves with it.
+- **The Android widget** shows the session up next and your week on the home
+  screen. Long-press the home screen, open Widgets and add metri.
+- **While a session runs**, a bar on every other screen leads back to it.
 - **Left a session open?** The next time you come back, the app asks whether
   to save it as completed or discard it.
 
@@ -705,24 +697,25 @@ you to wait, for example while a workout is saved.
       'macros',
       'water',
     ],
-    body: `The metri app ties three things together: what you **eat**, how your **body**
-responds, and the **phase** that says what should be happening. In the app,
-the body log lives on the Metrics tab; the food diary, water, the weekly
-reports and the phase live on the Nutrition tab.
+    body: `The metri app ties three things together. They are what you **eat**, how your
+**body** responds, and the **phase** that says what should be happening. The
+body log lives on the Metrics tab. The food diary, water, the weekly reports
+and the phase live on the Nutrition tab.
 
 ## The body log
 
-- **Weigh in** as often as you like; daily is best. The app judges the
+- **Weigh in** as often as you like, and daily is best. The app judges the
   **weekly average**, never a single reading, and tells you when a jump is
   just water. Its reminder comes on Monday, Wednesday and Friday at 07:30
-  until you pick your own days and time: three weigh-ins are what a week needs
+  until you pick your own days and time. Three weigh-ins are what a week needs
   to be judged.
-- **Check in** with the tape: scale and tape in one sitting. Its reminder
+- **Check in** with the scale and the tape in one sitting. Everyone measures
+  the same eight sites, from the neck to the calf, in about three minutes.
+  Measure arms and legs on your right side only, every time. Its reminder
   comes once a month, on the 1st, and you can ask for it up to four times a
-  month: between two weigh-ins the tape moves too little to measure. Pick a
-  past day in the check-in screen to correct or delete it.
-- Weight always shows next to your **key tape site** (the waist for men, the
-  hips for women), because the two together say what neither says alone.
+  month. Pick a past day in the check-in screen to correct or delete it.
+- Weight always shows next to your **key tape site**. That is the waist for
+  men and the hips for women. The two together say what neither says alone.
 
 | Weigh-ins in a week | What the app does                   |
 | ------------------- | ----------------------------------- |
@@ -730,104 +723,136 @@ reports and the phase live on the Nutrition tab.
 | 1–2                 | Shows the number, doesn't judge it  |
 | 0                   | Leaves the week pending             |
 
-Turn on more tape sites under **Choose which sites to measure**. Adding the
-neck lets the app estimate your body fat from the tape with the
-[Navy method](/docs/glossary): a full check-in saves it as your
+The neck and the waist, plus the hips for women, let the app estimate your
+body fat from the tape with the [Navy method](/docs/glossary). It
+needs your height and sex in Settings. A check-in saves the estimate as your
 body fat and refreshes your energy estimate. Read its trend, not one number.
 Why the weekly average and the tape matter is in
 [weight tracking](/docs/weight-tracking) and
-[measuring progress](/docs/measuring-progress).
+[measuring progress](/docs/measuring-progress). Each step of the check-in is
+in [Body log and progress photos](/docs/how-body-photos).
 
 > **In the app:** Log each morning's weigh-in and the app works out the weekly average for you, with every reading kept on your phone.
 
 ## The phase
 
-Pick **cut, maintain, recomp or bulk** under **Phase & targets**. If your body
-fat is saved, the app suggests one and says why; you can always overrule it.
-From your [maintenance](/docs/glossary) calories and the pace you
-choose, it sets calories and macros and builds a **week-by-week target
-weight**.
+With no phase running, **Start your phase** leads the Nutrition tab. It shows
+the numbers a phase starts from and the phase they suggest. The editor has four
+steps. You pick **cut, maintain, recomp or bulk**, then how it moves, then see
+the targets that follow, then review it and pick your check-in day. If your
+body fat is saved, the app suggests a phase and says why. You can always
+overrule it. From your [maintenance](/docs/glossary) calories and
+the pace you choose, it sets calories and macros and builds a **week-by-week
+target weight**.
 
-- A cut starts from where it should end. You name a goal weight (the app opens
-  on a recommended one), the pace stays inside the band your body fat allows
-  (the leaner you are, the slower), and the length follows from both, in
-  blocks of up to 12 weeks with 2 weeks at maintenance between them.
+- A cut starts from where it should end. You name a goal weight, and the app
+  opens on a recommended one. The pace stays inside the band your body fat
+  allows, and the leaner you are, the slower it goes. The length follows from
+  both, in blocks of up to 12 weeks with 2 weeks at maintenance between them.
 - Protein and fat stay fixed. When calories need to change, **carbs** change.
 - A calorie adjustment is only proposed after **two weeks in a row** off plan,
   and it's small on purpose. Then it waits two weeks again.
 - If a pace would take you under a safe intake, calories are held at a floor
-  and the app says so: reach the pace with steps and cardio, not with less
+  and the app says so. Reach the pace with steps and cardio, not with less
   food.
 - A running phase never re-plans itself. When a new TDEE would move your
   target by at least one adjustment, the Nutrition tab offers the new targets
   and you decide.
 
-The same section shows your BMR and TDEE, the energy the phase starts from.
-The reasoning behind each choice is in
-[Cut, bulk or maintain?](/docs/choosing-your-phase) and
+While a phase runs, **Phase & targets** shows it, its weekly weight check and
+your BMR and TDEE, the energy the phase starts from. The reasoning behind each
+choice is in [Cut, bulk or maintain?](/docs/choosing-your-phase) and
 [breaking a plateau](/docs/breaking-a-plateau).
 
 ## The food diary
 
-**Today** opens on the day: the calories as a ring and the macros and fiber
-as bars against your phase, then water and the meals (breakfast, lunch,
-dinner, snacks, and Other for whatever fits none). The arrows step back to an
-earlier day. Search the built-in foods (in Spanish and English), reuse
-**Recent**, create your **own food** from a package label, or use **Quick
-add** to type the calories of a meal you can't weigh. **Meal ideas and plans**
-are examples to log and then adjust to your targets.
+**Today** is the day. Water comes first, then the calories as a ring and the
+macros and fiber as bars against your phase. The meals follow. They are
+breakfast, lunch, dinner, snacks, and Other for whatever fits none. The arrows
+step to another day.
+
+Each number on the day is coloured by how far it sits from its target.
+
+| Colour | Distance from the target |
+| ------ | ------------------------ |
+| Green  | Within 10 %              |
+| Orange | 10–20 % off              |
+| Red    | More than 20 % off       |
+
+Words and a glyph always ride with the colour. Today is still being eaten, so
+it only flags going over. A day ahead is planned and never judged. Fiber's
+target is a floor, so any amount past it is good.
+
+The **+** on a meal opens the food search. **History** lists your favorites
+and recent foods, **Search** the catalogue and **My foods** what you made
+yourself. Chips narrow the results to the catalogue, your own foods or the
+online search. The online search is optional and off until you turn it on.
+Scan a barcode, scan a package's label into a **New food**, or use **Quick
+add** for a meal you can't weigh. **Meal ideas and plans** are examples to log
+and then adjust to your targets.
 
 - Weigh food **raw** and log it raw, unless its name says cooked.
 - The number that matters is the **weekly average**, counted over the days you
-  logged. One day over or under changes nothing, so there is no red in the
-  diary.
-- Everything works offline. The built-in nutrient values come from USDA
-  FoodData Central.
+  logged. One day over or under changes nothing.
+- A day you didn't fully log can be **marked unknown**. It keeps its entries
+  but stays out of every average. A past day with nothing logged reads as
+  unknown by itself.
+- A day you didn't eat can be **marked fasted**. It counts as a real day of
+  0 kcal.
+- Everything but the online search works offline. The built-in nutrient
+  values come from USDA FoodData Central.
 
+[The food diary](/docs/how-food-diary) and
+[Finding and logging food](/docs/how-logging-food) walk through the tab, and
 [Tracking food](/docs/tracking-food) covers how to weigh, log and read it.
 
 > **In the app:** Log meals from a bilingual catalogue of over 5,000 foods, a package's barcode, a meal described in words or a quick calorie entry, all offline, and the day adds up on your phone.
 
 ## Water
 
-Add a glass with **+250 ml**, any other amount, or take the last one back. The
-daily target is the result you keep in the hydration calculator (**Use as my
-water target**); without one, the app estimates it from your weight and
-activity, and with no weight yet it is eight glasses. Water has no calories
-and never makes a day count as logged. [Hydration](/docs/hydration) explains
-how much you need.
+Water sits first under **Today**. Add a glass with **+250 ml**, any other
+amount, or take the last one back. The daily target is the result you keep in
+the hydration calculator, with **Use as my water target**. Without one, the
+app estimates it from your weight and activity. With no weight yet, it is
+eight glasses. Water has no calories and never makes a day count as logged.
+If you drank but didn't log it, mark the water unknown.
+[Hydration](/docs/hydration) explains how much you need.
 
 ## Reports
 
-**Reports** reads a calendar week at a time, Monday first: calories per day
-with your goal and the daily average, the split by meal, each day's macros as
-shares of its calories, and a nutrients table of total, goal and difference.
-The averages count only the days you logged: a day with nothing in it is
-unknown, not zero. Fiber's goal is 14 g per 1,000 kcal of your target.
+**Reports** reads a calendar week at a time, Monday first. It shows calories
+per day with your goal and the daily average, the split by meal, each day's
+macros as shares of its calories, and a nutrients table of total, goal and
+difference. The bars and the differences take the diary's colours. The
+averages count only the days you logged. A day marked unknown, or a past day
+with nothing in it, is left out, and the report says how many there were. A
+fast counts as 0 kcal. Fiber's goal is 14 g per 1,000 kcal of your target.
 
 ## Your food data
 
-**Bring a history in** from the end of the tab: a CSV or JSON file from a
-spreadsheet, another app or an AI. The app shows what it read (the new
-entries, their days, the rows it can't read) before writing anything, and
-skips what's already logged. The diary and its water go out as CSV or JSON
-from the same place.
+**Your food data** is the last row on the tab. Its sheet exports and imports,
+and its **Fill it with AI** prompts have an AI write a file for you. The
+diary and its water go out as CSV. The JSON file adds your own foods, recipes,
+saved meals and favorites. An import reads a CSV or JSON file from a
+spreadsheet, another app or an AI. A review shows what it brings before
+anything is written, and the import skips what's already logged.
+[Your data and settings](/docs/how-your-data) covers both.
 
 ## On the website
 
-You can work out the same numbers on metrifitness.com before you have the app, or
-without it: your maintenance in the [TDEE calculator](/calculators/tdee),
-your body fat from the tape in the
+You can work out the same numbers on metrifitness.com before you have the app,
+or without it. Find your maintenance in the
+[TDEE calculator](/calculators/tdee), your body fat from the tape in the
 [body-fat calculator](/calculators/bodyfat), and a phase, pace and block
 length in the [roadmap](/roadmap).
 
-With Premium, what the app has synced shows on metrifitness.com, read-only: your
-activity page shows recent weigh-ins, the last seven logged days of food against your
-target and your current phase, and the [Body & training map](/account/body)
-shows your weekly average next to the tape. Sync is
-[paused for now](/docs/metri-app#your-data), so they show what the app synced
-before the pause. Phases, check-ins and calorie adjustments are changed in the
-app.
+With Premium, what the app has synced shows on metrifitness.com, read-only.
+Your activity page shows recent weigh-ins, the last seven logged days of food
+against your target and your current phase. The
+[Body & training map](/account/body) shows your weekly average next to the
+tape. Sync is [paused for now](/docs/metri-app#your-data), so they show what
+the app synced before the pause. Phases, check-ins and calorie adjustments are
+changed in the app.
 
 ## Related
 
@@ -837,7 +862,9 @@ app.
 - [Reading your numbers](/docs/reading-your-numbers): what a week's weight and
   tape are saying.
 - [Cut, bulk or maintain?](/docs/choosing-your-phase): picking the phase.
-- [Macros](/docs/macros): protein, carbs and fat.`,
+- [Macros](/docs/macros): protein, carbs and fat.
+- [Recipes, saved meals, ideas and water](/docs/how-recipes-meals-water): the
+  diary's shortcuts and the water card.`,
   },
   {
     id: 'app-faq',
@@ -859,8 +886,8 @@ app.
       'feedback',
     ],
     body: `Short answers to the questions that come up most. For the longer version, read
-[what metrifitness.com is](/docs/metri-web) and [the metri app](/docs/metri-app);
-for a tour of the app, [using the app](/docs/app-guide).
+[what metrifitness.com is](/docs/metri-web) and [the metri app](/docs/metri-app).
+For a tour of the app, read [using the app](/docs/app-guide).
 
 ## The website and the app
 
@@ -868,9 +895,9 @@ for a tour of the app, [using the app](/docs/app-guide).
 
 The website has every calculator and guide, the knowledge check and the
 roadmap, free and without signing up, plus your optional account. The app is
-for daily training: logging sets against a program, the rest timer, the
-consistency calendar, the body log, the food diary and water, progress photos
-and reminders. One account works on both.
+for daily training. It logs sets against a program or in a free session, runs
+the rest timer and keeps the calendar, the body log, the food diary and water,
+progress photos and reminders. One account works on both.
 
 **Do I need the app to use the website?**
 
@@ -880,7 +907,8 @@ extra for logging.
 **Does the app work offline?**
 
 Yes, fully. Its database lives on your phone and every screen reads from it,
-so nothing in it waits for a connection.
+so nothing in it waits for a connection. The one exception is the online food
+search, which is optional and off until you turn it on.
 
 **Why an APK instead of Google Play?**
 
@@ -892,9 +920,9 @@ step in [the metri app](/docs/metri-app#installing-the-app).
 **Is a downloaded APK safe?**
 
 The APK is built by a public GitHub Actions workflow from the open-source
-repository, and every release publishes its SHA-256, so you can check the file
-you got is the file that was built. Android warns about any app from outside
-the store; that's normal for a direct install.
+repository. Every release publishes its SHA-256, so you can check the file you
+got is the file that was built. Android warns about any app from outside the
+store, and that's normal for a direct install.
 
 **Is there an iPhone version?**
 
@@ -911,33 +939,33 @@ the app's local mode has every feature.
 
 **What does a free account add?**
 
-On the website: a history of saved calculations, favorites, calculators
-prefilled from your profile, your knowledge-check attempts, a roadmap you keep
-and tick from any device, and the emails you choose. In the app: password
-recovery and your profile restored after a reinstall.
+On the website, it adds a history of saved calculations, favorites,
+calculators prefilled from your profile, your knowledge-check attempts, a
+roadmap you keep and tick from any device, and the emails you choose. In the
+app, it adds password recovery and your profile restored after a reinstall.
 
 **What does Premium add, and what does it cost?**
 
-Premium sync, meant to back up the app's training, body and food data to your
-account and keep it the same on every phone you sign in on, plus a read-only
-view of it on metrifitness.com: your activity page and the
-[Body & training map](/account/body). Premium is a work in progress: it's
+Premium adds sync, meant to back up the app's training, body and food data to
+your account and keep it the same on every phone you sign in on. It also adds
+a read-only view of that data on metrifitness.com, in your activity page and
+the [Body & training map](/account/body). Premium is a work in progress. It's
 still being built, so there is nothing to request yet. Its sync is paused for
-now: nothing syncs, and the web view shows what the app synced before the
+now. Nothing syncs, and the web view shows what the app synced before the
 pause. When its first test phase opens, it will be announced, and you'll be
 able to ask to join it with a free account. There is nothing to pay, and
 everything else in metri is free.
 
 **I started in the app without an account. Can I create one later?**
 
-Yes. Signing in adopts the local profile you already have; nothing is copied
+Yes. Signing in adopts the local profile you already have. Nothing is copied
 or duplicated.
 
 **How do I sign in?**
 
-With your email and a password (you confirm the address first), or with
-Google or GitHub. Your account page links more than one under Linked accounts,
-and if you signed up with Google or GitHub you can set a password there too.
+With your email and a password, once you confirm the address, or with Google
+or GitHub. Your account page links more than one under Linked accounts. If you
+signed up with Google or GitHub, you can set a password there too.
 
 **I forgot my password.**
 
@@ -950,7 +978,7 @@ one.
 
 Calculator inputs stay in your browser. Your saved calculations, favorites,
 knowledge-check attempts, kept roadmap and profile live on your account. The
-app keeps everything on the phone, and with Premium sync paused, its training,
+app keeps everything on the phone. With Premium sync paused, its training,
 body and food data stay on the phone you logged them on. Progress photos and
 reminders never leave the phone, in any mode.
 
@@ -966,40 +994,50 @@ page. With Premium, the [Body & training map](/account/body) exports every
 weigh-in, tape reading and the weekly sets per muscle as CSV or Excel, and
 prints as a PDF.
 
-In the app, each module carries its own export and import at the end of its
-tab, and none needs an account:
+In the app, Train, Nutrition and Metrics each end on a data row of their own,
+and none needs an account.
 
-- **Train** exports your programs, sessions, sets, adherence, exercise notes
-  and settings, and warm-ups as one .json file, and imports one. It reads only
-  the training in a file, a full backup included.
-- **Nutrition** brings a food history in from a CSV or JSON file (a
-  spreadsheet, another app, an AI or a metri export). It shows what it read
-  before writing anything, skips entries already in your diary and names the
-  rows it can't read. It exports the diary and its water as CSV or JSON and
-  hands you a CSV template: one row per entry, with the columns date
-  (YYYY-MM-DD), meal, food, grams, kcal, protein_g, carbs_g, fat_g, fiber_g
-  and water_ml. A glass of water is a row with the date and water_ml alone.
-- **Plan**, in the menu, keeps the full backup: everything in one .json file.
+- **Your training data**, on Train, exports your programs, sessions, sets,
+  adherence, exercise notes and settings, warm-ups and injuries as one .json
+  file, and imports one. It reads only the training in a file, a full backup
+  included.
+- **Your food data**, on Nutrition, exports the diary and its water as CSV.
+  Its .json file adds your own foods, recipes, saved meals and favorites. It
+  imports a CSV or JSON file from a spreadsheet, another app, an AI or a metri
+  export, and skips entries already in your diary. **Get the CSV template**
+  shows the columns it reads, one row per entry. They are date (YYYY-MM-DD),
+  meal, food, grams, kcal, protein_g, carbs_g, fat_g, fiber_g and water_ml. A
+  glass of water is a row with the date and water_ml alone.
+- **Your full timeline**, on Metrics, writes your whole history in one file
+  to read or hand to an AI. Your photos go in only if you ask. It can't be
+  imported back.
+- **Plan** keeps the full backup, everything in one .json file. Open the gear,
+  then **Account & sync**, then **Plan**.
 
-A .json import adds its rows with fresh ids, so importing the same file twice
-duplicates it; the food import is the exception and skips what's already
-there. Each tab's **Fill it with AI** copies a ready-made prompt: paste it into
-any assistant, describe your history, and it writes a file to import.
+Every import shows a review of what the file brings before anything is
+written, and the X cancels it. A .json import adds its rows with fresh ids, so
+importing the same file twice duplicates it. The food import is the exception
+and skips what's already there. **Fill it with AI**, in the training and food
+sheets, copies a ready-made prompt. Paste it into any assistant and describe
+your history, and it writes a file to import.
+[Your data and settings](/docs/how-your-data) covers each one.
 
 **How do I move to a new phone?**
 
 Export the full backup from Plan and import it on the new phone. With Premium
-sync paused, that file is the way to bring your data along. The photo files
-stay on the old phone, so copy them yourself.
+sync paused, that file is the way to bring your data along. The backup never
+carries the photos. Use **Export all photos and clips** on the progress photos
+screen, then **Import from gallery** on the new phone.
 
 **How do I delete my account?**
 
 There's no delete button yet. Ask from the [contact page](/contact) with the
-email of your account, never in a GitHub issue: issues are public, and yours
-would show your email to everyone. It's deleted in one step, along with
-everything stored with it: your profile, saved calculations, favorites,
-knowledge-check attempts, roadmap and, with Premium, the synced copy of your
-app data. What's on your phone stays there until you uninstall the app.
+email of your account. Never ask in a GitHub issue, because issues are public
+and yours would show your email to everyone. It's deleted in one step, along
+with everything stored with it. That is your profile, saved calculations,
+favorites, knowledge-check attempts, roadmap and, with Premium, the synced copy
+of your app data. What's on your phone stays there until you uninstall the
+app.
 
 **Does metri track me?**
 
@@ -1007,17 +1045,17 @@ There are no ads and nothing is sold. The website counts visits in aggregate,
 without cookies, and its fuller analytics only start if you accept the cookie
 banner. The app sends no usage analytics. When either one crashes, an error
 report carries the error, the device or browser, the app version and, if
-you're signed in, your account id, never your email, name or training data.
-The [privacy policy](/privacy) has the full list.
+you're signed in, your account id. It never carries your email, name or
+training data. The [privacy policy](/privacy) has the full list.
 
 ## Emails
 
 **What emails will I get?**
 
-The ones that keep your account working (confirming your address, resetting a
-password), one email when a new version of the app ships, and the monthly
-email if you turn it on. What each one holds is in
-[the emails an account gets](/docs/metri-web#the-emails-an-account-gets).
+You get the ones that keep your account working, such as confirming your
+address or resetting a password. You also get one email when a new version of
+the app ships, and the monthly email if you turn it on. What each one holds is
+in [the emails an account gets](/docs/metri-web#the-emails-an-account-gets).
 
 **How do I stop them?**
 
@@ -1031,19 +1069,19 @@ Turning one off never turns off the other.
 **Which languages does metri speak?**
 
 English and Spanish, on the website and in the app. On the website, switch
-from the header; every calculator and guide exists in both. In the app, the gear
-opens the menu, and its Settings holds Language, Time format, Date format and
-Number format, which apply at once. The app language on your account page
+from the header. Every calculator and guide exists in both. In the app, the
+gear opens the menu, and its Settings holds Language, Time format, Date format
+and Number format, which apply at once. The app language on your account page
 reaches the app the next time it signs in.
 
 **Kilos or pounds?**
 
 On the website, each calculator has a Metric / Imperial switch, and your
 account's profile has a Units setting. The app's Settings has two, and its
-calculators follow them: one for the whole app (body weight, goals, check-ins
-and the calculators' body numbers) and one for your gym's equipment (plates,
-bars, dumbbells, every number about your sets and the loads in the training
-calculators).
+calculators follow them. One is for the whole app, covering body weight,
+goals, check-ins and the calculators' body numbers. The other is for your
+gym's equipment, covering plates, bars, dumbbells, every number about your
+sets and the loads in the training calculators.
 
 ## Everyday use of the app
 
@@ -1055,34 +1093,59 @@ off. Its **Skip**, **+30 s** and **+1 min** buttons work from the lock screen,
 and tapping it brings you back to the next set. When time is up it rings and
 turns into "Rest over".
 
+**Can I train without my program?**
+
+Yes. **Train without a plan**, under **Free session** on the Train tab, opens
+an empty session for a holiday, another gym or a day around an injury. It
+counts for your records, volume and timeline. Your program's week and streak
+stay as they were. A program you ended can be picked up later at the same
+week, from **Pick up where you left off**.
+[Training off-plan](/docs/how-free-session) has the details.
+
+**Something hurts. What does the app do?**
+
+Record it under **Injuries & pain** on the Train tab. Every exercise that
+loads that area is then marked locked. The first set of one asks first and
+offers a swap that spares the area. The lock never blocks you. The app follows
+a problem and never diagnoses one, so see a physiotherapist or a specialist
+for that.
+
+**I didn't log everything I ate. What now?**
+
+Mark the day unknown. Its entries stay in the diary, but the day stays out of
+every average, so it can't drag them down. A day you didn't eat can be marked
+fasted, and it counts as 0 kcal.
+[The food diary](/docs/how-food-diary) explains both.
+
 **What is the bell at the top of each tab?**
 
 Your inbox. **Messages** start with your first steps, which tick themselves
-off, then short notes the app works out on the phone from your own training,
-food and weigh-ins, such as a muscle past its sets for the week or no weigh-in
-for a while; **What's new** is what changed in the app. Nothing is sent or
-fetched for it, and the number on the bell counts what you haven't read.
+off. Then come short notes the app works out on the phone from your own
+training, food and weigh-ins, such as a muscle past its sets for the week or
+no weigh-in for a while. **What's new** is what changed in the app. Nothing is
+sent or fetched for it. The number on the bell counts what you haven't read,
+and each list keeps **Unread**, **Read** and **Deleted** apart.
 
 **How do I search the app?**
 
 At the top of any tab, pull down until it says **Release to search**, then let
-go, or pick **Search** in the menu. It finds quick actions, screens,
-exercises, guides and calculators.
+go. It finds quick actions, screens, exercises, guides and calculators. With a
+screen reader, the gear carries a Search action.
 
 **Where do I see sync working?**
 
-With Premium, a thin line over the tabs shows sync at work, and **Sync** in
-the menu says where it stands. While sync is paused for now, no line shows and
-the menu says it's paused: nothing is wrong, and what you log stays on the
-phone. Tap **Sync** for the details.
+With Premium, a thin line over the tabs shows sync at work, and **Account &
+sync** in the menu says where it stands. Sync is paused for now, so no line
+shows and the menu says it's paused. Nothing is wrong, and what you log stays
+on the phone. **Sync**, in the **Account & sync** sheet, has the details.
 
 **How do I send feedback or ask something?**
 
-There are two official routes: write from the [contact page](/contact), or
+There are two official routes. Write from the [contact page](/contact), or
 open an issue on the [GitHub repository](https://github.com/Ricwolf19/metri-mobile/issues).
-In the app, **Send feedback** (in the quick answers, behind the book, and in
-Settings) opens the same contact page. Both routes reach the maintainer and
-shape what ships next.
+In the app, **Send feedback** opens the same contact page. It sits in the quick
+answers, behind the book, and in Settings. Both routes reach the maintainer
+and shape what ships next.
 
 ## Related
 
@@ -1091,6 +1154,1747 @@ shape what ships next.
   emails.
 - [The metri app](/docs/metri-app): plans, where your data lives, installing
   and updating.
-- [Using the app](/docs/app-guide): every tab and what it does.`,
+- [Using the app](/docs/app-guide): every tab and what it does.
+- [Your data and settings](/docs/how-your-data): every export and import, and
+  the settings.`,
+  },
+  {
+    id: 'how-training-programs',
+    category: 'getting-started',
+    order: 10,
+    title: 'Programs and your week',
+    description:
+      'How the Train tab is laid out, how to find and start a program, how the training days and the calendar work, and how to edit or share a program by QR.',
+    tags: [
+      'app',
+      'train',
+      'programs',
+      'start',
+      'schedule',
+      'calendar',
+      'adherence',
+      'editor',
+      'qr',
+      'scan',
+    ],
+    body: `A program is a plan you repeat for a few weeks. The metri app keeps one
+running at a time, tells you which session is up next and marks your week as
+you train. This guide walks through where each part lives and what to tap.
+[How a program works](/docs/how-a-program-works) explains the shape behind it.
+
+## The Train tab
+
+Train is your daily work, one section after another.
+
+| Section                        | What it holds                                                                 |
+| ------------------------------ | ----------------------------------------------------------------------------- |
+| **Current program**            | The phase, the week you're on, the split up next with its **Start**, and **This week** |
+| **Free session**               | **Train without a plan**, for a day off your program                          |
+| **Programs**                   | **All programs**, with how many are ready-made and how many are yours         |
+| **Warm-up & mobility**         | Ready-made routines and your own                                              |
+| **Injuries & pain**            | What hurts, and the exercises that load it                                    |
+| **Your training data**         | Export, import, and filling a file with AI                                    |
+
+With no program running, Programs comes first as **Choose a program**. If you
+ended a program before, **Pick up where you left off** sits at the top
+instead, with the phase and week it stood on.
+
+While a session is open, a **Resume workout** card leads the tab. On every
+other screen a bar under the top bar leads back to it too.
+
+## Finding a program
+
+**All programs** opens the programs screen. It holds three groups.
+
+- **Start here with a ready-made plan** lists the gym programs. Foundations
+  is the beginner's plan, and Progression is the next step.
+- **Train at home** lists the plans for dumbbells, a bench, a pull-up bar and
+  bands, in 3, 4 and 5 days a week.
+- **Your programs** lists the ones you built or scanned. **Create your own**
+  and **Scan a program** close the list, so they show even when it's empty.
+
+Once the screen lists 8 programs or more, **Search programs** appears at the
+top and narrows every group as you type. Search, at the top of any tab, finds
+programs too.
+
+> **Tip:** New to lifting? Start with Foundations, or the 3-day home plan. Both send
+> every working set to failure and log effort in plain words, so there is no
+> reserve to judge yet.
+
+## A program's page
+
+Tap a program to open its page. A short lead says what it is, and the facts
+under it give the level, the days a week, the length and where it's trained.
+**Read more** opens who it's for and what it needs.
+
+Tap a phase or a split to open a quick view of its sessions. Step through the
+phases, pick a split and a week, and read exactly what that session will ask.
+
+The page also holds how the program logs its sets.
+
+- **Effort logging** picks **Professional** (reps in reserve), **Simple**
+  (failure, hard, moderate or easy) or **Free** (only when you want to).
+- **Suggest weights**, on a program of your own, adds a suggested load beside
+  each set. It starts off.
+- **Print / PDF** makes a sheet with a box per set to write the weight in.
+- **Share by QR**, on a program of your own, shows the codes another phone
+  scans.
+
+## Starting and the training days
+
+Tap **Start program** on its page. The app checks the program first. Every
+phase needs splits, and every split needs exercises. If something is missing,
+**Not ready to start** says what.
+
+Then **Schedule your splits** asks for the days you train. Pick as many days as
+the program has splits a week. Every phase with that many splits trains on
+those days, in split order. The time of day is up to you.
+
+Splits come up in order, whatever the weekday says. Up next is always the first
+split you haven't trained this week. Miss a Monday and its split is carried over
+to your next session, so the week gets finished and never left with a hole.
+
+Want to train another split today? Tap it under **This week**, then its
+**Start**. The one you jumped stays up next. Before any start the app checks
+whether you trained the same muscles today or yesterday. If so, **Train the
+same muscles again?** asks before it opens the session. It never blocks you.
+
+One program runs at a time. **Switch to this program** on another one's page
+replaces it. **Hold to abandon** on the current program ends it, and every
+workout you logged stays.
+
+> **In the app:** Follow a program in the app: each week shows what's prescribed, and you log weight, reps and RIR against it, set by set, on one phone.
+
+## The calendar and adherence
+
+The calendar is the first section of the Metrics tab. It shows the week, and
+**Month** opens the whole month. Each day carries one mark.
+
+| Mark               | When                                                         |
+| ------------------ | ------------------------------------------------------------ |
+| **Trained**        | You finished a session of your program that day              |
+| **Missed**         | A planned day passed with nothing logged                     |
+| **Rest**           | A day off, or a missed day you made up within two days       |
+| **Other activity** | A free session, or something you marked by hand              |
+
+The calendar fills itself. Only the days your program plans can be marked
+missed, and only once they've passed. Train a day or two late and the missed
+day counts as moved, so your streak holds. Rest and other activity never break
+a streak.
+
+Tap any day to open it. You'll see its sets, its food and water, and a way to
+mark a past day by hand. A red day changes only with a reason, such as sick,
+travel, injury or deload.
+
+## Editing a program
+
+Programs of your own open the editor from **Edit** on their page. A program is
+a tree of **Phases**, then **Splits**, then exercises, and each exercise holds
+its sets, reps, effort and rest for every week.
+
+- Long-press a row and drag it to reorder phases, splits or exercises.
+- Adding, deleting and reordering save right away.
+- Names and numbers save when you tap Save. Leaving with changes asks whether
+  to save or discard them.
+- An exercise saves only once every week has an effort method, sets and reps.
+
+The ready-made plans can't be edited. To change one, build a program of your
+own with **Create your own**. A program that's running can't be deleted until
+you end it.
+
+## Sharing by QR and scanning one
+
+On a program of your own, **Share by QR** shows a short run of codes that
+change on their own. Only the plan travels. Phases, splits and prescriptions
+go, and no sessions, weights, notes about you or schedule.
+
+On the other phone, open Train, then **All programs**, then **Scan a
+program**. Hold the camera over the codes and keep both phones steady until it
+says done. The app says how many phases, splits and exercises it holds, and
+**Add program** puts it in **Your programs**.
+
+## Related
+
+- [How a program works](/docs/how-a-program-works) explains phases, splits and
+  weeks.
+- [Volume & frequency](/docs/volume-frequency) covers how many days a week to
+  train.
+- [Training at home](/docs/training-at-home) explains what the home plans can
+  and can't build.
+- [The session](/docs/how-the-session) covers what happens after **Start**.`,
+  },
+  {
+    id: 'how-the-session',
+    category: 'getting-started',
+    order: 11,
+    title: 'The session',
+    description:
+      'Starting or resuming a session in the metri app, logging a set, the rest timer, notes, moving between exercises, finishing, the summary and fixing a past session.',
+    tags: [
+      'app',
+      'session',
+      'workout',
+      'log a set',
+      'rest timer',
+      'notes',
+      'summary',
+      'reorder',
+      'finish',
+    ],
+    body: `The session is the screen you use between sets, phone in one hand. It shows
+one exercise at a time, the set you're on, and a bar at the bottom with
+everything your thumb needs. This guide follows a session from start to
+summary.
+
+## Starting and resuming
+
+Tap **Start** beside the split up next on the Train tab, or on Home's next
+training. To train another split of the week today, tap it under **This week**
+and use its **Start**. If you trained the same muscles today or yesterday, the
+app asks first. **Start anyway** opens the session.
+
+The first card asks about the warm-up. **See the routine** opens one,
+**Warmed up** and **Skipped it** answer, and **Change** fixes the answer later.
+
+Leave the session for another screen and it keeps running. A bar under the top
+bar names the split, the set up next, the rest and the session's clock. Tap it
+to go back. The Train tab also shows **Resume workout**, and Home shows
+**Continue**.
+
+## Logging a set
+
+Each exercise is one page. Its sets run down the page, and the one you're on is
+the live row. Its header names the target, such as "SET 1 | 8 REPS @ RIR 2".
+**Last training** above shows what you did the time before.
+
+- **Reps** sit on the left. Type them after every set.
+- **The load** sits on the right. Tap it to open the load sheet, which picks
+  plates, a pin or a dumbbell. The row never opens a keyboard for the weight.
+- **The check** at the bottom right logs the set.
+
+The bar at the bottom holds **−** and **+** for the reps, **−** and **+** for
+the weight, and the effort. A tap moves by the step shown between them. Hold
+one to lay out a strip of values. Tap a value to use it once, or hold it to
+make it your new step.
+
+\`\`\`metri-demo
+set-row
+\`\`\`
+
+If the plan asks for an effort and you haven't picked one, the check opens the
+effort sheet first, and your pick logs the set. **Fill in the next set**, under
+Workout in Settings, opens each set on your last numbers. It starts off on the
+beginner plans, so you fill in every set yourself.
+
+Each logged set shows its weight, reps and effort on one line. A pencil at the
+end of the row reopens it to fix a number. While you fix it, nothing else on
+the exercise takes input until you save or cancel. The trash in its corner
+deletes that set.
+
+## The rest timer
+
+Log a set and the rest starts on the bar at the bottom, with the exercise's
+rest. The countdown sits in the middle and **Skip rest** sits on the right.
+
+The **±** on the left opens **Adjust the rest**. Shift it by −30 s, −15 s,
++15 s, +30 s or +1 min with one tap. **Set rest to** jumps to 1:00, 1:30, 2:00,
+3:00 or 5:00. A custom time takes anything from 0:05 to 5:00, and no rest runs
+past 5:00.
+
+\`\`\`metri-demo
+rest
+\`\`\`
+
+When time is up, the bar reads **Rest over** and counts the extra time.
+**Ready** takes the place of Skip. On Android the rest also runs in the
+notification with **+30 s**, **+1 min** and Skip, so the phone can stay locked
+on the bench.
+
+> **In the app:** The app's rest timer starts when a set ends, names the next one and runs in the notification shade with +30 s and skip, so the phone can stay locked.
+
+## Notes
+
+The glyphs under the exercise's picture hold its note, the swap, the skip and
+its guide. The pencil opens **My note**, which shows on this exercise in every
+session. Use it for setup you'd otherwise forget, such as a bench angle, a
+seat height or a pin. A small pencil on the exercise marks that it has a note.
+
+## Moving between exercises
+
+The strip of chips at the top is the session's map. Each chip's fill says how
+far an exercise got.
+
+| Chip       | Means                                       |
+| ---------- | ------------------------------------------- |
+| Lime       | Every set logged                            |
+| Amber      | Some sets logged, some left or skipped      |
+| Red        | Missed, nothing logged                      |
+| Gray       | Not started                                 |
+
+A dotted border marks the one in view. Tap a chip to go there. Tap it again to
+read its full name. A flick carries the strip on, so the last exercise is one
+or two flicks away.
+
+To reorder, hold a chip and drag it. The others slide aside, and the strip
+scrolls when you reach an end. The app then asks **Keep this order?** for
+**This session only** or the **Rest of the cycle**.
+
+Nothing moves on by itself. When an exercise is done, its page closes on an
+**Exercise complete** card. Tap it to turn it over and read its sets, the top
+set, the volume and any record. **Add a set** gives you one more, and **Next
+exercise** goes on. The **+ Add** chip at the end adds any exercise from the
+library, today only or kept in the split.
+
+## Finishing and the summary
+
+The session finishes itself once its last planned set is logged or skipped. To
+stop early, tap the check at the top. **Finish this session?** reminds you that
+anything still open counts as missed.
+
+The summary opens with **Volume**, **Working sets**, **Duration** and **New
+records**. Then come the top exercise, your share card, each exercise's sets,
+**vs last time**, the **Effort check** and a breakdown of where the time went.
+That breakdown is an estimate, and it says so. **Any pain or discomfort?** asks
+about each problem you've recorded, and **All good** puts it away. **Share**
+and **Done** stay at the bottom.
+
+## Fixing a past session
+
+Right after finishing, the summary's top bar offers **Reopen**. It opens the
+session again to add or fix sets, and finishing again keeps its day.
+
+Later, a logged session can't be reopened. Open it from **Sessions** on the
+current program, or from its day on the calendar. **Delete session** removes a
+session logged by mistake. The program moves back to the week it leaves
+unfinished, and the day's mark goes with it.
+
+> **Tip:** Log every set as you go, even the ones that went badly. The suggestions, the
+> records and the effort check all read what you logged.
+
+## Related
+
+- [Sets, load and effort](/docs/how-sets-load-effort) covers the load sheet
+  and the effort scale.
+- [Swaps, variants and warm-ups](/docs/how-swaps-warmups) covers swapping and
+  skipping.
+- [How a program works](/docs/how-a-program-works#how-to-run-a-session) covers
+  how to run a session.`,
+  },
+  {
+    id: 'how-sets-load-effort',
+    category: 'getting-started',
+    order: 12,
+    title: 'Sets, load and effort',
+    description:
+      'Weight and reps in the metri app, the load sheet for plates, stacks and dumbbells, units and rounding, RIR against RPE, how close to failure to train and what the effort check tells you.',
+    tags: [
+      'app',
+      'sets',
+      'load',
+      'plates',
+      'dumbbells',
+      'stack',
+      'units',
+      'rir',
+      'rpe',
+      'effort',
+      'effort check',
+    ],
+    body: `Every set you log holds three numbers. They are the reps, the load and how
+hard it was. The reps you type. The load you pick from what your gym holds. The effort you
+rate in one tap. This guide covers each one and what the app reads from them.
+
+## Weight and reps
+
+On the live row, the reps sit on the left and the load on the right. The reps
+are what you type after every set. The load mostly carries over from the set
+before, so it opens a sheet instead of a keyboard.
+
+The bar at the bottom steps both without opening anything. On a bar the
+weight's **−** and **+** step one side, and the total follows. On dumbbells
+they step one dumbbell along your rack. Everywhere else they step the total.
+
+Under the fields, one line says how the load is built. "Bar · 20 kg" sits over
+"Each side: 20 × 2 + 2.5 kg", for example. Tap the kit to change it.
+
+## The load sheet
+
+Tap the load to open the sheet. It opens on what the exercise uses.
+
+- **A bar** shows the bar and one row of plates. Tap a plate's number to load
+  one. A loaded plate turns lime with its count on its corner, and the **−**
+  under it takes one off. The bar chips under the plates, **No bar** among
+  them, change the bar.
+- **A machine** asks once whether it takes plates or has a pin stack, and for
+  plates, per side or on one post. Your answer is kept for that exercise.
+- **A stack** shows its pins. Tap one to pick it.
+- **Dumbbells** show your rack. **Edit rack** sets how it climbs, and **Add a
+  dumbbell** adds an odd one your gym has.
+- **Added weight**, a band or a kettlebell is a number you type. Under it the
+  sheet shows the plates that make it, and tapping plates adds them up.
+
+**Exact weight** sits at the top for when no pick makes the number. Tapping a
+pick again clears it. The check in the bottom-right corner applies, right
+under your thumb, and the X at the top cancels.
+
+\`\`\`metri-demo
+plates
+\`\`\`
+
+A dumbbell row's number is always one dumbbell. The app knows whether the lift
+uses one or a pair, and volume counts a pair twice. Tap a logged weight to see
+how that set was loaded.
+
+> **In the app:** The app's load sheet turns each working weight into what to load (plates on the bar, a machine stack or dumbbells) without leaving the workout.
+
+## Units and rounding
+
+The app keeps two units, both under **Units** in Settings. **App-wide** covers
+your body weight and goals. **Equipment** covers sets, plates, bars, dumbbells
+and every number worked out from them. The small kg/lb switch at the top of the
+session changes the equipment unit only.
+
+A side stepped with **−** and **+** snaps to 0.25 kg, or 0.5 lb. Nothing else
+snaps. A number you type, or one the sheet builds, is logged exactly as it
+reads, so 101.3 stays 101.3. A suggested load rounds down to what your gym
+holds.
+
+The [plate calculator](/calculators/plates) on metrifitness.com works out
+the same plates.
+
+## RIR and RPE
+
+Effort measures how close a set came to failure. The app logs it as
+[reps in reserve](/docs/glossary), the reps you could still have done.
+RPE counts the same thing from the other end, out of 10.
+
+| Reps in reserve | RPE | Feels like                      |
+| --------------- | --- | ------------------------------- |
+| 0 (failure)     | 10  | Not one more rep                |
+| 1               | 9   | One more, maybe                 |
+| 2               | 8   | Two more, clean                 |
+| 3–4             | 6–7 | Moderate                        |
+| 5+              | 5 or less | Comfortable, far from failure |
+
+Each program logs effort its own way, set under **Effort logging** on its page.
+**Professional** picks failure, 1 to 4 or 5+. **Simple** picks failure, hard
+(1–2 left), moderate (3–4) or easy (5+). **Free** asks only when you want.
+A week the plan writes in RPE shows its target as "RPE 8", and you still rate
+the set in reserve.
+
+\`\`\`metri-demo
+effort
+\`\`\`
+
+## How close to failure
+
+Most growth comes from the last hard reps of a set. So most working sets
+belong 1 to 3 reps short of [failure](/docs/glossary). A set that ends
+with 4 or more left does little, unless the plan asked for an easy week.
+
+Beginners misjudge their reserve by a lot. That's why Foundations and the 3-
+and 4-day home plans send every working set to failure and log effort in
+Simple. Rate a set by the clean reps you could really have done, not by how it
+felt. [Intensity & proximity to failure](/docs/training-intensity) has the
+evidence.
+
+> **Tip:** Rate every set you can. A set with no effort is read as if it went to
+> failure, so it can only pull your numbers down.
+
+## The effort check
+
+The effort check looks for ratings that don't add up with the load and the
+reps. It speaks of patterns, never verdicts, and it never colours them.
+
+| Pattern                              | What it saw                                                        | What to do                                     |
+| ------------------------------------ | ------------------------------------------------------------------ | ---------------------------------------------- |
+| **Your reserve may be called low**   | More load at as many reps, and the effort stayed the same or eased | Take a bigger step next time                   |
+| **Sessions are going harder**        | Fewer reps with less in reserve at the same load or less           | Keep the load and look at sleep, food and rest |
+| **The sets may be too light**        | Every working set 4 or more from failure, for 3 sessions           | Add weight until the hardest sets leave 1 to 3 |
+| **Every set to failure**             | Every working set to failure, for 4 sessions                       | Leave 1 or 2 in reserve on most sets           |
+
+\`\`\`metri-demo
+effort-check
+\`\`\`
+
+It shows in three places. In the session, one line under an exercise's sets
+compares today with **Last training**. On the summary, the **Effort check**
+section lists the patterns this session closed. On the Metrics tab, under the
+exercise trends, it lists the ones still standing. A plan that asks for
+failure on purpose never reads as "every set to failure".
+
+## Related
+
+- [Intensity & proximity to failure](/docs/training-intensity) explains RIR
+  and failure.
+- [Suggestions, records and trends](/docs/how-progression) covers what the app
+  reads from these numbers.
+- [The session](/docs/how-the-session) covers logging a set.`,
+  },
+  {
+    id: 'how-progression',
+    category: 'getting-started',
+    order: 13,
+    title: 'Suggestions, records and trends',
+    description:
+      'How the metri app works out a suggested load and when to take it, what counts as a record, how the estimated max and the trends read, and what to do when a lift stops moving.',
+    tags: [
+      'app',
+      'suggestion',
+      'progression',
+      'records',
+      'pr',
+      'e1rm',
+      'trends',
+      'most improved',
+      'stall',
+    ],
+    body: `Progress is a trend over weeks, not one good day. The metri app reads every
+set you log through one number, an estimated max, and uses it for three
+things. It suggests the next load, it stars your records and it draws your
+trends. [Records, progress and suggested loads](/docs/records-and-suggestions)
+has every rule and number. This guide is where to find each one and how to use
+it.
+
+## The suggested load
+
+The suggestion shows only on a program of your own. Turn on **Suggest weights**
+on the program's page. It starts off, and the choice is kept per program. The
+ready-made plans never show it, because they progress by reps and effort and
+the load is your call.
+
+When it's on, the live row shows one line, such as "≈ 62.5 kg × 8 @ RIR 2 ·
+from set 1 today". **Use** fills in the weight and the reps. It never fills
+the effort, and it never fills a set by itself.
+
+- **Set 1** reads your most recent sessions of the exercise at similar reps.
+- **Set 2 onwards** reads the set you just logged. On target, the weight
+  stays. Easier than asked, it climbs. Harder, it drops.
+- **The load rounds down** to what your gym holds, so it's always a weight you
+  can load.
+
+\`\`\`metri-demo
+suggestion
+\`\`\`
+
+## When to take it
+
+Take it when the line reads plain and your warm-up felt normal. Skip it when
+today is off, after a bad night, a long gap or a new setup. "Rough estimate"
+marks a number that had to stretch, so treat it as a starting point. "Start
+lighter" means it's been a long time.
+
+The line can't see sleep, food or stress. That's why set 2 listens to set 1.
+If set 1 lands harder than its target, the next suggestion comes down, and
+that's the system working.
+
+## Records
+
+A set is a record when no earlier set of the exercise matched it on both weight
+and reps. The star says which kind it is.
+
+| Record                    | When                                                |
+| ------------------------- | --------------------------------------------------- |
+| **Heaviest ever**         | More weight than any earlier set                    |
+| **Most reps at a weight** | More reps than ever at that weight or heavier       |
+| **Best estimated max**    | Also the strongest set ever, by estimate            |
+
+An exercise's first two sessions are its **Baseline**, and records start from
+the third. A better rating of the same set is no record, and neither is more
+volume. The same star shows on the summary, the share card and the exercise's
+page.
+
+> **In the app:** The app estimates a 1RM from the sets you log on every exercise and keeps the trend and your PRs on your phone.
+
+## The estimated max
+
+The [estimated max](/docs/glossary) counts the reps you had left.
+
+\`\`\`
+e1RM = weight × (1 + (reps + RIR) / 30)
+\`\`\`
+
+100 kg × 5 with 2 in reserve reads like a 7-rep max, about 123 kg. A set
+logged without its effort is read as if it went to failure, so it can only
+read low. The [1RM calculator](/calculators/onerm) uses the same formula.
+
+## Trends
+
+The Metrics tab's **Exercise trends** counts the exercises and sessions of the
+last 30 days. **Most improved · 90 days** lists the lifts whose estimated max
+rose the most, comparing the first two sessions with the last two at similar
+reps. An exercise needs 4 or more sessions there to be compared.
+
+Tap an exercise to open its page. **Exercise history** draws its top set or its
+volume per session, with each record marked, then **Records**, **By week** and
+every session.
+
+\`\`\`metri-demo
+trend
+\`\`\`
+
+A change under 3% is normal day-to-day variation, so the app never calls it
+progress or a step back. Judge a lift over 3 to 4 weeks, never on one session.
+
+## When a lift stops moving
+
+A flat line for a week or two is normal. A lift that hasn't moved for 3 to 4
+weeks is worth a look. Before you change the plan, check these in order.
+
+1. **Are the sets hard enough?** If the effort check says "The sets may be too
+   light", add weight until the hardest sets leave 1 to 3 in reserve.
+2. **Are you rating honestly?** "Your reserve may be called low" means you can
+   probably add weight faster.
+3. **Are you recovering?** "Sessions are going harder" points at sleep, food,
+   stress or short rests. Keep the load and fix those first.
+4. **Is the setup the same?** A longer range of motion, a pause or a slower
+   tempo lowers the weight on purpose. A lower number isn't always a step back.
+
+If all four check out, the plan needs to change. Add a set a week for the
+muscle, or move to the next phase. [Progressive overload](/docs/progressive-overload)
+explains how.
+
+## Related
+
+- [Records, progress and suggested loads](/docs/records-and-suggestions) has
+  every rule, with examples.
+- [When to test a max](/docs/when-to-test-rm) covers where a real test fits.
+- [Sets, load and effort](/docs/how-sets-load-effort) covers the effort check.`,
+  },
+  {
+    id: 'how-free-session',
+    category: 'getting-started',
+    order: 14,
+    title: 'Training off-plan',
+    description:
+      "The metri app's free session for holidays, another gym or a day around an injury, recording a pain or injury and training around it, and continuing a program you ended.",
+    tags: [
+      'app',
+      'free session',
+      'holiday',
+      'travel',
+      'injury',
+      'pain',
+      'adapt',
+      'continue',
+      'resume',
+    ],
+    body: `Plans meet real life. You travel, the gym changes, something hurts, or you
+stop a program for a few weeks. The metri app has a way through each one that
+keeps your history honest and your program where you left it.
+
+## The free session
+
+A free session belongs to no program. Use it on a holiday, at another gym or
+on a day you train around an injury. On the Train tab, the **Free session**
+section holds **Train without a plan**. Its start button opens the session.
+Home offers it too when no program runs or the week is done.
+
+It opens empty. Tap **Add an exercise**, pick one, and it opens with one set.
+Log it, use **Add a set** for more, then add the next exercise. Effort is
+optional, and no row names a target. A swap is today's at once, since there's
+no plan beyond today.
+
+Finishing works as in any session. A free session with nothing logged is
+discarded, so it never claims the day.
+
+## What a free session counts for
+
+A free session is work you did, so most of the app counts it.
+
+| Counts it                                  | Leaves it out                                      |
+| ------------------------------------------ | -------------------------------------------------- |
+| Records, the estimated max and the trends  | Your program's week, which doesn't move            |
+| Weekly volume and the body map             | Your program's adherence and streak                |
+| The history, the timeline and the export   | The next program session's prefill and suggestion  |
+
+The calendar marks its day **Other activity**, which never breaks a streak.
+If you also trained your program that day, the day stays **Trained**. The
+**Sessions** history keeps them in a **Free sessions** group of their own.
+
+> **In the app:** The app turns the sets you log into weekly volume per muscle and shows fatigue and recency on a body map, all on one phone.
+
+## Recording a pain or injury
+
+On the Train tab, **Injuries & pain** holds **Record a pain or injury**. Fill
+in **Where it hurts**, the **Side** where there are two, **When it started**,
+the **Pain** from 0 to 10 and, if you like, **What makes it worse** and
+**Notes**. **Record it** saves it.
+
+The app records and follows a problem. It never diagnoses one. Every warning it
+shows recommends a physiotherapist or a specialist for a diagnosis.
+
+> **Warning:** Sharp pain, pain that gets worse from session to session, swelling, numbness
+> or pain at night needs a professional, not a workaround. Stop loading the
+> area and get it seen.
+
+## Training around it
+
+Once a problem is recorded, every exercise that loads that area is marked
+"Locked" with the area's name. You'll see it in a split's preview, in the
+exercise picker, on the session's chip and on the exercise's page. A lower-back
+problem locks the deadlifts, the bent-over rows, the back squat and the
+standing press, for example. The leg press and the supported rows stay open.
+
+The lock is soft. It never blocks you. The first set of a locked exercise asks
+once per session.
+
+- **Swap it** opens the swap, which offers only exercises that spare the area.
+- **Do it anyway** is a hold, and it won't ask again that session.
+- **Cancel** leaves the set as it was.
+
+To change the program itself, open the problem and tap **Adapt your program**.
+It lists the locked exercises in what's left of your program. Pick one swap per
+exercise, and it reaches every split that plans it. **Undo** puts the planned
+exercise back.
+
+## Following it up
+
+After each session, the summary asks **Any pain or discomfort?** Mark each
+problem better, same or worse in one tap. **Something new hurts** records
+another, and **All good** puts the question away. You can skip it.
+
+The problem's page shows the pain then and now and every update. **Add an
+update** records one any day. **Mark as resolved** asks how it was handled and
+lifts every lock at once. Your program keeps the swaps made for it until you
+undo them. If it comes back, **Mark as active again** reopens it. Past problems
+keep their dates and how each was handled.
+
+## Continuing an ended program
+
+Ending a program keeps it at the place you left it. **Hold to abandon** on the
+current program ends it, and every session stays.
+
+With no program running, **Pick up where you left off** sits at the top of the
+Train tab with the phase and week it stood on. **Continue** picks it up right
+there. Its page offers **Continue where you left off** over **Start it over**,
+which runs the start flow from the beginning.
+
+Continuing keeps the same sessions, history and **Last training**. The days the
+program was ended are never marked missed, and the calendar starts again from
+the day it runs. With another program running, the app asks first and ends that
+one. Finish or discard a program's open session before you continue one.
+
+## Related
+
+- [Training at home](/docs/training-at-home) covers what to do with dumbbells
+  and bands.
+- [Swaps, variants and warm-ups](/docs/how-swaps-warmups) covers the swap
+  sheet.
+- [Programs and your week](/docs/how-training-programs) covers starting a
+  program.`,
+  },
+  {
+    id: 'how-swaps-warmups',
+    category: 'getting-started',
+    order: 15,
+    title: 'Swaps, variants and warm-ups',
+    description:
+      'Swapping an exercise in the metri app and for how long, variants including one-arm and one-leg versions, warm-up and mobility routines, and skipping a set, an exercise or a day with a reason.',
+    tags: [
+      'app',
+      'swap',
+      'variants',
+      'unilateral',
+      'one-arm',
+      'single-leg',
+      'warm-up',
+      'mobility',
+      'skip',
+      'reason',
+    ],
+    body: `The plan names an exercise, and the gym doesn't always agree. A machine is
+taken, a joint complains, or you'd simply rather do something else. The metri
+app lets you swap for today or longer, and skip with a reason, without losing
+track of what the plan asked.
+
+## Swapping an exercise
+
+On the exercise's page, tap the swap glyph under its picture. The sheet lists
+two groups.
+
+- **Variants · same movement** comes first. It's the plan's movement on other
+  kit, such as a dumbbell press for a barbell press.
+- **Other options · same muscles** is set apart. These are other movements for
+  the same muscles.
+
+The sheet never offers an exercise already in the split. With an injury or
+pain recorded, it never offers one that loads that area either.
+
+## Why and for how long
+
+Pick an exercise and the app asks **Why**, then **For how long**. The reason
+picks the usual length for you, and you can change it.
+
+| Why                      | Picks                 | What it does                                                         |
+| ------------------------ | --------------------- | -------------------------------------------------------------------- |
+| **Machine busy**         | **This session**      | Only today. The next session opens on the planned exercise again     |
+| **Discomfort or injury** | **Next 2 sessions**   | The coming sessions with this exercise open on the swap, then it returns |
+| **Preference**           | **Rest of the cycle** | Future sessions open on the swap, and the planned one stays an alternative |
+
+**Next 4 sessions** is there too. Beyond today, a swap reaches the same
+exercise on every split of the phase that has it. **Rest of the cycle** keeps
+the planned exercise among the alternatives, so you can swap back the same
+way. In a free session a swap is always today's.
+
+## Variants, one arm and one leg
+
+Variants are separate exercises, and each keeps its own history. Loads never
+cross from one to another, so a new variant starts with no history. Your first
+sessions on it are its baseline.
+
+Many movements also come in a one-side version. There are one-arm overhead
+extensions, one-arm pushdowns, curls and rows, the single-leg press and
+extension, and the single-leg hip thrust, among others. A one-side exercise
+carries a [Unilateral](/docs/glossary) chip. Train each side on its
+own, with the same sets and reps on each, and log the weight of one side. On
+dumbbells that's one dumbbell.
+
+Use a one-side version when one side lags, when the gym is short on kit, or
+when the two-side lift bothers a joint. It has no history of its own yet, so
+pick a weight you can control for every rep.
+
+> **In the app:** Follow a program in the app: each week shows what's prescribed, and you log weight, reps and RIR against it, set by set, on one phone.
+
+## Warm-ups and mobility
+
+On the Train tab, **Warm-up & mobility** opens the routines in two groups,
+**Warm-up** and **Mobility**. The ready-made ones follow four steps. Raise your
+temperature, activate the muscles that will work and mobilise the joints the
+lift needs. Then ramp up with 2 sets at about 40% and 80% of your working
+weight. Held stretches belong after training.
+
+Open a routine to read its steps, and **Show demo** to see one. The ready-made
+routines can't be changed, so **Make my own copy** gives you one to edit.
+**New routine** starts one from scratch with its own steps.
+
+Each session opens with **Warm up first**. **See the routine** opens one, and
+**Warmed up** or **Skipped it** answers. Ramp-up sets are never logged as
+sets, so they never count toward volume or records.
+
+## Skipping a set or an exercise
+
+Skipping is honest logging. A skipped set counts as missed, never as trained.
+
+- **Skip a set** with the glyph in the live row's top corner. The app asks
+  first, since that's volume you didn't train.
+- **Skip an exercise** with the skip glyph under its picture. Every planned set
+  counts as missed.
+- **Restore** brings either back while the session is open.
+
+Log a set on another exercise while one is half done and the app asks. **Go
+back and finish it** returns you, and **Mark missed and continue** settles it.
+Missed exercises move to the end of the strip, behind **Missed exercises**.
+
+## Skipping a day with a reason
+
+A planned day that passes with nothing logged turns missed on its own. Open
+that day on the calendar, on the Metrics tab, to say why. **Mark this day**
+offers **Trained**, **Rest**, **Missed** and **Other activity**, and the
+reasons are sick, busy, travel, injury, fatigue, deload and other.
+
+A red day changes only with a reason, so your streak reflects what really
+happened. Train within two days of a missed planned day and it counts as moved
+on its own, so the streak holds.
+
+> **Tip:** A busy machine is a one-session swap, not a skipped exercise. Swapping keeps
+> the volume, and the plan comes back next time.
+
+## Related
+
+- [The session](/docs/how-the-session) covers the page, the strip and the
+  summary.
+- [Training off-plan](/docs/how-free-session) covers injuries and training
+  around them.
+- [Technique: ROM, TUT & tempo](/docs/lifting-technique) covers how to perform
+  each lift.`,
+  },
+  {
+    id: 'how-food-diary',
+    category: 'getting-started',
+    order: 16,
+    title: 'The food diary: meals, targets and the streak',
+    description:
+      "How the diary on the Nutrition tab works: the day's ring and macro bars against your phase, the meals, unknown and fasted days, copying days, the streak and what to aim for.",
+    tags: [
+      'app',
+      'nutrition',
+      'diary',
+      'meals',
+      'calories',
+      'macros',
+      'protein',
+      'fiber',
+      'streak',
+      'fasting',
+      'copy',
+    ],
+    body: `The food diary is the **Today** section of the **Nutrition** tab. It shows one
+day at a time, set against the targets of your nutrition phase. This guide
+walks through what you see there and how to read it. Finding and logging a
+food has its own guide, [Finding and logging food](/docs/how-logging-food).
+
+## The day at a glance
+
+The section's title is the day itself. The arrows beside it step back to
+earlier days, or ahead up to a month to see what you copied there. **Today**
+brings you back.
+
+The day opens on **Water**, because you log it all day long. Under it come the
+calories as a ring, then protein, carbs, fat and fiber as bars. Last come the
+meals, in order. They are **Breakfast**, **Lunch**, **Dinner**, **Snacks** and
+**Other**, for whatever fits none of them.
+
+Every target on the tab comes from a nutrition phase. With no phase running,
+**Start your phase** leads the tab, and the diary still adds up what you eat.
+The phase and how it sets your numbers are in
+[Body log, phases and the food diary](/docs/body-and-nutrition).
+
+## Calories and macros against your targets
+
+The ring fills as you eat and says how many kcal are left, or how many over.
+Each bar does the same for protein, carbs, fat and fiber. Try it below with a
+sample day. Nothing you change here is saved.
+
+\`\`\`metri-demo
+kcal-macros
+\`\`\`
+
+The colours tell you how far a number is from its target.
+
+| Colour | Meaning                     | Words beside it              |
+| ------ | --------------------------- | ---------------------------- |
+| Green  | Within 10 % of the target   | On target, with a check      |
+| Orange | 10–20 % off                 | A bit over, or a bit under   |
+| Red    | More than 20 % off          | Well over, or well under     |
+
+Today is still being eaten, so it only flags going over. A day ahead is
+planned, so it's never judged. Fiber's target is a floor, so any amount past
+it counts as good. The colour always comes with a glyph and words.
+
+## Meals
+
+Each meal lists what you logged in it, with its calories and macros. Tap **+**
+on a meal to open the food search for it. Tap an entry to change its amount,
+its unit or its meal. Its detail also removes it, with a press and hold. The
+same food twice in a meal
+becomes one entry, so two slices logged one at a time read "2 × 1 slice".
+
+The **⋯** beside a meal's name holds **Copy to other days** and **Save as a
+meal**. An empty meal whose day before had that meal offers **Same as
+yesterday**, which copies it in one tap.
+
+Under the meals, **Meal ideas and plans** opens ready-made examples to log.
+[Recipes, saved meals, ideas and water](/docs/how-recipes-meals-water) covers
+them.
+
+## Unknown and fasted days
+
+A missing number beats a wrong zero. A day you didn't log reads as a day of
+nothing, and that pulls every average down. So the app keeps track of how
+each day stands.
+
+- **Logged** counts in your averages.
+- **Fasted** is a real day of 0 kcal, and it counts too.
+- **Marked unknown** keeps its entries in the diary, but leaves the day out
+  of every average until you clear the mark.
+- **Nothing logged** on a past day reads as unknown by itself.
+
+The food mark sits at the foot of the calorie card, and the water mark under
+the water buttons. Use **Mark unknown** when you ate or drank something you
+didn't log. **Mark fasted** shows only while the day holds no food. Logging a
+food on a fasted day clears the fast. **Clear mark** undoes either.
+
+When you keep a diary, Home lists the **Days to fill in** and an evening
+reminder asks about the day's food and water. Both only ask about what you
+actually keep a log of.
+
+## Copying days
+
+**Copy this day to other days** sits under the meals. It opens a month grid
+where you pick any days, from a year back to a month ahead. Each food lands in
+its own meal on every day you pick. You can copy a single entry from its
+detail, or a whole meal from its **⋯**, the same way.
+
+Copying ahead is planning. A day ahead reads as planned, not eaten, so it
+never counts in your reports or your streak until it comes.
+
+## The streak
+
+Under the day's totals, a line shows this week, Monday first. A filled dot
+marks each day you logged food or fasted. A ring marks the rest, and the days
+to come are dashed. Under it the app says how many days in a row you've
+logged. A streak runs on through today until the day is over. It is never red
+and never says "missed".
+
+**Share this day** under the meals makes a card of the day, and of its week
+beside it, to post through your phone's share sheet.
+
+## What's ideal
+
+- **Protein first.** Hit its bar most days. The amount depends on your phase
+  and is explained in [Macros](/docs/macros).
+- **Fiber** has a goal of 14 g per 1,000 kcal of your target. Fruit,
+  vegetables, legumes and whole grains get you there. See
+  [Diet quality](/docs/diet-quality).
+- **Judge the week, not the day.** One day over or under changes nothing. Open
+  **Reports** to read the week's average before changing anything.
+- **Log as you eat.** Weigh food raw unless its name says cooked.
+  [Tracking food](/docs/tracking-food) has the rules.
+- **Mark what you didn't log.** An honest unknown keeps your averages true.
+
+> **In the app:** Log meals from a bilingual catalogue of over 5,000 foods, a package's barcode, a meal described in words or a quick calorie entry, all offline, and the day adds up on your phone.
+
+## Related
+
+- [Finding and logging food](/docs/how-logging-food): search, barcodes,
+  labels and quick add.
+- [Recipes, saved meals, ideas and water](/docs/how-recipes-meals-water): the
+  shortcuts and the water card.
+- [Body log, phases and the food diary](/docs/body-and-nutrition): the phase
+  behind every target.
+- [Tracking food](/docs/tracking-food): weighing and logging so the numbers
+  mean something.`,
+  },
+  {
+    id: 'how-logging-food',
+    category: 'getting-started',
+    order: 17,
+    title: 'Finding and logging food',
+    description:
+      'How to log a food in the metri app: the search and its sources, the online search, portions, a barcode, a label scan, quick add, a meal typed in words, your own foods and favorites.',
+    tags: [
+      'app',
+      'nutrition',
+      'logging',
+      'search',
+      'barcode',
+      'label',
+      'scan',
+      'quick add',
+      'portions',
+      'favorites',
+      'online',
+    ],
+    body: `Every way to log a food starts in the same place, the food search. This guide
+goes through it from top to bottom, then the ways to log without searching.
+Where each entry lands and how the day adds up are in
+[The food diary](/docs/how-food-diary).
+
+## Opening the food search
+
+Tap **+** on a meal in the **Nutrition** tab. Home's meal buttons and the
+**Log food** shortcut on the app icon open the same search. It covers the
+whole screen, over the diary.
+
+At the top sits the meal the food goes to. Tap it to switch to another meal.
+Under it come the search field and five tiles. They are **Scan barcode**,
+**Describe your meal**, **Quick add**, **New food** and **Meal ideas**. Then
+three tabs.
+
+- **History** lists your favorites first, each with a star, then the foods
+  you logged lately, at the amount you last logged.
+- **Search** lists the catalogue A to Z until you type a word.
+- **My foods** holds what you made yourself, under **Foods**, **Meals** and
+  **Recipes**.
+
+Typing on **History** moves you to **Search**.
+
+## Searching, and where results come from
+
+The name that is exactly your word comes first, then names that start with
+it. Your own foods lead each group. A plural finds its singular, so "eggs"
+finds the egg. A food also answers to its name in the other language.
+
+Under the tabs, chips choose where the results come from.
+
+| Chip          | What it shows                                                                 |
+| ------------- | ----------------------------------------------------------------------------- |
+| **All**       | Everything below, your saved meals first                                      |
+| **Catalogue** | Over 5,000 built-in foods from USDA, plus packaged foods sold in Mexico       |
+| **Mine**      | Your own foods, recipes and saved meals                                       |
+| **Online**    | Only the online search, if you turned it on                                   |
+
+Every row says its source with a glyph and a word. Nothing on these lists
+needs the internet, except the online results.
+
+### The online search
+
+It is optional and off until you turn it on. The first time a search comes
+up short, an invite reads **Not here? Search online too** and explains what it
+does, with the switch. **Online features** in Settings holds the same switch.
+
+Once it's on, packaged products come from Open Food Facts, straight from your
+phone. With a free account, restaurants and brands come from FatSecret
+through metrifitness.com. It only sends the words you search, and needs at
+least three letters. A food you pick is saved to **My foods**, so from then on
+it's found and logged offline.
+
+## Amounts and portions
+
+Each row shows the food's name, the amount in lime and its calories. With a
+phase running, it also shows their share of your daily target. Under them sit its protein, carbs and fat.
+Tap the amount to cycle through the ones that fit. They are the amount you
+logged last, the food's serving, its household portions ("1 cup", "1 slice")
+and 100 g. Tap **+** to log it. The search stays open for the next food.
+
+Tap the row itself for the food's detail. There you set the amount in
+servings, a household portion or grams. Switching the unit keeps the grams
+exactly. The detail shows the nutrition label for that amount and per 100 g.
+Its star adds the food to your favorites, and **Copy to other days** puts it
+on other days too.
+
+A catalogue food can't be changed, since its values are as USDA published
+them. **Save a copy to edit** makes it one of your own foods. Your own foods
+open with **Edit this food**.
+
+## Scanning a barcode
+
+**Scan barcode** opens the camera for a package's barcode. The code is looked
+up on your phone, among your own foods and the packaged foods sold in Mexico
+that the app carries. Nothing is sent.
+
+- **Found** opens the food at the package's serving, ready to add.
+- **Not in the offline list yet**, or a label only partly known, offers
+  **Create it from the package**. It opens a new food with what is known
+  filled in.
+
+The food you save keeps the code, so the next scan finds it at once.
+
+## Your own foods and the label scan
+
+**New food** makes a food of your own from a package label. Type the numbers
+per 100 g, exactly as printed, and a serving, which is only the amount filled
+in when you log it.
+
+**Scan the label** fills those numbers from a photo of the nutrition table.
+Take it with the camera or choose one from your gallery. The photo is read on
+your phone and deleted right after. Each number it read carries **From the
+label** until you change it. A table per serving is scaled to 100 g, and a
+drink's 100 ml counts as 100 g. Check every number against the package before
+you save.
+
+## Quick add and describing a meal
+
+**Quick add** takes the calories straight in, with protein, carbs and fat if
+you know them and an optional name. Use it for a restaurant meal or a rough
+guess. A roughly right entry beats a gap.
+
+**Describe your meal** reads a meal written the way you would say it, like "2
+scrambled eggs, a corn tortilla and a cup of rice". To dictate it, tap the
+microphone on your keyboard. The app never asks for the microphone itself.
+Under **What metri found**, each food shows with its amount. Tap one to pick
+another food or change the amount. Words it couldn't match say **Not found**
+and are left out. The check at the top adds the rest in one go.
+
+## What's ideal
+
+- **Pick the closest plain food** over a guess. A generic "chicken breast,
+  raw" is more honest than a brand you're unsure of.
+- **Weigh raw, log raw**, unless the food's name says cooked.
+- **Be consistent.** The same food logged the same way each time matters more
+  than being exact.
+- **Star what you eat often.** Favorites lead **History**, so the next time is
+  one tap.
+
+[Tracking food](/docs/tracking-food) explains raw versus cooked and how to read
+a label.
+
+> **In the app:** Log meals from a bilingual catalogue of over 5,000 foods, a package's barcode, a meal described in words or a quick calorie entry, all offline, and the day adds up on your phone.
+
+## Related
+
+- [The food diary](/docs/how-food-diary): the day, its targets and its marks.
+- [Recipes, saved meals, ideas and water](/docs/how-recipes-meals-water):
+  logging a whole meal or a whole day at once.
+- [Tracking food](/docs/tracking-food): weighing and labels.
+- [Food swaps](/docs/food-swaps): lighter versions of what you already eat.`,
+  },
+  {
+    id: 'how-recipes-meals-water',
+    category: 'getting-started',
+    order: 18,
+    title: 'Recipes, saved meals, ideas and water',
+    description:
+      "The food diary's shortcuts in the metri app: saved meals, recipes logged by the serving, meal ideas and day plans fitted to your calories, and the water card. When to use each.",
+    tags: [
+      'app',
+      'nutrition',
+      'recipes',
+      'saved meals',
+      'meal ideas',
+      'day plans',
+      'meal prep',
+      'water',
+      'hydration',
+    ],
+    body: `Logging food one item at a time works, but most people eat the same few meals
+again and again. The diary has four shortcuts for that, plus the water card.
+All of them work offline. Logging a single food is in
+[Finding and logging food](/docs/how-logging-food).
+
+## Which one to use
+
+| You want to log                                  | Use                 |
+| ------------------------------------------------ | ------------------- |
+| The same meal you had before, food by food       | A **saved meal**    |
+| A dish you cook in a batch and eat by the plate  | A **recipe**        |
+| Something new, from an example to start from     | A **meal idea**     |
+| A whole day of eating, already balanced          | A **day plan**      |
+| A glass, a bottle, a shaker                      | The **water** card  |
+
+## Saved meals
+
+A saved meal is a meal you already logged, kept to log again in one tap. Open
+the **⋯** beside a meal's name in the diary and choose **Save as a meal**. Give
+it a name, and every food goes in at the amount you logged.
+
+Find it under **My foods**, then **Meals**, in the food search. Its **+** logs
+every food as its own entry, so you can still change one part afterwards. Tap
+the meal itself to change an amount, add a food or take one out. Each food
+keeps its own unit, in grams, servings or a household portion. **Portions to
+add** scales every food in proportion, so 1.5 is half again of each. What you
+already logged stays as it was.
+
+## Recipes
+
+A recipe is for a dish you cook in a batch, like a pot of chili or a tray of
+chicken and rice. Open **My foods**, then **Recipes**, and tap **New recipe**.
+
+1. Name it, and say how many **Servings** the whole pot makes.
+2. Add the **Ingredients** at their raw amounts for the whole pot.
+3. If you weigh the finished dish, type its **Cooked weight (g)**. A serving
+   in grams then matches your plate. Leave it empty to count the raw
+   ingredients.
+
+The recipe becomes one of your foods, under **Recipes**, and you log it by the
+serving like any food. Its detail says **My recipe**. **Make more or less**
+changes every ingredient to make another number of servings, while one serving
+stays the same. Change an ingredient and the next serving you log follows. The
+entries already logged keep their numbers.
+
+## Meal ideas and day plans
+
+**Meal ideas and plans**, under the meals in the diary, opens ready-made
+examples. The **Meal ideas** tile in the food search opens them too. They are
+examples to start from, not rules.
+
+- **A meal idea** lists what is in it and what it adds up to. **Log this
+  meal** logs each ingredient as its own entry, so you can drop or change one.
+- **A day plan** is a whole day of meals. With a phase running, every amount
+  is fitted to your daily calories and rounded to kitchen measures. The plan
+  says **Adjusted to your** and your number of kcal. It keeps its own
+  proportions, so its macros can differ a little from yours. **Log this day**
+  logs every meal at once.
+
+Without a phase, a day plan is the example as written, and it says so. Start a
+phase and it fits itself to you.
+
+## Water
+
+The water card sits first under **Today**, because you drink all day long.
+
+- **+250 ml** adds a glass.
+- **Other amount** adds any amount up to 5,000 ml.
+- The undo button takes the last drink back.
+
+The daily target is the result you kept in the hydration calculator, with
+**Use as my water target**. Without one, the app estimates it from your weight
+and activity. With no weight yet, it is eight glasses.
+
+Water has no calories, and it never makes a day count as logged food. If you
+drank but didn't log it, **Mark unknown** under the water buttons leaves the
+day out of your water averages.
+[Hydration](/docs/hydration) explains how much you need.
+
+## What's ideal
+
+- **Save the meals you repeat.** Two or three saved breakfasts make the
+  morning one tap.
+- **Weigh a recipe once it's cooked.** A cooked weight makes every plate you
+  weigh accurate.
+- **Use a day plan to learn, then adjust.** It shows what a day at your
+  calories can look like. Change any amount from your diary afterwards.
+- **Log water as you drink it.** A glass on waking and one with each meal
+  spread it over the day.
+
+> **In the app:** Log meals from a bilingual catalogue of over 5,000 foods, a package's barcode, a meal described in words or a quick calorie entry, all offline, and the day adds up on your phone.
+
+## Related
+
+- [The food diary](/docs/how-food-diary): the day, copying days and the
+  streak.
+- [Finding and logging food](/docs/how-logging-food): the food search.
+- [Hydration](/docs/hydration): water and steps.
+- [Diet quality](/docs/diet-quality): what to put in those meals.`,
+  },
+  {
+    id: 'how-body-photos',
+    category: 'getting-started',
+    order: 19,
+    title: 'Body log and progress photos',
+    description:
+      "How the metri app keeps your body log: weigh-ins as a weekly average, the check-in's eight tape sites, body fat from the tape, the phase, and progress photos with a pose guide, compare, share and the lock.",
+    tags: [
+      'app',
+      'body',
+      'weigh-in',
+      'weekly average',
+      'check-in',
+      'tape',
+      'measurements',
+      'body fat',
+      'phase',
+      'photos',
+      'compare',
+      'privacy',
+    ],
+    body: `Your body log is three things kept together. They are the scale, the tape and
+the camera. The weigh-in and the check-in live in the **Body** section of the
+**Metrics** tab, and your progress photos open from Home. This guide shows
+where to tap and how to get readings you can trust. Why each one matters is in
+[Measuring progress](/docs/measuring-progress).
+
+## Weighing in
+
+Tap **Weigh in** in the Body section, or on Home when a weigh-in is due. Weigh
+yourself on waking, after the bathroom, on the same scale. The section says in
+words where you stand, like **Due today** or **Up to date**, with your last
+reading.
+
+The app judges the **weekly average**, never one reading.
+
+| Weigh-ins in a week | What the app does                  |
+| ------------------- | ---------------------------------- |
+| 3 or more           | Averages and judges the week       |
+| 1–2                 | Shows the number, doesn't judge it |
+| 0                   | Leaves the week pending            |
+
+A jump of a kilo or more overnight is water and food, not fat. Log it anyway,
+and the average absorbs it. The reminder comes on Monday, Wednesday and
+Friday at 07:30 until you pick your own days.
+[Weight tracking](/docs/weight-tracking) explains the weekly calendar.
+
+> **In the app:** Log each morning's weigh-in and the app works out the weekly average for you, with every reading kept on your phone.
+
+## The check-in and its eight sites
+
+**Check in** opens the scale and the tape in one sitting. Everyone measures
+the same eight sites, from head to toe. They are the neck, shoulders, chest,
+right arm, waist, hips, right thigh and calf. It takes about three minutes.
+
+The screen opens on **Before you start**. Measure at the same time each week,
+ideally in the morning, before you eat or train. Keep the tape level and snug,
+without pressing in. Read each site twice.
+
+**Measure arms and legs on your right side only, every time.** Switching sides
+shows change that isn't there. Each site has a small figure with a band where
+the tape goes, and **How to measure** opens the details. It shows where the
+tape goes, how to stand and the usual mistake.
+
+Pick a past day with **Change** beside the date to correct a check-in or
+delete it. Weight always shows beside your key tape site. That is the waist
+for men and the hips for women.
+
+> **In the app:** Your tape check-ins sit next to your weight trend in the app, so you read the scale and the tape together on one phone.
+
+## Body fat from the tape
+
+The neck and the waist, plus the hips for women, let the app estimate your
+body fat with the [Navy method](/docs/glossary). It needs your
+height and sex in Settings. A check-in with those sites saves the estimate as
+your [body fat](/docs/glossary) and refreshes your energy estimate.
+Read its trend over weeks, not one number.
+[The body-fat guide](/docs/body-fat-guide) compares the ways to measure it.
+
+## Your goal and phase
+
+A phase is what your body log is read against. Start one from **Start your
+phase** on the Nutrition tab. The editor has four short steps. You pick the
+phase, then how it moves, then see the targets that follow, then review it and
+pick your **Check-in day**.
+
+A cut is planned from its goal weight. The pace stays inside a safe band for
+your body fat, and the length follows from both. The app then builds a
+target weight for every week and compares your weekly average with it.
+[Body log, phases and the food diary](/docs/body-and-nutrition) has the
+details, and [Cut, bulk or maintain?](/docs/choosing-your-phase) helps you pick.
+
+## Taking progress photos
+
+Tap **Progress photos** on Home. A check-in holds one photo of each of five
+poses. They are **Front**, **Back**, **Left side**, **Right side** and
+**Flexed**. It can also hold silent clips of up to 3 minutes.
+
+The camera walks the poses in order, in one 3:4 frame. A switch under the frame
+picks what lies over the view.
+
+- **Pose guide** draws how to stand for that pose, with a line or two of
+  instructions under the frame.
+- **Last photo** lays the same pose from an earlier check-in over the view,
+  so you can line up with it.
+
+The eye shows or hides it, and the slider sets how strongly it shows. It
+starts at 10 %, enough for a reference. The app remembers your choice. A
+self-timer of 3, 5 or 10 seconds lets you step back.
+
+Take photos once a week, in the same spot and light, at the same time of day.
+
+## Check-ins by pose
+
+Each check-in shows its five pose slots, each with the moment it was taken.
+Tap an empty slot to take that pose. **Take the missing poses** walks through
+the rest. A photo can be re-tagged to another pose, and the two swap.
+
+To change one photo, open it and use **Replace this pose**. **Retake this
+pose** opens the camera on it. **Pick one from the gallery** shows the photo you
+picked first, and you hold to replace. The rest of the check-in stays as it
+was. Until the new photo is saved, the old one stays.
+
+Already have photos? **Import from gallery** brings many in at once. Each day
+becomes its own check-in, and you tap a pose under each photo.
+
+## Compare and share
+
+**Compare** puts one pose from two check-ins together. Choose **Side by side**,
+**Slider**, **Fade** or a **Grid** of up to four. Under it you see the days
+between them, the change in weekly-average weight and your key tape site.
+**Align** lets you pinch and drag to line the photos up, and each photo
+remembers it.
+
+**Make a share card** builds an image to post. Pick the format and the style,
+whether to show numbers and dates, and **Blur face** if you like. **Changes**
+shows only what moved, never your weight. The card is made on your phone and
+leaves only through the share sheet you open.
+
+## The privacy lock
+
+Photos and clips stay on your phone. They are never synced and never saved to
+your gallery. In Settings, **Lock progress photos** asks for your fingerprint,
+face or phone PIN before any photo screen opens. One unlock lasts until you
+leave the app. The timeline and the highlights show "Photos locked" in their
+place until then.
+
+## Related
+
+- [Measuring progress](/docs/measuring-progress): what to track and how
+  often.
+- [Weight tracking](/docs/weight-tracking): weigh-in rules and the weekly
+  target.
+- [Reading your numbers](/docs/reading-your-numbers): what weight and tape
+  say together.
+- [Body log, phases and the food diary](/docs/body-and-nutrition): the phase
+  and its targets.`,
+  },
+  {
+    id: 'how-metrics-reports',
+    category: 'getting-started',
+    order: 20,
+    title: 'Metrics, reports and highlights',
+    description:
+      "How to read the metri app's numbers: the calendar and the timeline, the body map and the week's sets, exercise trends and the effort check, the nutrition reports, and your monthly and yearly highlights.",
+    tags: [
+      'app',
+      'metrics',
+      'calendar',
+      'timeline',
+      'body map',
+      'sets',
+      'volume',
+      'trends',
+      'e1rm',
+      'effort',
+      'reports',
+      'highlights',
+    ],
+    body: `The **Metrics** tab is where you look back. From the top, it holds the
+calendar, the body map with this week's sets per muscle, exercise trends with
+the effort check, the body log, and activity and sleep. The week's food lives
+under **Reports** on the Nutrition tab. This guide says what each one shows and
+which to read for a week, a month or a year.
+
+## The calendar and the timeline
+
+**Calendar** opens on the week strip. Tap **Month** for the whole month, and
+**Weeks** to go back. A trained day is lime, a planned day you missed is red,
+and a rest day is gray. Each also has its own shape, so colour is never the
+only sign.
+
+Tap any day for its details. You'll see every set you logged, the day's food
+and water, and any mark on it.
+
+Under the calendar, **Timeline** opens your whole history on one rail, newest
+first. It shows sessions with their records, weigh-ins, tape days, photo
+check-ins, food days, phases and programs. Chips narrow it to **Training**,
+**Records**, **Body**, **Nutrition** or **Photos**. A record is the one thing in
+lime. Tap an event to open it, like a session's summary or that day's
+check-in. It shows the last 60 days first, and **Load earlier** goes further
+back.
+
+## The body map and the week's sets
+
+The body map colours each muscle by the work you logged. Its views say
+different things.
+
+- **Balance** compares weekly hard sets with your target.
+- **Fatigue** estimates what is still recovering.
+- **Strength** shows when each muscle was last trained and its best estimated
+  max.
+
+Switch between **Front** and **Back**, and between **This week**, **Month** and
+**3 months**. Tap a muscle for its detail, with the exercises behind it. Try it
+below on a sample week.
+
+\`\`\`metri-demo
+body-map
+\`\`\`
+
+Under the map, **Sets per muscle this week** counts working sets since Monday.
+The aim is 10–20 a week for each muscle. A muscle that only assists counts half
+a set, so four squat sets add two to the adductors. Each bar opens that
+muscle's detail. Why that range builds muscle is in
+[Volume and frequency](/docs/volume-frequency).
+
+> **In the app:** The app turns the sets you log into weekly volume per muscle and shows fatigue and recency on a body map, all on one phone.
+
+## Exercise trends and the effort check
+
+**Exercise trends** shows what you trained in the last 30 days. **Most improved
+· 90 days** lists the lifts whose estimated max rose the most. It compares
+your first two sessions with your last two at similar reps, and it needs four
+sessions or more. A change under 3 % is normal day-to-day variation. Try a
+sample trend below.
+
+\`\`\`metri-demo
+trend
+\`\`\`
+
+Under the trends, the **Effort check** looks at your last four weeks of
+ratings. It appears only when something doesn't add up with the load and the
+reps. It may say your reserve is called low, that sessions are going harder,
+that the sets may be too light, or that every set went to failure. Each comes
+with what to do. Treat it as a pattern to look at, never a verdict.
+[Training intensity](/docs/training-intensity) explains
+[RIR](/docs/glossary), and
+[Records, progress and suggested loads](/docs/records-and-suggestions) the
+estimated max.
+
+> **In the app:** The app estimates a 1RM from the sets you log on every exercise and keeps the trend and your PRs on your phone.
+
+## The nutrition reports
+
+**Reports**, near the end of the Nutrition tab, reads one calendar week at a
+time, Monday first. The arrows step to other weeks.
+
+- **Calories** shows a bar a day, your goal dashed and your daily average
+  solid. Tap or drag across the bars to read any day.
+- **By meal** splits the week's calories by meal.
+- **Macros** shows each day's protein, carbs and fat as shares of its
+  calories.
+- **Nutrients** is a table of total, goal and the difference.
+
+The averages count only the days you logged. A day marked unknown, or a past
+day with nothing in it, is left out, and the report says how many there were.
+A fast counts as a day of 0 kcal. The bars and the differences take the
+diary's colours, green near the goal and red far from it.
+
+## Your highlights
+
+Under the timeline on Metrics, **Highlights** puts a month or a year on one
+page. Choose **Month** or **Year**, then the period. It opens on the month just
+closed, and an open period says "so far". In the first week of a month, the
+inbox tells you the last one is ready.
+
+Each card holds one idea. You'll find sessions, working sets, volume and time,
+your best month and biggest session, consistency, new records and the
+strongest gains. Then come your weekly-average weight against your phase, the
+most improved tape site, the first and last photos and your food diary. Last,
+**What went the other way** lists lifts that dropped. The **Anomalies** at the
+bottom are the period's effort findings, with what to do about them. A card
+with no data simply doesn't show.
+
+## Reading a week, a month and a year
+
+| Period   | Read it for                                               | Where                         |
+| -------- | --------------------------------------------------------- | ----------------------------- |
+| A week   | Sets per muscle, calories against the goal, the weigh-ins | Week's sets, Reports, Body    |
+| A month  | Records, consistency, weight against the phase            | Highlights (Month), Timeline  |
+| A year   | Your best month, strength gained, how your body changed   | Highlights (Year)             |
+
+A day is too noisy to judge anything. A week tells you whether to adjust this
+week's plan. A month tells you whether the plan is working. A year shows how
+far you've come. A drop over a month is worth a look, never a failure. A
+deload, a cut or a busy month explains most of them.
+
+## Related
+
+- [Volume and frequency](/docs/volume-frequency): how many sets, and how
+  often.
+- [Records, progress and suggested loads](/docs/records-and-suggestions):
+  records and the estimated max.
+- [Reading your numbers](/docs/reading-your-numbers): weight and tape
+  together.
+- [Body log and progress photos](/docs/how-body-photos): the readings behind
+  the Body cards.`,
+  },
+  {
+    id: 'how-your-data',
+    category: 'getting-started',
+    order: 21,
+    title: 'Your data and settings',
+    description:
+      "Export, import and fill with AI in the metri app: each tab's data row, the review before an import, the full timeline, the full backup, moving phones, then units, formats, notifications, the privacy lock, and account and sync.",
+    tags: [
+      'app',
+      'data',
+      'export',
+      'import',
+      'backup',
+      'ai',
+      'csv',
+      'json',
+      'settings',
+      'units',
+      'notifications',
+      'privacy',
+      'sync',
+    ],
+    body: `Everything you log lives on your phone, and it's yours to move. You never
+need an account or Premium to take your data out or bring it back. This guide
+covers where each export and import lives, what the review shows before
+anything is written, and the settings worth knowing.
+
+## Each tab's data row
+
+**Train**, **Nutrition** and **Metrics** each end on one row of their own. The
+first two read "Export, import, fill it with AI", and the row opens a sheet
+with every option.
+
+| Row                      | Tab       | What it moves                                                            |
+| ------------------------ | --------- | ------------------------------------------------------------------------ |
+| **Your training data**   | Train     | Programs, sessions, sets, adherence, notes, warm-ups and injuries, as .json |
+| **Your food data**       | Nutrition | The diary and its water as .csv, or that plus your own foods, recipes, saved meals and favorites as .json |
+| **Your full timeline**   | Metrics   | Everything, day by day, as one file to read. It exports only             |
+
+An import reads only its own tab's part of a file, even from a full backup.
+The training import adds what it reads, so the same file twice duplicates it.
+The food import skips entries already in your diary, so the same file twice
+adds nothing. **Get the CSV template** shows the columns the food import reads.
+
+## The review before an import
+
+No import writes anything until you've seen what it brings. Pick a file and a
+full-screen review opens, titled **What this file brings**.
+
+- A block for each part shows what lands, by name. You'll see programs and
+  sessions with their dates, weigh-ins, your foods, diary entries and water.
+- **Already here, left as it is** lists what your phone keeps, like a day you
+  already weighed in.
+- **Changed on the way in** says what lands differently. Only one program and
+  one phase run at a time, so a running one in the file lands ended.
+- Rows that can't be read are listed, with what a row needs.
+
+The check at the top imports it. The **X** cancels, and nothing is written. A
+file the app can't use at all is refused before any review.
+
+## Fill it with AI
+
+No file to bring? **Fill it with AI**, in the training and food sheets, has
+an AI chat write one for you.
+
+1. **Copy the AI prompt**. It tells the AI exactly what the app can read.
+2. Paste it into any AI chat and describe what you did, like your sessions with
+   their weights, or what you ate.
+3. Save its answer as a file and pick it with the import.
+
+The food sheet has a second prompt, **Your foods and recipes, with AI**, for a
+list of products or a recipe. The review still comes first, so you see what
+the AI wrote before anything lands.
+
+## Your full timeline
+
+**Your full timeline** on Metrics writes your whole history in one file, oldest
+day first. It holds every set of every session, weigh-ins and tape, check-ins,
+the diary, water and your phases. It's made to read, or to hand to an AI for a
+second opinion.
+
+- **Export timeline (.json)** writes the file alone. Photos are described,
+  without the images.
+- **Include progress photos** makes it a .zip with the photos inside, and
+  **Include clips** adds the clips. Both say their count and size first, and
+  both start off each time.
+
+If your photos are locked, you unlock them first. Photos leave the app in that
+file, so share it only with someone you trust. The timeline can't be imported
+back, because its numbers are worked out. The full backup is what restores.
+
+## The full backup and moving phones
+
+The full backup lives on the **Plan** screen. Open the gear, then **Account &
+sync**, then **Plan**. Under **Your data**, export everything in one .json file,
+or **Import a .json file** to restore one. Rows come in with fresh ids, so
+importing the same backup twice duplicates it. The same section prints the
+**Body & training report (PDF)**, to keep or hand to a coach.
+
+To move to a new phone:
+
+1. Export the full backup and send the file somewhere you can reach.
+2. On your progress photos screen, **Export all photos and clips**. The
+   backup never carries the images.
+3. On the new phone, install the app and import the backup. Check the review,
+   then import.
+4. Bring the photos in with **Import from gallery**. Each day becomes a
+   check-in.
+
+## Settings
+
+The gear opens the menu, and **Settings** holds the device's choices.
+
+- **Units** sets kg or lb for the whole app, and a separate unit for your
+  gym's equipment. That one covers plates, bars, dumbbells and every number
+  about your sets.
+- **Language** switches between English and Spanish.
+- **Time format**, **Date format** and **Number format** change how times,
+  dates and numbers are written. A number format of "1.234,5" writes the
+  decimal with a comma.
+- **Fill in the next set**, under **Workout**, opens each set on your last
+  numbers.
+- **Body metrics** holds your sex, age, height, weight and activity. Your phase
+  and the calculators start from them.
+- **Online features** lists the optional extras that use the internet, each
+  off until you turn it on. For now that's the online food search.
+
+**Notifications**, also in the menu, has one switch for all of them, then each
+reminder. **Weigh-in** comes on Monday, Wednesday and Friday at 07:30 until
+you change it. **Body measurements** comes once a month, on the 1st, and up to
+four times. **Food and water** comes at 20:00 only on a day you haven't logged
+or marked, and only for what you keep a log of. **Daily tip** is one short read
+a day. **Training days in my calendar** puts your next four weeks of training
+in a "metri" calendar on the phone.
+
+## The privacy lock, account and sync
+
+Under **Privacy lock** in Settings, **Lock progress photos** and **Lock this
+screen** ask for your fingerprint, face or phone PIN first. They need a screen
+lock on the phone. One unlock lasts until you leave the app.
+
+**Account & sync**, in the menu, opens one sheet with **Sync**, **Plan**, the
+**Beta program** and, without an account, **Create a free account**. A free
+account keeps your profile, so a new install gets it back. Creating one later
+adopts the profile you already have, so nothing is lost.
+
+Cloud sync is a Premium feature, and it is **paused for maintenance** for now.
+Nothing syncs while it's paused, and what you log stays on the phone you
+logged it on. Premium is a work in progress with nothing to request yet. Until
+sync returns, the full backup is your backup. To delete your account, use the
+contact page on metrifitness.com.
+
+## Related
+
+- [The metri app](/docs/metri-app): accounts, plans and where your data lives.
+- [FAQ](/docs/app-faq): the questions that come up most.
+- [Using the app](/docs/app-guide): a tour of every tab.
+- [Body log and progress photos](/docs/how-body-photos): the photos and the
+  lock.`,
   },
 ];

@@ -57,6 +57,19 @@ describe('knowledge base parity', () => {
         'app-guide',
         'body-and-nutrition',
         'app-faq',
+        // "How metri works" (2026-12-21): a guide per module, by the web's order.
+        'how-training-programs',
+        'how-the-session',
+        'how-sets-load-effort',
+        'how-progression',
+        'how-free-session',
+        'how-swaps-warmups',
+        'how-food-diary',
+        'how-logging-food',
+        'how-recipes-meals-water',
+        'how-body-photos',
+        'how-metrics-reports',
+        'how-your-data',
         'app-conventions',
       ]);
     expect(enAppOnly.map((d) => d.id)).toEqual(['app-conventions']);
