@@ -31,6 +31,8 @@ export const en = {
   'input.showPassword': 'Show password',
   'input.hidePassword': 'Hide password',
   'input.outOfRange': 'Enter a value from {min} to {max}.',
+  'notice.warn': 'Warning',
+  'notice.info': 'Note',
   'topbar.howTo': 'How to use',
   'sync.state.synced': 'backed up',
   'sync.state.syncing': 'syncing',
@@ -76,7 +78,7 @@ export const en = {
   'auth.name': 'Name',
   'auth.email': 'Email',
   'auth.cloudNote':
-    'A free account also unlocks the web app and adds account security. Cloud sync & backup is a Premium perk — and Metri works fully without any account, export and import included.',
+    'Metri works fully without an account. A free one adds the web app and account security. Cloud sync and backup come with Premium.',
   'auth.errTerms': 'Please accept the Terms to continue.',
   'auth.verifySent':
     'We sent a link to {email}. Open it to confirm your account, then sign in here.',
@@ -104,7 +106,7 @@ export const en = {
     'Metri is not on Google Play yet. You installed it as a direct APK download while we prepare the store release, so features can change or break between builds. Thanks for testing it.',
   'beta.updatesTitle': 'How updates reach you',
   'beta.updatesAuto':
-    'Most updates install themselves. Open the app with a connection and the newest version is already there — nothing to download, nothing to tap.',
+    "Most updates install themselves. Open the app with a connection and the newest version is already there. There's nothing to download and nothing to tap.",
   'beta.updatesManual':
     'When a change touches the native side of the app, an over-the-air update is not enough and you have to install a new APK by hand.',
   'beta.installTitle': 'Installing a new APK',
@@ -112,13 +114,13 @@ export const en = {
   'beta.installStep2':
     'Your browser and Android will warn you about installing outside the Play Store. That is normal for a sideloaded app and does not mean it is unsafe.',
   'beta.installStep3': 'Allow installs from that source when prompted, then confirm the install.',
-  'beta.installStep4':
-    'Install it over the app you already have. Do not uninstall Metri first — that erases the training data stored on this device.',
+  'beta.installStep4': 'Install it over the app you already have.',
+  'beta.installWarn': "Don't uninstall Metri first. That erases the training data on this phone.",
   'beta.installNote':
-    'Your account is unaffected. With Premium, synced training data comes back from the cloud; progress photos and reminders live only on this device.',
+    'Your account is unaffected. With Premium, synced training data comes back from the cloud. Progress photos and reminders live only on this device.',
   'beta.notifyTitle': 'We will email you',
   'beta.notifyBody':
-    'When a build needs a manual install, we send a note to the email on your account (if you created one). Release announcements only — no lists, no marketing.',
+    'When a build needs a manual install, we email the address on your account, if you created one. We only send release announcements, never lists or marketing.',
   'beta.apkCta': 'Download the latest APK',
   'beta.releasesCta': 'Releases & changelog',
   'beta.webCta': 'Open the download page',
@@ -153,7 +155,7 @@ export const en = {
 
   // Auth — what metrifitness.com refuses, worded as its web forms word it
   'auth.errPasswordLong': 'Password must be at most 128 characters.',
-  'auth.errNameInvalid': 'Enter just your name: no links, email addresses or special symbols.',
+  'auth.errNameInvalid': 'Enter just your name, with no links, email addresses or special symbols.',
   'auth.errNameLong': 'Name must be at most 100 characters.',
   'auth.errGeneric': 'Something went wrong. Please try again.',
   'auth.errNetwork': "Couldn't reach the server. Check your connection and try again.",
@@ -162,12 +164,12 @@ export const en = {
   'auth.errRateLimitMinutes': 'Too many attempts. Try again in {n} min.',
   'auth.errRateLimitHours': 'Too many attempts. Try again in {n} h.',
   'auth.errEmailNotVerified':
-    'Confirm your email first: open the link we sent you, or ask for a new one. Each link works for an hour.',
+    'Confirm your email first. Open the link we sent you, or ask for a new one. Each link works for an hour.',
 
   // Auth — confirming the address, and a new password
   'auth.verifyTitle': 'Confirm your email',
   'auth.verifySpam':
-    'Nothing there? Check your spam folder, or wait a minute: some providers take a moment.',
+    'Nothing there? Check your spam folder, or wait a minute. Some providers take a moment.',
   'auth.verifyResent': 'If {email} is waiting to be confirmed, a new link is on its way.',
   'auth.sendNewLink': 'Send a new link',
   'auth.sendNewLinkIn': 'Send a new link in {time}',
@@ -198,21 +200,21 @@ export const en = {
   'faq.title': 'Quick answers',
   'faq.syncTitle': 'The line over the tabs',
   'faq.syncBody':
-    'With Premium, a line along the top of the tab bar shows cloud sync when it is worth a look: while it syncs, or after it failed. Account & sync, in the menu (the gear), says where it stands, with the details.',
+    'With Premium, a line at the top of the tab bar shows cloud sync while it runs or after it fails. For the details, open the menu (the gear), then Account & sync.',
   'faq.plansTitle': 'Plans',
   'faq.planFreeQ': 'What does Free include?',
   'faq.planFreeA':
-    'Everything: training, calculators, guides and progress — forever, fully offline. Your data lives on this device.',
+    "Everything: training, calculators, guides and progress. It's free forever and works fully offline. Your data lives on this device.",
   'faq.planPremiumQ': 'What does Premium add?',
   'faq.planPremiumA':
     'Cloud sync & backup, so your training is safe and available across your devices.',
   'faq.platformsTitle': 'Web & app',
   'faq.webQ': 'What is metrifitness.com for?',
   'faq.webA':
-    'The full guide library and every calculator on any browser, no account needed — plus your optional account (email, password, plan).',
+    'The full guide library and every calculator, in any browser and with no account. Your optional account (email, password and plan) lives there too.',
   'faq.mobileQ': 'What does the app do best?',
   'faq.mobileA':
-    'Daily training: logging sets, rest timer, adherence and your progress — all offline.',
+    'Daily training: logging sets, the rest timer, adherence and your progress. All of it works offline.',
   'faq.fullFaq': 'Read the full FAQ',
   'faq.linksTitle': 'Useful links',
   'faq.linkWeb': 'Open metrifitness.com',
@@ -250,18 +252,18 @@ export const en = {
     'Log it, or mark the day unknown in Nutrition: a gap is better than a wrong zero in your averages.',
   'profile.security': 'Security',
   'profile.passwordWeb':
-    'Your password is managed on the web — sign in at metrifitness.com to change it.',
+    'Your password is managed on the web. Sign in at metrifitness.com to change it.',
   'faq.feedbackTitle': 'Feedback',
   'faq.feedbackBody':
-    'Found a bug? Have an idea? Your feedback shapes the beta — it goes straight to the team.',
+    'Found a bug or have an idea? Your feedback goes straight to the team and shapes the beta.',
   'faq.feedbackCta': 'Send feedback',
-  'auth.profileRestored': 'Welcome back — your profile was restored.',
+  'auth.profileRestored': 'Welcome back. Your profile was restored.',
   'training.staleTitle': 'Unfinished workout',
   'training.staleBody':
     'You left a session open a while ago. Save it as completed (it ends at your last logged set) or discard it?',
   'training.staleFinish': 'Save as completed',
   'training.staleReopenedBody':
-    'You reopened a finished session and left it open. Save it again: it ends at your last logged set and keeps its day.',
+    'You reopened a finished session and left it open. Save it again. It ends at your last logged set and keeps its day.',
   'training.topSet': 'Top set',
   'training.backOff': 'Back-off',
   'training.extraSet': 'Extra set',
@@ -350,15 +352,15 @@ export const en = {
   'training.timeRest': 'Rest',
   'training.timeSetup': 'Setup',
   'training.timeIdle': 'Idle',
-  'training.timeOnPace': 'On pace: next to no time went unused.',
+  'training.timeOnPace': 'On pace, with next to no time unused.',
   'training.timeSomeIdle': 'About {pct} % of the session went unused between sets.',
   'training.timeLotsIdle':
-    'A lot of dead time: about {pct} % of the session went unused. Shorter breaks would free up gym time.',
+    'A lot of dead time. About {pct} % of the session went unused. Shorter breaks would free up gym time.',
   'training.timeLongestPause': 'Longest pause: {duration} before {name}, set {n}.',
   'training.timeLeadIn': 'First set {duration} after the start.',
   'training.timeBatched':
     "Several sets were logged seconds apart, so this session can't be split into lifting, rest and idle time.",
-  'training.timeRestPlanned': 'Planned rest averages {planned}; none was timed this session.',
+  'training.timeRestPlanned': 'Planned rest averages {planned}. None was timed this session.',
   'training.timeRestLonger': 'Rests ran long: {taken} on average against {planned} planned.',
   'training.timeRestShorter': 'Rests ran short: {taken} on average against {planned} planned.',
   'training.timeRestOnPlan': 'Rests matched the plan: {taken} on average, {planned} planned.',
@@ -382,7 +384,7 @@ export const en = {
   'dayDetail.carriedOver': '{split} is carried over to your next session.',
   'editor.alternatives': 'Alternatives',
   'editor.alternativesHint':
-    'Interchangeable exercises — swap them during a session with a long-press.',
+    'Interchangeable exercises. Long-press to swap one in during a session.',
   'editor.addAlternative': 'Add alternative',
   'tab.nutrition': 'Nutrition',
   'nutrition.title': 'Nutrition',
@@ -421,8 +423,7 @@ export const en = {
   'food.logMeal': 'Log this meal',
   'food.mealLogged': 'Meal logged. Adjust the amounts to your targets.',
   'food.vegan': 'Vegan',
-  'food.exampleNote':
-    'These amounts are an example. Log it, then adjust to your own targets — a meal idea does not know your body.',
+  'food.exampleNote': 'These amounts are an example. Log the meal, then adjust it to your targets.',
   'food.openIdeas': 'Meal ideas and plans',
   // Day plans fitted to the running phase (features/nutrition/plans.ts, fitPlan)
   'food.plansHintFitted':
@@ -434,7 +435,7 @@ export const en = {
     "As written, each plan is one example day. Start a phase and metri scales every amount to your daily calories, keeping the plan's proportions.",
   'food.fitTitleOne': 'Set your targets to fit this plan to you',
   'food.fitNote':
-    "Every amount × {factor}, rounded to kitchen steps, so the day lands near your {kcal} kcal. The plan's proportions stay the same, so its macros can differ from yours.",
+    'Every amount is multiplied by {factor} and rounded to kitchen measures, so the day lands near {kcal} kcal. The plan keeps its proportions, so its macros can differ from yours.',
   'food.planDay': 'This day',
   'food.yourTarget': 'Your target',
   'food.planLoggedFitted':
@@ -453,9 +454,6 @@ export const en = {
   'diary.status.underCaution': 'A bit under',
   'diary.status.underAlert': 'Well under',
   'diary.status.percent': '{status} · {n}%',
-  'dayMarks.title': "This day's log",
-  'dayMarks.hint':
-    "Ate or drank something you didn't log? Mark it unknown: a gap is better than a wrong zero. A fast is a real day of 0 kcal.",
   'dayMarks.foodLogged': 'Logged: it counts in your averages.',
   'dayMarks.foodFasted': 'Fasted: it counts as a day of 0 kcal.',
   'dayMarks.foodUnknown':
@@ -463,7 +461,7 @@ export const en = {
   'dayMarks.foodUnlogged':
     'Nothing logged: the day reads as unknown and is left out of your averages.',
   'dayMarks.foodOpen': 'Nothing logged yet today.',
-  'dayMarks.waterLogged': 'Logged.',
+  'dayMarks.waterLogged': 'Logged: it counts in your averages.',
   'dayMarks.waterUnknown': 'Marked unknown: left out until you clear it.',
   'dayMarks.waterUnlogged': "Nothing logged: the day's water reads as unknown.",
   'dayMarks.waterOpen': 'Nothing logged yet today.',
@@ -500,7 +498,7 @@ export const en = {
   'diary.per100Label': 'Per 100 g',
   'diary.per100Hint': 'Exactly as printed on the label.',
   'diary.fiber': 'Fiber',
-  'diary.servingG': 'Serving g',
+  'diary.servingG': 'Serving',
   'diary.servingHint': 'The serving is only the amount prefilled when you log it.',
   'diary.dataCredit': 'Food data: USDA FoodData Central (FNDDS 2021–2023 and SR Legacy).',
   'energy.title': 'Energy expenditure',
@@ -572,11 +570,11 @@ export const en = {
   'water.amountHint': 'A glass is about {glass} ml. Up to {max} ml at a time.',
   'body.weighIn': 'Weigh in',
   'body.weighInHint':
-    'Fasted, on waking, same scale. One reading is noise — the weekly average is what counts.',
+    'Weigh in fasted, on waking, on the same scale. One reading is noise. The weekly average is what counts.',
   'body.weighInSaved': 'Weigh-in saved.',
   'body.lastWeighIn': 'Last time: {value} {unit}',
   'body.waterNote':
-    'A jump of a kilo or more overnight is water and food, not fat. Log it anyway — the average absorbs it.',
+    'A jump of a kilo or more overnight is water and food, not fat. Log it anyway. The average absorbs it.',
   'body.weekAverage': 'Week average',
   'body.vsLastWeek': 'Vs last week',
   'body.legendDaily': 'Daily',
@@ -593,38 +591,30 @@ export const en = {
   'body.changeDay': 'Change',
   'body.weight': 'Weight',
   'body.tape': 'Tape',
-  'body.tapeHint': 'Always the same spot — where the reading is largest. Snug, not tight.',
-  'body.manageSites': 'Choose which sites to measure',
+  'body.tapeHint':
+    'Eight sites, about three minutes. Measure the arms and legs on your right side only, every time.',
   'body.photos': 'Photos',
   'body.photosHint': 'Front, side and back, same light. They show what numbers cannot.',
   'body.openPhotos': 'Open progress photos',
   'body.deleteDay': "Hold to delete this day's readings",
   'body.dayDeleted': 'Day removed.',
-  'body.sitesTitle': 'Measurement sites',
-  'body.sitesSubtitle': 'What the check-in asks for',
-  'body.sitesCore': 'Always measured',
-  'body.sitesCoreHint': 'Short on purpose: a check-in that takes two minutes gets done every week.',
-  'body.sitesPro': 'Optional',
-  'body.sitesProHint': 'Switch on only what you will actually measure each week.',
-  'body.neckUnlocks':
-    'Below the larynx. With the waist (and hips for women) it lets metri estimate body fat from the tape.',
-  'body.navyEstimate': 'From this tape: about {n}% body fat.',
+  'body.navyEstimate': 'This tape puts your body fat at about {n}%.',
   'body.navyAutoSaved':
     'Saved with this check-in as your body fat, and your energy estimate is refreshed. Watch the trend, not the number.',
   'body.reading.recomp':
-    'Weight is holding or up while your key site shrinks: muscle gained, fat lost. Exactly what you want — change nothing.',
+    'Weight is holding or up while your key site shrinks. That is muscle gained and fat lost, exactly what you want. Change nothing.',
   'body.reading.water':
-    'A fast early drop with no change on the tape is mostly water and glycogen. Expected — give it two weeks before judging.',
+    'A fast early drop with no change on the tape is mostly water and glycogen. That is expected. Give it two weeks before judging.',
   'body.reading.muscleRisk':
     'Weight is falling but the tape is not moving. That pattern usually means muscle, not fat. Check protein, training progression and the size of your deficit.',
   'body.reading.overeating':
-    'Your key site is growing faster than your weight justifies — the surplus is likely too large. Trim it slightly.',
+    'Your key site is growing faster than your weight justifies. The surplus is likely too large. Trim it slightly.',
   'body.reading.onTrack': 'Weight and tape agree. Stay the course.',
   'body.lever.steps': 'Daily steps: 8–10k on a cut, 7–8k on a bulk',
   'body.lever.cardio': 'Two steady cardio sessions a week, same amount every week',
   'body.lever.progression': 'Add weight or a rep somewhere every session',
   'body.lever.sleep': '7–9 hours of sleep',
-  'body.lever.stress': 'Bring stress down — it shows on the scale',
+  'body.lever.stress': 'Bring stress down. It shows on the scale',
   'site.chest': 'Chest',
   'site.waist': 'Waist',
   'site.hips': 'Hips',
@@ -637,18 +627,68 @@ export const en = {
   'site.arm_flexed': 'Flexed arm',
   'site.forearm': 'Forearm',
   'site.calf': 'Calf',
-  'siteHint.chest': 'Around the torso at nipple height, arms relaxed.',
-  'siteHint.waist': 'Just below the navel, relaxed — not sucked in.',
-  'siteHint.hips': 'Around the widest part of the glutes.',
-  'siteHint.arm_left': 'Relaxed, just below the armpit.',
-  'siteHint.arm_right': 'Relaxed, just below the armpit.',
-  'siteHint.leg_left': 'Just below the glute fold, standing.',
-  'siteHint.leg_right': 'Just below the glute fold, standing.',
-  'siteHint.neck': 'Below the larynx, tape level.',
+  'siteHint.neck': "Just below the Adam's apple (the larynx), tape level.",
   'siteHint.shoulders': 'Around both shoulders at their widest, arms down.',
+  'siteHint.chest': 'Around the torso at nipple height, arms relaxed.',
+  'siteHint.arm_right': 'Right arm, relaxed at your side, just below the armpit.',
+  'siteHint.arm_left': 'Left arm, relaxed at your side, just below the armpit.',
   'siteHint.arm_flexed': 'Biceps peak, arm flexed at 90°.',
   'siteHint.forearm': 'Widest part, fist relaxed.',
-  'siteHint.calf': 'Widest part, standing.',
+  'siteHint.waist': 'Just below the navel, relaxed, not sucked in.',
+  'siteHint.hips': 'Around the widest part of the glutes.',
+  'siteHint.leg_right': 'Right thigh, just below the glute fold, standing.',
+  'siteHint.leg_left': 'Left thigh, just below the glute fold, standing.',
+  'siteHint.calf': 'Right leg, at the widest part, standing.',
+  'sitePose.neck': 'Stand tall, look straight ahead, shoulders down and relaxed.',
+  'sitePose.shoulders':
+    'Stand tall, arms hanging loose at your sides. Breathe normally, without puffing up.',
+  'sitePose.chest': 'Arms down and relaxed. Read it at the end of a normal breath out.',
+  'sitePose.arm_right': 'Arm hanging loose, the muscle not tensed.',
+  'sitePose.arm_left': 'Arm hanging loose, the muscle not tensed.',
+  'sitePose.arm_flexed': 'Raise the arm to shoulder height, elbow at 90°, biceps tensed hard.',
+  'sitePose.forearm': 'Arm straight down, hand open and relaxed.',
+  'sitePose.waist':
+    'Stand relaxed, stomach loose. Breathe out normally and read at the end of the breath.',
+  'sitePose.hips': 'Feet together, glutes relaxed.',
+  'sitePose.leg_right': 'Standing, your weight on both feet, the thigh relaxed.',
+  'sitePose.leg_left': 'Standing, your weight on both feet, the thigh relaxed.',
+  'sitePose.calf': 'Standing, your weight on both feet, the calf relaxed.',
+  'siteTip.neck':
+    "Don't tilt your head or tense your neck. With the waist (and the hips for women), it lets metri estimate your body fat.",
+  'siteTip.shoulders':
+    'Hard to do alone. Ask someone, or use a mirror to keep the tape at the same height.',
+  'siteTip.chest': 'Keep the tape level across your back. It tends to ride up.',
+  'siteTip.arm_right': 'The same spot every week, under the armpit, not at the biceps peak.',
+  'siteTip.arm_left': 'The same spot every week, under the armpit, not at the biceps peak.',
+  'siteTip.arm_flexed': 'Not after training. A pump adds size that fades within hours.',
+  'siteTip.forearm': "Don't make a fist. It changes the reading.",
+  'siteTip.waist':
+    "Never suck in, and don't push out. The waist changes with fat first, so a careful reading here matters most.",
+  'siteTip.hips': 'Use a mirror to find the widest point of the glutes, the tape level all around.',
+  'siteTip.leg_right': 'Tape level, not angled down toward the knee.',
+  'siteTip.leg_left': 'Tape level, not angled down toward the knee.',
+  'siteTip.calf': 'Find the widest point by sliding the tape up and down a little.',
+  'region.upper': 'Upper body',
+  'region.middle': 'Waist and hips',
+  'region.legs': 'Legs',
+  'body.beforeTitle': 'Before you start',
+  'body.before.when':
+    'Measure at the same time each week, ideally in the morning, after the bathroom and before you eat or train. A meal or a pump adds size that is not there.',
+  'body.before.tape':
+    'A soft tape, level all the way around, snug on the skin without pressing into it. A mirror helps you check it is level.',
+  'body.before.stand':
+    'Stand tall and relaxed, feet together, muscles loose, unless a site says otherwise.',
+  'body.before.side':
+    'One side is enough. Use the right side, every week. Switching sides shows change that is not real.',
+  'body.before.twice':
+    'Read each site twice. If the two disagree, take a third and keep the middle one.',
+  'body.howToMeasure': 'How to measure',
+  'body.howToMeasureSite': 'How to measure: {site}',
+  'body.howWhere': 'Where the tape goes',
+  'body.howPose': 'How to stand',
+  'body.howTip': 'Watch for',
+  'body.siteRetired':
+    "No longer part of the check-in. This day's reading is kept. Empty the field to remove it.",
   'goal.title': 'Nutrition phase',
   'goal.subtitle': 'What you are doing, and how fast',
   'goal.phase.cut': 'Cut',
@@ -660,11 +700,11 @@ export const en = {
   'goal.about.recomp':
     'Same weight, more muscle, less fat. Maintenance calories, hard training, patience.',
   'goal.about.bulk': 'Gain slowly enough that most of it is muscle.',
-  'goal.reason.cut': 'Suggested from your body fat: high enough that losing fat comes first.',
+  'goal.reason.cut': 'Suggested from your body fat. It is high enough that losing fat comes first.',
   'goal.reason.maintain': 'Suggested from your body fat.',
   'goal.reason.recomp':
-    'Suggested from your body fat: a middle range where holding weight and training hard works best.',
-  'goal.reason.bulk': 'Suggested from your body fat: lean enough to gain productively.',
+    'Suggested from your body fat. In this middle range, holding your weight and training hard works best.',
+  'goal.reason.bulk': 'Suggested from your body fat. You are lean enough to gain productively.',
   'goal.noSuggestion':
     'Save your body fat % in the body-fat calculator and metri can suggest a phase.',
   'goal.rateLabel': 'Pace',
@@ -674,30 +714,30 @@ export const en = {
   'goal.goalHint': 'Where the cut ends. metri works out the length from it.',
   'goal.goalWeight': 'Goal weight ({unit})',
   'goal.recommendFat':
-    'For your body fat, a cut that keeps your muscle ends around {min}–{max} {unit} (10–12 % body fat for men, 18–20 % for women). From there, hold maintenance or start a lean bulk.',
+    'For your body fat, a cut that keeps your muscle ends around {min}–{max} {unit}. That is 10–12 % body fat for men and 18–20 % for women. From there, hold maintenance or start a lean bulk.',
   'goal.recommendBmi':
     'Without a body-fat reading metri uses the top of the healthy BMI range: about {max} {unit}. A body-fat reading makes this much sharper.',
   'goal.alreadyLeanFat':
-    "You're already in the lean range: cutting further costs muscle for little. Maintenance or a lean bulk fits better.",
+    "You're already in the lean range. Cutting further costs muscle for little gain. Maintenance or a lean bulk fits better.",
   'goal.alreadyLeanBmi':
     "You're inside the healthy BMI range. Add a body-fat reading to see whether a cut is worth it.",
   'goal.goalNoData': 'Add your height or a body-fat reading and metri recommends where to stop.',
-  'goal.atFloor': 'This is as low as metri plans: below it is essential fat, not a goal.',
+  'goal.atFloor': 'This is as low as the plan goes. Below it is essential fat, not a goal.',
   'goal.rateRange': 'Healthy pace for you: {min}–{max} {unit} a week.',
   'goal.bulkEnd': 'Stop the bulk around {pct} % body fat, then cut or hold maintenance.',
   'goal.toGoal': '{n} weeks of deficit to your goal.',
   'goal.blocks':
-    '{total} weeks of deficit to your goal: {blocks} blocks of up to {block} weeks with {rest} weeks at maintenance between them, about {calendar} weeks in all. This phase is the first block; start the next one when it ends.',
+    '{total} weeks of deficit to your goal, about {calendar} weeks in all. They run as {blocks} blocks of up to {block} weeks, with {rest} weeks at maintenance between them. This phase is the first block. Start the next one when it ends.',
   'goal.rateHint.bulk':
     'The newer you are to lifting, the faster muscle comes. Faster than this is mostly fat.',
   'goal.levelLabel': 'Training experience',
-  'goal.level.beginner': 'Beginner — under 1 year',
-  'goal.level.intermediate': 'Intermediate — 1 to 3 years',
-  'goal.level.advanced': 'Advanced — over 3 years',
+  'goal.level.beginner': 'Beginner, under 1 year',
+  'goal.level.intermediate': 'Intermediate, 1 to 3 years',
+  'goal.level.advanced': 'Advanced, over 3 years',
   'goal.perWeek': '{unit} per week',
   'goal.scheduleLabel': 'Check-in',
   'goal.scheduleHint':
-    'Same weekday, fasted, every week. While the phase runs, your check-in is due on this day; the weigh-in reminder keeps its own days.',
+    'Weigh in fasted on the same weekday every week. While the phase runs, your check-in is due that day. The weigh-in reminder keeps its own days.',
   'goal.checkinDay': 'Check-in day',
   'goal.duration': 'Length',
   'goal.weeks': '{n} weeks',
@@ -709,7 +749,7 @@ export const en = {
   'goal.basisBodyweight':
     'Protein is set from bodyweight. Save your body fat % to set it from lean mass instead.',
   'goal.floored':
-    'That pace would take you under a safe intake, so calories were held at the floor. Reach the pace with activity — steps and cardio — not with less food.',
+    'That pace would put you under a safe intake, so calories stay at the floor. Reach the pace with more steps and cardio, not less food.',
   'goal.outsideBand':
     'This target is more than 20% from maintenance. It can work, but consider a gentler pace.',
   'goal.needsTdee': 'Targets start from your maintenance calories. Calculate them first.',
@@ -724,7 +764,7 @@ export const en = {
   'goal.startBodyFat': 'Body fat',
   'goal.startSuggested':
     'Your body fat suggests this phase: {phase}. The first step lets you pick any phase.',
-  'goal.startNeedsWeight': 'Log a weigh-in first: a phase plans its weekly targets from it.',
+  'goal.startNeedsWeight': 'Log a weigh-in first. A phase plans its weekly targets from it.',
   'goal.weekOf': 'Week {n} of {total}',
   'goal.losing': 'Losing {n} {unit} per week',
   'goal.gaining': 'Gaining {n} {unit} per week',
@@ -739,9 +779,9 @@ export const en = {
   'goal.emptyWeek': 'Weigh in this week to compare against the plan.',
   'goal.verdict.hold': 'On plan. Keep everything the same.',
   'goal.verdict.ease':
-    'Ahead of plan by more than a cushion — that pace costs muscle. Hold this weight next week.',
+    'Ahead of plan by more than a cushion. That pace costs muscle. Hold this weight next week.',
   'goal.verdict.push':
-    'Behind plan this week. One week is not a trend — pull these levers before touching food:',
+    'Behind plan this week. One week is not a trend. Pull these levers before touching food:',
   'goal.verdict.thin':
     'Too few weigh-ins this week to judge. Three or more makes a reliable average.',
   'goal.leversTitle': 'Before eating less',
@@ -749,7 +789,12 @@ export const en = {
   'goal.calendarSubtitle': 'The plan next to what happened',
   'goal.calendarEmpty': 'Start a phase to get a week-by-week target weight.',
   'goal.weekByWeek': 'Target · actual',
-  'goal.weekByWeekHint': "Actual is the average of that week's weigh-ins.",
+  'goal.weekByWeekHint': "In {unit}. Actual is the average of that week's weigh-ins.",
+  'goal.colTarget': 'Target',
+  'goal.colActual': 'Actual',
+  'goal.colStatus': 'Status',
+  'goal.weekRow': 'Week {n}, target {target}, actual {actual}, {status}',
+  'goal.noActual': 'no weigh-ins yet',
   'goal.weekN': 'Week {n}',
   'goal.status.ahead': 'Ahead',
   'goal.status.on': 'On plan',
@@ -766,7 +811,7 @@ export const en = {
   'goal.adjustConfirm': 'Apply',
   'goal.refreshTitle': 'Your maintenance estimate changed',
   'goal.refreshBody':
-    'This phase was planned on {from} kcal of maintenance; your profile now says {to}. Today it targets {now} kcal a day — on the new estimate that becomes {kcal}. Your adjustments so far are kept.',
+    'This phase was planned on {from} kcal of maintenance. Your profile now says {to}. Today it targets {now} kcal a day, and on the new estimate that becomes {kcal}. Your adjustments so far are kept.',
   'goal.refreshBodyNew':
     'Your profile now has a maintenance estimate of {to} kcal. On it, this phase targets {kcal} kcal a day.',
   'goal.refreshDetail': '{kcal} kcal a day: protein {protein} g, carbs {carbs} g, fat {fat} g.',
@@ -784,18 +829,18 @@ export const en = {
   'goal.stepTitle.phase': 'What do you want to do?',
   'goal.stepHint.phase': 'Pick one phase. You can end it or start another at any time.',
   'goal.stepTitle.cut': 'Where do you want to get, and how fast?',
-  'goal.stepHint.cut': 'Pick a goal weight and a pace; the length follows from both.',
+  'goal.stepHint.cut': 'Pick a goal weight and a pace. The length follows from both.',
   'goal.stepTitle.bulk': 'How fast do you want to gain?',
   'goal.stepHint.bulk': 'A slow gain is mostly muscle. Then pick how long the phase runs.',
   'goal.stepTitle.hold': 'For how long?',
   'goal.stepHint.hold':
-    'This phase holds your weight, so there is no pace to pick: only how long it runs before you review it.',
+    'This phase holds your weight, so there is no pace to pick. Choose only how long it runs before you review it.',
   'goal.stepTitle.targets': "What you'll eat each day",
   'goal.stepHint.targets':
     'Worked out from your maintenance calories and the pace you picked. Nothing to fill in.',
   'goal.stepTitle.review': 'Check it and start',
   'goal.stepHint.review':
-    'Your choices in one place: tap one to change it. Then pick your check-in day.',
+    'Your choices in one place. Tap one to change it, then pick your check-in day.',
   'goal.prevStep': 'Back',
   'goal.nextStep': 'Next',
   'goal.suggested': 'Suggested',
@@ -806,7 +851,7 @@ export const en = {
     'Your maintenance is about {tdee} kcal a day. For your pace, this phase sits {diff} kcal {direction}.',
   'goal.below': 'below it',
   'goal.above': 'above it',
-  'goal.atMaintenance': 'This phase eats at maintenance: about {kcal} kcal a day.',
+  'goal.atMaintenance': 'This phase eats at maintenance, about {kcal} kcal a day.',
   'goal.replaces':
     'Starting it ends the phase you are running now ({phase}). Its weeks stay in your history.',
   'goal.guidesTitle': 'Questions about this step?',
@@ -815,7 +860,7 @@ export const en = {
   'metrics.trendsActive': '{exercises} exercises · {sessions} sessions in the last 30 days',
   'metrics.trendsImproved': 'Most improved · 90 days',
   'metrics.trendsImprovedHint':
-    'Estimated max at similar reps, first two vs last two sessions. Needs 4+ sessions; under 3 % is normal variation.',
+    'Estimated max at similar reps, your first two sessions against your last two. It needs 4 or more sessions. A change under 3% is normal variation.',
   'metrics.trendsDelta': '+{kg} {unit} e1RM · +{pct}%',
   'metrics.trendsEmpty': 'Log a few sessions of the same exercise to see what is moving.',
   'metrics.sectionHealth': 'Activity & sleep',
@@ -825,12 +870,15 @@ export const en = {
   'metrics.weekSetsRow': '{muscle}: {n} of {min}–{max} sets this week. {status}.',
   'metrics.weekSetsOpen': "Shows this muscle's detail",
   'metrics.weekSetsEmpty':
-    "Nothing logged since Monday yet: every set you finish fills its muscles' bars.",
+    "Nothing logged since Monday yet. Every set you finish fills its muscles' bars.",
   'metrics.weekSetsTarget': 'Target {min}–{max}',
   'metrics.weekSetsTap': 'Tap a muscle to see its detail.',
   'metrics.timelineBody':
     'Your whole history, day by day: training, records, weigh-ins, tape, photos and food.',
   'metrics.timelineOpen': 'Opens your whole history',
+  'metrics.highlightsBody':
+    'Your month and your year on one page: sessions, records, body, food and what to work on.',
+  'metrics.highlightsOpen': 'Opens your highlights',
   'health.connectTitle': 'Bring in your steps, active energy and sleep',
   'health.connectBody':
     'metri can read them from Health Connect — what your phone, watch or band already records. They are read on this phone when you open Metrics, never stored or sent anywhere. You choose what to share.',
@@ -888,7 +936,7 @@ export const en = {
   'exNote.add': 'Add a note',
   'exNote.edit': 'Edit note',
   'exNote.delete': 'Hold to delete the note',
-  'exNote.example': 'e.g. Left shoulder nags below parallel',
+  'exNote.example': 'For example, “Left shoulder nags below parallel”',
   'exNote.saved': 'Note saved',
   'exNote.deleted': 'Note deleted',
   'exercise.defaultsTitle': 'Your defaults',
@@ -896,6 +944,9 @@ export const en = {
   'exercise.restSuggested': 'Suggested for this exercise',
   'exercise.illustrationCredit': 'Illustrations: Workout Guide · Everkinetic (CC BY-SA 4.0)',
   'exercise.techniqueTitle': 'Technique',
+  'exercise.similar': 'Similar exercises',
+  'exercise.similarHint': 'They work the same main muscles.',
+  'exercise.readNext': 'Read next',
   'exercise.setup': 'Setup',
   'exercise.execution': 'Execution',
   'exercise.mistakes': 'Common mistakes',
@@ -905,11 +956,11 @@ export const en = {
   'connectivity.offline': 'Offline. Everything you log is still saved on this phone.',
   'auth.localTitle': 'Use Metri without an account',
   'auth.localSubtitle':
-    'Everything runs on this phone. You can create a free account anytime — your data comes with you.',
+    'Everything runs on this phone. You can create a free account anytime, and your data comes with you.',
   'auth.localStart': 'Start training',
   'auth.continueWithout': 'Continue without an account',
   'auth.localTradeoff':
-    'Heads up: with no account there is no way to recover this data if the phone is lost or the app is uninstalled, short of an export you keep yourself. A free account adds that safety net.',
+    "Heads up. With no account, there's no way to recover this data if the phone is lost or the app is uninstalled, unless you keep an export yourself. A free account adds that safety net.",
   'banner.localTitle': 'You are in local mode',
   'banner.localBody':
     'All features are free, export and import included, and your data stays on this phone. A free account adds security and the path to Premium sync — and keeps everything you already logged.',
@@ -974,6 +1025,24 @@ export const en = {
   'foodData.aiStepTell':
     "Paste it into any AI chat and tell it what you ate and drank. It asks day by day, meal by meal, and estimates the numbers you don't know.",
   'foodData.aiStepImport': 'Save its answer as a .csv file and pick it with “{button}” above.',
+  // The Metrics tab's own data: the whole timeline out, with or without the photos
+  'metricsData.title': 'Your full timeline',
+  'metricsData.line': 'Export everything, with or without photos',
+  'metricsData.body':
+    "Everything you've recorded, day by day, as one file to read or hand to an AI: sessions with every set, injuries & pain, weigh-ins, tape, check-ins, food, water and your phases. Numbers in kg, cm, kcal, g and ml.",
+  'metricsData.photos': 'Include progress photos',
+  'metricsData.photosSize':
+    'Photos: {n} · {size}. Off, the file describes them without the images.',
+  'metricsData.photosNone': 'No progress photos yet.',
+  'metricsData.photosLocked': "Your photos are locked. You'll unlock them first.",
+  'metricsData.clips': 'Include clips',
+  'metricsData.clipsSize': 'Clips: {n} · {size}',
+  'metricsData.clipsLocked': 'Clips take the most room: about 1 MB a second.',
+  'metricsData.exportJson': 'Export timeline (.json)',
+  'metricsData.exportZip': 'Export with photos (.zip)',
+  'metricsData.exportTitle': 'Export your timeline',
+  'metricsData.photosWarning':
+    'Your photos leave metri in this file. Share it only with someone you trust.',
   // A module's data as one row at the end of its tab; its options open in a sheet.
   'dataEntry.line': 'Export, import, fill it with AI',
 
@@ -1025,7 +1094,7 @@ export const en = {
   'programShare.action': 'Share by QR',
   'programShare.title': 'Share this program',
   'programShare.body':
-    'On the other phone, open metri → Train → Scan a program and hold it over these codes. They change on their own; keep both phones steady until it says done.',
+    'On the other phone, open metri, go to Train, open Programs, then tap Scan a program, and hold it over these codes. They change on their own; keep both phones steady until it says done.',
   'programShare.codeOf': 'Code {i} of {n}',
   'programShare.onlyPlan':
     'Only the plan travels: phases, splits and prescriptions. No sessions, weights, notes about you or schedule.',
@@ -1189,7 +1258,8 @@ export const en = {
   'docs.next': 'Next',
   'docs.loading': 'Loading…',
   'profile.notificationsLabel': 'Allow notifications',
-  'profile.notificationsHint': 'Off, metri sends nothing. On, each one below has its own switch.',
+  'profile.notificationsHint':
+    "While it's off, nothing is sent. While it's on, each reminder below has its own switch.",
 
   // Home
   'home.openBmr': 'Open the BMR calculator',
@@ -1216,7 +1286,7 @@ export const en = {
   'profile.title': 'Profile',
   'profile.account': 'Account',
   'profile.emailLocked': 'Managed on your Metri account (web).',
-  'profile.localAccount': 'Local profile — data lives only on this phone.',
+  'profile.localAccount': 'Local profile. Your data lives only on this phone.',
   'profile.createAccountCta': 'Create a free account',
   'profile.displayName': 'Display name',
   'profile.bodyMetrics': 'Body metrics',
@@ -1236,7 +1306,7 @@ export const en = {
   'profile.unitsGlobal': 'App-wide',
   'profile.unitsEquipment': 'Equipment',
   'profile.unitsEquipmentHint':
-    'Plates, bars, dumbbells and machines, every number about your sets — volume, records, trends — and the loads in the training calculators. Set it to your gym’s plates.',
+    "Plates, bars, dumbbells and machines, and every number about your sets, such as volume, records and trends. The training calculators' loads follow it too. Set it to your gym's plates.",
   'profile.workout': 'Workout',
   'profile.setPrefill': 'Fill in the next set',
   'profile.setPrefillHint':
@@ -1252,7 +1322,7 @@ export const en = {
   'onb.language': 'Language',
   'onb.units': 'Units',
   'onb.aboutYou': 'About you',
-  'onb.aboutYouHint': 'Used to pre-fill calculators. Optional — you can skip.',
+  'onb.aboutYouHint': 'Optional. We use it to pre-fill the calculators.',
   'onb.finish': 'Finish setup',
   'onb.savedToast': 'All set',
   'onb.step': 'Step {n} of {total}',
@@ -1297,10 +1367,25 @@ export const en = {
   'capture.ghostOff': 'Show last time’s photo',
   'capture.ghostOpacity': 'How strongly last time’s photo shows',
   'capture.ghostFirst': 'Your first {pose} photo. Next time it shows here to line up with.',
-  'capture.ghostHidden': 'Last time’s photo is hidden.',
   'capture.ghostNone': 'No earlier {pose} photo to line up with.',
-  'capture.retakeHint': 'Taking it again replaces this check-in’s {pose} photo.',
-  'capture.clipHint': 'Up to 3 minutes, silent: the camera never records sound.',
+  'capture.retakeHint': 'Hold Replace to put this one in place of this check-in’s {pose} photo.',
+  'capture.guideOn': 'Hide the pose guide',
+  'capture.guideOff': 'Show the pose guide',
+  'capture.guideStrength': 'How strongly the pose guide shows',
+  'capture.sourceGuide': 'Pose guide',
+  'capture.sourceLast': 'Last photo',
+  'capture.howTo.front':
+    'Face the camera, feet hip-width apart, arms a little out from your sides. Head to feet in the frame.',
+  'capture.howTo.back':
+    'Back to the camera, feet hip-width apart, arms a little out from your sides. Stand tall and relaxed.',
+  'capture.howTo.left':
+    'Turn so your left side faces the camera, arms hanging at your sides. Stand tall, eyes straight ahead.',
+  'capture.howTo.right':
+    'Turn so your right side faces the camera, arms hanging at your sides. Stand tall, eyes straight ahead.',
+  'capture.howTo.flex':
+    'Face the camera, upper arms up at shoulder height, elbows bent, fists up. Feet hip-width apart.',
+  'capture.replace': 'Replace photo',
+  'capture.clipHint': 'Up to 3 minutes, silent. The camera never records sound.',
   'capture.flip': 'Switch camera',
   'capture.gallery': 'Pick from the gallery',
   'capture.galleryClip': 'Pick a clip from the gallery',
@@ -1318,14 +1403,14 @@ export const en = {
   'capture.clipSaved': 'Clip saved. Record another, or tap Done.',
   'capture.permTitle': 'Camera access needed',
   'capture.permBody':
-    'metri uses the camera for your progress photos and clips. They are kept on this phone only, never in your gallery.',
+    'The camera takes your progress photos and clips. They are kept on this phone only, never in your gallery.',
   'capture.permAllow': 'Allow the camera',
   'capture.permSettings': 'Open settings',
   'photos.title': 'Progress photos',
-  'photos.subtitle': 'One check-in a week: five poses, same spot, same light.',
+  'photos.subtitle': 'One check-in a week, five poses, the same spot and light',
   'photos.empty': 'No check-ins yet',
   'photos.emptyBody':
-    'A check-in is five poses — front, back, both sides and flexed — taken once a week in the same spot and light. The camera lays your last photo over the view, so every week lines up.',
+    'A check-in is five poses (front, back, both sides and flexed), taken once a week in the same spot and light. The camera shows a guide for each pose, and can lay your last photo over the view so every week lines up.',
   'photos.chooseTitle': 'Add a photo',
   'photos.camera': 'Take photo',
   'photos.library': 'Choose from library',
@@ -1342,20 +1427,20 @@ export const en = {
   'photos.importTitle': 'Import from gallery',
   'photos.importFirst': 'Import from the gallery',
   'photos.importFirstHint':
-    'Already have progress photos? Bring many in at once: each day becomes a check-in.',
+    'Already have progress photos? Bring many in at once, and each day becomes a check-in.',
   'photos.importLead':
-    'Each day becomes a check-in of its own. Tap the pose under each photo: one photo per pose in a check-in, and a pose another photo has swaps the two. A photo left without a pose stays in the check-in, under “Without a pose”.',
+    "Each day becomes its own check-in. Tap a pose under each photo. A check-in holds one photo per pose. Pick a pose that's taken and the two photos swap. A photo with no pose stays in the check-in, under “Without a pose”.",
   'photos.importUndated':
-    'Some didn’t say when they were taken: they go in a check-in on this date.',
+    'Some didn’t say when they were taken. They go in a check-in on this date.',
   'photos.importCount': 'Import ({n})',
   'photos.importMore': 'Add more from the gallery',
   'photos.importEmpty': 'Nothing picked yet. Add photos and clips from the gallery.',
-  'photos.importRemove': 'Leave out of the import',
+  'photos.importRemove': 'Leave {item} out of the import',
   'photos.importUnreadable': 'This one couldn’t be read. Leave it out and import again.',
   'photos.importTooLong': 'Clips longer than 3 minutes were left out: {n}',
   'photos.importPickFailed': 'Couldn’t open the gallery. Try again.',
   'photos.importItemFailed': 'One couldn’t be read, so nothing was imported. It’s marked in red.',
-  'photos.importFailed': 'Couldn’t import them. Nothing was saved; try again.',
+  'photos.importFailed': 'Couldn’t import them. Nothing was saved. Try again.',
   'photos.importing': 'Importing {done} of {total}…',
   'photos.importingStart': 'Importing…',
   'photos.imported': 'Check-ins added: {n}',
@@ -1373,15 +1458,15 @@ export const en = {
   'photos.statSince': 'Since last',
   'photos.daysUnit': 'days',
   'photos.poses': 'Poses',
-  'photos.posesHint': 'Tap an empty one to take it.',
+  'photos.posesHint': 'Under each, when it was taken. Tap an empty one to take it.',
   'photos.takeMissing': 'Take the missing poses ({n})',
   'photos.otherPhotos': 'Without a pose',
   'photos.otherHint': 'Open one to say which pose it shows.',
   'photos.clips': 'Clips',
-  'photos.clipsHint': 'Silent clips of up to 3 minutes: posing, or a form check.',
+  'photos.clipsHint': 'Silent clips of up to 3 minutes, for posing or a form check.',
   'photos.recordClip': 'Record a clip',
   'photos.note': 'Note',
-  'photos.noteHint': 'e.g. Morning, fasted, same light',
+  'photos.noteHint': 'For example, morning, fasted, same light.',
   'photos.noteSaved': 'Note saved',
   'photos.compareWithPrevious': 'Compare with the previous one',
   'photos.makeCard': 'Make a share card',
@@ -1404,9 +1489,9 @@ export const en = {
   'photos.statOnPhone': 'On this phone',
   'photos.exportAll': 'Export all photos and clips',
   'photos.exportHintFolder':
-    'Pick a folder: each check-in goes in a folder of its date, with a list (JSON and CSV) of each file’s date, pose, note and that day’s weight.',
+    'Pick a folder. Each check-in goes in a folder of its date, with a list (JSON and CSV) of each file’s date, pose, note and that day’s weight.',
   'photos.exportHintZip':
-    'Builds a zip to save in Files: each check-in in a folder of its date, with a list (JSON and CSV) of each file’s date, pose, note and that day’s weight.',
+    'Builds a zip to save in Files. Each check-in goes in a folder of its date, with a list (JSON and CSV) of each file’s date, pose, note and that day’s weight.',
   'photos.exportTitle': 'Progress photos and clips',
   'photos.exporting': 'Exporting {done} of {total}…',
   'photos.exportingStart': 'Exporting…',
@@ -1416,9 +1501,22 @@ export const en = {
   'photos.exportFailedLeftover':
     'Couldn’t export them, and the folder “{folder}” was left half-written in the one you picked. Delete it, then try again.',
   'photos.pose': 'Pose',
-  'photos.poseHint': 'Picking a pose another photo has swaps the two.',
-  'photos.clipPoseHint': 'The pose this clip shows, if any.',
+  'photos.poseHint': 'Pick a pose that another photo has, and the two swap.',
+  'photos.clipPoseHint': 'The pose this clip shows, if it shows one.',
   'photos.retakePose': 'Retake this pose',
+  'photos.takenMoment': '{date} · {time}',
+  'photos.openPoseAt': 'Open {pose}, taken {when}',
+  'photos.showPose': 'Show {pose}',
+  'photos.replacePose': 'Replace this pose',
+  'photos.replacePoseHint':
+    'Only this photo changes. The rest of the check-in stays. The new one is saved before this one goes.',
+  'photos.replaceFromGallery': 'Pick one from the gallery',
+  'photos.replaceTitle': 'Replace with this photo?',
+  'photos.replacePicked': 'The photo you picked',
+  'photos.replaceUndated': 'Its file doesn’t say when it was taken, so it’s dated now.',
+  'photos.replaceBody': 'This check-in’s {pose} photo is deleted and this one takes its place.',
+  'photos.replaceHold': 'Replace the {pose} photo',
+  'photos.replaced': 'Replaced the {pose} photo',
   'photos.takenAt': 'Taken {date} · {time}',
   'photos.recordedAt': 'Recorded {date} · {time}',
   'photos.clip': 'Clip',
@@ -1562,7 +1660,7 @@ export const en = {
   'program.homeGuide': "What training at home can and can't do",
   'program.effortMode': 'Effort logging',
   'program.effortModeHint':
-    "How each set's effort is logged on this program. The beginner plans, Metri Foundations and the 3- and 4-day Metri Home, start on Simple.",
+    "How you log each set's effort in this program. Beginner plans (Metri Foundations and the 3- and 4-day Metri Home) start on Simple.",
   'program.effortRir': 'Professional',
   'program.effortRirCaption': 'RIR: reps in reserve, 0 to 5+',
   'program.effortRirBody':
@@ -1570,13 +1668,13 @@ export const en = {
   'program.effortSimple': 'Simple',
   'program.effortSimpleCaption': 'Failure, hard, moderate or easy',
   'program.effortSimpleBody':
-    'Failure, hard, moderate or easy — in plain words, on every set that asks for it.',
+    'Failure, hard, moderate or easy, in plain words, on every set that asks for it.',
   'program.effortFree': 'Free',
   'program.effortFreeCaption': 'Log it only when you want',
-  'program.effortFreeBody': 'Effort is optional on every set: a set is never held back for it.',
+  'program.effortFreeBody': 'Effort is optional on every set. A set is never held back for it.',
   'program.setSuggestion': 'Suggest weights',
   'program.setSuggestionHint':
-    'Beside each set, a weight and reps worked out from your recent sessions; Use fills them in.',
+    'Beside each set, a weight and reps worked out from your recent sessions. Use fills them in.',
   'program.aboutWho': "Who it's for",
   'program.aboutNeeds': 'What you need',
   'program.aboutRuns': 'How it runs',
@@ -1588,7 +1686,7 @@ export const en = {
   'training.enrolled': 'Continue program',
   'training.switch': 'Switch to this program',
   'training.switchConfirm': 'This replaces your current active program. Continue?',
-  'training.enrolledToast': 'Program started — let’s go!',
+  'training.enrolledToast': 'Program started. Let’s go!',
   'training.workout': 'Workout',
   'training.addSet': 'Add set',
   'training.finish': 'Finish workout',
@@ -1597,11 +1695,45 @@ export const en = {
   'training.rest': 'Rest',
   'training.skip': 'Skip',
   'training.failure': 'Failure',
+  'effortCheck.title': 'Effort check',
+  'effortCheck.summaryHint':
+    'What your ratings today say next to your last sessions of each exercise.',
+  'effortCheck.metricsHint':
+    'Ratings from your last four weeks that do not add up with the load and the reps. A pattern to look at, never a verdict.',
+  'effortCheck.periodHint':
+    'Ratings this period that did not add up with the load and the reps, and what to do about them.',
+  'effortCheck.whatToDo': 'What to do',
+  'effortCheck.strong': 'Seen often',
+  'effortCheck.seen': 'Seen a few times',
+  'effortCheck.underTitle': 'Your reserve may be called low',
+  'effortCheck.underBody':
+    'From {from} to {to}, over {sessions} sessions, the load went up and the effort you logged stayed the same or got easier. More weight usually leaves fewer reps in reserve, so your earlier ratings were probably lower than what you really had left.',
+  'effortCheck.underAction':
+    'You may be able to add weight faster. Next time take a bigger step, and rate the set by how many more clean reps you could really do.',
+  'effortCheck.harderTitle': 'Sessions are going harder',
+  'effortCheck.harderBody':
+    'From {from} to {to}, over {sessions} sessions, at the same load or less you got fewer reps with less in reserve.',
+  'effortCheck.harderAction':
+    'Sleep, food, stress or short rests may be behind it. Keep the load for now. If it goes on, a lighter week can help you recover.',
+  'effortCheck.lightTitle': 'The sets may be too light',
+  'effortCheck.lightBody':
+    'For {sessions} sessions in a row, from {from} to {to}, every working set was 4 or more reps from failure.',
+  'effortCheck.lightAction':
+    'Unless the plan asked for easy sets (a deload, technique work), add weight until your hardest sets leave 1 to 3 reps in reserve.',
+  'effortCheck.failureTitle': 'Every set to failure',
+  'effortCheck.failureBody':
+    'For {sessions} sessions over about {weeks} weeks, from {from} to {to}, every working set went to failure.',
+  'effortCheck.failureAction':
+    'Failure on every set costs recovery. Try leaving 1 or 2 reps in reserve on most sets and keep failure for the last one.',
+  'effortCheck.liveUnder':
+    "Set {n} was {to}, against {from} last time. You did more with as much left in reserve. Last time's rating may have been low, and you may be able to add weight.",
+  'effortCheck.liveHarder':
+    '{sets} sets went harder than last time at the same load. Rest a little longer between sets and keep the load for now.',
   'warmup.title': 'Warm-up & mobility',
-  'warmup.trainHint': 'Ready-made RAMP routines and your own sequences.',
-  'warmup.sub': 'Before the session, and after it.',
+  'warmup.trainHint': 'Ready-made RAMP routines and your own sequences',
+  'warmup.sub': 'Before and after the session',
   'warmup.why':
-    'Warm up in four steps — raise the temperature, activate the muscles that do the work, mobilise the joints the lift needs, then ramp into the load with 2 sets at about 40% and 80% of your working weight. Keep held stretches for after training: before lifting they cost you force.',
+    'Warm up in four steps. Raise your temperature, activate the muscles that will work and mobilise the joints the lift needs. Then ramp up with 2 sets at about 40% and 80% of your working weight. Save held stretches for after training, because before lifting they cost you strength.',
   'warmup.sectionWarmup': 'Warm-up',
   'warmup.sectionMobility': 'Mobility',
   'warmup.stepCount': '{count} steps',
@@ -1610,7 +1742,7 @@ export const en = {
   'warmup.name': 'Routine name',
   'warmup.steps': 'Steps',
   'warmup.stepsHint':
-    'One movement per step, with roughly how much — e.g. Band pull-apart, 2 × 15.',
+    'One movement per step, with roughly how much. For example, Band pull-apart, 2 × 15.',
   'warmup.stepName': 'Movement {n}',
   'warmup.stepAmount': 'How much',
   'warmup.showDemo': 'Show demo',
@@ -1620,7 +1752,7 @@ export const en = {
   'warmup.needStep': 'Add at least one step',
   'warmup.delete': 'Hold to delete the routine',
   'warmup.duplicate': 'Make my own copy',
-  'warmup.duplicated': 'Copied — edit it freely',
+  'warmup.duplicated': 'Copied. Edit it freely.',
   'warmup.copyName': '{name} (mine)',
   'warmup.sessionTitle': 'Warm up first',
   'warmup.sessionOpen': 'See the routine',
@@ -1637,8 +1769,8 @@ export const en = {
   'training.exerciseOf': 'Exercise {n} of {total}',
   'training.setsOf': '{done}/{total} sets',
   'training.weight': 'Weight',
-  'training.weightOptionalBody': 'Optional — leave it empty for body weight',
-  'training.weightOptionalBand': "Optional — the band's rated weight, if you know it",
+  'training.weightOptionalBody': 'Optional. Leave it empty for body weight.',
+  'training.weightOptionalBand': "Optional. The band's rated weight, if you know it.",
   'training.reps': 'Reps',
   'training.stepOnce': '{delta} once',
   'training.stepKeep': 'Keep {n} as the step',
@@ -1677,9 +1809,9 @@ export const en = {
   'swapDay.yesterday': 'yesterday',
   'swapDay.startAnyway': 'Start anyway',
   'training.effortTitle': 'How hard was that set?',
-  'training.effortFailure': 'To failure — nothing in reserve',
+  'training.effortFailure': 'To failure, nothing in reserve',
   'training.effortRir': 'in reserve',
-  'training.effortRir5': 'Comfortable — far from failure',
+  'training.effortRir5': 'Comfortable, far from failure',
   // Simple effort logging: four plain bands on the same RIR / failure columns.
   'training.effortShort': 'Effort',
   'training.effortHard': 'Hard',
@@ -1702,7 +1834,7 @@ export const en = {
   'training.skipSetN': 'Skip set {n}',
   'training.skipSetTitle': 'Skip set {n}?',
   'training.skipSetBody':
-    'It counts as missed for this session: volume you did not train, and your progress tracking reads it that way.',
+    'It counts as missed for this session. That is volume you did not train, and your progress tracking reads it that way.',
   'training.skippedSet': 'Skipped · counts as missed',
   'training.skipExercise': 'Skip exercise',
   'training.skipExerciseTitle': 'Skip this exercise?',
@@ -1725,9 +1857,9 @@ export const en = {
   'training.swapScope.cycle': 'Rest of the cycle',
   'training.swapSessionHint': 'Only today. The next session opens on the planned exercise again.',
   'training.swapSessionsHint':
-    'The coming sessions with this exercise open on the variant — on every split of this phase that has it — then the planned exercise returns.',
+    'The coming sessions with this exercise open on the variant, on every split of this phase that has it. Then the planned exercise returns.',
   'training.swapCycleHint':
-    'Future sessions open on the variant, on every split of this phase that has this exercise; the planned exercise stays in the alternatives to swap back.',
+    'Future sessions open on the variant, on every split of this phase that has this exercise. The planned exercise stays in the alternatives to swap back.',
   'training.swapConfirm': 'Swap',
   'swapReason.busy': 'Machine busy',
   'swapReason.discomfort': 'Discomfort or injury',
@@ -1738,8 +1870,7 @@ export const en = {
   'injury.deleteUpdate': 'Delete this update',
   'injury.updateDeleted': 'Update deleted',
   'injury.deleteHint': 'Its updates go with it. The swaps made for it stay in your program.',
-  'injury.sectionHint':
-    'Record a problem and metri marks the exercises that load it, so you can train around it.',
+  'injury.sectionHint': 'We flag the exercises that load a sore spot, so you can train around it.',
   'injury.region.lumbar': 'Lower back',
   'injury.region.upper_back': 'Upper back & neck',
   'injury.region.shoulder': 'Shoulder',
@@ -1762,14 +1893,14 @@ export const en = {
   'injury.lockedChip': 'locked, loads {problems}',
   'injury.bannerTitle': 'Loads a problem you reported: {problems}',
   'injury.bannerBody':
-    'Swap it for an exercise that spares that area, or log it anyway: the first set asks you once.',
+    "Swap it for an exercise that spares that area, or log it anyway. You'll be asked once, on the first set.",
   'injury.bannerOverridden': 'You chose to do it anyway today.',
   'injury.warnTitle': '{name} loads a problem area',
   'injury.warnBody':
     'You reported: {problems}. This exercise loads that area. We recommend seeing a physiotherapist or a specialist for a diagnosis before loading it again.',
   'injury.warnSwap': 'Swap it',
   'injury.warnAnyway': 'Do it anyway',
-  'injury.record': 'Record a problem',
+  'injury.record': 'Record a pain or injury',
   'injury.recordSub': 'Where it hurts, since when and how it feels',
   'injury.history': 'Past problems',
   'injury.historyCount': 'Resolved: {n}',
@@ -1778,7 +1909,7 @@ export const en = {
   'injury.lockedCount': 'Exercises locked in your program: {n}',
   'injury.adaptCta': 'Adapt your program',
   'injury.listLead':
-    'Every problem you recorded. The active ones lock the exercises that load them; the past ones keep how each was handled.',
+    "Every problem you've recorded. Active ones lock the exercises that load them. Past ones keep a note of how each was handled.",
   'injury.active': 'Active',
   'injury.past': 'Past',
   'injury.noneActive': 'Nothing active. If something hurts, record it here.',
@@ -1786,22 +1917,21 @@ export const en = {
   'injury.resolvedOn': 'Resolved {date}',
   'injury.editTitle': 'Edit the problem',
   'injury.formLead':
-    'metri never diagnoses: this marks the exercises that load the area so you can train around it. A physiotherapist or a specialist can tell you what it is.',
-  'injury.whereLabel': 'Where',
+    "Tell us where it hurts, since when and how much. We'll flag every exercise that loads that area, so you can train around it.",
+  'injury.formDisclaimer': "This isn't a diagnosis. For that, see a physiotherapist or a doctor.",
+  'injury.whereLabel': 'Where it hurts',
   'injury.sideLabel': 'Side',
   'injury.startedLabel': 'When it started',
-  'injury.changeDate': 'Change',
   'injury.painLabel': 'Pain',
-  'injury.painHint': '0 is none, 10 the worst you can imagine.',
-  'injury.triggersLabel': 'What sets it off',
-  'injury.triggersHint': 'Optional: a movement, a position, a time of day.',
+  'injury.painHint': '0 means no pain. 10 is the worst pain you can imagine.',
+  'injury.triggersLabel': 'What makes it worse',
+  'injury.triggersHint': 'Optional. For example, a movement, a position or a time of day.',
   'injury.notesLabel': 'Notes',
-  'injury.notesHint': 'Optional: anything you want to remember.',
+  'injury.notesHint': 'Optional. Anything you want to remember.',
   'injury.save': 'Record it',
   'injury.recorded': 'Problem recorded',
   'injury.saved': 'Changes saved',
   'injury.activeSince': 'Active since {date}',
-  'injury.statStarted': 'Started',
   'injury.statPainStart': 'Pain then',
   'injury.statPainNow': 'Pain now',
   'injury.lockSection': 'In your program',
@@ -1823,12 +1953,12 @@ export const en = {
   'injury.resolve': 'Mark as resolved',
   'injury.resolution': 'How it was handled',
   'injury.resolutionHint':
-    'Optional: who saw it and what you did ("seen by a physio, did the exercises she gave me").',
+    'Optional. Who saw it and what you did. For example, "A physio saw it and gave me exercises."',
   'injury.resolvedOnLabel': 'Resolved on',
-  'injury.resolvedAnnounce': 'Resolved: its exercises are unlocked',
+  'injury.resolvedAnnounce': 'Resolved. Its exercises are unlocked.',
   'injury.resolvedSwapsNote':
-    'Your program keeps the swaps made for it: undo them below when you are ready.',
-  'injury.reopen': 'It came back: mark it active',
+    "Your program keeps the swaps made for it. Undo them below when you're ready.",
+  'injury.reopen': 'Mark as active again',
   'injury.reopened': 'Active again',
   'injury.delete': 'Delete this problem',
   'injury.deleted': 'Problem deleted',
@@ -1839,7 +1969,7 @@ export const en = {
   'injury.updateSave': 'Save update',
   'injury.updateSaved': 'Update saved',
   'injury.adaptLead':
-    'These exercises load {problems}. Swap each for one that spares it: the swap reaches every split left in your program, and you can undo it from the problem’s page.',
+    "These exercises load {problems}. Swap each one for an exercise that spares it. The swap applies to every split left in your program, and you can undo it from the problem's page.",
   'injury.adaptOn': 'On: {splits}',
   'injury.adaptSwap': 'Swap',
   'injury.adaptDone': 'Changed on splits: {n}',
@@ -1873,11 +2003,11 @@ export const en = {
   'loadView.derived': 'No plates were saved with this set: this is its total on the default bar.',
   'loadView.noDetail': 'Logged as a plain number — no plates, pin or dumbbells were saved with it.',
   'training.unilateral': 'Unilateral',
-  'training.unilateralHint': 'Each side on its own — the same sets and reps on each',
+  'training.unilateralHint': 'Each side on its own, with the same sets and reps on each',
   'editor.unilateral': 'One side at a time',
   'editor.unilateralHint': 'The weight is logged per side (a split squat, a single-arm row)',
   'load.sheetHint':
-    'Pick how the exercise is loaded; the total goes to the set and the setup is remembered for this exercise.',
+    'Pick how the exercise is loaded. The total goes to the set, and the setup is remembered for this exercise.',
   'load.kind': 'Loaded with',
   'load.kindBarbell': 'Bar + plates',
   'load.kindMachine': 'Machine stack',
@@ -1895,20 +2025,20 @@ export const en = {
   'load.stackRemove': 'Remove one {plate} {unit} plate',
   'load.platesLoaded': '{n} loaded',
   'load.clearPickHint': 'Tapping it again clears the pick',
-  'load.savedHint': 'Remembered for this exercise — the next session opens here.',
+  'load.savedHint': 'Remembered for this exercise. The next session opens here.',
   'load.dumbbellPresets': 'Dumbbells on the rack',
   'load.pickDumbbell': 'Pick one dumbbell off the rack.',
   'load.exactWeight': 'Exact weight',
   'load.exactPerDumbbell': 'Exact weight per dumbbell',
   'load.exactDumbbellHint':
-    'For this set only — it is not added to the rack. A dumbbell your gym keeps goes in “Add a dumbbell”.',
+    'For this set only. It is not added to the rack. A dumbbell your gym keeps goes in “Add a dumbbell”.',
   'load.exactStackHint':
-    'The total for this set, as typed. On a pin it keeps the pin; between pins it is logged as a plain number.',
+    'The total for this set, as typed. On a pin it keeps the pin. Between pins it is logged as a plain number.',
   'load.exactPlatesHint':
     'The total for this set, as typed. The plates are kept only when the rack can make it.',
   'load.exactPlainHint': 'Type it, or add it up from the plates below.',
   'load.exactAddedHint':
-    'What you add to your body weight: type it, or add it up from the plates below. Leave it empty for body weight alone.',
+    'What you add to your body weight. Type it, or add it up from the plates below. Leave it empty for body weight alone.',
   'load.exactTypedPickHint': 'Type it, or pick one below.',
   'load.addedTitle': 'Added weight',
   'load.bandTitle': 'Band weight',
@@ -1968,7 +2098,7 @@ export const en = {
     'A different movement, for when no variant is within reach. The variants keep the routine closest to its plan.',
   'training.reorderScopeTitle': 'Keep this order?',
   'training.reorderScopeBody':
-    'For today only, or from now on — for this split and every split of this phase with the same exercises.',
+    'For today only, or from now on. From now on, it applies to this split and every split of this phase with the same exercises.',
   'training.reorderCycle': 'Rest of the cycle',
   'training.reorderSessionOnly': 'This session only',
   'training.moveEarlier': 'Move earlier',
@@ -2032,17 +2162,17 @@ export const en = {
   'editor.createOwnSub': 'Build a custom program from scratch.',
   'editor.editProgram': 'Edit program',
   'editor.programName': 'Program name',
-  'editor.programNameHint': 'e.g. My Push/Pull/Legs',
+  'editor.programNameHint': 'For example, My Push/Pull/Legs',
   'editor.description': 'Description',
   'editor.notes': 'Note',
   'editor.notesHint':
-    'Shown on this exercise during the session — why you changed something, a form cue.',
-  'editor.notesExample': 'e.g. Moved first: the rack is free early',
+    'Shown on this exercise during the session. For example, why you changed something or a form cue.',
+  'editor.notesExample': 'For example, "Moved first, the rack is free early"',
   'editor.descriptionHint': 'Optional notes about this program',
   'editor.create': 'Create',
   'editor.save': 'Save',
   'editor.phases': 'Phases',
-  'editor.phasesSub': 'Blocks of weeks (e.g. Base, Build, Peak).',
+  'editor.phasesSub': 'Blocks of weeks, such as Base, Build and Peak',
   'editor.addPhase': 'Add phase',
   'editor.phaseName': 'Phase name',
   'editor.phaseFallback': 'phase-{n}',
@@ -2065,18 +2195,20 @@ export const en = {
   'editor.toFailure': 'To failure',
   'editor.badges': 'Routine cues',
   'editor.badgesHint':
-    'Up to 5 short instructions (≤24 chars) for this exercise in this routine, shown during the workout: a pause, one weight on every set, a tempo. Setup like a bench angle or a machine pin belongs in the exercise’s own note.',
+    "Up to 5 short cues of 24 characters, shown on this exercise during the workout. For example, a pause, the same weight on every set or a tempo. Setup, like a bench angle or a machine pin, goes in the exercise's own note.",
   'editor.addBadge': 'Add cue',
   'editor.newBadge': 'New cue',
-  'editor.badgeExample': 'e.g. 2 S PAUSE · TEMPO 3-1-1',
+  'editor.badgeExample': 'For example, 2 S PAUSE · TEMPO 3-1-1',
   'editor.pickExercise': 'Pick exercise',
   'editor.searchExercises': 'Search exercises',
+  'editor.filterMuscle': 'Filter by muscle',
+  'editor.filterKit': 'Filter by equipment',
   'editor.noMatches': 'No exercise matches. Try another word or muscle.',
   'editor.newExercise': 'New exercise',
   'editor.exerciseName': 'Exercise name',
   'editor.equipment': 'Equipment',
-  'editor.equipmentHint': "Optional: it decides how a set's weight is entered.",
-  'editor.inUse': "Can't delete — used in a routine.",
+  'editor.equipmentHint': "Optional. It decides how a set's weight is entered.",
+  'editor.inUse': "Can't delete. It's used in a routine.",
   'editor.custom': 'Custom',
   'intensity.rir': 'RIR',
   'intensity.rpe': 'RPE',
@@ -2101,7 +2233,7 @@ export const en = {
   'sync.pausedLine':
     'Cloud sync is paused for maintenance, so for now no line shows over the tabs and Account & sync, in the menu, says it is paused. Nothing is wrong: everything you log stays on this phone.',
   'beta.installNotePaused':
-    'Your account is unaffected. Cloud sync is paused for maintenance, so for now nothing comes back from the cloud: your training data, progress photos and reminders live only on this device.',
+    'Your account is unaffected. Cloud sync is paused for maintenance, so for now nothing comes back from the cloud. Your training data, progress photos and reminders live only on this device.',
 
   // --- Calculators (ported from metrifitness.com) ---
   'calc.emptyPrompt': 'Fill in the fields to see your result.',
@@ -2149,13 +2281,26 @@ export const en = {
   'calc.formula.harris': 'Harris-Benedict',
   'calc.formula.katch': 'Katch-McArdle',
   'calc.hint.bodyFatKatch':
-    'Only the Katch-McArdle formula uses body fat; Mifflin and Harris ignore it.',
+    'Only the Katch-McArdle formula uses body fat. Mifflin and Harris ignore it.',
   'calc.hint.katchSkips': "Katch-McArdle works from lean mass, so it doesn't use this.",
   'calc.hint.hipFemaleOnly': "Only the women's Navy formula uses hip circumference.",
   'calc.value': 'Amount',
   'calc.direction': 'Direction',
   'calc.direction.lbkg': 'Pounds → Kilograms',
   'calc.direction.kglb': 'Kilograms → Pounds',
+  'calc.unit.from': 'From',
+  'calc.unit.to': 'To',
+  'calc.unit.kg': 'Kilograms (kg)',
+  'calc.unit.g': 'Grams (g)',
+  'calc.unit.lb': 'Pounds (lb)',
+  'calc.unit.oz': 'Ounces (oz)',
+  'calc.unit.l': 'Litres (L)',
+  'calc.unit.ml': 'Millilitres (mL)',
+  'calc.unit.floz': 'Fluid ounces (US fl oz)',
+  'calc.unit.cup': 'Cups (US)',
+  'calc.unit.tbsp': 'Tablespoons (tbsp)',
+  'calc.unit.tsp': 'Teaspoons (tsp)',
+  'calc.unit.asWater': 'Read as water: 1 mL weighs 1 g',
   'calc.result.kilograms': 'Kilograms',
   'calc.result.pounds': 'Pounds',
   'calc.result.factor': 'Conversion factor',
@@ -2286,7 +2431,7 @@ export const en = {
   'stats.legendDetrained': 'Losing ground',
   'stats.balanceHint': 'Weekly hard sets per muscle, against a {min}–{max} set target.',
   'stats.fatigueHint':
-    'An estimate, not a measurement: recent sets weighted by how close to failure you took them, fading as you recover.',
+    'An estimate, not a measurement. Recent sets count more the closer to failure you took them, and fade as you recover.',
   'stats.strengthHint': 'How recently each muscle was trained, and its best estimated 1RM.',
   'stats.muscleDetail': 'Muscle detail',
   'stats.weeklySets': 'Weekly sets',
@@ -2325,7 +2470,7 @@ export const en = {
   'muscle.obliques': 'Obliques',
   'muscle.adductors': 'Adductors',
   'training.today': 'Today',
-  'training.recommended': 'Start here — ready-made plans',
+  'training.recommended': 'Start here with a ready-made plan',
   'training.atHome': 'Train at home',
   'training.atHomeHint': 'Dumbbells, a bench, a pull-up bar and bands',
   'training.currentProgram': 'Current program',
@@ -2335,10 +2480,44 @@ export const en = {
   'training.holdAbandon': 'Hold to abandon',
   'training.abandoning': 'Ending the program…',
   'training.startingWorkout': 'Opening your session…',
-  'training.abandonedToast': 'Program abandoned. Your logged workouts are kept.',
+  'training.abandonedToast':
+    'Program ended. Your workouts are kept, and you can continue it from its page.',
   'training.playSplit': 'Start {name}',
   'training.startProgram': 'Start {name}',
   'training.noDescription': 'No description yet.',
+  'freeSession.title': 'Free session',
+  'freeSession.sub': 'Logging only, outside your program',
+  'freeSession.rowTitle': 'Train without a plan',
+  'freeSession.rowSub': 'On holiday or at another gym, without moving your week',
+  'freeSession.start': 'Start a free session',
+  'freeSession.emptyTitle': 'Add your first exercise',
+  'freeSession.emptyBody':
+    'Pick an exercise, log its sets, then add the next one. Nothing here moves your program or its progression.',
+  'freeSession.addFirst': 'Add an exercise',
+  'freeSession.setCount': '{n} sets',
+  'freeSession.history': 'Free sessions',
+  'resume.title': 'Pick up where you left off',
+  'resume.cta': 'Continue',
+  'resume.ctaNamed': 'Continue {name}',
+  'resume.detailCta': 'Continue where you left off',
+  'resume.detailLead':
+    'You ended this program at {place}. Continuing keeps its sessions and picks it up right there.',
+  'resume.startOver': 'Start it over',
+  'resume.confirmTitle': 'Continue {name}?',
+  'resume.confirmBody':
+    '{current} ends where it stands, with its sessions kept. You can continue it later from its page.',
+  'resume.sessionOpen': 'Finish or discard the session in progress first.',
+  'resume.gone': 'This program can no longer be continued.',
+  'resume.done': 'Program continued.',
+  'resume.continuing': 'Picking up your program…',
+  'programs.title': 'Programs',
+  'programs.lead': 'Ready-made plans, plans for training at home, and your own.',
+  'programs.entry': 'All programs',
+  'programs.entrySub': '{ready} ready-made · {own} of yours',
+  'programs.chooseTitle': 'Choose a program',
+  'programs.chooseSub': 'Ready-made plans, plans for home, or one you build yourself.',
+  'programs.search': 'Search programs',
+  'programs.noMatch': 'No program matches “{query}”.',
   'start.problemsTitle': 'Not ready to start',
   'start.problemsBody': 'This program is not ready to start yet.',
   'start.problem.noPhases': 'The program has no phases.',
@@ -2346,7 +2525,7 @@ export const en = {
   'start.problem.splitNoExercises': 'Split "{split}" in "{phase}" has no exercises.',
   'start.scheduleTitle': 'Schedule your splits',
   'start.scheduleBody':
-    'Pick the days you train. Every phase with the same number of splits trains on those days, in split order — the hour is up to you each day.',
+    'Pick the days you train. Every phase with this many splits uses these days, in split order. The time of day is up to you.',
   'start.daysPerWeek': '{count} training days a week',
   'start.everyPhase': 'Every phase',
   'start.daysPicked': '{n} of {total} days chosen',
@@ -2363,7 +2542,7 @@ export const en = {
   'editor.shrinkWeeks': 'Fewer weeks deletes the prescriptions beyond the new length. Continue?',
   'editor.splits': 'Splits',
   'editor.exercisesSub': 'Exercises of this session, in order.',
-  'editor.splitsSub': 'Sessions in a week (e.g. Push, Pull, Legs — or AM / PM).',
+  'editor.splitsSub': 'Sessions in a week, such as Push, Pull and Legs, or AM and PM',
   'editor.addSplit': 'Add split',
   'editor.splitName': 'Split name',
   'editor.splitFallback': 'split-{n}',
@@ -2394,6 +2573,76 @@ export const en = {
   'dayDetail.setsLine': '{count} sets · {volume} {unit}',
   'share.failed': 'Could not share right now.',
   'dayDetail.timeline': 'Timeline',
+  'highlights.title': 'Highlights',
+  'highlights.lead':
+    'Your month or your year in metri. See what you trained, what moved and what to work on. It is worked out on your phone from what you logged.',
+  'highlights.periodKind': 'Show',
+  'highlights.month': 'Month',
+  'highlights.year': 'Year',
+  'highlights.periods': 'Period',
+  'highlights.soFar': '{period} so far',
+  'highlights.empty': 'Nothing recorded in this period yet.',
+  'highlights.training': 'Training',
+  'highlights.sessions': 'Sessions',
+  'highlights.sessionsUnit': 'sessions finished',
+  'highlights.sessionsUnitOne': 'session finished',
+  'highlights.sessionsBody': 'Training on {days} different days.',
+  'highlights.sets': 'Working sets',
+  'highlights.volume': 'Volume',
+  'highlights.time': 'Time',
+  'highlights.bestMonth': 'Best month',
+  'highlights.bestMonthBody': '{sessions} sessions and {volume} {unit} moved.',
+  'highlights.bestSession': 'Biggest session',
+  'highlights.bestSessionBody': '{name} on {date}, with {sets} working sets.',
+  'highlights.openSession': 'Opens that session',
+  'highlights.consistency': 'Consistency',
+  'highlights.weeksUnit': 'weeks with training',
+  'highlights.weeksUnitOne': 'week with training',
+  'highlights.weekRun': 'Longest run: {n} weeks in a row.',
+  'highlights.adherence': '{pct}% of your planned days trained ({trained} of {total}).',
+  'highlights.records': 'New records',
+  'highlights.recordsUnit': 'records',
+  'highlights.recordsUnitOne': 'record',
+  'highlights.gains': 'Strongest gain',
+  'highlights.gainsHint':
+    'Estimated max, your first two sessions against your last two at comparable sets.',
+  'highlights.liftLine': '{pct} · {from} → {to} {unit} estimated max',
+  'highlights.body': 'Body',
+  'highlights.weight': 'Body weight',
+  'highlights.weightOnTrack':
+    'Weekly average {from} → {to} {unit} on your phase ({phase}). That is the way you planned.',
+  'highlights.weightOtherWay':
+    'Weekly average {from} → {to} {unit} on your phase ({phase}). That is the other way from the plan.',
+  'highlights.weightFlat':
+    'Weekly average {from} → {to} {unit} on your phase ({phase}). About the same.',
+  'highlights.weightNoPhase':
+    'Weekly average {from} → {to} {unit}. Start a nutrition phase to know which way is best for you.',
+  'highlights.weightPlanned': 'Your planned pace: {kg} {unit} over the same days.',
+  'highlights.tape': 'Most improved measurement',
+  'highlights.tapeBody': '{site}: {from} → {to} {unit}.',
+  'highlights.photos': 'First and last photos',
+  'highlights.photosBody': '{n} check-ins with photos in this period.',
+  'highlights.photosOpen': 'Compare your photos',
+  'highlights.photoFirst': 'First check-in, {date}',
+  'highlights.photoLast': 'Last check-in, {date}',
+  'highlights.nutrition': 'Nutrition',
+  'highlights.daysLoggedTitle': 'Food diary',
+  'highlights.daysUnit': 'days logged',
+  'highlights.daysUnitOne': 'day logged',
+  'highlights.kcalLine': 'Average {kcal} kcal a day',
+  'highlights.targetKcal': 'target {target} kcal',
+  'highlights.proteinLine': 'Average {g} g protein',
+  'highlights.targetProtein': 'target {target} g',
+  'highlights.unknownDays':
+    '{n} days had nothing logged or were marked unknown. They are left out of these averages, and may explain a result you did not expect.',
+  'highlights.unknownDaysOne':
+    '1 day had nothing logged or was marked unknown. It is left out of these averages, and may explain a result you did not expect.',
+  'highlights.otherWay': 'What went the other way',
+  'highlights.otherWayHint':
+    'Worth a look, never a failure. A deload, a cut or a busy month explains most of it.',
+  'highlights.drops': 'Lifts that dropped',
+  'highlights.tapeWrong': 'A measurement that went the other way',
+  'highlights.anomalies': 'Anomalies',
   'timeline.title': 'Timeline',
   'timeline.lead':
     'Everything you logged in metri, newest first: workouts and their records, weigh-ins and tape, photo check-ins, food days, and the phases and programs you started.',
@@ -2502,31 +2751,35 @@ export const en = {
   'lock.photosTitle': 'Progress photos are locked',
   'lock.settingsTitle': 'Settings are locked',
   'lock.body':
-    'Unlock with your fingerprint, face or phone PIN. It stays open until metri goes to the background.',
+    'Unlock with your fingerprint, face or phone PIN. It stays unlocked until you leave the app.',
   'lock.unlock': 'Unlock',
   'online.sectionTitle': 'Online features',
   'online.sectionHint':
-    'metri works fully offline. These optional extras use the internet; while one is off, nothing of it leaves your phone.',
+    'Metri works fully offline. These extras are optional and use the internet. While one is off, none of its data leaves your phone.',
   'online.details': 'What it reaches and sends',
   'online.reaches': 'What it reaches',
   'online.sends': 'What it sends',
   'online.offMeans': 'Off: nothing leaves your phone.',
   'online.foodSearch.title': 'Online food search',
   'online.foodSearch.hint':
-    'Packaged products and restaurant foods the catalogue doesn’t have. It sends only the words you search.',
+    'Packaged products and branded foods the catalogue doesn’t have. It sends only the words you search.',
   'online.foodSearch.lead':
-    'metri works fully offline, and so does its food search. Searching online too is optional, and we recommend it: it finds packaged products and restaurant foods the catalogue doesn’t have.',
+    "Food search works offline. Turn on online search to also find packaged products and branded foods that aren't in the catalogue. We recommend it.",
   'online.foodSearch.switch': 'Search online too',
   'online.foodSearch.off':
-    'Straight from your phone, without an account: packaged products, Mexico’s included.',
-  'online.foodSearch.fatsecret':
-    'Through metrifitness.com, with a free account only: generic foods, brands and restaurants (Wendy’s, Subway, Starbucks…).',
+    'Straight from your phone, without an account. It finds packaged products, Mexico’s included.',
+  // PROVISIONAL: the owner has not reviewed this legal copy yet. Kept to the privacy policy
+  // (`legal/content.ts`, metrifitness.com's words): no claim it does not make.
+  'online.foodSearch.metri':
+    'metri’s website, with a free account only. It passes on only the words (or a picked food’s id) to USDA FoodData Central, with our own key.',
+  'online.foodSearch.usda':
+    'The US Department of Agriculture’s public food database, asked by metrifitness.com, never by your phone. It finds generic foods and US brands.',
   'online.foodSearch.sendsWords':
     "Only the words you search. Never your diary, your body data, your name or your email. Like any website, each service also sees your phone's internet address, and Open Food Facts sees the app's name and version.",
-  'online.foodSearch.sendsSession':
-    'To FatSecret, through metrifitness.com: the words and your account’s session, so the site knows you’re signed in. It never records the two together, and FatSecret never sees who you are.',
+  'online.foodSearch.sendsUsda':
+    'To metrifitness.com, and from there to USDA FoodData Central: the words you search, and a food’s id when you pick one. No account data goes with them, nothing of your search is kept with your account or your identity, and the words are never logged.',
   'online.foodSearch.saves':
-    'A food you pick is saved on your phone as one of your foods: from then on it’s found and logged offline.',
+    'A food you pick is saved on your phone as one of your foods. From then on it’s found and logged offline.',
   'quiz.cardTitle': 'Knowledge check',
   'quiz.cardBody': 'Find your level in nutrition, training, body composition and the fundamentals.',
   'quiz.cardWeb': 'Opens on metrifitness.com',
@@ -2642,10 +2895,10 @@ export const en = {
   'jump.current': 'Section: {section}',
   'jump.listHint': 'Lists every section',
   'jump.sections': 'Sections',
-  'jump.recommended': 'Ready-made plans',
   'jump.warmups': 'Warm-up',
   'jump.trainingData': 'Your data',
   'jump.foodData': 'Your data',
+  'jump.metricsData': 'Your data',
   'jump.weekSets': 'Sets this week',
   'jump.inSection': '{subsection}, in {section}',
   'jump.dayTotals': 'Totals',
@@ -2661,28 +2914,34 @@ export const en = {
   'manual.metrics.bodyMap.what':
     'Where your logged training landed, muscle by muscle, over the window you pick: this week, a month or three months. Its three views read the same sets.',
   'manual.metrics.bodyMap.how':
-    'Each working set counts for the muscles it trains: a whole set for the main mover, half a set for a muscle that assists. Warm-ups never count.',
+    'Each working set counts for the muscles it trains. The main mover gets a whole set, and a muscle that assists gets half. Warm-ups never count.',
+  'manual.metrics.bodyMap.read1Term': 'Balance',
   'manual.metrics.bodyMap.read1':
-    'Balance: your sets per muscle as a weekly average, against the 10–20 hard sets a week that build muscle.',
+    'Your sets per muscle as a weekly average, against the 10–20 hard sets a week that build muscle.',
+  'manual.metrics.bodyMap.read2Term': 'Fatigue',
   'manual.metrics.bodyMap.read2':
-    'Fatigue: an estimate, not a measurement. Recent sets weigh more the closer to failure they went, and fade as you recover: about two days to halve for smaller muscles, three for larger ones.',
+    'An estimate, not a measurement. Recent sets weigh more the closer to failure they went, and fade as you recover. Smaller muscles take about two days to halve, larger ones three.',
+  'manual.metrics.bodyMap.read3Term': 'Strength',
   'manual.metrics.bodyMap.read3':
-    'Strength: how recently each muscle was trained, and the best estimated max of the lifts it leads. On the month and three-month views, two weeks untouched reads as losing ground.',
+    'How recently each muscle was trained, and the best estimated max of the lifts it leads. On the month and three-month views, two weeks untouched reads as losing ground.',
   'manual.metrics.bodyMap.read4':
     'The colours always come with the legend under the map. Tap a muscle for its numbers and the exercises behind them.',
   'manual.metrics.bodyMap.act':
-    'Give the muscles below target or losing ground a few sets in your next sessions. Fatigue is a model: how you feel and lift has the last word.',
+    'Give the muscles below target or losing ground a few sets in your next sessions. Fatigue is a model, so how you feel and lift has the last word.',
   'manual.metrics.weekSets.what':
     'Your working sets since Monday for each muscle, against the 10–20 hard sets a week that build muscle.',
   'manual.metrics.weekSets.how':
     'A set counts whole for the muscle that leads the lift and as half for one that assists, so a total can include half sets. Warm-ups never count.',
   'manual.metrics.weekSets.read1':
-    'Each bar runs from 0 to 30 sets; the framed band is the 10–20 target.',
-  'manual.metrics.weekSets.read2': 'Under 10: maintenance, or a deload.',
-  'manual.metrics.weekSets.read3': '10 to 20: the productive range for most people.',
-  'manual.metrics.weekSets.read4': 'Over 20: only worth it while you recover and keep improving.',
+    'Each bar runs from 0 to 30 sets. The framed band is the 10–20 target.',
+  'manual.metrics.weekSets.read2Term': 'Under 10',
+  'manual.metrics.weekSets.read2': 'Maintenance, or a deload.',
+  'manual.metrics.weekSets.read3Term': '10 to 20',
+  'manual.metrics.weekSets.read3': 'The productive range for most people.',
+  'manual.metrics.weekSets.read4Term': 'Over 20',
+  'manual.metrics.weekSets.read4': 'Only worth it while you recover and keep improving.',
   'manual.metrics.weekSets.act':
-    'Midweek, a short bar only means days are left. Past 20, more sets rarely help: more weight, or more reps on the same sets, is the progress that counts. Tap a muscle to see what filled it.',
+    'Midweek, a short bar only means days are left. Past 20, more sets rarely help. More weight, or more reps on the same sets, is the progress that counts. Tap a muscle to see what filled it.',
   'manual.metrics.trends.what':
     'How many exercises and sessions you logged in the last 30 days, and the lifts whose estimated max rose the most over the last 90.',
   'manual.metrics.trends.how':
@@ -2694,97 +2953,175 @@ export const en = {
   'manual.metrics.trends.read3':
     'A set logged without its effort is read as taken to failure, so it can only read low.',
   'manual.metrics.trends.act':
-    'Log the effort of every set you can: the estimate needs it. Judge a lift over 3–4 weeks, never on one bad session. Tap one to see its history.',
+    'Log the effort of every set you can, because the estimate needs it. Judge a lift over 3–4 weeks, never on one bad session. Tap one to see its history.',
   'manual.metrics.body.what':
-    'Your weigh-ins as a weekly average, how it moved since last week, and your key tape site beside it: the waist for men, the hips for women.',
+    "Your weigh-ins as a weekly average, how it moved since last week, and your key tape site beside it. That's the waist for men and the hips for women.",
   'manual.metrics.body.how':
     'The dots are single weigh-ins and the line is each week’s average. With a phase running, the plan line shows each week’s target weight.',
   'manual.metrics.body.read1':
-    'A week needs 3 weigh-ins to be judged; with fewer it shows, but isn’t judged.',
+    "A week needs 3 weigh-ins to be judged. With fewer, it still shows but isn't judged.",
   'manual.metrics.body.read2':
     'A jump of 1–2 kg (2–4 lb) overnight is water, glycogen and food, not fat.',
   'manual.metrics.body.read3':
-    'Weight up with the tape down is recomposition; weight flat with the tape up is fat gain.',
+    'Weight up with the tape down is recomposition. Weight flat with the tape up is fat gain.',
   'manual.metrics.body.read4': 'Judge the weight over 2–3 weeks and the tape over 3–4.',
   'manual.metrics.body.act':
     'Weigh in on waking, after the bathroom, at least three mornings a week, and check in with the tape once a month or more. Change course on a trend, never on one morning.',
   'manual.metrics.health.what':
     'Steps, active energy and sleep that your phone, watch or band records, read from Health Connect on Android once you connect it.',
   'manual.metrics.health.how':
-    'Read on this phone each time you open Metrics, never stored or sent. Steps and energy average the 7 days before today, since today isn’t over; sleep averages the last 7 nights, each counted for the morning it ends.',
+    "Read on this phone each time you open Metrics, never stored or sent. Steps and energy average the 7 days before today, since today isn't over. Sleep averages the last 7 nights, each counted for the morning it ends.",
   'manual.metrics.health.read1':
     'A day with nothing recorded is unknown, not zero, and stays out of the average.',
   'manual.metrics.health.read2':
     'A dash means there’s no data for that number yet, or you didn’t share it.',
   'manual.metrics.health.read3':
-    'Weight and body fat never come from here: your week is judged from your own weigh-ins and tape.',
+    'Weight and body fat never come from here. Your week is judged from your own weigh-ins and tape.',
   'manual.metrics.health.act':
-    'Read the average, not a single day. Steps are the cheapest lever you have: they raise what you burn with almost no fatigue.',
+    'Read the average, not a single day. Steps are the cheapest lever you have. They raise what you burn with almost no fatigue.',
   'manual.nutrition.today.what':
-    'The day’s water first, then its calories as a ring and protein, carbs, fat and fiber as bars against your phase’s targets, then the day’s meals.',
+    "The day's water first. Then its calories as a ring, and protein, carbs, fat and fiber as bars against your phase's targets. Last, the day's meals.",
   'manual.nutrition.today.how':
-    'The targets come from your running phase; fiber’s is 14 g per thousand kcal of it. Water’s is the hydration calculator’s kept result, else an estimate from your weight, else 2 L.',
+    'Targets come from your running phase. Fiber is 14 g per 1,000 kcal. Water is your saved hydration result, or an estimate from your weight, or 2 L.',
   'manual.nutrition.today.read1':
-    'One day over or under changes nothing: what counts is the week’s average over the days you logged.',
+    "One day over or under changes nothing. What counts is the week's average over the days you logged.",
   'manual.nutrition.today.read2':
-    'Colours read each target at a glance: green within 10%, orange 10–20% off, red past 20%, always with words. Today only going over is flagged, since the day isn’t over; a day ahead is never judged.',
-  'manual.nutrition.today.read3': 'Water has no calories and never makes a day count as logged.',
+    "Green is within 10% of the target, orange 10–20% off, red more than 20%. Today only flags going over, since the day isn't done. Future days are never judged.",
+  'manual.nutrition.today.read3':
+    "Water has no calories and never makes a day count as logged. Ate something you didn't log? Mark it unknown under the calories or the water. A fast is a real 0 kcal day.",
   'manual.nutrition.today.read4':
-    'The arrows step to earlier days, or up to a month ahead to see what you copied there; Today brings you back.',
+    'The arrows step to earlier days, or up to a month ahead to see what you copied there. Today brings you back.',
   'manual.nutrition.today.act':
     'Log as you eat, and weigh food raw unless its name says cooked. Look at the week in Reports before changing anything.',
   'manual.nutrition.phase.what':
     'Your phase (cut, maintain, recomp or bulk), its calories and macros, this week’s weight against the plan, and the energy it all starts from.',
   'manual.nutrition.phase.how':
-    'BMR is what your body burns at rest; TDEE adds your day’s activity and is your maintenance. The phase sets calories from your TDEE and the pace you chose, keeps protein and fat fixed, and moves carbs.',
+    "BMR is what your body burns at rest. TDEE adds your day's activity and is your maintenance. The phase sets calories from your TDEE and the pace you chose, keeps protein and fat fixed, and moves carbs.",
   'manual.nutrition.phase.read1':
-    'Each week has a target weight; your weekly average is what’s compared with it, never one weigh-in.',
+    'Each week has a target weight. Your weekly average is compared with it, never one weigh-in.',
   'manual.nutrition.phase.read2':
     'A calorie change is proposed only after two weeks in a row off plan, and it’s small on purpose.',
   'manual.nutrition.phase.read3':
-    'A running phase never re-plans itself: when a new TDEE would move your targets, this section offers them and you decide.',
+    'A running phase never re-plans itself. When a new TDEE would change your targets, this section offers them and you decide.',
   'manual.nutrition.phase.read4':
-    'If a pace would take you under a safe intake, calories hold at a floor: make up the pace with steps and cardio.',
+    'If a pace would take you under a safe intake, calories hold at a floor. Make up the pace with steps and cardio.',
   'manual.nutrition.phase.act':
     'Give a phase two to three weeks before judging it, and keep your body metrics current so the energy estimate stays right.',
   'manual.nutrition.reports.what':
-    'A calendar week at a time, Monday first: calories per day against your goal, the split by meal, each day’s macros as shares of its calories, and a table of total, goal and difference.',
+    "A calendar week at a time, Monday first. It shows calories per day against your goal, the split by meal, each day's macros as shares of its calories, and a table of total, goal and difference.",
   'manual.nutrition.reports.how':
-    'Averages and goals count only the days you logged: a day with nothing in it is unknown, not zero. The table’s goal is your daily target times the days logged.',
+    "Averages and goals count only the days you logged. A day with nothing in it is unknown, not zero. The table's goal is your daily target times the days logged.",
   'manual.nutrition.reports.read1':
     'On the calories chart, the dashed line is your goal and the solid line your daily average.',
   'manual.nutrition.reports.read2': 'Tap a bar, or drag across them, to read any day.',
   'manual.nutrition.reports.read3': 'Percentages always add up to 100.',
   'manual.nutrition.reports.read4':
-    'Each day’s bar and the table’s differences take Today’s colours: green within 10% of the goal, orange 10–20% off, red past 20%.',
+    "Each day's bar and the table's differences take Today's colours. Green is within 10% of the goal, orange 10–20% off, red more than 20%.",
   'manual.nutrition.reports.act':
     'Judge the week’s average against the goal, not single days. If your weekly weight misses the plan two weeks running, your phase’s week-by-week view proposes an adjustment.',
   'manual.training.program.what':
     'The program you’re running: its phase, the week you’re on, the split up next with its Start, and the week’s other splits.',
   'manual.training.program.how':
-    'A program is phases, blocks of weeks with one goal; each week of a phase is a set of splits, one session each. Splits unlock in order, whatever the weekday.',
+    'A program is made of phases, each a block of weeks with one goal. Each week of a phase is a set of splits, one session each. Splits unlock in order, whatever the weekday.',
   'manual.training.program.read1': 'Up next is the first split you haven’t trained this week.',
   'manual.training.program.read2':
-    'A split whose day has passed is carried over to your next session: the week gets finished, never left with a hole.',
+    'A split whose day has passed carries over to your next session. The week gets finished, never left with a hole.',
   'manual.training.program.read3':
     'The week’s other splits open to read, and the ones done say so.',
   'manual.training.program.read4':
-    'A test-week chip means this week checks your strength: tap it to see how.',
+    'A test-week chip means this week checks your strength. Tap it to see how.',
   'manual.training.program.act':
-    'Train the split up next and the program moves on by itself. Abandoning it keeps every workout you logged.',
+    'Train the split up next and the program moves on by itself. Abandoning it keeps every workout you logged, and you can continue it later where you left it.',
   'manual.training.calendar.what':
     'One mark per day: trained, rest, missed or other activity. The control beside the title opens the whole month, and any day opens its details.',
   'manual.training.calendar.how':
-    'Only the days your program plans are marked missed for you: a planned day that passes with nothing logged turns missed on its own, and finishing a session marks its day trained.',
+    'Only the days your program plans are marked missed for you. A planned day that passes with nothing logged turns missed on its own, and finishing a session marks its day trained.',
   'manual.training.calendar.read1':
-    'Each state has its own shape as well as its colour: lime trained, red missed, gray rest.',
+    'Each state has its own shape as well as its colour: lime for trained, red for missed and gray for rest.',
   'manual.training.calendar.read2':
     'Train on a free day within two days of a missed planned day and the missed day counts as moved, so your streak holds.',
   'manual.training.calendar.read3':
-    'Rest and other activity never break a streak; a missed day does, and with no program so does any day left empty.',
+    'Rest and other activity never break a streak. A missed day does, and with no program so does any day left empty.',
   'manual.training.calendar.read4': 'A red day changes only with a reason, from its day sheet.',
   'manual.training.calendar.act':
     'Open a past day to see its sets, food and water, share a session or mark the day by hand.',
+  'manual.training.session.title': 'The session',
+  'manual.training.session.what':
+    'Today’s workout, an exercise to a page: the sets to log, the rest between them and the session’s clock. It keeps running when you leave the screen.',
+  'manual.training.session.read1':
+    'The live row is the set you’re on. Its header names the target, such as 8 reps at RIR 2, and Last training shows the time before.',
+  'manual.training.session.read2':
+    'Type the reps, tap the load to pick plates, a pin or a dumbbell, and the check logs the set and starts the rest.',
+  'manual.training.session.read3':
+    'The bar’s − and + move the reps and the weight by the step shown. Hold one to lay out a strip of values.',
+  'manual.training.session.read4':
+    'A pencil reopens a logged set to fix a number, and the trash deletes it.',
+  'manual.training.session.act':
+    'Finish with the check in the corner to see the summary. The X abandons the session after asking.',
+  'manual.nutrition.logger.what':
+    'Every way to log a food into the meal at the top: the search, a barcode, a description, quick add, your own foods and meal ideas.',
+  'manual.nutrition.logger.read1':
+    'History lists your favorites, then what you logged lately. Search lists the catalogue, and My foods what you made yourself.',
+  'manual.nutrition.logger.read2':
+    'The chips pick where results come from: All, Catalogue, Mine, or Online if you turned the online search on.',
+  'manual.nutrition.logger.read3':
+    'Tap the amount to cycle through the ones that fit, and + logs it. The search stays open for the next food.',
+  'manual.nutrition.logger.read4':
+    'Tap a row for its detail: servings, a household portion or grams, and its label for that amount.',
+  'manual.nutrition.logger.act':
+    'No time to look it up? Quick add takes the calories alone. A roughly right entry beats a gap.',
+  'manual.body.checkin.what':
+    'Your weight and the tape in one sitting: the same eight sites for everyone, neck to calf, in about three minutes.',
+  'manual.body.checkin.read1':
+    'Measure at the same time each week, ideally in the morning before you eat or train, with the tape level and snug.',
+  'manual.body.checkin.read2':
+    'Arms and legs on your right side only, every time: switching sides shows change that isn’t there.',
+  'manual.body.checkin.read3':
+    'With your height and sex in Settings, the neck and waist (and hips for women) estimate your body fat.',
+  'manual.body.checkin.act':
+    'Read each site against the weeks before it, not one number. Change beside the date fixes or deletes a past check-in.',
+  'manual.photos.progress.what':
+    'Your check-ins, newest first: up to five poses each (front, back, both sides and flexed), with silent clips if you like.',
+  'manual.photos.progress.read1':
+    'The camera walks the poses in order. Pose guide shows how to stand, and Last photo lays an earlier one over the view.',
+  'manual.photos.progress.read2':
+    'Open a check-in to take a missing pose, retag a photo or replace one. The rest stays as it was.',
+  'manual.photos.progress.read3':
+    'Compare puts one pose from two check-ins together, with the days between them and the change in weight and tape.',
+  'manual.photos.progress.read4':
+    'Photos and clips stay on your phone. The privacy lock in Settings can keep this screen behind your screen lock.',
+  'manual.photos.progress.act':
+    'Take them once a week, in the same spot and light, at the same time of day.',
+  'manual.home.training.what':
+    'The split up next in your program, with Start, or Continue while a session is open.',
+  'manual.home.training.read1':
+    'Today or Up next names the split. Carried over means its weekday passed and it’s still owed this week.',
+  'manual.home.training.read2': 'Tap the split to see its exercises before you start.',
+  'manual.home.training.read3':
+    'A red line counts the exercises that load a pain or injury you reported.',
+  'manual.home.training.read4':
+    'With no program running, or the week done, it also starts a free session.',
+  'manual.home.training.act':
+    'Start trains the split. The calendar and your week live on the Metrics tab.',
+  'manual.highlights.highlights.what':
+    'A month or a year on one page, a card per idea: training, records, gains, the body, photos and the food diary.',
+  'manual.highlights.highlights.read1':
+    'It opens on the month just closed. A period still under way says so far.',
+  'manual.highlights.highlights.read2':
+    'A card with no data doesn’t show, so a short period shows fewer cards.',
+  'manual.highlights.highlights.read3':
+    'What went the other way lists lifts that dropped. The Anomalies at the bottom are the period’s effort findings.',
+  'manual.highlights.highlights.act':
+    'Read a month against the one before it, and act on the anomalies first.',
+  'explore.howTitle': 'How metri works',
+  'explore.howLead':
+    'A guide per module: what each screen does, where to find it and how to use it.',
+  'explore.howTraining': 'Training',
+  'explore.howNutrition': 'Nutrition',
+  'explore.howBody': 'Body & metrics',
+  'explore.howData': 'Your data',
+  'docs.howItWorks': 'How it works',
+  'docs.howItWorksA11y': 'How it works: {name}',
   'foodLog.search': 'Search for food',
   'foodLog.clearSearch': 'Clear the search',
   'foodLog.mealSwitch': 'Adding to {meal}. Change the meal',
@@ -2882,15 +3219,15 @@ export const en = {
   'inbox.allReleases': 'See every release',
   'inbox.notTraining.title': '{days} days without training',
   'inbox.notTraining.today':
-    'Today is a training day in your plan. A short session still counts: it keeps the habit going.',
+    'Today is a training day in your plan. A short session still counts, and it keeps the habit going.',
   'inbox.notTraining.yesterday':
-    'Yesterday was a training day in your plan. Today works just as well: your next split is waiting on the Train tab.',
+    'Yesterday was a training day in your plan. Today works just as well. Your next split is waiting on the Train tab.',
   'inbox.volumeHigh.titleOne': '{muscle}: over {max} sets this week',
   'inbox.volumeHigh.titleMany': '{count} muscles over {max} sets this week',
   'inbox.volumeHigh.bodyOne':
-    '{sets} sets since Monday. Past the {min}–{max} range, more sets rarely help: more weight, or more reps on the same sets, is the progress that counts.',
+    '{sets} sets since Monday. Past the {min}–{max} range, more sets rarely help. More weight, or more reps on the same sets, is the progress that counts.',
   'inbox.volumeHigh.bodyMany':
-    '{muscles}, with up to {sets} sets since Monday. Past the {min}–{max} range, more sets rarely help: more weight, or more reps on the same sets, is the progress that counts.',
+    '{muscles}, with up to {sets} sets since Monday. Past the {min}–{max} range, more sets rarely help. More weight, or more reps on the same sets, is the progress that counts.',
   'inbox.volumeNone.titleOne': 'No sets for {muscle} in {days} days',
   'inbox.volumeNone.titleMany': '{count} muscles without a set in {days} days',
   'inbox.volumeNone.bodyOne':
@@ -2905,12 +3242,16 @@ export const en = {
   'inbox.proteinLow.body':
     'Your target is {target} g a day. A protein source at every meal is the easiest way to close the gap.',
   'inbox.unknownDaysOne':
-    "1 day this week is unknown: the average leaves it out, and it may explain a result you didn't expect.",
+    "1 day this week is unknown. The average leaves it out, and it may explain a result you didn't expect.",
   'inbox.unknownDays':
-    "{n} days this week are unknown: the average leaves them out, and they may explain a result you didn't expect.",
+    "{n} days this week are unknown. The average leaves them out, and they may explain a result you didn't expect.",
   'inbox.weighIn.title': 'No weigh-in for {days} days',
   'inbox.weighIn.body':
     'Your phase is judged on the weekly average, which needs about three weigh-ins a week. Weigh yourself in the morning and log it.',
+  'inbox.highlights.titleMonth': 'Your month in metri is ready',
+  'inbox.highlights.titleYear': 'Your {year} in metri is ready',
+  'inbox.highlights.body':
+    'Sessions, records, body and food on one page, and what to work on next. Worked out on your phone.',
   'inbox.roadmap.title': 'Find your next step',
   'inbox.roadmap.body':
     "Ten questions on metrifitness.com's roadmap give you a phase to start from and the steps to take, in order.",
@@ -2940,19 +3281,19 @@ export const en = {
     'Your sex, age, height and weight set your calorie targets and the numbers the calculators start from.',
   'inbox.start.program.title': 'Pick a program and your training days',
   'inbox.start.program.body':
-    'Choose a plan on the Train tab and the days you can train: metri lines up each session from there.',
+    'Choose a plan on the Train tab and the days you can train. Each session lines up from there.',
   'inbox.start.workout.title': 'Log your first workout',
   'inbox.start.workout.body':
     'Start your next session and log each set as you go. Your next loads are worked out from what you lift.',
   'inbox.start.weighIn.title': 'Log your first weigh-in',
   'inbox.start.weighIn.body':
-    'Weigh yourself in the morning and log it; tape measurements count too. Your progress is read from weekly averages, so the first reading starts the line.',
+    'Weigh yourself in the morning and log it. Tape measurements count too. Your progress is read from weekly averages, so the first reading starts the line.',
   'inbox.start.phase.title': 'Start a nutrition phase',
   'inbox.start.phase.body':
-    'Cut, maintain, recomp or bulk: a phase sets your daily calories and protein, and plans the weeks ahead.',
+    'Cut, maintain, recomp or bulk. A phase sets your daily calories and protein, and plans the weeks ahead.',
   'inbox.start.food.title': 'Log your first food',
   'inbox.start.food.body':
-    'Add something you ate today: search the food list or add a food of your own. A day you log is a day the reports can read.',
+    'Add something you ate today. Search the food list or add a food of your own. A day you log is a day the reports can read.',
   'inbox.start.photo.title': 'Take your first progress photo',
   'inbox.start.photo.body':
     'A few poses in the same light show changes the scale misses. They stay on this phone.',
@@ -3058,7 +3399,7 @@ export const en = {
   'foodOnline.title': 'Online',
   'foodOnline.inviteTitle': 'Not here? Search online too',
   'foodOnline.inviteHint':
-    'Packaged products and restaurant foods. Optional, and off until you turn it on.',
+    'Packaged products and branded foods. Optional, and off until you turn it on.',
   'foodOnline.inviteCta': 'See how it works',
   'foodOnline.offline':
     'You’re offline. Online results show up once you’re back; everything above works offline.',
@@ -3066,13 +3407,34 @@ export const en = {
   'foodOnline.unavailable': 'Can’t search {source} right now.',
   'foodOnline.none': 'Nothing found on {source}.',
   'foodOnline.packaged': 'Packaged products',
-  'foodOnline.restaurants': 'Restaurants and brands',
-  'foodOnline.account': 'Create a free account to search restaurants and brands too.',
+  'foodOnline.usda': 'Foods and brands',
+  'foodOnline.account': 'Create a free account to search USDA’s foods and brands too.',
+  'foodOnline.usdaCredit': 'Food data: USDA FoodData Central',
+  'foodOnline.unknownMacro': 'unknown',
   'foodOnline.restaurant': 'Restaurant',
   'foodOnline.pickHint': 'Saves it to your foods and opens it',
   'foodOnline.saved': 'Saved to My foods: it works offline now.',
   'foodOnline.noWeight': 'This food gives no weight to save it by. Try another.',
   'foodOnline.saveFailed': 'Couldn’t get this food. Try again in a moment.',
+  'foodOnline.offTitle': 'Online search is off',
+  'foodOnline.offHint':
+    'Turn it on to look up packaged products and branded foods too. While it’s off, nothing leaves your phone.',
+  'foodOnline.turnOn': 'Turn it on',
+  'foodOnline.shortQuery': 'Type at least {n} letters to search online.',
+  'foodOnline.offlineAlone':
+    'You’re offline, so nothing can be searched online. The catalogue and your own foods still search. Pick All.',
+  'foodSource.filter': 'Where results come from',
+  'foodSource.all': 'All',
+  'foodSource.catalog': 'Catalogue',
+  'foodSource.mine': 'Mine',
+  'foodSource.mineChip': 'Mine',
+  'foodSource.online': 'Online',
+  'foodSource.savedMeal': 'Saved meal',
+  'foodSource.noCatalog':
+    'Nothing in the catalogue matches “{query}”. Try a simpler word, or make it yourself.',
+  'foodSource.noMine':
+    'None of your foods match “{query}”. Create it, and it’s yours from then on.',
+  'foodSource.createIt': 'Create it',
   'foodCopy.action': 'Copy to other days',
   'foodCopy.leadEntry': '{food} goes into {meal} on every day you pick.',
   'foodCopy.leadMeal': 'Everything in {meal} goes into {meal} on every day you pick.',
@@ -3114,18 +3476,18 @@ export const en = {
   'savedMeal.logA11y': 'Add {name} to {meal}',
   'savedMeal.title': 'Saved meal',
   'savedMeal.lead':
-    'Log it again in one tap from My foods. Change an amount or drop a food here; what you logged before stays as it was.',
+    'Log this meal again in one tap from My foods. Change an amount or remove a food here. What you already logged stays as it was.',
   'savedMeal.foods': 'Foods',
   'savedMeal.foodsHint': 'Each at the amount it is logged with.',
   'savedMeal.addFood': 'Add a food',
   'savedMeal.portions': 'Portions to add',
   'savedMeal.portionsHint':
-    'Every food changes in proportion: {half} is half of each, {double} twice each.',
+    'Every food changes in proportion. {half} is half of each, and {double} is twice each.',
   'savedMeal.needsFood': 'A meal needs at least one food.',
   'savedMeal.updated': 'Meal saved.',
   'savedMeal.delete': 'Hold to delete this meal',
   'savedMeal.deleted': 'Meal deleted.',
-  'savedMeal.gone': 'That meal is no longer here: it was deleted.',
+  'savedMeal.gone': 'That meal is no longer here. It was deleted.',
   'foodLine.remove': 'Remove {food}',
   'foodLine.amount': 'Amount of {food}',
   'foodLine.unit': 'Unit for {food}',
@@ -3142,7 +3504,7 @@ export const en = {
   'recipe.servingsHint': 'How many portions the whole pot makes.',
   'recipe.cooked': 'Cooked weight (g)',
   'recipe.cookedHint':
-    'Optional. Weigh the whole dish once cooked and a serving in grams matches your plate. Empty, the raw ingredients are counted.',
+    'Optional. Weigh the whole dish after cooking, and a serving in grams will match your plate. Leave it empty to count the raw ingredients.',
   'recipe.ingredients': 'Ingredients',
   'recipe.ingredientsHint':
     'Raw amounts for the whole pot, each in grams, servings or one of its household measures.',
@@ -3150,7 +3512,7 @@ export const en = {
   'recipe.noIngredients': 'No ingredients yet.',
   'recipe.scale': 'Make more or less',
   'recipe.scaleHint':
-    'Every ingredient and the cooked weight change in proportion; one serving stays the same.',
+    'Every ingredient and the cooked weight change in proportion. One serving stays the same.',
   'recipe.scaleTo': 'Servings to make',
   'recipe.scaleAction': 'Adjust',
   'recipe.scaled': 'Ingredients adjusted for {n} servings. Save to keep them.',
@@ -3161,10 +3523,10 @@ export const en = {
   'recipe.delete': 'Hold to delete this recipe',
   'foodLines.deleteNote': 'What you logged from it stays in your diary.',
   'recipe.deleted': 'Recipe deleted.',
-  'recipe.gone': 'That recipe is no longer here: it was deleted.',
+  'recipe.gone': 'That recipe is no longer here. It was deleted.',
   'recipe.source': 'My recipe',
   'recipe.edit': 'Edit the recipe',
-  'recipe.accurate': 'Its label comes from its ingredients: change them in the recipe.',
+  'recipe.accurate': 'Its label comes from its ingredients. Change them in the recipe.',
   'foodStreak.days': 'Logged food {n} days in a row.',
   'foodStreak.first': 'Logged today: day 1 of your streak.',
   'foodStreak.keep': 'Logged food {n} days in a row. Log today to keep it going.',
@@ -3178,6 +3540,53 @@ export const en = {
   'foodsFile.aiStepTell':
     'Paste it into any AI chat, then paste your recipe, or the products with the numbers on their labels.',
   'foodsFile.aiStepImport': 'Save its answer as a .json file and pick it with “{button}” above.',
+  // Guides' live examples (features/docs/demos)
+  'demo.frameTitle': 'Try it — nothing is saved',
+  'demo.reset': 'Reset',
+  'demo.resetA11y': 'Reset the example',
+  'demo.setRow.lead':
+    'Type the reps on the left. The weight on the right opens the plates. The check logs the set.',
+  'demo.setRow.loadTitle': 'Load the bar',
+  'demo.setRow.needReps': 'Type the reps first.',
+  'demo.setRow.logged': 'Set {n} logged.',
+  'demo.setRow.done':
+    'All three sets are logged. In a session, the rest timer starts after each one.',
+  'demo.effort.modeLabel': 'How you log effort',
+  'demo.effort.tap': 'Tap the chip to say how hard the set was.',
+  'demo.effort.picked': 'Logged as {effort}.',
+  'demo.effort.pickedRpe': 'Logged as {effort}. That is RPE {rpe}.',
+  'demo.suggestion.lastLabel': 'Last session',
+  'demo.suggestion.up': 'Over the range',
+  'demo.suggestion.hold': 'In the range',
+  'demo.suggestion.down': 'Under the range',
+  'demo.suggestion.last': 'Last session: {sets}.',
+  'demo.suggestion.whyUp': 'Every set beat the top of the range. The load goes up.',
+  'demo.suggestion.whyHold': 'The sets landed inside the range. The load stays about where it was.',
+  'demo.suggestion.whyDown':
+    'The sets fell short of the range. The load comes down so you can do them right.',
+  'demo.suggestion.filled':
+    'The set now holds {weight} {unit} × {reps}. You can still change both.',
+  'demo.plates.lead': 'Tap a plate to load it on each side. Its minus takes one off.',
+  'demo.effortCheck.lastTime': 'Last session',
+  'demo.effortCheck.today': 'Today',
+  'demo.effortCheck.lead':
+    'Today you lift more weight for the same 8 reps, at the same 2 reps in reserve.',
+  'demo.effortCheck.log': 'Log today’s set',
+  'demo.effortCheck.logged': 'Today’s set logged.',
+  'demo.rest.lead': 'Nothing rings and nothing is posted here. Try ± and Skip.',
+  'demo.rest.ended': 'Rest ended. Time for the next set.',
+  'demo.rest.again': 'Start another rest',
+  'demo.kcal.lead': 'Breakfast and lunch are in. Add a food and watch the day move.',
+  'demo.kcal.add': 'Add {g} g of {food}',
+  'demo.kcal.added': '{food} added.',
+  'demo.food.chicken': 'chicken breast',
+  'demo.food.rice': 'cooked rice',
+  'demo.food.yogurt': 'Greek yogurt',
+  'demo.bodyMap.lead': 'A sample week. The band to aim for is {min} to {max} sets per muscle.',
+  'demo.bodyMap.sets': '{muscle}: {n} sets this week',
+  'demo.trend.lead': 'Eight weeks of bench press. Each session’s best set feeds the line.',
+  'demo.trend.log': 'Log a heavier session',
+  'demo.trend.logged': 'Heavier session logged. See the new record.',
 } as const;
 
 export type TranslationKey = keyof typeof en;

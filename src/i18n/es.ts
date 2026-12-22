@@ -29,6 +29,8 @@ export const es: Record<TranslationKey, string> = {
   'input.showPassword': 'Mostrar contraseña',
   'input.hidePassword': 'Ocultar contraseña',
   'input.outOfRange': 'Ingresa un valor de {min} a {max}.',
+  'notice.warn': 'Advertencia',
+  'notice.info': 'Nota',
   'topbar.howTo': 'Cómo se usa',
   'sync.state.synced': 'respaldado',
   'sync.state.syncing': 'sincronizando',
@@ -74,7 +76,7 @@ export const es: Record<TranslationKey, string> = {
   'auth.name': 'Nombre',
   'auth.email': 'Correo',
   'auth.cloudNote':
-    'Una cuenta gratuita también habilita la app web y agrega seguridad. La sincronización y el respaldo en la nube son un beneficio Premium, y Metri funciona por completo sin ninguna cuenta, exportar e importar incluidos.',
+    'Metri funciona por completo sin cuenta. Una gratuita suma la app web y seguridad para tu cuenta. La sincronización y el respaldo en la nube vienen con Premium.',
   'auth.errTerms': 'Acepta los Términos para continuar.',
   'auth.verifySent':
     'Enviamos un enlace a {email}. Ábrelo para confirmar tu cuenta y luego inicia sesión aquí.',
@@ -102,7 +104,7 @@ export const es: Record<TranslationKey, string> = {
     'Metri todavía no está en Google Play. La instalaste como descarga directa del APK mientras preparamos el lanzamiento en tienda, así que las funciones pueden cambiar o fallar entre versiones. Gracias por probarla.',
   'beta.updatesTitle': 'Cómo te llegan las actualizaciones',
   'beta.updatesAuto':
-    'La mayoría se instalan solas. Abre la app con conexión y ya tienes la versión más reciente — nada que descargar, nada que tocar.',
+    'La mayoría se instalan solas. Abre la app con conexión y ya tendrás la versión más reciente. No hay nada que descargar ni que tocar.',
   'beta.updatesManual':
     'Cuando un cambio toca la parte nativa de la app, la actualización automática no basta y tienes que instalar un APK nuevo a mano.',
   'beta.installTitle': 'Cómo instalar un APK nuevo',
@@ -111,13 +113,14 @@ export const es: Record<TranslationKey, string> = {
     'Tu navegador y Android te advertirán al instalar algo que no viene de Play Store. Es normal en una app instalada por fuera de la tienda y no significa que sea insegura.',
   'beta.installStep3':
     'Permite instalar desde esa fuente cuando te lo pida y confirma la instalación.',
-  'beta.installStep4':
-    'Instálalo encima de la app que ya tienes. No desinstales Metri primero — eso borra los datos de entrenamiento guardados en este dispositivo.',
+  'beta.installStep4': 'Instálala encima de la app que ya tienes.',
+  'beta.installWarn':
+    'No desinstales Metri antes. Eso borra los datos de entrenamiento de este teléfono.',
   'beta.installNote':
-    'Tu cuenta no se ve afectada. Con Premium, los datos sincronizados vuelven desde la nube; las fotos de progreso y los recordatorios viven solo en este dispositivo.',
+    'Tu cuenta no se ve afectada. Con Premium, los datos sincronizados vuelven desde la nube. Las fotos de progreso y los recordatorios viven solo en este dispositivo.',
   'beta.notifyTitle': 'Te avisamos por correo',
   'beta.notifyBody':
-    'Cuando una versión necesite instalación manual, te escribimos al correo de tu cuenta (si creaste una). Solo avisos de nuevas versiones — sin listas ni publicidad.',
+    'Cuando una versión necesita instalación manual, te escribimos al correo de tu cuenta, si creaste una. Solo enviamos avisos de nuevas versiones, nunca listas ni publicidad.',
   'beta.apkCta': 'Descargar el APK más reciente',
   'beta.releasesCta': 'Versiones y novedades',
   'beta.webCta': 'Abrir la página de descarga',
@@ -159,12 +162,12 @@ export const es: Record<TranslationKey, string> = {
   'auth.errRateLimitMinutes': 'Demasiados intentos. Inténtalo de nuevo en {n} min.',
   'auth.errRateLimitHours': 'Demasiados intentos. Inténtalo de nuevo en {n} h.',
   'auth.errEmailNotVerified':
-    'Primero confirma tu correo: abre el enlace que te enviamos o pide uno nuevo. Cada enlace funciona durante una hora.',
+    'Primero confirma tu correo. Abre el enlace que te enviamos o pide uno nuevo. Cada enlace funciona durante una hora.',
 
   // Auth — confirmar el correo y elegir una contraseña nueva
   'auth.verifyTitle': 'Confirma tu correo',
   'auth.verifySpam':
-    '¿No te llegó? Revisa la carpeta de spam o espera un minuto: algunos proveedores tardan un poco.',
+    '¿No te llegó? Revisa la carpeta de spam o espera un minuto. Algunos proveedores tardan un poco.',
   'auth.verifyResent': 'Si {email} está pendiente de confirmar, ya va en camino un enlace nuevo.',
   'auth.sendNewLink': 'Enviar un enlace nuevo',
   'auth.sendNewLinkIn': 'Enviar un enlace nuevo en {time}',
@@ -195,21 +198,21 @@ export const es: Record<TranslationKey, string> = {
   'faq.title': 'Respuestas rápidas',
   'faq.syncTitle': 'La línea sobre las pestañas',
   'faq.syncBody':
-    'Con Premium, una línea en el borde superior de la barra de pestañas muestra la sincronización en la nube cuando vale la pena verla: mientras sincroniza o si falló. La opción Cuenta y sincronización del menú (el engrane) dice cómo va, con los detalles.',
+    'Con Premium, una línea arriba de la barra de pestañas muestra la sincronización mientras ocurre o si falla. Para ver los detalles, abre el menú (el engrane) y luego Cuenta y sincronización.',
   'faq.plansTitle': 'Planes',
   'faq.planFreeQ': '¿Qué incluye el plan gratuito?',
   'faq.planFreeA':
-    'Todo: entrenamiento, calculadoras, guías y progreso, para siempre y sin conexión. Tu información vive en este dispositivo.',
+    'Todo: entrenamiento, calculadoras, guías y progreso. Es gratis para siempre y funciona sin conexión. Tus datos viven en este dispositivo.',
   'faq.planPremiumQ': '¿Qué agrega Premium?',
   'faq.planPremiumA':
     'Sincronización y respaldo en la nube, para que tu entrenamiento esté seguro y disponible en todos tus dispositivos.',
   'faq.platformsTitle': 'Web y app',
   'faq.webQ': '¿Para qué sirve metrifitness.com?',
   'faq.webA':
-    'La biblioteca completa de guías y todas las calculadoras en cualquier navegador, sin cuenta — más tu cuenta opcional (correo, contraseña, plan).',
+    'La biblioteca completa de guías y todas las calculadoras, en cualquier navegador y sin cuenta. Tu cuenta opcional (correo, contraseña y plan) también vive ahí.',
   'faq.mobileQ': '¿Qué hace mejor la app?',
   'faq.mobileA':
-    'El entrenamiento diario: registrar series, temporizador de descanso, constancia y tu progreso, todo sin conexión.',
+    'El entrenamiento diario: registrar series, el temporizador de descanso, la constancia y tu progreso. Todo funciona sin conexión.',
   'faq.fullFaq': 'Leer todas las preguntas frecuentes',
   'faq.linksTitle': 'Enlaces útiles',
   'faq.linkWeb': 'Abrir metrifitness.com',
@@ -247,18 +250,18 @@ export const es: Record<TranslationKey, string> = {
     'Regístralo o marca el día como desconocido en Nutrición: un hueco es mejor que un cero falso en tus promedios.',
   'profile.security': 'Seguridad',
   'profile.passwordWeb':
-    'Tu contraseña se administra en la web — inicia sesión en metrifitness.com para cambiarla.',
+    'Tu contraseña se administra en la web. Inicia sesión en metrifitness.com para cambiarla.',
   'faq.feedbackTitle': 'Comentarios',
   'faq.feedbackBody':
-    '¿Encontraste un error? ¿Tienes una idea? Tus comentarios definen la beta y llegan directo al equipo.',
+    '¿Encontraste un error o tienes una idea? Tus comentarios llegan directo al equipo y dan forma a la beta.',
   'faq.feedbackCta': 'Enviar comentarios',
-  'auth.profileRestored': 'Bienvenido de nuevo — tu perfil se restauró.',
+  'auth.profileRestored': 'Bienvenido de nuevo. Tu perfil se restauró.',
   'training.staleTitle': 'Entrenamiento sin cerrar',
   'training.staleBody':
     'Dejaste una sesión abierta hace tiempo. ¿La guardamos como completada (termina en tu última serie registrada) o la descartamos?',
   'training.staleFinish': 'Guardar como completada',
   'training.staleReopenedBody':
-    'Volviste a abrir una sesión terminada y la dejaste abierta. Guárdala de nuevo: termina en tu última serie registrada y conserva su día.',
+    'Volviste a abrir una sesión terminada y la dejaste abierta. Guárdala de nuevo. Termina en tu última serie registrada y conserva su día.',
   'training.topSet': 'Top set',
   'training.backOff': 'Back-off',
   'training.extraSet': 'Serie extra',
@@ -342,22 +345,22 @@ export const es: Record<TranslationKey, string> = {
     'La abre de nuevo para agregar o corregir series. Al terminarla otra vez conserva su día.',
   'training.timeTitle': 'En qué se fue el tiempo',
   'training.timeHint':
-    'Una estimación a partir de cuándo marcaste cada serie y diste por terminado cada descanso; no es una medición.',
+    'Es una estimación según cuándo marcaste cada serie y terminaste cada descanso. No es una medición.',
   'training.timeTotal': '{duration} en total',
   'training.timeLifting': 'Levantando',
   'training.timeRest': 'Descanso',
   'training.timeSetup': 'Preparación',
   'training.timeIdle': 'Tiempo muerto',
-  'training.timeOnPace': 'Buen ritmo: casi no hubo tiempo muerto.',
+  'training.timeOnPace': 'Buen ritmo, casi sin tiempo muerto.',
   'training.timeSomeIdle': 'Cerca del {pct} % de la sesión se fue en tiempo muerto entre series.',
   'training.timeLotsIdle':
-    'Mucho tiempo muerto: cerca del {pct} % de la sesión. Pausas más cortas liberarían tiempo de gimnasio.',
+    'Mucho tiempo muerto. Cerca del {pct} % de la sesión se fue sin usar. Pausas más cortas liberarían tiempo de gimnasio.',
   'training.timeLongestPause': 'Pausa más larga: {duration} antes de {name}, serie {n}.',
   'training.timeLeadIn': 'Primera serie {duration} después de empezar.',
   'training.timeBatched':
     'Varias series se registraron con segundos de diferencia, así que esta sesión no se puede repartir entre levantar, descansar y tiempo muerto.',
   'training.timeRestPlanned':
-    'El descanso planificado promedia {planned}; en esta sesión no se cronometró ninguno.',
+    'El descanso planificado promedia {planned}. En esta sesión no se cronometró ninguno.',
   'training.timeRestLonger':
     'Descansos largos: {taken} en promedio frente a {planned} planificado.',
   'training.timeRestShorter':
@@ -383,7 +386,7 @@ export const es: Record<TranslationKey, string> = {
   'dayDetail.carriedOver': '{split} queda pendiente para tu próxima sesión.',
   'editor.alternatives': 'Alternativas',
   'editor.alternativesHint':
-    'Ejercicios intercambiables — cámbialos durante la sesión con un toque largo.',
+    'Ejercicios intercambiables. Mantén presionado para cambiar a uno durante la sesión.',
   'editor.addAlternative': 'Agregar alternativa',
   'tab.nutrition': 'Nutrición',
   'nutrition.title': 'Nutrición',
@@ -392,7 +395,7 @@ export const es: Record<TranslationKey, string> = {
   'diary.today': 'Hoy',
   'food.notFound': 'Ese elemento ya no está en el catálogo.',
   'food.energySplit': 'De dónde vienen las calorías',
-  'food.energySplitHint': 'Proteína y carbohidratos aportan 4 kcal por gramo; la grasa, 9.',
+  'food.energySplitHint': 'Proteína y carbohidratos aportan 4 kcal por gramo, y la grasa, 9.',
   'food.portion': 'Porción',
   'food.usedIn': 'Se usa en',
   'food.category.grains': 'Cereales y almidones',
@@ -423,7 +426,7 @@ export const es: Record<TranslationKey, string> = {
   'food.mealLogged': 'Comida registrada. Ajusta las cantidades a tus metas.',
   'food.vegan': 'Vegano',
   'food.exampleNote':
-    'Estas cantidades son un ejemplo. Regístralo y después ajústalo a tus metas — una idea de comida no conoce tu cuerpo.',
+    'Estas cantidades son un ejemplo. Registra la comida y luego ajústala a tus metas.',
   'food.openIdeas': 'Ideas de comidas y planes',
   // Planes del día ajustados a la fase en curso (features/nutrition/plans.ts, fitPlan)
   'food.plansHintFitted':
@@ -435,7 +438,7 @@ export const es: Record<TranslationKey, string> = {
     'Tal como están, cada plan es un día de ejemplo. Inicia una fase y metri ajusta cada cantidad a tus calorías diarias, sin cambiar las proporciones del plan.',
   'food.fitTitleOne': 'Fija tus metas para ajustar este plan a ti',
   'food.fitNote':
-    'Cada cantidad × {factor}, redondeada a medidas de cocina, para que el día quede cerca de tus {kcal} kcal. Las proporciones del plan no cambian, así que sus macros pueden ser distintos a los tuyos.',
+    'Cada cantidad se multiplica por {factor} y se redondea a medidas de cocina, para acercar el día a {kcal} kcal. El plan conserva sus proporciones, así que sus macros pueden ser distintos a los tuyos.',
   'food.planDay': 'Este día',
   'food.yourTarget': 'Tu meta',
   'food.planLoggedFitted':
@@ -454,9 +457,6 @@ export const es: Record<TranslationKey, string> = {
   'diary.status.underCaution': 'Un poco por debajo',
   'diary.status.underAlert': 'Muy por debajo',
   'diary.status.percent': '{status} · {n}%',
-  'dayMarks.title': 'El registro del día',
-  'dayMarks.hint':
-    '¿Comiste o bebiste algo que no registraste? Márcalo como desconocido: un hueco es mejor que un cero falso. Un ayuno es un día real de 0 kcal.',
   'dayMarks.foodLogged': 'Registrada: cuenta en tus promedios.',
   'dayMarks.foodFasted': 'Ayuno: cuenta como un día de 0 kcal.',
   'dayMarks.foodUnknown':
@@ -464,7 +464,7 @@ export const es: Record<TranslationKey, string> = {
   'dayMarks.foodUnlogged':
     'Sin registro: el día cuenta como desconocido y queda fuera de tus promedios.',
   'dayMarks.foodOpen': 'Todavía no registras nada hoy.',
-  'dayMarks.waterLogged': 'Registrada.',
+  'dayMarks.waterLogged': 'Registrada: cuenta en tus promedios.',
   'dayMarks.waterUnknown': 'Marcada como desconocida: queda fuera hasta que quites la marca.',
   'dayMarks.waterUnlogged': 'Sin registro: el agua del día cuenta como desconocida.',
   'dayMarks.waterOpen': 'Todavía no registras nada hoy.',
@@ -502,7 +502,7 @@ export const es: Record<TranslationKey, string> = {
   'diary.per100Label': 'Por 100 g',
   'diary.per100Hint': 'Tal como viene impreso en la etiqueta.',
   'diary.fiber': 'Fibra',
-  'diary.servingG': 'Porción g',
+  'diary.servingG': 'Porción',
   'diary.servingHint': 'La porción solo es la cantidad que aparece al registrarlo.',
   'diary.dataCredit':
     'Datos de alimentos: USDA FoodData Central (FNDDS 2021–2023 y SR Legacy). Nombres en español: traducción de metri.',
@@ -576,11 +576,11 @@ export const es: Record<TranslationKey, string> = {
   'water.amountHint': 'Un vaso tiene unos {glass} ml. Hasta {max} ml a la vez.',
   'body.weighIn': 'Pesarme',
   'body.weighInHint':
-    'En ayunas, al despertar, misma báscula. Una lectura es ruido — lo que cuenta es el promedio semanal.',
+    'Pésate en ayunas, al despertar y en la misma báscula. Una lectura sola es ruido. Lo que cuenta es el promedio semanal.',
   'body.weighInSaved': 'Pesaje guardado.',
   'body.lastWeighIn': 'La última vez: {value} {unit}',
   'body.waterNote':
-    'Un salto de un kilo o más de un día a otro es agua y comida, no grasa. Regístralo igual — el promedio lo absorbe.',
+    'Un salto de un kilo o más de un día a otro es agua y comida, no grasa. Regístralo igual. El promedio lo absorbe.',
   'body.weekAverage': 'Promedio semanal',
   'body.vsLastWeek': 'Vs semana pasada',
   'body.legendDaily': 'Diario',
@@ -598,38 +598,30 @@ export const es: Record<TranslationKey, string> = {
   'body.changeDay': 'Cambiar',
   'body.weight': 'Peso',
   'body.tape': 'Cinta',
-  'body.tapeHint': 'Siempre en el mismo punto — donde la medida es mayor. Ajustada, sin apretar.',
-  'body.manageSites': 'Elegir qué zonas medir',
+  'body.tapeHint':
+    'Ocho zonas, unos tres minutos. Mide brazos y piernas solo del lado derecho, siempre.',
   'body.photos': 'Fotos',
   'body.photosHint': 'Frente, perfil y espalda, misma luz. Muestran lo que los números no.',
   'body.openPhotos': 'Abrir fotos de progreso',
   'body.deleteDay': 'Mantén presionado para borrar las lecturas de este día',
   'body.dayDeleted': 'Día eliminado.',
-  'body.sitesTitle': 'Zonas de medición',
-  'body.sitesSubtitle': 'Lo que pide el check-in',
-  'body.sitesCore': 'Siempre se miden',
-  'body.sitesCoreHint': 'Corto a propósito: un check-in de dos minutos sí se hace cada semana.',
-  'body.sitesPro': 'Opcionales',
-  'body.sitesProHint': 'Activa solo lo que de verdad vas a medir cada semana.',
-  'body.neckUnlocks':
-    'Debajo de la laringe. Con la cintura (y la cadera en mujeres) permite a metri estimar tu grasa corporal con la cinta.',
-  'body.navyEstimate': 'Con esta cinta: alrededor de {n}% de grasa corporal.',
+  'body.navyEstimate': 'Con esta cinta, tu grasa corporal es de alrededor de {n}%.',
   'body.navyAutoSaved':
     'Se guardó con este check-in como tu grasa corporal y se actualizó tu estimación de energía. Mira la tendencia, no el número.',
   'body.reading.recomp':
-    'El peso se mantiene o sube mientras tu zona clave baja: ganaste músculo y perdiste grasa. Justo lo que buscas — no cambies nada.',
+    'El peso se mantiene o sube mientras tu zona clave baja. Eso es músculo ganado y grasa perdida, justo lo que buscas. No cambies nada.',
   'body.reading.water':
-    'Una bajada rápida al inicio sin cambio en la cinta es sobre todo agua y glucógeno. Es lo esperado — dale dos semanas antes de juzgar.',
+    'Una bajada rápida al inicio sin cambio en la cinta es sobre todo agua y glucógeno. Es lo esperado. Dale dos semanas antes de juzgar.',
   'body.reading.muscleRisk':
     'El peso baja pero la cinta no se mueve. Ese patrón suele ser músculo, no grasa. Revisa proteína, progresión en el entrenamiento y el tamaño de tu déficit.',
   'body.reading.overeating':
-    'Tu zona clave crece más rápido de lo que justifica tu peso — el superávit probablemente es demasiado grande. Recórtalo un poco.',
+    'Tu zona clave crece más rápido de lo que justifica tu peso. Lo más probable es que el superávit sea demasiado grande. Recórtalo un poco.',
   'body.reading.onTrack': 'Peso y cinta coinciden. Sigue igual.',
   'body.lever.steps': 'Pasos diarios: 8–10 mil en definición, 7–8 mil en volumen',
   'body.lever.cardio': 'Dos sesiones de cardio suave por semana, la misma cantidad siempre',
   'body.lever.progression': 'Sube peso o una repetición en algo cada sesión',
   'body.lever.sleep': '7–9 horas de sueño',
-  'body.lever.stress': 'Baja el estrés — se nota en la báscula',
+  'body.lever.stress': 'Baja el estrés. Se nota en la báscula',
   'site.chest': 'Pecho',
   'site.waist': 'Cintura',
   'site.hips': 'Cadera',
@@ -642,18 +634,69 @@ export const es: Record<TranslationKey, string> = {
   'site.arm_flexed': 'Brazo flexionado',
   'site.forearm': 'Antebrazo',
   'site.calf': 'Pantorrilla',
-  'siteHint.chest': 'Alrededor del torso a la altura del pecho, brazos relajados.',
-  'siteHint.waist': 'Justo debajo del ombligo, relajado — sin meter la panza.',
-  'siteHint.hips': 'Alrededor de la parte más ancha de los glúteos.',
-  'siteHint.arm_left': 'Relajado, justo debajo de la axila.',
-  'siteHint.arm_right': 'Relajado, justo debajo de la axila.',
-  'siteHint.leg_left': 'Justo debajo del pliegue del glúteo, de pie.',
-  'siteHint.leg_right': 'Justo debajo del pliegue del glúteo, de pie.',
-  'siteHint.neck': 'Debajo de la laringe, cinta nivelada.',
+  'siteHint.neck': 'Justo debajo de la manzana de Adán (la laringe), cinta nivelada.',
   'siteHint.shoulders': 'Alrededor de ambos hombros en su parte más ancha, brazos abajo.',
+  'siteHint.chest': 'Alrededor del torso a la altura de los pezones, brazos relajados.',
+  'siteHint.arm_right': 'Brazo derecho, relajado al costado, justo debajo de la axila.',
+  'siteHint.arm_left': 'Brazo izquierdo, relajado al costado, justo debajo de la axila.',
   'siteHint.arm_flexed': 'Pico del bíceps, brazo flexionado a 90°.',
   'siteHint.forearm': 'Parte más ancha, puño relajado.',
-  'siteHint.calf': 'Parte más ancha, de pie.',
+  'siteHint.waist': 'Justo debajo del ombligo, relajado y sin meter la panza.',
+  'siteHint.hips': 'Alrededor de la parte más ancha de los glúteos.',
+  'siteHint.leg_right': 'Muslo derecho, justo debajo del pliegue del glúteo, de pie.',
+  'siteHint.leg_left': 'Muslo izquierdo, justo debajo del pliegue del glúteo, de pie.',
+  'siteHint.calf': 'Pierna derecha, en la parte más ancha, de pie.',
+  'sitePose.neck': 'Párate derecho, mirando al frente, con los hombros abajo y relajados.',
+  'sitePose.shoulders':
+    'Párate derecho, con los brazos sueltos a los costados. Respira normal, sin inflarte.',
+  'sitePose.chest': 'Brazos abajo y relajados. Lee la medida al final de una exhalación normal.',
+  'sitePose.arm_right': 'Brazo suelto, sin apretar el músculo.',
+  'sitePose.arm_left': 'Brazo suelto, sin apretar el músculo.',
+  'sitePose.arm_flexed': 'Sube el brazo a la altura del hombro, codo a 90° y bíceps bien apretado.',
+  'sitePose.forearm': 'Brazo estirado hacia abajo, mano abierta y relajada.',
+  'sitePose.waist':
+    'Párate relajado, con el abdomen suelto. Saca el aire normal y lee al final de la exhalación.',
+  'sitePose.hips': 'Pies juntos y glúteos relajados.',
+  'sitePose.leg_right': 'De pie, con el peso en los dos pies y el muslo relajado.',
+  'sitePose.leg_left': 'De pie, con el peso en los dos pies y el muslo relajado.',
+  'sitePose.calf': 'De pie, con el peso en los dos pies y la pantorrilla relajada.',
+  'siteTip.neck':
+    'No inclines la cabeza ni tenses el cuello. Junto con la cintura (y la cadera en mujeres), le permite a metri estimar tu grasa corporal.',
+  'siteTip.shoulders':
+    'Es difícil hacerlo solo. Pide ayuda o usa un espejo para mantener la cinta a la misma altura.',
+  'siteTip.chest': 'Mantén la cinta nivelada por la espalda. Tiende a subirse.',
+  'siteTip.arm_right': 'Siempre en el mismo punto, debajo de la axila y no en el pico del bíceps.',
+  'siteTip.arm_left': 'Siempre en el mismo punto, debajo de la axila y no en el pico del bíceps.',
+  'siteTip.arm_flexed': 'No después de entrenar. El bombeo suma medida que se va en unas horas.',
+  'siteTip.forearm': 'No cierres el puño. Cambia la medida.',
+  'siteTip.waist':
+    'Nunca metas la panza ni la saques. La cintura es lo primero que cambia con la grasa, así que aquí una medida cuidadosa es la que más importa.',
+  'siteTip.hips':
+    'Usa un espejo para encontrar la parte más ancha de los glúteos, con la cinta nivelada en todo el contorno.',
+  'siteTip.leg_right': 'Cinta nivelada, sin inclinarla hacia la rodilla.',
+  'siteTip.leg_left': 'Cinta nivelada, sin inclinarla hacia la rodilla.',
+  'siteTip.calf': 'Busca la parte más ancha subiendo y bajando un poco la cinta.',
+  'region.upper': 'Tren superior',
+  'region.middle': 'Cintura y cadera',
+  'region.legs': 'Piernas',
+  'body.beforeTitle': 'Antes de empezar',
+  'body.before.when':
+    'Mide a la misma hora cada semana, de preferencia en la mañana, después de ir al baño y antes de comer o entrenar. Una comida o el bombeo suman medida que no es real.',
+  'body.before.tape':
+    'Una cinta flexible, nivelada en todo el contorno y ajustada a la piel sin hundirla. Un espejo te ayuda a revisar que esté derecha.',
+  'body.before.stand':
+    'Párate derecho y relajado, con los pies juntos y los músculos sueltos, salvo que la zona diga otra cosa.',
+  'body.before.side':
+    'Con un lado basta. Usa el derecho, cada semana. Cambiar de lado muestra cambios que no existen.',
+  'body.before.twice':
+    'Mide cada zona dos veces. Si no coinciden, toma una tercera y quédate con la de en medio.',
+  'body.howToMeasure': 'Cómo medir',
+  'body.howToMeasureSite': 'Cómo medir: {site}',
+  'body.howWhere': 'Dónde va la cinta',
+  'body.howPose': 'Cómo pararte',
+  'body.howTip': 'Cuida esto',
+  'body.siteRetired':
+    'Ya no forma parte del check-in. La medida de este día se conserva. Vacía el campo para quitarla.',
   'goal.title': 'Fase de nutrición',
   'goal.subtitle': 'Qué estás haciendo y a qué ritmo',
   'goal.phase.cut': 'Definición',
@@ -666,12 +709,12 @@ export const es: Record<TranslationKey, string> = {
     'Mismo peso, más músculo, menos grasa. Calorías de mantenimiento, entrenamiento duro y paciencia.',
   'goal.about.bulk': 'Sube lo bastante lento para que casi todo sea músculo.',
   'goal.reason.cut':
-    'Sugerido por tu grasa corporal: lo bastante alta para que perder grasa vaya primero.',
+    'Sugerido por tu grasa corporal. Está lo bastante alta como para que perder grasa vaya primero.',
   'goal.reason.maintain': 'Sugerido por tu grasa corporal.',
   'goal.reason.recomp':
-    'Sugerido por tu grasa corporal: un rango medio donde mantener el peso y entrenar duro funciona mejor.',
+    'Sugerido por tu grasa corporal. En este rango medio, mantener el peso y entrenar duro funciona mejor.',
   'goal.reason.bulk':
-    'Sugerido por tu grasa corporal: lo bastante magro para ganar de forma productiva.',
+    'Sugerido por tu grasa corporal. Estás lo bastante magro para ganar de forma productiva.',
   'goal.noSuggestion':
     'Guarda tu % de grasa en la calculadora de grasa corporal y metri podrá sugerirte una fase.',
   'goal.rateLabel': 'Ritmo',
@@ -682,32 +725,32 @@ export const es: Record<TranslationKey, string> = {
     'El punto donde termina la definición. metri calcula la duración a partir de él.',
   'goal.goalWeight': 'Peso objetivo ({unit})',
   'goal.recommendFat':
-    'Con tu grasa corporal, una definición que conserva tu músculo termina en torno a {min}–{max} {unit} (10–12 % de grasa en hombres, 18–20 % en mujeres). Desde ahí, mantén o empieza un volumen limpio.',
+    'Con tu grasa corporal, una definición que conserva músculo termina en {min}–{max} {unit}. Eso es 10–12 % de grasa en hombres y 18–20 % en mujeres. Desde ahí, mantén o empieza un volumen limpio.',
   'goal.recommendBmi':
     'Sin una medición de grasa corporal, metri usa el tope del rango de IMC saludable: unos {max} {unit}. Una medición de grasa lo afina mucho.',
   'goal.alreadyLeanFat':
-    'Ya estás en el rango magro: seguir definiendo te cuesta músculo a cambio de poco. Te conviene más mantenerte o hacer un volumen limpio.',
+    'Ya estás en el rango magro. Seguir definiendo te cuesta músculo a cambio de poco. Te conviene más mantenerte o hacer un volumen limpio.',
   'goal.alreadyLeanBmi':
     'Estás dentro del rango de IMC saludable. Agrega una medición de grasa corporal para ver si te conviene definir.',
   'goal.goalNoData':
     'Agrega tu estatura o una medición de grasa corporal y metri te recomienda dónde parar.',
-  'goal.atFloor': 'Es lo más bajo que planea metri: por debajo es grasa esencial, no un objetivo.',
+  'goal.atFloor': 'Es lo más bajo que llega el plan. Por debajo es grasa esencial, no un objetivo.',
   'goal.rateRange': 'Ritmo saludable para ti: {min}–{max} {unit} por semana.',
   'goal.bulkEnd':
-    'Termina el volumen en torno al {pct} % de grasa corporal; luego define o mantén.',
+    'Termina el volumen en torno al {pct} % de grasa corporal. Luego define o mantén.',
   'goal.toGoal': '{n} semanas de déficit hasta tu objetivo.',
   'goal.blocks':
-    '{total} semanas de déficit hasta tu objetivo: {blocks} bloques de hasta {block} semanas con {rest} semanas de mantenimiento entre ellos, unas {calendar} semanas en total. Esta fase es el primer bloque; empieza el siguiente cuando termine.',
+    '{total} semanas de déficit hasta tu objetivo, unas {calendar} en total. Van en {blocks} bloques de hasta {block} semanas, con {rest} semanas de mantenimiento entre ellos. Esta fase es el primer bloque. Empieza el siguiente cuando termine.',
   'goal.rateHint.bulk':
     'Entre menos tiempo lleves entrenando, más rápido llega el músculo. Más rápido que esto es sobre todo grasa.',
   'goal.levelLabel': 'Experiencia entrenando',
-  'goal.level.beginner': 'Principiante — menos de 1 año',
-  'goal.level.intermediate': 'Intermedio — 1 a 3 años',
-  'goal.level.advanced': 'Avanzado — más de 3 años',
+  'goal.level.beginner': 'Principiante, menos de 1 año',
+  'goal.level.intermediate': 'Intermedio, de 1 a 3 años',
+  'goal.level.advanced': 'Avanzado, más de 3 años',
   'goal.perWeek': '{unit} por semana',
   'goal.scheduleLabel': 'Check-in',
   'goal.scheduleHint':
-    'Mismo día de la semana, en ayunas, cada semana. Mientras dure la fase, tu check-in toca este día; el recordatorio de pesaje sigue sus propios días.',
+    'Pésate en ayunas el mismo día cada semana. Mientras dure la fase, tu check-in toca ese día. El recordatorio de pesaje conserva sus propios días.',
   'goal.checkinDay': 'Día de check-in',
   'goal.duration': 'Duración',
   'goal.weeks': '{n} semanas',
@@ -719,7 +762,7 @@ export const es: Record<TranslationKey, string> = {
   'goal.basisBodyweight':
     'La proteína se calcula con tu peso corporal. Guarda tu % de grasa para calcularla con masa magra.',
   'goal.floored':
-    'Ese ritmo te llevaría por debajo de una ingesta segura, así que las calorías se quedaron en el mínimo. Alcanza el ritmo con actividad — pasos y cardio — no con menos comida.',
+    'Ese ritmo te dejaría por debajo de una ingesta segura, así que las calorías se quedan en el mínimo. Alcanza el ritmo con más pasos y cardio, no con menos comida.',
   'goal.outsideBand':
     'Esta meta está a más de 20% de tu mantenimiento. Puede funcionar, pero considera un ritmo más suave.',
   'goal.needsTdee': 'Las metas parten de tus calorías de mantenimiento. Calcúlalas primero.',
@@ -735,7 +778,7 @@ export const es: Record<TranslationKey, string> = {
   'goal.startSuggested':
     'Por tu grasa corporal, la fase sugerida es {phase}. En el primer paso puedes elegir cualquier fase.',
   'goal.startNeedsWeight':
-    'Registra tu peso primero: la fase calcula sus metas semanales a partir de él.',
+    'Registra tu peso primero. La fase calcula sus metas semanales a partir de él.',
   'goal.weekOf': 'Semana {n} de {total}',
   'goal.losing': 'Perdiendo {n} {unit} por semana',
   'goal.gaining': 'Ganando {n} {unit} por semana',
@@ -751,9 +794,9 @@ export const es: Record<TranslationKey, string> = {
   'goal.emptyWeek': 'Pésate esta semana para compararla con el plan.',
   'goal.verdict.hold': 'Vas según el plan. Deja todo igual.',
   'goal.verdict.ease':
-    'Vas por delante del plan, más allá del margen — ese ritmo cuesta músculo. Mantén este peso la próxima semana.',
+    'Vas por delante del plan, más allá del margen. Ese ritmo cuesta músculo. Mantén este peso la próxima semana.',
   'goal.verdict.push':
-    'Esta semana vas por detrás del plan. Una semana no es tendencia — usa estas palancas antes de tocar la comida:',
+    'Esta semana vas por detrás del plan. Una semana no es tendencia. Usa estas palancas antes de tocar la comida:',
   'goal.verdict.thin':
     'Muy pocos pesajes esta semana para juzgar. Con tres o más el promedio es confiable.',
   'goal.leversTitle': 'Antes de comer menos',
@@ -761,7 +804,12 @@ export const es: Record<TranslationKey, string> = {
   'goal.calendarSubtitle': 'El plan junto a lo que pasó',
   'goal.calendarEmpty': 'Inicia una fase para tener un peso objetivo semana a semana.',
   'goal.weekByWeek': 'Objetivo · real',
-  'goal.weekByWeekHint': 'El real es el promedio de los pesajes de esa semana.',
+  'goal.weekByWeekHint': 'En {unit}. El real es el promedio de los pesajes de esa semana.',
+  'goal.colTarget': 'Meta',
+  'goal.colActual': 'Real',
+  'goal.colStatus': 'Estado',
+  'goal.weekRow': 'Semana {n}, meta {target}, real {actual}, {status}',
+  'goal.noActual': 'sin pesajes aún',
   'goal.weekN': 'Semana {n}',
   'goal.status.ahead': 'Por delante',
   'goal.status.on': 'Según plan',
@@ -779,7 +827,7 @@ export const es: Record<TranslationKey, string> = {
   'goal.adjustConfirm': 'Aplicar',
   'goal.refreshTitle': 'Tu estimación de mantenimiento cambió',
   'goal.refreshBody':
-    'Esta fase se planificó con {from} kcal de mantenimiento; tu perfil ahora dice {to}. Hoy su meta es de {now} kcal al día; con la nueva estimación pasa a {kcal}. Tus ajustes hasta ahora se conservan.',
+    'Esta fase se planificó con {from} kcal de mantenimiento. Tu perfil ahora dice {to}. Hoy su meta es de {now} kcal al día, y con la nueva estimación pasa a {kcal}. Tus ajustes hasta ahora se conservan.',
   'goal.refreshBodyNew':
     'Tu perfil ahora tiene una estimación de mantenimiento de {to} kcal. Con ella, la meta de esta fase es de {kcal} kcal al día.',
   'goal.refreshDetail':
@@ -798,19 +846,19 @@ export const es: Record<TranslationKey, string> = {
   'goal.stepTitle.phase': '¿Qué quieres lograr?',
   'goal.stepHint.phase': 'Elige una fase. Puedes terminarla o empezar otra cuando quieras.',
   'goal.stepTitle.cut': '¿A dónde quieres llegar y qué tan rápido?',
-  'goal.stepHint.cut': 'Elige un peso objetivo y un ritmo; la duración sale de los dos.',
+  'goal.stepHint.cut': 'Elige un peso objetivo y un ritmo. La duración sale de los dos.',
   'goal.stepTitle.bulk': '¿Qué tan rápido quieres subir?',
   'goal.stepHint.bulk':
     'Lo que se sube despacio es sobre todo músculo. Después elige cuánto dura la fase.',
   'goal.stepTitle.hold': '¿Por cuánto tiempo?',
   'goal.stepHint.hold':
-    'Esta fase mantiene tu peso, así que no hay ritmo que elegir: solo cuánto dura antes de revisarla.',
+    'Esta fase mantiene tu peso, así que no hay ritmo que elegir. Elige solo cuánto dura antes de revisarla.',
   'goal.stepTitle.targets': 'Lo que comerás cada día',
   'goal.stepHint.targets':
     'Sale de tus calorías de mantenimiento y del ritmo que elegiste. No tienes que llenar nada.',
   'goal.stepTitle.review': 'Revisa y empieza',
   'goal.stepHint.review':
-    'Tus elecciones en un solo lugar: toca una para cambiarla. Luego elige tu día de check-in.',
+    'Tus elecciones en un solo lugar. Toca una para cambiarla y luego elige tu día de check-in.',
   'goal.prevStep': 'Atrás',
   'goal.nextStep': 'Siguiente',
   'goal.suggested': 'Sugerida',
@@ -821,7 +869,7 @@ export const es: Record<TranslationKey, string> = {
     'Tu mantenimiento es de unas {tdee} kcal al día. Para tu ritmo, esta fase queda {diff} kcal {direction}.',
   'goal.below': 'por debajo',
   'goal.above': 'por encima',
-  'goal.atMaintenance': 'En esta fase comes en mantenimiento: unas {kcal} kcal al día.',
+  'goal.atMaintenance': 'En esta fase comes en mantenimiento, unas {kcal} kcal al día.',
   'goal.replaces':
     'Al iniciarla termina la fase que llevas ahora ({phase}). Sus semanas quedan en tu historial.',
   'goal.guidesTitle': '¿Dudas sobre este paso?',
@@ -830,7 +878,7 @@ export const es: Record<TranslationKey, string> = {
   'metrics.trendsActive': '{exercises} ejercicios · {sessions} sesiones en los últimos 30 días',
   'metrics.trendsImproved': 'Los que más mejoran · 90 días',
   'metrics.trendsImprovedHint':
-    'Máximo estimado a reps parecidas, dos primeras frente a dos últimas sesiones. Necesita 4+ sesiones; menos de un 3 % es variación normal.',
+    'Máximo estimado a repeticiones parecidas, tus dos primeras sesiones frente a las dos últimas. Necesita 4 sesiones o más. Un cambio menor al 3 % es variación normal.',
   'metrics.trendsDelta': '+{kg} {unit} e1RM · +{pct}%',
   'metrics.trendsEmpty': 'Registra varias sesiones del mismo ejercicio para ver qué se mueve.',
   'metrics.sectionHealth': 'Actividad y sueño',
@@ -840,12 +888,15 @@ export const es: Record<TranslationKey, string> = {
   'metrics.weekSetsRow': '{muscle}: {n} de {min}–{max} series esta semana. {status}.',
   'metrics.weekSetsOpen': 'Muestra el detalle de este músculo',
   'metrics.weekSetsEmpty':
-    'Aún no registras nada desde el lunes: cada serie que terminas llena las barras de sus músculos.',
+    'Aún no registras nada desde el lunes. Cada serie que terminas llena las barras de sus músculos.',
   'metrics.weekSetsTarget': 'Meta {min}–{max}',
   'metrics.weekSetsTap': 'Toca un músculo para ver su detalle.',
   'metrics.timelineBody':
     'Todo tu historial, día por día: entrenamientos, récords, pesajes, medidas, fotos y comida.',
   'metrics.timelineOpen': 'Abre todo tu historial',
+  'metrics.highlightsBody':
+    'Tu mes y tu año en una página: sesiones, récords, cuerpo, comida y lo que conviene trabajar.',
+  'metrics.highlightsOpen': 'Abre lo más destacado',
   'health.connectTitle': 'Trae tus pasos, energía activa y sueño',
   'health.connectBody':
     'metri puede leerlos de Health Connect — lo que tu teléfono, reloj o pulsera ya registra. Se leen en este teléfono al abrir Métricas, nunca se guardan ni se envían. Tú eliges qué compartir.',
@@ -903,7 +954,7 @@ export const es: Record<TranslationKey, string> = {
   'exNote.add': 'Agregar una nota',
   'exNote.edit': 'Editar nota',
   'exNote.delete': 'Mantén presionado para borrar la nota',
-  'exNote.example': 'p. ej. Me molesta el hombro izquierdo por debajo del paralelo',
+  'exNote.example': 'Por ejemplo, «Me molesta el hombro izquierdo por debajo del paralelo»',
   'exNote.saved': 'Nota guardada',
   'exNote.deleted': 'Nota borrada',
   'exercise.defaultsTitle': 'Tus valores por defecto',
@@ -911,6 +962,9 @@ export const es: Record<TranslationKey, string> = {
   'exercise.restSuggested': 'Sugerido para este ejercicio',
   'exercise.illustrationCredit': 'Ilustraciones: Workout Guide · Everkinetic (CC BY-SA 4.0)',
   'exercise.techniqueTitle': 'Técnica',
+  'exercise.similar': 'Ejercicios similares',
+  'exercise.similarHint': 'Trabajan los mismos músculos principales.',
+  'exercise.readNext': 'Para seguir',
   'exercise.setup': 'Preparación',
   'exercise.execution': 'Ejecución',
   'exercise.mistakes': 'Errores comunes',
@@ -921,11 +975,11 @@ export const es: Record<TranslationKey, string> = {
     'Sin conexión. Todo lo que registras se sigue guardando en este teléfono.',
   'auth.localTitle': 'Usa Metri sin cuenta',
   'auth.localSubtitle':
-    'Todo funciona en este teléfono. Puedes crear una cuenta gratuita cuando quieras y tus datos se van contigo.',
+    'Todo funciona en este teléfono. Puedes crear una cuenta gratuita cuando quieras, y tus datos se van contigo.',
   'auth.localStart': 'Empezar a entrenar',
   'auth.continueWithout': 'Continuar sin cuenta',
   'auth.localTradeoff':
-    'Importante: sin una cuenta no hay forma de recuperar estos datos si pierdes el teléfono o desinstalas la app, salvo con una exportación que guardes tú. Una cuenta gratuita te da esa red de seguridad.',
+    'Importante. Sin una cuenta no hay forma de recuperar estos datos si pierdes el teléfono o desinstalas la app, salvo con una exportación que guardes tú. Una cuenta gratuita te da esa red de seguridad.',
   'banner.localTitle': 'Estás en modo local',
   'banner.localBody':
     'Todas las funciones son gratuitas, exportar e importar incluidos, y tus datos se quedan en este teléfono. Una cuenta gratuita agrega seguridad y el acceso a la sincronización Premium, conservando todo lo que ya registraste.',
@@ -994,6 +1048,24 @@ export const es: Record<TranslationKey, string> = {
     'Pégalo en cualquier chat de IA y cuéntale qué comiste y bebiste. Te pregunta día por día y comida por comida, y estima los números que no sepas.',
   'foodData.aiStepImport':
     'Guarda su respuesta como archivo .csv y elígelo con «{button}», más arriba.',
+  // Los datos de la pestaña Métricas: la cronología completa, con o sin las fotos
+  'metricsData.title': 'Tu cronología completa',
+  'metricsData.line': 'Exporta todo, con o sin fotos',
+  'metricsData.body':
+    'Todo lo que has registrado, día por día, en un solo archivo para leerlo o pasárselo a una IA: sesiones con cada serie, lesiones y dolor, pesajes, medidas, check-ins, comida, agua y tus fases. Números en kg, cm, kcal, g y ml.',
+  'metricsData.photos': 'Incluir fotos de progreso',
+  'metricsData.photosSize':
+    'Fotos: {n} · {size}. Sin ellas, el archivo las describe sin las imágenes.',
+  'metricsData.photosNone': 'Todavía no tienes fotos de progreso.',
+  'metricsData.photosLocked': 'Tus fotos están bloqueadas. Primero las desbloqueas.',
+  'metricsData.clips': 'Incluir clips',
+  'metricsData.clipsSize': 'Clips: {n} · {size}',
+  'metricsData.clipsLocked': 'Los clips son lo que más pesa: cerca de 1 MB por segundo.',
+  'metricsData.exportJson': 'Exportar cronología (.json)',
+  'metricsData.exportZip': 'Exportar con fotos (.zip)',
+  'metricsData.exportTitle': 'Exporta tu cronología',
+  'metricsData.photosWarning':
+    'Tus fotos salen de metri en este archivo. Compártelo solo con alguien de confianza.',
   // Los datos de un módulo como una fila al final de su pestaña; sus opciones abren una hoja.
   'dataEntry.line': 'Exportar, importar, llenar con IA',
 
@@ -1046,7 +1118,7 @@ export const es: Record<TranslationKey, string> = {
   'programShare.action': 'Compartir QR',
   'programShare.title': 'Compartir este programa',
   'programShare.body':
-    'En el otro teléfono, abre metri → Entrenar → Escanear un programa y apúntalo a estos códigos. Cambian solos; mantén ambos teléfonos quietos hasta que diga que terminó.',
+    'En el otro teléfono, abre metri, ve a Entrenar, abre Programas y toca Escanear un programa, y apúntalo a estos códigos. Cambian solos; mantén ambos teléfonos quietos hasta que diga que terminó.',
   'programShare.codeOf': 'Código {i} de {n}',
   'programShare.onlyPlan':
     'Solo viaja el plan: fases, splits y prescripciones. Nada de sesiones, pesos, datos tuyos ni horario.',
@@ -1214,7 +1286,7 @@ export const es: Record<TranslationKey, string> = {
   'docs.loading': 'Cargando…',
   'profile.notificationsLabel': 'Permitir notificaciones',
   'profile.notificationsHint':
-    'Si está apagado, metri no envía nada; si está encendido, cada aviso de abajo tiene su propio interruptor.',
+    'Mientras está apagado, no se envía nada. Mientras está encendido, cada aviso de abajo tiene su propio interruptor.',
 
   // Home
   'home.openBmr': 'Abrir la calculadora de TMB',
@@ -1241,7 +1313,7 @@ export const es: Record<TranslationKey, string> = {
   'profile.title': 'Perfil',
   'profile.account': 'Cuenta',
   'profile.emailLocked': 'Se administra en tu cuenta de Metri (web).',
-  'profile.localAccount': 'Perfil local — los datos viven solo en este teléfono.',
+  'profile.localAccount': 'Perfil local. Tus datos viven solo en este teléfono.',
   'profile.createAccountCta': 'Crear una cuenta gratuita',
   'profile.displayName': 'Nombre visible',
   'profile.bodyMetrics': 'Métricas corporales',
@@ -1262,7 +1334,7 @@ export const es: Record<TranslationKey, string> = {
   'profile.unitsGlobal': 'En toda la app',
   'profile.unitsEquipment': 'Equipo',
   'profile.unitsEquipmentHint':
-    'Discos, barras, mancuernas y máquinas, cada número de tus series (volumen, récords, tendencias) y las cargas de las calculadoras de entrenamiento. Ponla según los discos de tu gimnasio.',
+    'Discos, barras, mancuernas y máquinas, y cada número de tus series, como el volumen, los récords y las tendencias. Las cargas de las calculadoras de entrenamiento también la siguen. Ponla según los discos de tu gimnasio.',
   'profile.workout': 'Entrenamiento',
   'profile.setPrefill': 'Llenar la siguiente serie',
   'profile.setPrefillHint':
@@ -1278,7 +1350,7 @@ export const es: Record<TranslationKey, string> = {
   'onb.language': 'Idioma',
   'onb.units': 'Unidades',
   'onb.aboutYou': 'Sobre ti',
-  'onb.aboutYouHint': 'Se usa para prellenar las calculadoras. Opcional — puedes omitirlo.',
+  'onb.aboutYouHint': 'Opcional. Lo usamos para prellenar las calculadoras.',
   'onb.finish': 'Finalizar',
   'onb.savedToast': 'Todo listo',
   'onb.step': 'Paso {n} de {total}',
@@ -1324,10 +1396,26 @@ export const es: Record<TranslationKey, string> = {
   'capture.ghostOpacity': 'Qué tan visible es la foto anterior',
   'capture.ghostFirst':
     'Tu primera foto de {pose}. La próxima vez aparecerá aquí para que te alinees con ella.',
-  'capture.ghostHidden': 'La foto anterior está oculta.',
   'capture.ghostNone': 'No hay una foto anterior de {pose} para alinearte.',
-  'capture.retakeHint': 'Tomarla de nuevo reemplaza la foto de {pose} de este check-in.',
-  'capture.clipHint': 'Hasta 3 minutos y sin sonido: la cámara nunca graba audio.',
+  'capture.retakeHint':
+    'Mantén presionado Reemplazar para poner esta en lugar de la foto de {pose} de este check-in.',
+  'capture.guideOn': 'Ocultar la guía de pose',
+  'capture.guideOff': 'Mostrar la guía de pose',
+  'capture.guideStrength': 'Qué tan visible es la guía de pose',
+  'capture.sourceGuide': 'Guía de pose',
+  'capture.sourceLast': 'Foto anterior',
+  'capture.howTo.front':
+    'De frente a la cámara, pies a la anchura de la cadera y brazos un poco separados. De la cabeza a los pies en el cuadro.',
+  'capture.howTo.back':
+    'De espaldas a la cámara, pies a la anchura de la cadera y brazos un poco separados. Postura erguida y relajada.',
+  'capture.howTo.left':
+    'Gira para que tu lado izquierdo quede hacia la cámara, con los brazos a los costados. Postura erguida, mirada al frente.',
+  'capture.howTo.right':
+    'Gira para que tu lado derecho quede hacia la cámara, con los brazos a los costados. Postura erguida, mirada al frente.',
+  'capture.howTo.flex':
+    'De frente, brazos arriba a la altura de los hombros, codos doblados y puños arriba. Pies a la anchura de la cadera.',
+  'capture.replace': 'Reemplazar foto',
+  'capture.clipHint': 'Hasta 3 minutos y sin sonido. La cámara nunca graba audio.',
   'capture.flip': 'Cambiar de cámara',
   'capture.gallery': 'Elegir de la galería',
   'capture.galleryClip': 'Elegir un clip de la galería',
@@ -1345,14 +1433,14 @@ export const es: Record<TranslationKey, string> = {
   'capture.clipSaved': 'Clip guardado. Graba otro o toca Listo.',
   'capture.permTitle': 'Se necesita la cámara',
   'capture.permBody':
-    'metri usa la cámara para tus fotos y clips de progreso. Se guardan solo en este teléfono, nunca en tu galería.',
+    'La cámara toma tus fotos y clips de progreso. Se guardan solo en este teléfono, nunca en tu galería.',
   'capture.permAllow': 'Permitir la cámara',
   'capture.permSettings': 'Abrir ajustes',
   'photos.title': 'Fotos de progreso',
-  'photos.subtitle': 'Un check-in por semana: cinco poses, mismo lugar, misma luz.',
+  'photos.subtitle': 'Un check-in por semana, cinco poses, el mismo lugar y la misma luz',
   'photos.empty': 'Aún no hay check-ins',
   'photos.emptyBody':
-    'Un check-in son cinco poses — frente, espalda, ambos lados y flexionado — tomadas una vez por semana en el mismo lugar y con la misma luz. La cámara superpone tu última foto a la imagen, para que cada semana quede alineada.',
+    'Un check-in son cinco poses (frente, espalda, ambos lados y flexionado), tomadas una vez por semana en el mismo lugar y con la misma luz. La cámara muestra una guía para cada pose y puede superponer tu última foto para que cada semana quede alineada.',
   'photos.chooseTitle': 'Agregar una foto',
   'photos.camera': 'Tomar foto',
   'photos.library': 'Elegir de la galería',
@@ -1369,20 +1457,20 @@ export const es: Record<TranslationKey, string> = {
   'photos.importTitle': 'Importar de la galería',
   'photos.importFirst': 'Importar de la galería',
   'photos.importFirstHint':
-    '¿Ya tienes fotos de progreso? Trae muchas a la vez: cada día se vuelve un check-in.',
+    '¿Ya tienes fotos de progreso? Tráelas todas de una vez y cada día se vuelve un check-in.',
   'photos.importLead':
-    'Cada día se vuelve un check-in propio. Toca la pose debajo de cada foto: una foto por pose en un check-in, y si eliges una pose que ya tiene otra foto, se intercambian. Una foto sin pose se queda en el check-in, en “Sin pose”.',
-  'photos.importUndated': 'Algunos no dicen cuándo se tomaron: van en un check-in con esta fecha.',
+    'Cada día se vuelve un check-in. Toca una pose debajo de cada foto. Un check-in tiene una foto por pose. Si eliges una pose ocupada, las dos fotos se intercambian. Una foto sin pose se queda en el check-in, en “Sin pose”.',
+  'photos.importUndated': 'Algunos no dicen cuándo se tomaron. Van en un check-in con esta fecha.',
   'photos.importCount': 'Importar ({n})',
   'photos.importMore': 'Agregar más de la galería',
   'photos.importEmpty': 'Aún no elegiste nada. Agrega fotos y clips de la galería.',
-  'photos.importRemove': 'Quitar de la importación',
+  'photos.importRemove': 'Quitar {item} de la importación',
   'photos.importUnreadable': 'No se pudo leer. Quítalo e importa de nuevo.',
   'photos.importTooLong': 'Se dejaron fuera los clips de más de 3 minutos: {n}',
   'photos.importPickFailed': 'No se pudo abrir la galería. Inténtalo de nuevo.',
   'photos.importItemFailed':
     'Uno no se pudo leer, así que no se importó nada. Está marcado en rojo.',
-  'photos.importFailed': 'No se pudieron importar. No se guardó nada; inténtalo de nuevo.',
+  'photos.importFailed': 'No se pudieron importar. No se guardó nada. Inténtalo de nuevo.',
   'photos.importing': 'Importando {done} de {total}…',
   'photos.importingStart': 'Importando…',
   'photos.imported': 'Check-ins agregados: {n}',
@@ -1400,15 +1488,15 @@ export const es: Record<TranslationKey, string> = {
   'photos.statSince': 'Desde el anterior',
   'photos.daysUnit': 'días',
   'photos.poses': 'Poses',
-  'photos.posesHint': 'Toca una vacía para tomarla.',
+  'photos.posesHint': 'Debajo de cada una, cuándo se tomó. Toca una vacía para tomarla.',
   'photos.takeMissing': 'Tomar las poses que faltan ({n})',
   'photos.otherPhotos': 'Sin pose',
   'photos.otherHint': 'Abre una para indicar qué pose muestra.',
   'photos.clips': 'Clips',
-  'photos.clipsHint': 'Clips sin sonido de hasta 3 minutos: poses o revisión de técnica.',
+  'photos.clipsHint': 'Clips sin sonido de hasta 3 minutos, para poses o para revisar la técnica.',
   'photos.recordClip': 'Grabar un clip',
   'photos.note': 'Nota',
-  'photos.noteHint': 'p. ej. Por la mañana, en ayunas, misma luz',
+  'photos.noteHint': 'Por ejemplo, por la mañana, en ayunas, con la misma luz.',
   'photos.noteSaved': 'Nota guardada',
   'photos.compareWithPrevious': 'Comparar con el anterior',
   'photos.makeCard': 'Crear tarjeta para compartir',
@@ -1431,9 +1519,9 @@ export const es: Record<TranslationKey, string> = {
   'photos.statOnPhone': 'En el teléfono',
   'photos.exportAll': 'Exportar todas las fotos y clips',
   'photos.exportHintFolder':
-    'Elige una carpeta: cada check-in va en una carpeta con su fecha, con una lista (JSON y CSV) de la fecha, pose y nota de cada archivo y tu peso de ese día.',
+    'Elige una carpeta. Cada check-in va en una carpeta con su fecha, con una lista (JSON y CSV) de la fecha, pose y nota de cada archivo y tu peso de ese día.',
   'photos.exportHintZip':
-    'Crea un zip para guardar en Archivos: cada check-in en una carpeta con su fecha, con una lista (JSON y CSV) de la fecha, pose y nota de cada archivo y tu peso de ese día.',
+    'Crea un zip para guardar en Archivos. Cada check-in va en una carpeta con su fecha, con una lista (JSON y CSV) de la fecha, pose y nota de cada archivo y tu peso de ese día.',
   'photos.exportTitle': 'Fotos y clips de progreso',
   'photos.exporting': 'Exportando {done} de {total}…',
   'photos.exportingStart': 'Exportando…',
@@ -1444,8 +1532,22 @@ export const es: Record<TranslationKey, string> = {
     'No se pudieron exportar, y la carpeta «{folder}» quedó a medias en la que elegiste. Bórrala y vuelve a intentarlo.',
   'photos.pose': 'Pose',
   'photos.poseHint': 'Si eliges una pose que ya tiene otra foto, se intercambian.',
-  'photos.clipPoseHint': 'La pose que muestra este clip, si alguna.',
+  'photos.clipPoseHint': 'La pose que muestra este clip, si muestra alguna.',
   'photos.retakePose': 'Volver a tomar esta pose',
+  'photos.takenMoment': '{date} · {time}',
+  'photos.openPoseAt': 'Abrir {pose}, tomada {when}',
+  'photos.showPose': 'Ver {pose}',
+  'photos.replacePose': 'Reemplazar esta pose',
+  'photos.replacePoseHint':
+    'Solo cambia esta foto. El resto del check-in se queda. La nueva se guarda antes de que esta se borre.',
+  'photos.replaceFromGallery': 'Elegir una de la galería',
+  'photos.replaceTitle': '¿Reemplazar con esta foto?',
+  'photos.replacePicked': 'La foto que elegiste',
+  'photos.replaceUndated':
+    'El archivo no dice cuándo se tomó, así que queda con la fecha de ahora.',
+  'photos.replaceBody': 'La foto de {pose} de este check-in se borra y esta toma su lugar.',
+  'photos.replaceHold': 'Reemplazar la foto de {pose}',
+  'photos.replaced': 'Se reemplazó la foto de {pose}',
   'photos.takenAt': 'Tomada el {date} · {time}',
   'photos.recordedAt': 'Grabado el {date} · {time}',
   'photos.clip': 'Clip',
@@ -1589,7 +1691,7 @@ export const es: Record<TranslationKey, string> = {
   'program.homeGuide': 'Lo que entrenar en casa puede y no puede hacer',
   'program.effortMode': 'Registro del esfuerzo',
   'program.effortModeHint':
-    'Cómo se registra el esfuerzo de cada serie en este programa. Los planes para principiantes, Metri Cimientos y Metri Casa de 3 y 4 días, empiezan en Sencillo.',
+    'Cómo registras el esfuerzo de cada serie en este programa. Los planes para principiantes (Metri Cimientos y Metri Casa de 3 y 4 días) empiezan en Sencillo.',
   'program.effortRir': 'Profesional',
   'program.effortRirCaption': 'RIR: repeticiones en reserva, 0 a 5+',
   'program.effortRirBody':
@@ -1597,14 +1699,14 @@ export const es: Record<TranslationKey, string> = {
   'program.effortSimple': 'Sencillo',
   'program.effortSimpleCaption': 'Al fallo, dura, moderada o fácil',
   'program.effortSimpleBody':
-    'Al fallo, dura, moderada o fácil — en palabras sencillas, en cada serie que lo pida.',
+    'Al fallo, dura, moderada o fácil, en palabras sencillas, en cada serie que lo pida.',
   'program.effortFree': 'Libre',
   'program.effortFreeCaption': 'Regístralo solo si quieres',
   'program.effortFreeBody':
-    'El esfuerzo es opcional en todas las series: ninguna espera a que lo indiques.',
+    'El esfuerzo es opcional en todas las series. Ninguna espera a que lo indiques.',
   'program.setSuggestion': 'Sugerir pesos',
   'program.setSuggestionHint':
-    'Junto a cada serie verás un peso y unas reps calculados con tus sesiones recientes; Usar los llena.',
+    'Junto a cada serie verás un peso y unas reps calculados con tus sesiones recientes. Usar los llena.',
   'program.aboutWho': 'Para quién es',
   'program.aboutNeeds': 'Qué necesitas',
   'program.aboutRuns': 'Cómo funciona',
@@ -1625,11 +1727,45 @@ export const es: Record<TranslationKey, string> = {
   'training.rest': 'Descanso',
   'training.skip': 'Omitir',
   'training.failure': 'Al fallo',
+  'effortCheck.title': 'Revisión del esfuerzo',
+  'effortCheck.summaryHint':
+    'Lo que dicen tus esfuerzos de hoy junto a tus últimas sesiones de cada ejercicio.',
+  'effortCheck.metricsHint':
+    'Esfuerzos de tus últimas cuatro semanas que no cuadran con la carga y las repeticiones. Un patrón para revisar, nunca un veredicto.',
+  'effortCheck.periodHint':
+    'Esfuerzos de este periodo que no cuadraron con la carga y las repeticiones, y qué hacer al respecto.',
+  'effortCheck.whatToDo': 'Qué hacer',
+  'effortCheck.strong': 'Se repite seguido',
+  'effortCheck.seen': 'Se ha visto algunas veces',
+  'effortCheck.underTitle': 'Quizá calculas de menos tu reserva',
+  'effortCheck.underBody':
+    'De {from} a {to}, en {sessions} sesiones, la carga subió y el esfuerzo que registraste siguió igual o bajó. Con más peso normalmente te quedan menos repeticiones en reserva, así que tus registros anteriores probablemente se quedaron cortos frente a lo que de verdad te quedaba.',
+  'effortCheck.underAction':
+    'Es probable que puedas subir de peso más rápido. La próxima vez da un salto mayor y califica la serie por cuántas repeticiones limpias más podrías hacer de verdad.',
+  'effortCheck.harderTitle': 'Las sesiones se están sintiendo más pesadas',
+  'effortCheck.harderBody':
+    'De {from} a {to}, en {sessions} sesiones, con la misma carga o menos hiciste menos repeticiones y te quedó menos en reserva.',
+  'effortCheck.harderAction':
+    'El sueño, la comida, el estrés o descansos cortos pueden estar detrás. Mantén la carga por ahora. Si sigue así, una semana más ligera te puede ayudar a recuperarte.',
+  'effortCheck.lightTitle': 'Las series podrían ser muy ligeras',
+  'effortCheck.lightBody':
+    'Durante {sessions} sesiones seguidas, de {from} a {to}, cada serie efectiva quedó a 4 o más repeticiones del fallo.',
+  'effortCheck.lightAction':
+    'Salvo que el plan pidiera series fáciles (una descarga o trabajo de técnica), sube el peso hasta que tus series más duras dejen de 1 a 3 repeticiones en reserva.',
+  'effortCheck.failureTitle': 'Todas las series al fallo',
+  'effortCheck.failureBody':
+    'Durante {sessions} sesiones en unas {weeks} semanas, de {from} a {to}, cada serie efectiva llegó al fallo.',
+  'effortCheck.failureAction':
+    'Llegar al fallo en todas las series cuesta recuperación. Prueba dejar 1 o 2 repeticiones en reserva en la mayoría y guarda el fallo para la última.',
+  'effortCheck.liveUnder':
+    'La serie {n} fue {to}, contra {from} la vez pasada. Hiciste más con la misma reserva. Quizá la vez pasada calificaste de menos y puedes subir de peso.',
+  'effortCheck.liveHarder':
+    '{sets} series se sintieron más pesadas que la vez pasada con la misma carga. Descansa un poco más entre series y mantén la carga por ahora.',
   'warmup.title': 'Calentamiento y movilidad',
-  'warmup.trainHint': 'Rutinas RAMP listas y tus propias secuencias.',
-  'warmup.sub': 'Antes y después de la sesión.',
+  'warmup.trainHint': 'Rutinas RAMP listas y tus propias secuencias',
+  'warmup.sub': 'Antes y después de la sesión',
   'warmup.why':
-    'Calienta en cuatro pasos: sube la temperatura, activa los músculos que van a trabajar, moviliza las articulaciones del ejercicio y sube la carga con 2 series al ~40% y ~80% de tu peso de trabajo. Los estiramientos sostenidos déjalos para después: antes de levantar te cuestan fuerza.',
+    'Calienta en cuatro pasos. Sube la temperatura, activa los músculos que van a trabajar y moviliza las articulaciones del ejercicio. Después sube la carga con 2 series al 40 % y al 80 % de tu peso de trabajo, aproximadamente. Deja los estiramientos sostenidos para después, porque antes de levantar te restan fuerza.',
   'warmup.sectionWarmup': 'Calentamiento',
   'warmup.sectionMobility': 'Movilidad',
   'warmup.stepCount': '{count} pasos',
@@ -1638,7 +1774,7 @@ export const es: Record<TranslationKey, string> = {
   'warmup.name': 'Nombre de la rutina',
   'warmup.steps': 'Pasos',
   'warmup.stepsHint':
-    'Un movimiento por paso, con la cantidad aproximada; p. ej. Apertura con banda, 2 × 15.',
+    'Un movimiento por paso, con la cantidad aproximada. Por ejemplo, Apertura con banda, 2 × 15.',
   'warmup.stepName': 'Movimiento {n}',
   'warmup.stepAmount': 'Cuánto',
   'warmup.showDemo': 'Ver demostración',
@@ -1665,8 +1801,8 @@ export const es: Record<TranslationKey, string> = {
   'training.exerciseOf': 'Ejercicio {n} de {total}',
   'training.setsOf': '{done}/{total} series',
   'training.weight': 'Peso',
-  'training.weightOptionalBody': 'Opcional: déjalo vacío si es con tu peso corporal',
-  'training.weightOptionalBand': 'Opcional: el peso nominal de la banda, si lo sabes',
+  'training.weightOptionalBody': 'Opcional. Déjalo vacío si es con tu peso corporal.',
+  'training.weightOptionalBand': 'Opcional. El peso nominal de la banda, si lo sabes.',
   'training.reps': 'Reps',
   'training.stepOnce': '{delta} una vez',
   'training.stepKeep': 'Dejar {n} como paso',
@@ -1706,9 +1842,9 @@ export const es: Record<TranslationKey, string> = {
   'swapDay.yesterday': 'ayer',
   'swapDay.startAnyway': 'Iniciar de todos modos',
   'training.effortTitle': '¿Qué tan exigente fue la serie?',
-  'training.effortFailure': 'Al fallo — sin reserva',
+  'training.effortFailure': 'Al fallo, sin reserva',
   'training.effortRir': 'en reserva',
-  'training.effortRir5': 'Cómoda — lejos del fallo',
+  'training.effortRir5': 'Cómoda, lejos del fallo',
   // Registro sencillo del esfuerzo: cuatro niveles sobre las mismas columnas de RIR / fallo.
   'training.effortShort': 'Esfuerzo',
   'training.effortHard': 'Dura',
@@ -1731,7 +1867,7 @@ export const es: Record<TranslationKey, string> = {
   'training.skipSetN': 'Saltar la serie {n}',
   'training.skipSetTitle': '¿Saltar la serie {n}?',
   'training.skipSetBody':
-    'Cuenta como no realizada en esta sesión: volumen que no entrenaste, y así lo leerá tu seguimiento.',
+    'Cuenta como no realizada en esta sesión. Es volumen que no entrenaste, y así lo leerá tu seguimiento.',
   'training.skippedSet': 'Saltada · cuenta como no realizada',
   'training.skipExercise': 'Saltar ejercicio',
   'training.skipExerciseTitle': '¿Saltar este ejercicio?',
@@ -1755,9 +1891,9 @@ export const es: Record<TranslationKey, string> = {
   'training.swapSessionHint':
     'Solo hoy. La próxima sesión vuelve a abrir con el ejercicio planificado.',
   'training.swapSessionsHint':
-    'Las próximas sesiones con este ejercicio abren con la variante —en cada split de esta fase que lo tenga— y luego vuelve el ejercicio planificado.',
+    'Las próximas sesiones con este ejercicio abren con la variante, en cada split de esta fase que lo tenga. Luego vuelve el ejercicio planificado.',
   'training.swapCycleHint':
-    'Las sesiones futuras abren con la variante, en cada split de esta fase que tenga este ejercicio; el ejercicio planificado queda en las alternativas para volver a él.',
+    'Las sesiones futuras abren con la variante, en cada split de esta fase que tenga este ejercicio. El ejercicio planificado queda en las alternativas para volver a él.',
   'training.swapConfirm': 'Cambiar',
   'swapReason.busy': 'Máquina ocupada',
   'swapReason.discomfort': 'Molestia o lesión',
@@ -1770,7 +1906,7 @@ export const es: Record<TranslationKey, string> = {
   'injury.deleteHint':
     'Su seguimiento se elimina con ella. Los cambios que hiciste por ella se quedan en tu programa.',
   'injury.sectionHint':
-    'Registra una molestia y metri marca los ejercicios que la cargan, para que entrenes alrededor de ella.',
+    'Marcamos los ejercicios que cargan la zona que te duele, para que entrenes sin forzarla.',
   'injury.region.lumbar': 'Zona lumbar',
   'injury.region.upper_back': 'Espalda alta y cuello',
   'injury.region.shoulder': 'Hombro',
@@ -1793,14 +1929,14 @@ export const es: Record<TranslationKey, string> = {
   'injury.lockedChip': 'bloqueado, carga {problems}',
   'injury.bannerTitle': 'Carga una molestia que registraste: {problems}',
   'injury.bannerBody':
-    'Cámbialo por un ejercicio que no cargue esa zona, o regístralo de todos modos: la primera serie te pregunta una vez.',
+    'Cámbialo por un ejercicio que no cargue esa zona, o regístralo igualmente. Te lo preguntaremos una vez, en la primera serie.',
   'injury.bannerOverridden': 'Hoy elegiste hacerlo de todos modos.',
   'injury.warnTitle': '{name} carga una zona con molestia',
   'injury.warnBody':
     'Registraste: {problems}. Este ejercicio carga esa zona. Te recomendamos ver a un fisioterapeuta o a un especialista para un diagnóstico antes de volver a cargarla.',
   'injury.warnSwap': 'Cambiarlo',
   'injury.warnAnyway': 'Hacerlo de todos modos',
-  'injury.record': 'Registrar una molestia',
+  'injury.record': 'Registrar un dolor o una lesión',
   'injury.recordSub': 'Dónde duele, desde cuándo y cómo se siente',
   'injury.history': 'Molestias pasadas',
   'injury.historyCount': 'Resueltas: {n}',
@@ -1809,7 +1945,7 @@ export const es: Record<TranslationKey, string> = {
   'injury.lockedCount': 'Ejercicios bloqueados en tu programa: {n}',
   'injury.adaptCta': 'Adaptar tu programa',
   'injury.listLead':
-    'Todas las molestias que registraste. Las activas bloquean los ejercicios que las cargan; las pasadas guardan cómo se manejó cada una.',
+    'Todas las molestias que registraste. Las activas bloquean los ejercicios que las cargan. Las pasadas guardan cómo se resolvió cada una.',
   'injury.active': 'Activas',
   'injury.past': 'Pasadas',
   'injury.noneActive': 'Nada activo. Si algo te duele, regístralo aquí.',
@@ -1817,22 +1953,22 @@ export const es: Record<TranslationKey, string> = {
   'injury.resolvedOn': 'Resuelta el {date}',
   'injury.editTitle': 'Editar la molestia',
   'injury.formLead':
-    'metri nunca diagnostica: esto marca los ejercicios que cargan la zona para que entrenes alrededor de ella. Un fisioterapeuta o un especialista puede decirte qué es.',
-  'injury.whereLabel': 'Dónde',
+    'Indica dónde te duele, desde cuándo y cuánto. Marcaremos cada ejercicio que carga esa zona para que puedas entrenar sin forzarla.',
+  'injury.formDisclaimer':
+    'Esto no es un diagnóstico. Para eso, consulta a un fisioterapeuta o a un médico.',
+  'injury.whereLabel': 'Dónde te duele',
   'injury.sideLabel': 'Lado',
   'injury.startedLabel': 'Cuándo empezó',
-  'injury.changeDate': 'Cambiar',
   'injury.painLabel': 'Dolor',
-  'injury.painHint': '0 es nada, 10 lo peor que puedas imaginar.',
-  'injury.triggersLabel': 'Qué la provoca',
-  'injury.triggersHint': 'Opcional: un movimiento, una postura, un momento del día.',
+  'injury.painHint': '0 es sin dolor. 10 es el peor dolor que puedas imaginar.',
+  'injury.triggersLabel': 'Qué la empeora',
+  'injury.triggersHint': 'Opcional. Por ejemplo, un movimiento, una postura o un momento del día.',
   'injury.notesLabel': 'Notas',
-  'injury.notesHint': 'Opcional: lo que quieras recordar.',
+  'injury.notesHint': 'Opcional. Lo que quieras recordar.',
   'injury.save': 'Registrarla',
   'injury.recorded': 'Molestia registrada',
   'injury.saved': 'Cambios guardados',
   'injury.activeSince': 'Activa desde el {date}',
-  'injury.statStarted': 'Empezó',
   'injury.statPainStart': 'Dolor al inicio',
   'injury.statPainNow': 'Dolor ahora',
   'injury.lockSection': 'En tu programa',
@@ -1854,12 +1990,12 @@ export const es: Record<TranslationKey, string> = {
   'injury.resolve': 'Marcar como resuelta',
   'injury.resolution': 'Cómo se manejó',
   'injury.resolutionHint':
-    'Opcional: quién la vio y qué hiciste ("me vio una fisio, hice los ejercicios que me dio").',
+    'Opcional. Quién la vio y qué hiciste. Por ejemplo, «Me vio una fisio y me dio ejercicios».',
   'injury.resolvedOnLabel': 'Resuelta el',
-  'injury.resolvedAnnounce': 'Resuelta: sus ejercicios quedan desbloqueados',
+  'injury.resolvedAnnounce': 'Resuelta. Sus ejercicios quedan desbloqueados.',
   'injury.resolvedSwapsNote':
-    'Tu programa conserva los cambios que hiciste por ella: deshazlos abajo cuando estés listo.',
-  'injury.reopen': 'Regresó: marcarla activa',
+    'Tu programa conserva los cambios que hiciste por ella. Puedes deshacerlos abajo cuando quieras.',
+  'injury.reopen': 'Marcar como activa otra vez',
   'injury.reopened': 'Activa de nuevo',
   'injury.delete': 'Eliminar esta molestia',
   'injury.deleted': 'Molestia eliminada',
@@ -1870,7 +2006,7 @@ export const es: Record<TranslationKey, string> = {
   'injury.updateSave': 'Guardar seguimiento',
   'injury.updateSaved': 'Seguimiento guardado',
   'injury.adaptLead':
-    'Estos ejercicios cargan {problems}. Cambia cada uno por otro que no la cargue: el cambio llega a todos los splits que quedan en tu programa, y puedes deshacerlo desde la página de la molestia.',
+    'Estos ejercicios cargan {problems}. Cambia cada uno por otro que no la cargue. El cambio se aplica a todos los splits que quedan en tu programa, y puedes deshacerlo desde la página de la molestia.',
   'injury.adaptOn': 'En: {splits}',
   'injury.adaptSwap': 'Cambiar',
   'injury.adaptDone': 'Cambiado en splits: {n}',
@@ -1905,11 +2041,11 @@ export const es: Record<TranslationKey, string> = {
   'loadView.noDetail':
     'Registrada como un número sin más: no se guardaron discos, pin ni mancuernas.',
   'training.unilateral': 'Unilateral',
-  'training.unilateralHint': 'Cada lado por separado — las mismas series y reps en cada uno',
+  'training.unilateralHint': 'Cada lado por separado, con las mismas series y reps en cada uno',
   'editor.unilateral': 'Un lado a la vez',
   'editor.unilateralHint': 'El peso se registra por lado (zancada búlgara, remo a una mano)',
   'load.sheetHint':
-    'Elige cómo se carga el ejercicio; el total va a la serie y la configuración se recuerda para este ejercicio.',
+    'Elige cómo se carga el ejercicio. El total va a la serie y la configuración se recuerda para este ejercicio.',
   'load.kind': 'Cargado con',
   'load.kindBarbell': 'Barra + discos',
   'load.kindMachine': 'Máquina',
@@ -1927,20 +2063,20 @@ export const es: Record<TranslationKey, string> = {
   'load.stackRemove': 'Quitar un disco de {plate} {unit}',
   'load.platesLoaded': '{n} puestos',
   'load.clearPickHint': 'Tocarla de nuevo quita la selección',
-  'load.savedHint': 'Se recuerda para este ejercicio — la próxima sesión abre aquí.',
+  'load.savedHint': 'Se recuerda para este ejercicio. La próxima sesión abre aquí.',
   'load.dumbbellPresets': 'Mancuernas del rack',
   'load.pickDumbbell': 'Elige una mancuerna del rack.',
   'load.exactWeight': 'Peso exacto',
   'load.exactPerDumbbell': 'Peso exacto por mancuerna',
   'load.exactDumbbellHint':
-    'Solo para esta serie: no se agrega al rack. Una mancuerna que tu gym tenga va en «Agregar una mancuerna».',
+    'Solo para esta serie. No se agrega al rack. Una mancuerna que tu gym tenga va en «Agregar una mancuerna».',
   'load.exactStackHint':
-    'El total de esta serie, tal cual. En un pin guarda el pin; entre pines se registra como un número simple.',
+    'El total de esta serie, tal cual. En un pin guarda el pin. Entre pines se registra como un número simple.',
   'load.exactPlatesHint':
     'El total de esta serie, tal cual. Los discos se guardan solo si el rack puede armarlo.',
   'load.exactPlainHint': 'Escríbelo o súmalo con los discos de abajo.',
   'load.exactAddedHint':
-    'Lo que le agregas a tu peso corporal: escríbelo o súmalo con los discos de abajo. Déjalo vacío si es solo tu peso.',
+    'Lo que le agregas a tu peso corporal. Escríbelo o súmalo con los discos de abajo. Déjalo vacío si es solo tu peso.',
   'load.exactTypedPickHint': 'Escríbelo o elige uno de abajo.',
   'load.addedTitle': 'Peso agregado',
   'load.bandTitle': 'Peso de la banda',
@@ -2000,7 +2136,7 @@ export const es: Record<TranslationKey, string> = {
     'Un movimiento distinto, para cuando no tengas ninguna variante a mano. Las variantes mantienen la rutina más fiel a su plan.',
   'training.reorderScopeTitle': '¿Conservar este orden?',
   'training.reorderScopeBody':
-    'Solo por hoy, o a partir de ahora: para este split y cada split de esta fase con los mismos ejercicios.',
+    'Solo por hoy, o a partir de ahora. A partir de ahora aplica a este split y a cada split de esta fase con los mismos ejercicios.',
   'training.reorderCycle': 'Resto del ciclo',
   'training.reorderSessionOnly': 'Solo esta sesión',
   'training.moveEarlier': 'Mover antes',
@@ -2065,17 +2201,17 @@ export const es: Record<TranslationKey, string> = {
   'editor.createOwnSub': 'Arma un programa personalizado desde cero.',
   'editor.editProgram': 'Editar programa',
   'editor.programName': 'Nombre del programa',
-  'editor.programNameHint': 'p. ej. Mi Push/Pull/Legs',
+  'editor.programNameHint': 'Por ejemplo, Mi Push/Pull/Legs',
   'editor.description': 'Descripción',
   'editor.notes': 'Nota',
   'editor.notesHint':
-    'Se muestra en este ejercicio durante la sesión: por qué cambiaste algo, una indicación de técnica.',
-  'editor.notesExample': 'p. ej. Lo pasé al inicio: el rack está libre temprano',
+    'Se muestra en este ejercicio durante la sesión. Por ejemplo, por qué cambiaste algo o una indicación de técnica.',
+  'editor.notesExample': 'Por ejemplo, «Lo pasé al inicio, el rack está libre temprano»',
   'editor.descriptionHint': 'Notas opcionales sobre el programa',
   'editor.create': 'Crear',
   'editor.save': 'Guardar',
   'editor.phases': 'Fases',
-  'editor.phasesSub': 'Bloques de semanas (p. ej. Base, Desarrollo, Pico).',
+  'editor.phasesSub': 'Bloques de semanas, como Base, Desarrollo y Pico',
   'editor.addPhase': 'Agregar fase',
   'editor.phaseName': 'Nombre de la fase',
   'editor.phaseFallback': 'fase-{n}',
@@ -2099,18 +2235,20 @@ export const es: Record<TranslationKey, string> = {
   'editor.toFailure': 'Al fallo',
   'editor.badges': 'Indicaciones de la rutina',
   'editor.badgesHint':
-    'Hasta 5 indicaciones cortas (máximo 24 caracteres) para este ejercicio en esta rutina, que verás al entrenar: una pausa, el mismo peso en todas las series, un tempo. La preparación, como el ángulo del banco o el pin de la máquina, va en la nota del ejercicio.',
+    'Hasta 5 indicaciones cortas de 24 caracteres, que verás en este ejercicio al entrenar. Por ejemplo, una pausa, el mismo peso en todas las series o un tempo. La preparación, como el ángulo del banco o el pin de la máquina, va en la nota del ejercicio.',
   'editor.addBadge': 'Agregar indicación',
   'editor.newBadge': 'Nueva indicación',
-  'editor.badgeExample': 'p. ej. PAUSA 2S · TEMPO 3-1-1',
+  'editor.badgeExample': 'Por ejemplo, PAUSA 2S · TEMPO 3-1-1',
   'editor.pickExercise': 'Elegir ejercicio',
   'editor.searchExercises': 'Buscar ejercicios',
+  'editor.filterMuscle': 'Filtrar por músculo',
+  'editor.filterKit': 'Filtrar por equipo',
   'editor.noMatches': 'Ningún ejercicio coincide. Prueba otra palabra u otro músculo.',
   'editor.newExercise': 'Nuevo ejercicio',
   'editor.exerciseName': 'Nombre del ejercicio',
   'editor.equipment': 'Equipo',
-  'editor.equipmentHint': 'Opcional: decide cómo se anota el peso de cada serie.',
-  'editor.inUse': 'No se puede eliminar — se usa en una rutina.',
+  'editor.equipmentHint': 'Opcional. Decide cómo se anota el peso de cada serie.',
+  'editor.inUse': 'No se puede eliminar. Se usa en una rutina.',
   'editor.custom': 'Propio',
   'intensity.rir': 'RIR',
   'intensity.rpe': 'RPE',
@@ -2135,7 +2273,7 @@ export const es: Record<TranslationKey, string> = {
   'sync.pausedLine':
     'La sincronización en la nube está en pausa por mantenimiento, así que por ahora no aparece ninguna línea sobre las pestañas y la opción Cuenta y sincronización del menú dice que está en pausa. No hay ningún problema: todo lo que registras se queda en este teléfono.',
   'beta.installNotePaused':
-    'Tu cuenta no se ve afectada. La sincronización en la nube está en pausa por mantenimiento, así que por ahora nada regresa desde la nube: tus datos de entrenamiento, fotos de progreso y recordatorios viven solo en este dispositivo.',
+    'Tu cuenta no se ve afectada. La sincronización en la nube está en pausa por mantenimiento, así que por ahora nada regresa desde la nube. Tus datos de entrenamiento, fotos de progreso y recordatorios viven solo en este dispositivo.',
 
   // --- Calculators (ported from metrifitness.com) ---
   'calc.emptyPrompt': 'Completa los campos para ver tu resultado.',
@@ -2183,13 +2321,26 @@ export const es: Record<TranslationKey, string> = {
   'calc.formula.harris': 'Harris-Benedict',
   'calc.formula.katch': 'Katch-McArdle',
   'calc.hint.bodyFatKatch':
-    'Solo la fórmula Katch-McArdle usa la grasa corporal; Mifflin y Harris la ignoran.',
+    'Solo la fórmula Katch-McArdle usa la grasa corporal. Mifflin y Harris la ignoran.',
   'calc.hint.katchSkips': 'Katch-McArdle parte de la masa magra, así que no usa este dato.',
   'calc.hint.hipFemaleOnly': 'Solo la fórmula Navy para mujeres usa la circunferencia de cadera.',
   'calc.value': 'Cantidad',
   'calc.direction': 'Dirección',
   'calc.direction.lbkg': 'Libras → kilos',
   'calc.direction.kglb': 'Kilos → libras',
+  'calc.unit.from': 'De',
+  'calc.unit.to': 'A',
+  'calc.unit.kg': 'Kilos (kg)',
+  'calc.unit.g': 'Gramos (g)',
+  'calc.unit.lb': 'Libras (lb)',
+  'calc.unit.oz': 'Onzas (oz)',
+  'calc.unit.l': 'Litros (L)',
+  'calc.unit.ml': 'Mililitros (mL)',
+  'calc.unit.floz': 'Onzas líquidas (fl oz EE. UU.)',
+  'calc.unit.cup': 'Tazas (EE. UU.)',
+  'calc.unit.tbsp': 'Cucharadas (cda)',
+  'calc.unit.tsp': 'Cucharaditas (cdta)',
+  'calc.unit.asWater': 'Calculado como agua: 1 mL pesa 1 g',
   'calc.result.kilograms': 'Kilogramos',
   'calc.result.pounds': 'Libras',
   'calc.result.factor': 'Factor de conversión',
@@ -2321,7 +2472,7 @@ export const es: Record<TranslationKey, string> = {
   'stats.legendDetrained': 'Perdiendo terreno',
   'stats.balanceHint': 'Series duras por semana y músculo, frente a una meta de {min}–{max}.',
   'stats.fatigueHint':
-    'Es una estimación, no una medición: tus series recientes ponderadas por cuánto te acercaste al fallo, y que baja mientras te recuperas.',
+    'Es una estimación, no una medición. Las series recientes cuentan más cuanto más cerca del fallo las llevaste, y pesan menos a medida que te recuperas.',
   'stats.strengthHint': 'Hace cuánto entrenaste cada músculo y su mejor 1RM estimado.',
   'stats.muscleDetail': 'Detalle del músculo',
   'stats.weeklySets': 'Series por semana',
@@ -2360,7 +2511,7 @@ export const es: Record<TranslationKey, string> = {
   'muscle.obliques': 'Oblicuos',
   'muscle.adductors': 'Aductores',
   'training.today': 'Hoy',
-  'training.recommended': 'Empieza aquí — planes listos',
+  'training.recommended': 'Empieza aquí con un plan listo',
   'training.atHome': 'Entrena en casa',
   'training.atHomeHint': 'Mancuernas, un banco, una barra de dominadas y bandas',
   'training.currentProgram': 'Programa actual',
@@ -2370,10 +2521,44 @@ export const es: Record<TranslationKey, string> = {
   'training.holdAbandon': 'Mantén presionado para abandonar',
   'training.abandoning': 'Terminando el programa…',
   'training.startingWorkout': 'Abriendo tu sesión…',
-  'training.abandonedToast': 'Programa abandonado. Tus entrenamientos registrados se conservan.',
+  'training.abandonedToast':
+    'Programa terminado. Tus entrenamientos se conservan y puedes retomarlo desde su página.',
   'training.playSplit': 'Iniciar {name}',
   'training.startProgram': 'Iniciar {name}',
   'training.noDescription': 'Sin descripción aún.',
+  'freeSession.title': 'Sesión libre',
+  'freeSession.sub': 'Solo registro, fuera de tu programa',
+  'freeSession.rowTitle': 'Entrena sin plan',
+  'freeSession.rowSub': 'En vacaciones o en otro gimnasio, sin mover tu semana',
+  'freeSession.start': 'Empezar una sesión libre',
+  'freeSession.emptyTitle': 'Agrega tu primer ejercicio',
+  'freeSession.emptyBody':
+    'Elige un ejercicio, registra sus series y luego agrega el siguiente. Nada de esto mueve tu programa ni su progresión.',
+  'freeSession.addFirst': 'Agregar un ejercicio',
+  'freeSession.setCount': '{n} series',
+  'freeSession.history': 'Sesiones libres',
+  'resume.title': 'Retoma donde te quedaste',
+  'resume.cta': 'Continuar',
+  'resume.ctaNamed': 'Continuar {name}',
+  'resume.detailCta': 'Continuar donde me quedé',
+  'resume.detailLead':
+    'Terminaste este programa en {place}. Al continuarlo conservas sus sesiones y lo retomas justo ahí.',
+  'resume.startOver': 'Empezarlo de nuevo',
+  'resume.confirmTitle': '¿Continuar {name}?',
+  'resume.confirmBody':
+    '{current} se termina donde va, con sus sesiones guardadas. Puedes continuarlo después desde su página.',
+  'resume.sessionOpen': 'Primero termina o descarta la sesión en curso.',
+  'resume.gone': 'Este programa ya no se puede continuar.',
+  'resume.done': 'Programa retomado.',
+  'resume.continuing': 'Retomando tu programa…',
+  'programs.title': 'Programas',
+  'programs.lead': 'Planes listos, planes para entrenar en casa y los tuyos.',
+  'programs.entry': 'Todos los programas',
+  'programs.entrySub': '{ready} listos · {own} tuyos',
+  'programs.chooseTitle': 'Elige un programa',
+  'programs.chooseSub': 'Planes listos, planes para casa o uno que armes tú.',
+  'programs.search': 'Buscar programas',
+  'programs.noMatch': 'Ningún programa coincide con «{query}».',
   'start.problemsTitle': 'Aún no se puede iniciar',
   'start.problemsBody': 'Este programa aún no está listo para iniciar.',
   'start.problem.noPhases': 'El programa no tiene fases.',
@@ -2381,7 +2566,7 @@ export const es: Record<TranslationKey, string> = {
   'start.problem.splitNoExercises': 'El split «{split}» de «{phase}» no tiene ejercicios.',
   'start.scheduleTitle': 'Programa tus splits',
   'start.scheduleBody':
-    'Elige los días que entrenas. Cada fase con el mismo número de splits entrena esos días, en el orden de sus splits; la hora la decides tú cada día.',
+    'Elige los días en que entrenas. Cada fase con este número de splits usa estos días, en el orden de sus splits. La hora la decides tú.',
   'start.daysPerWeek': '{count} días de entrenamiento a la semana',
   'start.everyPhase': 'Todas las fases',
   'start.daysPicked': '{n} de {total} días elegidos',
@@ -2399,7 +2584,7 @@ export const es: Record<TranslationKey, string> = {
     'Menos semanas elimina las prescripciones más allá de la nueva duración. ¿Continuar?',
   'editor.splits': 'Splits',
   'editor.exercisesSub': 'Ejercicios de esta sesión, en orden.',
-  'editor.splitsSub': 'Sesiones de una semana (p. ej. Push, Pull, Legs — o AM / PM).',
+  'editor.splitsSub': 'Sesiones de una semana, como Push, Pull y Legs, o AM y PM',
   'editor.addSplit': 'Agregar split',
   'editor.splitName': 'Nombre del split',
   'editor.splitFallback': 'split-{n}',
@@ -2429,6 +2614,76 @@ export const es: Record<TranslationKey, string> = {
   'dayDetail.setsLine': '{count} series · {volume} {unit}',
   'share.failed': 'No se pudo compartir ahora.',
   'dayDetail.timeline': 'Cronología',
+  'highlights.title': 'Lo más destacado',
+  'highlights.lead':
+    'Tu mes o tu año en metri. Mira lo que entrenaste, lo que avanzó y lo que conviene trabajar. Se calcula en tu teléfono con lo que registraste.',
+  'highlights.periodKind': 'Ver',
+  'highlights.month': 'Mes',
+  'highlights.year': 'Año',
+  'highlights.periods': 'Periodo',
+  'highlights.soFar': '{period} hasta hoy',
+  'highlights.empty': 'Todavía no hay nada registrado en este periodo.',
+  'highlights.training': 'Entrenamiento',
+  'highlights.sessions': 'Sesiones',
+  'highlights.sessionsUnit': 'sesiones terminadas',
+  'highlights.sessionsUnitOne': 'sesión terminada',
+  'highlights.sessionsBody': 'Entrenaste {days} días distintos.',
+  'highlights.sets': 'Series efectivas',
+  'highlights.volume': 'Volumen',
+  'highlights.time': 'Tiempo',
+  'highlights.bestMonth': 'Mejor mes',
+  'highlights.bestMonthBody': '{sessions} sesiones y {volume} {unit} movidos.',
+  'highlights.bestSession': 'Sesión más grande',
+  'highlights.bestSessionBody': '{name} el {date}, con {sets} series efectivas.',
+  'highlights.openSession': 'Abre esa sesión',
+  'highlights.consistency': 'Constancia',
+  'highlights.weeksUnit': 'semanas con entrenamiento',
+  'highlights.weeksUnitOne': 'semana con entrenamiento',
+  'highlights.weekRun': 'Racha más larga: {n} semanas seguidas.',
+  'highlights.adherence': 'Entrenaste el {pct}% de tus días planeados ({trained} de {total}).',
+  'highlights.records': 'Récords nuevos',
+  'highlights.recordsUnit': 'récords',
+  'highlights.recordsUnitOne': 'récord',
+  'highlights.gains': 'Mayor avance',
+  'highlights.gainsHint':
+    'Máximo estimado, tus dos primeras sesiones contra las dos últimas con series comparables.',
+  'highlights.liftLine': '{pct} · {from} → {to} {unit} de máximo estimado',
+  'highlights.body': 'Cuerpo',
+  'highlights.weight': 'Peso corporal',
+  'highlights.weightOnTrack':
+    'Promedio semanal {from} → {to} {unit} en tu fase ({phase}). Va hacia donde lo planeaste.',
+  'highlights.weightOtherWay':
+    'Promedio semanal {from} → {to} {unit} en tu fase ({phase}). Va al revés de lo planeado.',
+  'highlights.weightFlat':
+    'Promedio semanal {from} → {to} {unit} en tu fase ({phase}). Casi igual.',
+  'highlights.weightNoPhase':
+    'Promedio semanal {from} → {to} {unit}. Empieza una fase de nutrición para saber qué dirección te conviene.',
+  'highlights.weightPlanned': 'Tu ritmo planeado: {kg} {unit} en los mismos días.',
+  'highlights.tape': 'La medida que más mejoró',
+  'highlights.tapeBody': '{site}: {from} → {to} {unit}.',
+  'highlights.photos': 'Primeras y últimas fotos',
+  'highlights.photosBody': '{n} registros con fotos en este periodo.',
+  'highlights.photosOpen': 'Compara tus fotos',
+  'highlights.photoFirst': 'Primer registro, {date}',
+  'highlights.photoLast': 'Último registro, {date}',
+  'highlights.nutrition': 'Nutrición',
+  'highlights.daysLoggedTitle': 'Diario de comidas',
+  'highlights.daysUnit': 'días registrados',
+  'highlights.daysUnitOne': 'día registrado',
+  'highlights.kcalLine': 'Promedio de {kcal} kcal al día',
+  'highlights.targetKcal': 'meta {target} kcal',
+  'highlights.proteinLine': 'Promedio de {g} g de proteína',
+  'highlights.targetProtein': 'meta {target} g',
+  'highlights.unknownDays':
+    '{n} días no tienen nada registrado o están marcados como desconocidos. Estos promedios los dejan fuera, y pueden explicar un resultado que no esperabas.',
+  'highlights.unknownDaysOne':
+    '1 día no tiene nada registrado o está marcado como desconocido. Estos promedios lo dejan fuera, y puede explicar un resultado que no esperabas.',
+  'highlights.otherWay': 'Lo que fue al revés',
+  'highlights.otherWayHint':
+    'Vale la pena revisarlo, pero nunca es un fracaso. Una descarga, una definición o un mes ocupado explican casi todo.',
+  'highlights.drops': 'Ejercicios que bajaron',
+  'highlights.tapeWrong': 'Una medida que fue al revés',
+  'highlights.anomalies': 'Anomalías',
   'timeline.title': 'Cronología',
   'timeline.lead':
     'Todo lo que registraste en metri, lo más reciente primero: entrenamientos y sus récords, pesajes y medidas con cinta, check-ins de fotos, días de alimentación y las fases y programas que iniciaste.',
@@ -2540,31 +2795,35 @@ export const es: Record<TranslationKey, string> = {
   'lock.photosTitle': 'Las fotos de progreso están bloqueadas',
   'lock.settingsTitle': 'Los ajustes están bloqueados',
   'lock.body':
-    'Desbloquea con tu huella, tu rostro o el PIN del teléfono. Queda abierto hasta que metri pase a segundo plano.',
+    'Desbloquea con tu huella, tu rostro o el PIN del teléfono. Sigue desbloqueado hasta que salgas de la app.',
   'lock.unlock': 'Desbloquear',
   'online.sectionTitle': 'Funciones en línea',
   'online.sectionHint':
-    'metri funciona completamente sin conexión. Estos extras opcionales usan internet; mientras uno está apagado, nada de él sale de tu teléfono.',
+    'Metri funciona por completo sin conexión. Estos extras son opcionales y usan internet. Mientras uno está apagado, ninguno de sus datos sale de tu teléfono.',
   'online.details': 'A qué se conecta y qué envía',
   'online.reaches': 'A qué se conecta',
   'online.sends': 'Qué envía',
   'online.offMeans': 'Apagada: nada sale de tu teléfono.',
   'online.foodSearch.title': 'Búsqueda de alimentos en línea',
   'online.foodSearch.hint':
-    'Productos empacados y comida de restaurantes que el catálogo no tiene. Solo envía las palabras que buscas.',
+    'Productos empacados y alimentos de marca que el catálogo no tiene. Solo envía las palabras que buscas.',
   'online.foodSearch.lead':
-    'metri funciona completamente sin conexión, y su búsqueda de alimentos también. Buscar también en línea es opcional, y te lo recomendamos: encuentra productos empacados y comida de restaurantes que el catálogo no tiene.',
+    'La búsqueda de alimentos funciona sin conexión. Activa la búsqueda en línea para encontrar también productos empacados y alimentos de marca que no están en el catálogo. Te la recomendamos.',
   'online.foodSearch.switch': 'Buscar también en línea',
   'online.foodSearch.off':
-    'Directo desde tu teléfono, sin cuenta: productos empacados, incluidos los de México.',
-  'online.foodSearch.fatsecret':
-    'A través de metrifitness.com, solo con una cuenta gratuita: alimentos genéricos, marcas y restaurantes (Wendy’s, Subway, Starbucks…).',
+    'Directo desde tu teléfono, sin cuenta. Encuentra productos empacados, incluidos los de México.',
+  // PROVISIONAL: the owner has not reviewed this legal copy yet. Kept to the privacy policy
+  // (`legal/content.ts`, metrifitness.com's words): no claim it does not make.
+  'online.foodSearch.metri':
+    'El sitio web de metri, solo con una cuenta gratuita. Solo reenvía las palabras (o el id del alimento que eliges) a USDA FoodData Central, con nuestra propia clave.',
+  'online.foodSearch.usda':
+    'La base de datos pública de alimentos del Departamento de Agricultura de EE. UU. La consulta metrifitness.com, nunca tu teléfono. Encuentra alimentos genéricos y marcas de Estados Unidos.',
   'online.foodSearch.sendsWords':
     'Solo las palabras que buscas. Nunca tu diario, tus datos corporales, tu nombre ni tu correo. Como cualquier sitio web, cada servicio también ve la dirección de internet de tu teléfono, y Open Food Facts ve el nombre y la versión de la app.',
-  'online.foodSearch.sendsSession':
-    'A FatSecret, a través de metrifitness.com: las palabras y la sesión de tu cuenta, para que el sitio sepa que iniciaste sesión. Nunca registra las dos juntas, y FatSecret nunca sabe quién eres.',
+  'online.foodSearch.sendsUsda':
+    'A metrifitness.com, y de ahí a USDA FoodData Central: las palabras que buscas y el id de un alimento cuando eliges uno. No va ningún dato de tu cuenta, nada de tu búsqueda se guarda con tu cuenta ni con tu identidad, y las palabras nunca se registran.',
   'online.foodSearch.saves':
-    'Un alimento que eliges se guarda en tu teléfono como uno de tus alimentos: desde entonces lo encuentras y lo registras sin conexión.',
+    'Un alimento que eliges se guarda en tu teléfono como uno de tus alimentos. Desde entonces lo encuentras y lo registras sin conexión.',
   'quiz.cardTitle': 'Prueba de conocimientos',
   'quiz.cardBody':
     'Descubre tu nivel en nutrición, entrenamiento, composición corporal y fundamentos.',
@@ -2682,10 +2941,10 @@ export const es: Record<TranslationKey, string> = {
   'jump.current': 'Sección: {section}',
   'jump.listHint': 'Muestra todas las secciones',
   'jump.sections': 'Secciones',
-  'jump.recommended': 'Planes listos',
   'jump.warmups': 'Calentamiento',
   'jump.trainingData': 'Tus datos',
   'jump.foodData': 'Tus datos',
+  'jump.metricsData': 'Tus datos',
   'jump.weekSets': 'Series de la semana',
   'jump.inSection': '{subsection}, en {section}',
   'jump.dayTotals': 'Totales',
@@ -2701,29 +2960,34 @@ export const es: Record<TranslationKey, string> = {
   'manual.metrics.bodyMap.what':
     'Cómo se repartió el entrenamiento que registraste, músculo por músculo, en el periodo que elijas: esta semana, un mes o tres meses. Sus tres vistas leen las mismas series.',
   'manual.metrics.bodyMap.how':
-    'Cada serie efectiva cuenta para los músculos que trabaja: una serie entera para el motor principal y media para un músculo que solo ayuda. Los calentamientos nunca cuentan.',
+    'Cada serie efectiva cuenta para los músculos que trabaja. El motor principal suma una serie entera, y un músculo que solo ayuda suma media. Los calentamientos nunca cuentan.',
+  'manual.metrics.bodyMap.read1Term': 'Balance',
   'manual.metrics.bodyMap.read1':
-    'Balance: tus series por músculo como promedio semanal, frente a las 10–20 series duras por semana que hacen crecer el músculo.',
+    'Tus series por músculo como promedio semanal, frente a las 10–20 series duras por semana que hacen crecer el músculo.',
+  'manual.metrics.bodyMap.read2Term': 'Fatiga',
   'manual.metrics.bodyMap.read2':
-    'Fatiga: es una estimación, no una medición. Las series recientes pesan más cuanto más cerca del fallo las llevaste, y bajan mientras te recuperas: tardan unos dos días en reducirse a la mitad en los músculos chicos y tres en los grandes.',
+    'Es una estimación, no una medición. Las series recientes pesan más cuanto más cerca del fallo las llevaste, y bajan mientras te recuperas. En los músculos chicos tardan unos dos días en bajar a la mitad, y en los grandes, tres.',
+  'manual.metrics.bodyMap.read3Term': 'Fuerza',
   'manual.metrics.bodyMap.read3':
-    'Fuerza: hace cuánto entrenaste cada músculo y el mejor máximo estimado de los ejercicios donde es el motor principal. En las vistas de un mes y tres meses, dos semanas sin tocarlo se marcan como «Perdiendo terreno».',
+    'Hace cuánto entrenaste cada músculo y el mejor máximo estimado de los ejercicios donde es el motor principal. En las vistas de un mes y tres meses, dos semanas sin tocarlo se marcan como «Perdiendo terreno».',
   'manual.metrics.bodyMap.read4':
     'Los colores siempre van con la leyenda bajo el mapa. Toca un músculo para ver sus números y los ejercicios que lo trabajaron.',
   'manual.metrics.bodyMap.act':
-    'Dales unas series en tus próximas sesiones a los músculos por debajo de la meta o perdiendo terreno. La fatiga es un modelo: lo que sientes y lo que levantas tienen la última palabra.',
+    'Dales unas series en tus próximas sesiones a los músculos por debajo de la meta o perdiendo terreno. La fatiga es un modelo, así que lo que sientes y lo que levantas tienen la última palabra.',
   'manual.metrics.weekSets.what':
     'Tus series efectivas desde el lunes por músculo, frente a las 10–20 series duras por semana que hacen crecer el músculo.',
   'manual.metrics.weekSets.how':
     'Una serie cuenta entera para el músculo que dirige el ejercicio y como media para uno que ayuda, así que un total puede incluir medias series. Los calentamientos nunca cuentan.',
   'manual.metrics.weekSets.read1':
-    'Cada barra va de 0 a 30 series; la franja marcada es la meta de 10–20.',
-  'manual.metrics.weekSets.read2': 'Menos de 10: mantenimiento, o una semana de descarga.',
-  'manual.metrics.weekSets.read3': 'De 10 a 20: el rango productivo para la mayoría.',
-  'manual.metrics.weekSets.read4':
-    'Más de 20: solo vale la pena si te recuperas y sigues mejorando.',
+    'Cada barra va de 0 a 30 series. La franja marcada es la meta de 10–20.',
+  'manual.metrics.weekSets.read2Term': 'Menos de 10',
+  'manual.metrics.weekSets.read2': 'Mantenimiento, o una semana de descarga.',
+  'manual.metrics.weekSets.read3Term': 'De 10 a 20',
+  'manual.metrics.weekSets.read3': 'El rango productivo para la mayoría.',
+  'manual.metrics.weekSets.read4Term': 'Más de 20',
+  'manual.metrics.weekSets.read4': 'Solo vale la pena si te recuperas y sigues mejorando.',
   'manual.metrics.weekSets.act':
-    'A media semana, una barra corta solo significa que aún quedan días. Por encima de 20, más series rara vez ayudan: más peso, o más reps en las mismas series, es el progreso que cuenta. Toca un músculo para ver qué lo llenó.',
+    'A media semana, una barra corta solo significa que aún quedan días. Por encima de 20, más series rara vez ayudan. Más peso, o más reps en las mismas series, es el progreso que cuenta. Toca un músculo para ver qué lo llenó.',
   'manual.metrics.trends.what':
     'Cuántos ejercicios y sesiones registraste en los últimos 30 días, y los ejercicios cuyo máximo estimado más subió en los últimos 90.',
   'manual.metrics.trends.how':
@@ -2735,101 +2999,177 @@ export const es: Record<TranslationKey, string> = {
   'manual.metrics.trends.read3':
     'Una serie registrada sin su esfuerzo se lee como si hubiera llegado al fallo, así que su estimación solo puede quedarse corta.',
   'manual.metrics.trends.act':
-    'Registra el esfuerzo de cada serie que puedas: la estimación lo necesita. Juzga un ejercicio en 3–4 semanas, nunca por una mala sesión. Tócalo para ver su historial.',
+    'Registra el esfuerzo de cada serie que puedas, porque la estimación lo necesita. Juzga un ejercicio en 3–4 semanas, nunca por una mala sesión. Tócalo para ver su historial.',
   'manual.metrics.body.what':
-    'Tus pesajes como promedio semanal, cuánto cambió desde la semana pasada y, a su lado, tu medida clave: la cintura en hombres, la cadera en mujeres.',
+    'Tus pesajes como promedio semanal, cuánto cambió desde la semana pasada y, a su lado, tu medida clave. Es la cintura en hombres y la cadera en mujeres.',
   'manual.metrics.body.how':
     'Los puntos son pesajes sueltos y la línea, el promedio de cada semana. Con una fase en curso, la línea del plan marca el peso objetivo de cada semana.',
   'manual.metrics.body.read1':
-    'Una semana necesita 3 pesajes para juzgarse; con menos se muestra, pero no se juzga.',
+    'Una semana necesita 3 pesajes para juzgarse. Con menos, se muestra, pero no se juzga.',
   'manual.metrics.body.read2':
     'Un salto de 1–2 kg (2–4 lb) de un día a otro es agua, glucógeno y comida, no grasa.',
   'manual.metrics.body.read3':
-    'Si el peso sube y la cinta baja, es recomposición; si el peso se mantiene y la cinta sube, es grasa ganada.',
+    'Si el peso sube y la cinta baja, es recomposición. Si el peso se mantiene y la cinta sube, es grasa ganada.',
   'manual.metrics.body.read4': 'Juzga el peso en 2–3 semanas y la cinta en 3–4.',
   'manual.metrics.body.act':
     'Pésate al despertar, después de ir al baño, al menos tres mañanas por semana, y mídete con la cinta una vez al mes o más. Cambia el rumbo por una tendencia, nunca por una mañana.',
   'manual.metrics.health.what':
     'Pasos, energía activa y sueño que registran tu teléfono, reloj o pulsera, leídos de Health Connect en Android una vez que lo conectas.',
   'manual.metrics.health.how':
-    'Se leen en este teléfono cada vez que abres Métricas; nunca se guardan ni se envían. Los pasos y la energía promedian los 7 días antes de hoy, que aún no termina; el sueño promedia las últimas 7 noches, cada una contada para la mañana en que acaba.',
+    'Se leen en este teléfono cada vez que abres Métricas, y nunca se guardan ni se envían. Los pasos y la energía promedian los 7 días antes de hoy, que aún no termina. El sueño promedia las últimas 7 noches, cada una contada para la mañana en que acaba.',
   'manual.metrics.health.read1':
     'Un día sin nada registrado es desconocido, no cero, y queda fuera del promedio.',
   'manual.metrics.health.read2':
     'Un guion significa que aún no hay datos de ese número, o que no lo compartiste.',
   'manual.metrics.health.read3':
-    'El peso y la grasa corporal nunca vienen de aquí: tu semana se juzga con tus propios pesajes y medidas.',
+    'El peso y la grasa corporal nunca vienen de aquí. Tu semana se juzga con tus propios pesajes y medidas.',
   'manual.metrics.health.act':
-    'Lee el promedio, no un solo día. Los pasos son la palanca más barata que tienes: suben lo que gastas casi sin generar fatiga.',
+    'Lee el promedio, no un solo día. Los pasos son la palanca más barata que tienes. Suben lo que gastas casi sin generar fatiga.',
   'manual.nutrition.today.what':
-    'Primero el agua del día; luego sus calorías en un anillo y la proteína, los carbohidratos, la grasa y la fibra en barras frente a las metas de tu fase, y después las comidas del día.',
+    'Primero el agua del día. Luego sus calorías en un anillo, y la proteína, los carbohidratos, la grasa y la fibra en barras frente a las metas de tu fase. Al final, las comidas del día.',
   'manual.nutrition.today.how':
-    'Las metas vienen de tu fase en curso; la de fibra es de 14 g por cada mil kcal de tu meta. La de agua es el resultado que guardaste en la calculadora de hidratación; si no hay, una estimación según tu peso, y si tampoco, 2 L.',
+    'Las metas vienen de tu fase en curso. La fibra es 14 g por cada 1000 kcal. El agua es tu resultado de hidratación guardado, o una estimación según tu peso, o 2 L.',
   'manual.nutrition.today.read1':
-    'Un día de más o de menos no cambia nada: lo que cuenta es el promedio de la semana en los días que registraste.',
+    'Un día de más o de menos no cambia nada. Lo que cuenta es el promedio de la semana en los días que registraste.',
   'manual.nutrition.today.read2':
-    'Los colores leen cada meta de un vistazo: verde si estás a menos de 10%, naranja entre 10 y 20%, rojo a más de 20%, siempre con palabras. Hoy solo se marca si te pasas, porque el día no ha terminado; un día por venir nunca se juzga.',
+    'Verde es a menos de 10% de la meta, naranja entre 10 y 20%, rojo a más de 20%. Hoy solo se marca si te pasas, porque el día no ha terminado. Los días futuros no se juzgan.',
   'manual.nutrition.today.read3':
-    'El agua no tiene calorías y nunca hace que un día cuente como registrado.',
+    'El agua no tiene calorías y nunca hace que un día cuente como registrado. ¿Comiste algo sin registrarlo? Márcalo como desconocido bajo las calorías o el agua. Un ayuno es un día real de 0 kcal.',
   'manual.nutrition.today.read4':
-    'Las flechas te llevan a días anteriores, o hasta un mes adelante para ver lo que copiaste ahí; Hoy te regresa.',
+    'Las flechas te llevan a días anteriores, o hasta un mes adelante para ver lo que copiaste ahí. Hoy te regresa.',
   'manual.nutrition.today.act':
     'Registra conforme comes y pesa la comida cruda, salvo que su nombre diga cocida. Revisa la semana en Reportes antes de cambiar algo.',
   'manual.nutrition.phase.what':
     'Tu fase (definición, mantenimiento, recomposición o volumen), sus calorías y macros, el peso de esta semana frente al plan, y la energía de la que parte todo.',
   'manual.nutrition.phase.how':
-    'La TMB es lo que tu cuerpo gasta en reposo; el TDEE le suma la actividad del día y es tu mantenimiento. La fase fija las calorías a partir de tu TDEE y del ritmo que elegiste, deja fijas la proteína y la grasa, y mueve los carbohidratos.',
+    'La TMB es lo que tu cuerpo gasta en reposo. El TDEE le suma la actividad del día y es tu mantenimiento. La fase fija las calorías a partir de tu TDEE y del ritmo que elegiste, deja fijas la proteína y la grasa, y mueve los carbohidratos.',
   'manual.nutrition.phase.read1':
-    'Cada semana tiene un peso objetivo; con él se compara tu promedio semanal, nunca un solo pesaje.',
+    'Cada semana tiene un peso objetivo. Con él se compara tu promedio semanal, nunca un solo pesaje.',
   'manual.nutrition.phase.read2':
     'Un cambio de calorías solo se propone tras dos semanas seguidas fuera del plan, y es pequeño a propósito.',
   'manual.nutrition.phase.read3':
-    'Una fase en curso nunca se replanea sola: si un TDEE nuevo movería tus metas, esta sección te las ofrece y tú decides.',
+    'Una fase en curso nunca se replanea sola. Si un TDEE nuevo cambiaría tus metas, esta sección te las ofrece y tú decides.',
   'manual.nutrition.phase.read4':
-    'Si un ritmo te dejaría por debajo de un consumo seguro, las calorías se quedan en un mínimo: completa el ritmo con pasos y cardio.',
+    'Si un ritmo te dejaría por debajo de un consumo seguro, las calorías se quedan en un mínimo. Completa el ritmo con pasos y cardio.',
   'manual.nutrition.phase.act':
     'Dale a una fase dos o tres semanas antes de juzgarla, y mantén al día tus datos corporales para que la estimación de energía siga siendo correcta.',
   'manual.nutrition.reports.what':
-    'Una semana de calendario a la vez, empezando el lunes: calorías por día frente a tu meta, el reparto por comida, los macros de cada día como parte de sus calorías, y una tabla de total, meta y diferencia.',
+    'Una semana de calendario a la vez, empezando el lunes. Muestra las calorías por día frente a tu meta, el reparto por comida, los macros de cada día como parte de sus calorías, y una tabla de total, meta y diferencia.',
   'manual.nutrition.reports.how':
-    'Los promedios y las metas solo cuentan los días que registraste: un día sin nada es desconocido, no cero. La meta de la tabla es tu meta diaria por los días registrados.',
+    'Los promedios y las metas solo cuentan los días que registraste. Un día sin nada es desconocido, no cero. La meta de la tabla es tu meta diaria por los días registrados.',
   'manual.nutrition.reports.read1':
     'En la gráfica de calorías, la línea punteada es tu meta y la continua, tu promedio diario.',
   'manual.nutrition.reports.read2':
     'Toca una barra, o desliza sobre ellas, para leer cualquier día.',
   'manual.nutrition.reports.read3': 'Los porcentajes siempre suman 100.',
   'manual.nutrition.reports.read4':
-    'La barra de cada día y las diferencias de la tabla usan los colores de Hoy: verde a menos de 10% de la meta, naranja entre 10 y 20%, rojo a más de 20%.',
+    'La barra de cada día y las diferencias de la tabla usan los colores de Hoy. Verde es a menos de 10% de la meta, naranja entre 10 y 20%, rojo a más de 20%.',
   'manual.nutrition.reports.act':
     'Juzga el promedio de la semana frente a la meta, no días sueltos. Si tu peso semanal se sale del plan dos semanas seguidas, la vista semana a semana de tu fase te propone un ajuste.',
   'manual.training.program.what':
     'El programa que llevas: su fase, la semana en que vas, el split que sigue con su botón para empezar, y los demás splits de la semana.',
   'manual.training.program.how':
-    'Un programa son fases, bloques de semanas con un objetivo; cada semana de una fase es un grupo de splits, una sesión cada uno. Los splits se desbloquean en orden, sin importar el día de la semana.',
+    'Un programa se forma de fases, cada una un bloque de semanas con un objetivo. Cada semana de una fase es un grupo de splits, una sesión cada uno. Los splits se desbloquean en orden, sin importar el día de la semana.',
   'manual.training.program.read1':
     '«Siguiente» es el primer split que no has entrenado esta semana.',
   'manual.training.program.read2':
-    'Un split cuyo día ya pasó queda pendiente para tu próxima sesión: la semana se termina, nunca se queda con huecos.',
+    'Un split cuyo día ya pasó queda pendiente para tu próxima sesión. La semana se termina, nunca se queda con huecos.',
   'manual.training.program.read3':
     'Los demás splits de la semana se abren para leerlos, y los que ya hiciste lo indican.',
   'manual.training.program.read4':
-    'Una etiqueta de semana de test indica que esta semana mide tu fuerza: tócala para ver cómo.',
+    'Una etiqueta de semana de test indica que esta semana mide tu fuerza. Tócala para ver cómo.',
   'manual.training.program.act':
-    'Entrena el split que sigue y el programa avanza solo. Si lo abandonas, conservas todos los entrenamientos que registraste.',
+    'Entrena el split que sigue y el programa avanza solo. Si lo abandonas, conservas todos los entrenamientos que registraste y puedes retomarlo después donde lo dejaste.',
   'manual.training.calendar.what':
     'Una marca por día: entrené, descanso, falté u otra actividad. El control junto al título abre el mes completo, y cualquier día abre sus detalles.',
   'manual.training.calendar.how':
-    'Solo los días que planea tu programa se marcan como falta por sí solos: un día planeado que pasa sin nada registrado queda como falta, y terminar una sesión marca su día como entrenado.',
+    'Solo los días que planea tu programa se marcan como falta por sí solos. Un día planeado que pasa sin nada registrado queda como falta, y terminar una sesión marca su día como entrenado.',
   'manual.training.calendar.read1':
-    'Cada estado tiene su propia forma además de su color: verde lima, entrené; rojo, falté; gris, descanso.',
+    'Cada estado tiene su propia forma además de su color: verde lima para entrené, rojo para falté y gris para descanso.',
   'manual.training.calendar.read2':
     'Si entrenas en un día libre dentro de los dos días siguientes a una falta planeada, esa falta cuenta como movida y tu racha se mantiene.',
   'manual.training.calendar.read3':
-    'El descanso y otra actividad nunca rompen la racha; una falta sí, y sin programa también cualquier día que quede vacío.',
+    'El descanso y otra actividad nunca rompen la racha. Una falta sí, y sin programa también cualquier día que quede vacío.',
   'manual.training.calendar.read4':
     'Un día en rojo solo cambia con un motivo, desde la hoja de ese día.',
   'manual.training.calendar.act':
     'Abre un día pasado para ver sus series, comida y agua, compartir una sesión o marcarlo a mano.',
+  'manual.training.session.title': 'La sesión',
+  'manual.training.session.what':
+    'El entrenamiento de hoy, un ejercicio por página: las series por registrar, el descanso entre ellas y el reloj de la sesión. Sigue corriendo si sales de la pantalla.',
+  'manual.training.session.read1':
+    'La fila activa es la serie en la que vas. Su encabezado dice la meta, como 8 reps a RIR 2, y La última vez muestra lo que hiciste.',
+  'manual.training.session.read2':
+    'Escribe las reps, toca la carga para elegir discos, un pin o una mancuerna, y la palomita registra la serie y arranca el descanso.',
+  'manual.training.session.read3':
+    'El − y el + de la barra mueven las reps y el peso según el paso que se ve. Mantén uno presionado para ver una tira de valores.',
+  'manual.training.session.read4':
+    'El lápiz reabre una serie registrada para corregir un número, y el bote la borra.',
+  'manual.training.session.act':
+    'Termina con la palomita de la esquina para ver el resumen. La X abandona la sesión después de preguntarte.',
+  'manual.nutrition.logger.what':
+    'Todas las formas de registrar un alimento en la comida de arriba: la búsqueda, un código de barras, una descripción, el registro rápido, tus alimentos e ideas de comidas.',
+  'manual.nutrition.logger.read1':
+    'Historial muestra tus favoritos y luego lo que registraste hace poco. Buscar muestra el catálogo, y Mis alimentos lo que tú creaste.',
+  'manual.nutrition.logger.read2':
+    'Los chips eligen de dónde vienen los resultados: Todo, Catálogo, Mío, o En línea si activaste la búsqueda en línea.',
+  'manual.nutrition.logger.read3':
+    'Toca la cantidad para pasar por las que aplican, y el + la registra. La búsqueda sigue abierta para el siguiente alimento.',
+  'manual.nutrition.logger.read4':
+    'Toca una fila para ver su detalle: porciones, una medida casera o gramos, y su etiqueta para esa cantidad.',
+  'manual.nutrition.logger.act':
+    '¿Sin tiempo de buscarlo? El registro rápido toma solo las calorías. Un registro aproximado es mejor que un hueco.',
+  'manual.body.checkin.what':
+    'Tu peso y la cinta de una sola vez: las mismas ocho zonas para todos, del cuello a la pantorrilla, en unos tres minutos.',
+  'manual.body.checkin.read1':
+    'Mide a la misma hora cada semana, de preferencia en la mañana antes de comer o entrenar, con la cinta derecha y firme.',
+  'manual.body.checkin.read2':
+    'Brazos y piernas solo del lado derecho, siempre: cambiar de lado muestra cambios que no existen.',
+  'manual.body.checkin.read3':
+    'Con tu estatura y sexo en Ajustes, el cuello y la cintura (y la cadera en mujeres) estiman tu grasa corporal.',
+  'manual.body.checkin.act':
+    'Lee cada zona contra las semanas anteriores, no un solo número. Cambiar, junto a la fecha, corrige o borra un check-in pasado.',
+  'manual.photos.progress.what':
+    'Tus check-ins, del más reciente al más antiguo: hasta cinco poses cada uno (frente, espalda, ambos lados y flexionado), y clips sin sonido si quieres.',
+  'manual.photos.progress.read1':
+    'La cámara recorre las poses en orden. Guía de pose muestra cómo pararte, y Foto anterior empalma una de antes sobre la vista.',
+  'manual.photos.progress.read2':
+    'Abre un check-in para tomar una pose que falte, cambiarle la pose a una foto o reemplazarla. Lo demás se queda igual.',
+  'manual.photos.progress.read3':
+    'Comparar junta una pose de dos check-ins, con los días entre ellos y el cambio de peso y de cinta.',
+  'manual.photos.progress.read4':
+    'Las fotos y los clips se quedan en tu teléfono. El bloqueo de privacidad en Ajustes puede proteger esta pantalla con tu bloqueo de pantalla.',
+  'manual.photos.progress.act':
+    'Tómalas una vez por semana, en el mismo lugar y con la misma luz, a la misma hora del día.',
+  'manual.home.training.what':
+    'El split que sigue en tu programa, con Iniciar, o Continuar mientras haya una sesión abierta.',
+  'manual.home.training.read1':
+    'Hoy o Siguiente nombran el split. Pendiente quiere decir que su día ya pasó y aún te toca esta semana.',
+  'manual.home.training.read2': 'Toca el split para ver sus ejercicios antes de empezar.',
+  'manual.home.training.read3':
+    'Una línea roja cuenta los ejercicios que cargan una molestia o lesión que registraste.',
+  'manual.home.training.read4':
+    'Sin programa en curso, o con la semana terminada, también empieza una sesión libre.',
+  'manual.home.training.act':
+    'Iniciar entrena el split. El calendario y tu semana están en la pestaña Métricas.',
+  'manual.highlights.highlights.what':
+    'Un mes o un año en una página, una tarjeta por idea: entrenamiento, récords, avances, el cuerpo, las fotos y el diario de comida.',
+  'manual.highlights.highlights.read1':
+    'Abre en el mes que acaba de cerrar. Un periodo que sigue en curso dice hasta hoy.',
+  'manual.highlights.highlights.read2':
+    'Una tarjeta sin datos no aparece, así que un periodo corto muestra menos tarjetas.',
+  'manual.highlights.highlights.read3':
+    'Lo que fue al revés lista los levantamientos que bajaron. Las Anomalías al final son los hallazgos de esfuerzo del periodo.',
+  'manual.highlights.highlights.act':
+    'Lee un mes contra el anterior, y atiende primero las anomalías.',
+  'explore.howTitle': 'Cómo funciona metri',
+  'explore.howLead': 'Una guía por módulo: qué hace cada pantalla, dónde está y cómo usarla.',
+  'explore.howTraining': 'Entrenamiento',
+  'explore.howNutrition': 'Nutrición',
+  'explore.howBody': 'Cuerpo y métricas',
+  'explore.howData': 'Tus datos',
+  'docs.howItWorks': 'Cómo funciona',
+  'docs.howItWorksA11y': 'Cómo funciona: {name}',
   'foodLog.search': 'Buscar alimento',
   'foodLog.clearSearch': 'Borrar la búsqueda',
   'foodLog.mealSwitch': 'Agregando a {meal}. Cambiar la comida',
@@ -2928,15 +3268,15 @@ export const es: Record<TranslationKey, string> = {
   'inbox.allReleases': 'Ver todas las versiones',
   'inbox.notTraining.title': '{days} días sin entrenar',
   'inbox.notTraining.today':
-    'Hoy toca entrenar según tu plan. Una sesión corta también cuenta: mantiene el hábito.',
+    'Hoy toca entrenar según tu plan. Una sesión corta también cuenta y mantiene el hábito.',
   'inbox.notTraining.yesterday':
-    'Ayer tocaba entrenar según tu plan. Hoy funciona igual de bien: tu siguiente split te espera en la pestaña Entrenar.',
+    'Ayer tocaba entrenar según tu plan. Hoy funciona igual de bien. Tu siguiente split te espera en la pestaña Entrenar.',
   'inbox.volumeHigh.titleOne': '{muscle}: más de {max} series esta semana',
   'inbox.volumeHigh.titleMany': '{count} músculos con más de {max} series esta semana',
   'inbox.volumeHigh.bodyOne':
-    '{sets} series desde el lunes. Por encima del rango de {min}–{max}, más series rara vez ayudan: más peso, o más reps en las mismas series, es el progreso que cuenta.',
+    '{sets} series desde el lunes. Por encima del rango de {min}–{max}, más series rara vez ayudan. Más peso, o más reps en las mismas series, es el progreso que cuenta.',
   'inbox.volumeHigh.bodyMany':
-    '{muscles}, con hasta {sets} series desde el lunes. Por encima del rango de {min}–{max}, más series rara vez ayudan: más peso, o más reps en las mismas series, es el progreso que cuenta.',
+    '{muscles}, con hasta {sets} series desde el lunes. Por encima del rango de {min}–{max}, más series rara vez ayudan. Más peso, o más reps en las mismas series, es el progreso que cuenta.',
   'inbox.volumeNone.titleOne': 'Sin series de {muscle} en {days} días',
   'inbox.volumeNone.titleMany': '{count} músculos sin una serie en {days} días',
   'inbox.volumeNone.bodyOne':
@@ -2951,12 +3291,16 @@ export const es: Record<TranslationKey, string> = {
   'inbox.proteinLow.body':
     'Tu meta es de {target} g al día. Una fuente de proteína en cada comida es la forma más fácil de alcanzarla.',
   'inbox.unknownDaysOne':
-    '1 día de esta semana es desconocido: el promedio lo deja fuera y puede explicar un resultado que no esperabas.',
+    '1 día de esta semana es desconocido. El promedio lo deja fuera y puede explicar un resultado que no esperabas.',
   'inbox.unknownDays':
-    '{n} días de esta semana son desconocidos: el promedio los deja fuera y pueden explicar un resultado que no esperabas.',
+    '{n} días de esta semana son desconocidos. El promedio los deja fuera y pueden explicar un resultado que no esperabas.',
   'inbox.weighIn.title': '{days} días sin pesarte',
   'inbox.weighIn.body':
     'Tu fase se evalúa con el promedio semanal, que necesita unos tres pesajes por semana. Pésate en la mañana y regístralo.',
+  'inbox.highlights.titleMonth': 'Tu mes en metri está listo',
+  'inbox.highlights.titleYear': 'Tu {year} en metri está listo',
+  'inbox.highlights.body':
+    'Sesiones, récords, cuerpo y comida en una página, y lo que conviene trabajar. Se calcula en tu teléfono.',
   'inbox.roadmap.title': 'Encuentra tu siguiente paso',
   'inbox.roadmap.body':
     'Diez preguntas en la ruta de metrifitness.com te dan una fase para empezar y los pasos a seguir, en orden.',
@@ -2986,19 +3330,19 @@ export const es: Record<TranslationKey, string> = {
     'Tu sexo, edad, estatura y peso definen tus metas de calorías y los datos con los que arrancan las calculadoras.',
   'inbox.start.program.title': 'Elige un programa y tus días de entrenamiento',
   'inbox.start.program.body':
-    'Escoge un plan en la pestaña Entrenar y los días en que puedes entrenar: metri te acomoda cada sesión a partir de ahí.',
+    'Escoge un plan en la pestaña Entrenar y los días en que puedes entrenar. A partir de ahí, cada sesión se acomoda sola.',
   'inbox.start.workout.title': 'Registra tu primer entrenamiento',
   'inbox.start.workout.body':
     'Empieza tu siguiente sesión y registra cada serie sobre la marcha. Tus próximas cargas se calculan con lo que levantas.',
   'inbox.start.weighIn.title': 'Registra tu primer pesaje',
   'inbox.start.weighIn.body':
-    'Pésate en la mañana y regístralo; las medidas con cinta también cuentan. Tu progreso se lee con promedios semanales, así que la primera lectura arranca la línea.',
+    'Pésate en la mañana y regístralo. Las medidas con cinta también cuentan. Tu progreso se lee con promedios semanales, así que la primera lectura arranca la línea.',
   'inbox.start.phase.title': 'Empieza una fase de nutrición',
   'inbox.start.phase.body':
-    'Definición, mantenimiento, recomp o volumen: una fase fija tus calorías y tu proteína del día, y planea las semanas que siguen.',
+    'Definición, mantenimiento, recomp o volumen. Una fase fija tus calorías y tu proteína del día, y planea las semanas que siguen.',
   'inbox.start.food.title': 'Registra tu primer alimento',
   'inbox.start.food.body':
-    'Agrega algo que comiste hoy: búscalo en la lista de alimentos o crea uno propio. Cada día que registras es un día que los reportes pueden leer.',
+    'Agrega algo que comiste hoy. Búscalo en la lista de alimentos o crea uno propio. Cada día que registras es un día que los reportes pueden leer.',
   'inbox.start.photo.title': 'Toma tu primera foto de progreso',
   'inbox.start.photo.body':
     'Unas cuantas poses con la misma luz muestran cambios que la báscula no ve. Se quedan en este teléfono.',
@@ -3107,7 +3451,7 @@ export const es: Record<TranslationKey, string> = {
   'foodOnline.title': 'En línea',
   'foodOnline.inviteTitle': '¿No está? Busca también en línea',
   'foodOnline.inviteHint':
-    'Productos empacados y comida de restaurantes. Es opcional y está apagada hasta que la actives.',
+    'Productos empacados y alimentos de marca. Es opcional y está apagada hasta que la actives.',
   'foodOnline.inviteCta': 'Ver cómo funciona',
   'foodOnline.offline':
     'Estás sin conexión. Los resultados en línea aparecen cuando vuelvas; todo lo de arriba funciona sin conexión.',
@@ -3115,13 +3459,35 @@ export const es: Record<TranslationKey, string> = {
   'foodOnline.unavailable': 'No se puede buscar en {source} ahora.',
   'foodOnline.none': 'No se encontró nada en {source}.',
   'foodOnline.packaged': 'Productos empacados',
-  'foodOnline.restaurants': 'Restaurantes y marcas',
-  'foodOnline.account': 'Crea una cuenta gratuita para buscar también restaurantes y marcas.',
+  'foodOnline.usda': 'Alimentos y marcas',
+  'foodOnline.account':
+    'Crea una cuenta gratuita para buscar también los alimentos y marcas de USDA.',
+  'foodOnline.usdaCredit': 'Datos de alimentos: USDA FoodData Central',
+  'foodOnline.unknownMacro': 'desconocido',
   'foodOnline.restaurant': 'Restaurante',
   'foodOnline.pickHint': 'Lo guarda en tus alimentos y lo abre',
   'foodOnline.saved': 'Guardado en Mis alimentos: ahora funciona sin conexión.',
   'foodOnline.noWeight': 'Este alimento no indica un peso para guardarlo. Prueba con otro.',
   'foodOnline.saveFailed': 'No se pudo traer este alimento. Intenta de nuevo en un momento.',
+  'foodOnline.offTitle': 'La búsqueda en línea está apagada',
+  'foodOnline.offHint':
+    'Actívala para buscar también productos empacados y alimentos de marca. Mientras esté apagada, nada sale de tu teléfono.',
+  'foodOnline.turnOn': 'Activarla',
+  'foodOnline.shortQuery': 'Escribe al menos {n} letras para buscar en línea.',
+  'foodOnline.offlineAlone':
+    'Estás sin conexión, así que no se puede buscar en línea. El catálogo y tus alimentos se siguen buscando. Elige Todo.',
+  'foodSource.filter': 'De dónde vienen los resultados',
+  'foodSource.all': 'Todo',
+  'foodSource.catalog': 'Catálogo',
+  'foodSource.mine': 'Mío',
+  'foodSource.mineChip': 'Míos',
+  'foodSource.online': 'En línea',
+  'foodSource.savedMeal': 'Comida guardada',
+  'foodSource.noCatalog':
+    'Nada del catálogo coincide con “{query}”. Prueba una palabra más simple, o créalo tú.',
+  'foodSource.noMine':
+    'Ninguno de tus alimentos coincide con “{query}”. Créalo y será tuyo desde ahora.',
+  'foodSource.createIt': 'Crearlo',
   'foodCopy.action': 'Copiar a otros días',
   'foodCopy.leadEntry': '{food} se agrega a {meal} en cada día que elijas.',
   'foodCopy.leadMeal': 'Todo lo de {meal} se agrega a {meal} en cada día que elijas.',
@@ -3163,18 +3529,18 @@ export const es: Record<TranslationKey, string> = {
   'savedMeal.logA11y': 'Agregar {name} a {meal}',
   'savedMeal.title': 'Comida guardada',
   'savedMeal.lead':
-    'Regístrala otra vez con un toque desde Mis alimentos. Aquí cambias una cantidad o quitas un alimento; lo que ya registraste se queda como estaba.',
+    'Regístrala otra vez con un toque desde Mis alimentos. Aquí puedes cambiar una cantidad o quitar un alimento. Lo que ya registraste no cambia.',
   'savedMeal.foods': 'Alimentos',
   'savedMeal.foodsHint': 'Cada uno con la cantidad con la que se registra.',
   'savedMeal.addFood': 'Agregar un alimento',
   'savedMeal.portions': 'Porciones a agregar',
   'savedMeal.portionsHint':
-    'Cada alimento cambia en proporción: {half} es la mitad de cada uno; {double}, el doble.',
+    'Cada alimento cambia en proporción. {half} es la mitad de cada uno, y {double}, el doble.',
   'savedMeal.needsFood': 'Una comida necesita al menos un alimento.',
   'savedMeal.updated': 'Comida guardada.',
   'savedMeal.delete': 'Mantén presionado para borrar esta comida',
   'savedMeal.deleted': 'Comida borrada.',
-  'savedMeal.gone': 'Esa comida ya no está aquí: se borró.',
+  'savedMeal.gone': 'Esa comida ya no está aquí. Se borró.',
   'foodLine.remove': 'Quitar {food}',
   'foodLine.amount': 'Cantidad de {food}',
   'foodLine.unit': 'Unidad de {food}',
@@ -3191,7 +3557,7 @@ export const es: Record<TranslationKey, string> = {
   'recipe.servingsHint': 'Cuántas porciones rinde la olla completa.',
   'recipe.cooked': 'Peso ya cocinado (g)',
   'recipe.cookedHint':
-    'Opcional. Si pesas el platillo completo ya cocinado, una porción en gramos coincide con lo que sirves. Si lo dejas vacío, se cuentan los ingredientes en crudo.',
+    'Opcional. Pesa el platillo completo ya cocinado y una porción en gramos coincidirá con tu plato. Déjalo vacío para contar los ingredientes en crudo.',
   'recipe.ingredients': 'Ingredientes',
   'recipe.ingredientsHint':
     'Cantidades en crudo para la olla completa, cada una en gramos, porciones o una de sus medidas caseras.',
@@ -3199,7 +3565,7 @@ export const es: Record<TranslationKey, string> = {
   'recipe.noIngredients': 'Todavía no hay ingredientes.',
   'recipe.scale': 'Preparar más o menos',
   'recipe.scaleHint':
-    'Cada ingrediente y el peso ya cocinado cambian en proporción; una porción se queda igual.',
+    'Cada ingrediente y el peso cocinado cambian en proporción. Una porción no cambia.',
   'recipe.scaleTo': 'Porciones a preparar',
   'recipe.scaleAction': 'Ajustar',
   'recipe.scaled': 'Ingredientes ajustados para {n} porciones. Guarda para conservarlos.',
@@ -3210,10 +3576,10 @@ export const es: Record<TranslationKey, string> = {
   'recipe.delete': 'Mantén presionado para borrar esta receta',
   'foodLines.deleteNote': 'Lo que registraste con ella se queda en tu diario.',
   'recipe.deleted': 'Receta borrada.',
-  'recipe.gone': 'Esa receta ya no está aquí: se borró.',
+  'recipe.gone': 'Esa receta ya no está aquí. Se borró.',
   'recipe.source': 'Mi receta',
   'recipe.edit': 'Editar la receta',
-  'recipe.accurate': 'Su información sale de sus ingredientes: cámbialos en la receta.',
+  'recipe.accurate': 'Su información sale de sus ingredientes. Cámbialos en la receta.',
   'foodStreak.days': 'Registraste comida {n} días seguidos.',
   'foodStreak.first': 'Registrado hoy: día 1 de tu racha.',
   'foodStreak.keep':
@@ -3229,4 +3595,54 @@ export const es: Record<TranslationKey, string> = {
     'Pégalo en cualquier chat de IA y luego pega tu receta, o los productos con los números de su etiqueta.',
   'foodsFile.aiStepImport':
     'Guarda su respuesta como archivo .json y elígelo con «{button}», más arriba.',
+  // Guides' live examples (features/docs/demos)
+  'demo.frameTitle': 'Pruébalo — no se guarda nada',
+  'demo.reset': 'Reiniciar',
+  'demo.resetA11y': 'Reiniciar el ejemplo',
+  'demo.setRow.lead':
+    'Escribe las repeticiones a la izquierda. El peso, a la derecha, abre los discos. La palomita registra la serie.',
+  'demo.setRow.loadTitle': 'Carga la barra',
+  'demo.setRow.needReps': 'Primero escribe las repeticiones.',
+  'demo.setRow.logged': 'Serie {n} registrada.',
+  'demo.setRow.done':
+    'Las tres series están registradas. En una sesión, el descanso empieza después de cada una.',
+  'demo.effort.modeLabel': 'Cómo registras el esfuerzo',
+  'demo.effort.tap': 'Toca el chip para decir qué tan dura fue la serie.',
+  'demo.effort.picked': 'Registrado como {effort}.',
+  'demo.effort.pickedRpe': 'Registrado como {effort}. Equivale a RPE {rpe}.',
+  'demo.suggestion.lastLabel': 'Sesión anterior',
+  'demo.suggestion.up': 'Arriba del rango',
+  'demo.suggestion.hold': 'En el rango',
+  'demo.suggestion.down': 'Abajo del rango',
+  'demo.suggestion.last': 'Sesión anterior: {sets}.',
+  'demo.suggestion.whyUp': 'Todas las series pasaron el tope del rango. La carga sube.',
+  'demo.suggestion.whyHold':
+    'Las series quedaron dentro del rango. La carga se queda más o menos donde estaba.',
+  'demo.suggestion.whyDown':
+    'Las series no llegaron al rango. La carga baja para que las hagas bien.',
+  'demo.suggestion.filled':
+    'La serie ya tiene {weight} {unit} × {reps}. Todavía puedes cambiar ambos.',
+  'demo.plates.lead': 'Toca un disco para cargarlo en cada lado. Su menos quita uno.',
+  'demo.effortCheck.lastTime': 'Sesión anterior',
+  'demo.effortCheck.today': 'Hoy',
+  'demo.effortCheck.lead':
+    'Hoy levantas más peso con las mismas 8 repeticiones y las mismas 2 en reserva.',
+  'demo.effortCheck.log': 'Registrar la serie de hoy',
+  'demo.effortCheck.logged': 'Serie de hoy registrada.',
+  'demo.rest.lead': 'Aquí no suena nada ni llega ninguna notificación. Prueba ± y Saltar.',
+  'demo.rest.ended': 'Descanso terminado. Toca la siguiente serie.',
+  'demo.rest.again': 'Empezar otro descanso',
+  'demo.kcal.lead':
+    'El desayuno y la comida ya están. Agrega un alimento y mira cómo cambia el día.',
+  'demo.kcal.add': 'Agregar {g} g de {food}',
+  'demo.kcal.added': 'Agregaste {food}.',
+  'demo.food.chicken': 'pechuga de pollo',
+  'demo.food.rice': 'arroz cocido',
+  'demo.food.yogurt': 'yogur griego',
+  'demo.bodyMap.lead': 'Una semana de ejemplo. La meta es de {min} a {max} series por músculo.',
+  'demo.bodyMap.sets': '{muscle}: {n} series esta semana',
+  'demo.trend.lead':
+    'Ocho semanas de press de banca. La mejor serie de cada sesión alimenta la línea.',
+  'demo.trend.log': 'Registrar una sesión más pesada',
+  'demo.trend.logged': 'Sesión más pesada registrada. Mira el nuevo récord.',
 };
