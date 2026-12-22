@@ -38,3 +38,15 @@ const drawsNothing = () =>
   });
 jest.mock('@shopify/react-native-skia', () => drawsNothing());
 jest.mock('victory-native', () => drawsNothing());
+
+// Sentry, never the real SDK: importing it starts a cleanup interval at module scope
+// (`AsyncExpiringMap`, through its time-to-display tracing) that kept a Jest worker alive
+// after its suite ("A worker process has failed to exit gracefully"). Every call in
+// `lib/telemetry.ts` sits behind `enabled`, false under `__DEV__`, so a test never reached it.
+jest.mock('@sentry/react-native', () => ({
+  init: jest.fn(),
+  wrap: <T>(root: T) => root,
+  setUser: jest.fn(),
+  setTag: jest.fn(),
+  captureException: jest.fn(),
+}));

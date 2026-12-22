@@ -117,11 +117,11 @@ describe('the guides’ live examples', () => {
 
   it('body-map: turns to the back, and Reset faces it front again', async () => {
     await show('body-map');
-    const back = () => screen.getByRole('button', { name: 'Back' });
+    const back = () => screen.getByRole('radio', { name: 'Back' });
     await fireEvent.press(back());
-    expect(back().props.accessibilityState?.selected).toBe(true);
+    expect(back().props.accessibilityState?.checked).toBe(true);
     await reset();
-    expect(back().props.accessibilityState?.selected).toBe(false);
+    expect(back().props.accessibilityState?.checked).toBe(false);
   });
 
   it('trend: a heavier session joins the card, Reset takes it off', async () => {
