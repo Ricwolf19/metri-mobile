@@ -49,9 +49,8 @@ import { useDateFormat } from '@/lib/useDateFormat';
 /**
  * Nutrition, top to bottom (owner's call, 2026-12-02: the phase and its targets up, the
  * reports after the day). With no phase running, START YOUR PHASE leads, right under the
- * header: every target on the tab comes from one. TODAY is what gets used daily: its water
- * first (owner's call, 2026-12-10), the day's totals against the phase, its meals. PHASE &
- * TARGETS hold what sets the targets:
+ * header: every target on the tab comes from one. TODAY is what gets used daily: the day's
+ * totals against the phase, its water, its meals. PHASE & TARGETS hold what sets the targets:
  * the phase and the energy it starts from. The REPORTS read a week at a time, and YOUR FOOD DATA,
  * a tool kept out of the day's way, closes the tab as one row (owner's call, 2026-12-03). The
  * body log that judges all of it lives on the Progress tab.
@@ -143,28 +142,11 @@ const Nutrition = () => {
             />
           }
         />
-        {/* Water FIRST, over the calories (owner's call, 2026-12-10): the one thing logged all
-            day long, a tap away at the top. An unknown day passes no targets, so nothing on it
-            is judged or coloured; a fast has nothing eaten, so it is not judged either. */}
+        {/* The calories FIRST, the water right under them (owner): food is what the day is read
+            by. An unknown day passes no targets, so nothing on it is judged or coloured; a fast
+            has nothing eaten, so it is not judged either. */}
         <View className="gap-3">
-          <JumpAnchor anchor="water">
-            {/* Each card carries its own day mark — unknown, fasted, cleared — beside what it
-                marks (owner's request, 2026-12-21: a card of their own sat apart from both). */}
-            <WaterQuickAdd
-              userId={user.id}
-              date={date}
-              weightKg={weightKg}
-              mark={
-                <DayMark
-                  kind="water"
-                  className="mt-3"
-                  userId={user.id}
-                  date={date}
-                  today={log.today}
-                />
-              }
-            />
-          </JumpAnchor>
+          {/* Each card carries its own day mark, beside what it marks (owner). */}
           <JumpAnchor anchor="dayTotals">
             <DayTotalsCard
               totals={diary.totals}
@@ -179,6 +161,22 @@ const Nutrition = () => {
                   date={date}
                   today={log.today}
                   entries={diary.entries.length}
+                />
+              }
+            />
+          </JumpAnchor>
+          <JumpAnchor anchor="water">
+            <WaterQuickAdd
+              userId={user.id}
+              date={date}
+              weightKg={weightKg}
+              mark={
+                <DayMark
+                  kind="water"
+                  className="mt-3"
+                  userId={user.id}
+                  date={date}
+                  today={log.today}
                 />
               }
             />

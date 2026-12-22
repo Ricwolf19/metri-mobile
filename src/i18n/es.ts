@@ -3029,7 +3029,7 @@ export const es: Record<TranslationKey, string> = {
   'manual.metrics.health.act':
     'Lee el promedio, no un solo día. Los pasos son la palanca más barata que tienes. Suben lo que gastas casi sin generar fatiga.',
   'manual.nutrition.today.what':
-    'Primero el agua del día. Luego sus calorías en un anillo, y la proteína, los carbohidratos, la grasa y la fibra en barras frente a las metas de tu fase. Al final, las comidas del día.',
+    'Primero las calorías del día en un anillo, con la proteína, los carbohidratos, la grasa y la fibra en barras frente a las metas de tu fase. Luego su agua y, al final, sus comidas.',
   'manual.nutrition.today.how':
     'Las metas vienen de tu fase en curso. La fibra es 14 g por cada 1000 kcal. El agua es tu resultado de hidratación guardado, o una estimación según tu peso, o 2 L.',
   'manual.nutrition.today.read1':

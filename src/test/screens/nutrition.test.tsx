@@ -150,8 +150,8 @@ describe('the Nutrition tab', () => {
     expect(screen.queryByText('Start your phase')).toBeNull();
   });
 
-  // Owner's call, 2026-12-10: water leads the day, over the calories.
-  it('puts the water first in the day, over the calories', async () => {
+  // Owner: the food is what the day is read by, so the water sits right under it.
+  it('puts the calories first in the day, the water right under them', async () => {
     mockGoal = CUT;
     await renderWithProviders(<Nutrition />);
     // The water card's title and the calorie ring, in screen order, each with its own day mark.
@@ -171,7 +171,7 @@ describe('the Nutrition tab', () => {
       .map((n) => NAMES[(n.props.accessibilityLabel as string) ?? 'Water'] ?? 'water');
     // Owner's request, 2026-12-21: the water's mark under its add buttons, the food's under the
     // calories, never a card of their own after both.
-    expect([...new Set(order)]).toEqual(['water', 'water mark', 'ring', 'food mark']);
+    expect([...new Set(order)]).toEqual(['ring', 'food mark', 'water', 'water mark']);
     expect(screen.queryByText("This day's log")).toBeNull();
   });
 

@@ -2982,7 +2982,7 @@ export const en = {
   'manual.metrics.health.act':
     'Read the average, not a single day. Steps are the cheapest lever you have. They raise what you burn with almost no fatigue.',
   'manual.nutrition.today.what':
-    "The day's water first. Then its calories as a ring, and protein, carbs, fat and fiber as bars against your phase's targets. Last, the day's meals.",
+    "The day's calories first, as a ring, with protein, carbs, fat and fiber as bars against your phase's targets. Then its water and, last, its meals.",
   'manual.nutrition.today.how':
     'Targets come from your running phase. Fiber is 14 g per 1,000 kcal. Water is your saved hydration result, or an estimate from your weight, or 2 L.',
   'manual.nutrition.today.read1':

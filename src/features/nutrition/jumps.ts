@@ -6,7 +6,7 @@ import type { JumpItem } from '@/components/ui/section-jump';
  * owner's call 2026-12-03). Each id is the `anchor` of its section's heading
  * (the data row carries its own). The blocks headed inside a section are its
  * subsections, listed under it in the sheet of every section (owner's call,
- * 2026-12-10): the day's water, its totals and its meals; the phase's week and
+ * 2026-12-10): the day's totals, its water and its meals; the phase's week and
  * the energy it starts from; each of the week's reports. Each is the `anchor`
  * of a `JumpAnchor` around its block, and every one is on the page whenever its
  * section is.
@@ -16,8 +16,8 @@ export const NUTRITION_JUMPS: readonly JumpItem[] = [
     id: 'today',
     label: 'diary.today',
     subsections: [
-      { id: 'water', label: 'water.title' },
       { id: 'dayTotals', label: 'jump.dayTotals' },
+      { id: 'water', label: 'water.title' },
       { id: 'meals', label: 'jump.meals' },
     ],
   },
