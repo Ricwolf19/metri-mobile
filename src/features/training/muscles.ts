@@ -7,10 +7,9 @@ import type { TranslationKey } from '@/i18n/en';
 
 /* ── Anatomical heads: the vocabulary of `exercises.primary/secondaryMuscles` ──
  *
- * Deliberately FINER than `MUSCLES` above — collapsing the three deltoid heads
- * (or lats vs mid-back) would make the balance view unable to show the
- * imbalances it exists to show.
- * @see src/features/training/AGENTS.md#analytics
+ * Deliberately fine: collapsing the three deltoid heads (or lats vs mid-back)
+ * would hide the very imbalances the balance view exists to show.
+ * @see src/features/training/AGENTS.md "Analytics"
  */
 export const MUSCLE_HEADS = [
   'chest',

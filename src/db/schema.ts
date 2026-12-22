@@ -1013,7 +1013,7 @@ export type RecipeItem = typeof recipeItems.$inferSelect;
 
 /**
  * Per-user defaults for an exercise, applied whenever it is added to a split
- * (rest, badges, alternatives) — "configure once, reuse in every plan". One
+ * (rest, alternatives) — "configure once, reuse in every plan". One
  * row per (user, exercise); a per-program override remains the open path.
  */
 export const exerciseSettings = sqliteTable(
