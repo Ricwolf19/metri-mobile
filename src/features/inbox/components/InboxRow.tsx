@@ -50,7 +50,7 @@ type Props = {
   body: string;
   /**
    * Not read yet: a dot AND the word (`unreadLabel`) AND a bold title — never
-   * the dot alone. Read (or done, or deleted), the row is drawn faded.
+   * the dot alone. Read (or done, or deleted), the row is drawn as read.
    */
   unread: boolean;
   /** The word an unread row carries: "Unread" for a note, "New" for news. */
@@ -73,12 +73,13 @@ type Props = {
  * screen reader hears the text as one button, the body in full, then each
  * action on its own — never nested in it.
  *
- * A row already read is drawn FADED (owner's call, 2026-12-03: "a greyer
- * colour, with a disabled feel, so the lifter feels it has been read"): the
- * title in medium ink-400, the body and the "Opens metrifitness.com" line in ink-400,
- * the meta and the glyph in ink-500 — the done state's inks, no accent, every
- * line still past 4.5:1 on the card. Its buttons keep their own palette: a
- * read note is still worth opening.
+ * A row already read is told by WEIGHT, never by fading its copy (owner's
+ * decision, 2026-12-21, after the root text-role rule: no sentence below
+ * ink-300): the title drops from bold to medium and stays ink-50, the body
+ * stays `LEAD_TEXT` (ink-300), the meta and the "Opens metrifitness.com" line
+ * `META_TEXT` (ink-400) read or not; only the glyphs — decoration — go to
+ * ink-500, and the unread dot and word leave. Its buttons keep their own
+ * palette: a read note is still worth opening.
  */
 export const InboxRow = ({
   glyph: Glyph,

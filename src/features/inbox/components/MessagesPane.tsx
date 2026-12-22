@@ -85,7 +85,7 @@ type Props = {
 /**
  * The Messages segment: the first steps while any is left to do ("Getting
  * started", 3 of 7 done), then the notes in three sections (owner's call,
- * 2026-12-03) — Unread, with "Mark all as read"; Read, faded, with "Delete all
+ * 2026-12-03) — Unread, with "Mark all as read"; Read, drawn as read, with "Delete all
  * read"; and Deleted, folded, to restore or clear for good. Every row carries
  * Do it (or Open) and its icons — the double check or the envelope, the bin —
  * and a row deleted now leaves an Undo in its place.
@@ -234,7 +234,7 @@ export const MessagesPane = ({ userId, visit, onVisit, onFollow }: Props) => {
     };
   };
 
-  /** A row in Deleted: faded, what it is and when it went (`deletedAt`), and Restore. */
+  /** A row in Deleted: drawn as read, what it is and when it went (`deletedAt`), and Restore. */
   const awayRow = (mark: DeletedMark) => {
     const entry = awayEntry(mark.id);
     if (!entry) return null;

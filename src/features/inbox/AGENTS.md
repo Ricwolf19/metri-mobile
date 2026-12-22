@@ -32,10 +32,11 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   between them; a section with nothing in it is not drawn. A section's action acts on its own rows
   only. In Messages, Getting started heads the pane as a section of its own (its progress the
   hint, its bar under it) and the three hold the notes; a step's read mark is per row. **A read
-  row is drawn faded** (owner's call, same day: "greyer, with a disabled feel, so the lifter feels
-  it has been read"): title medium ink-400, body and the web line ink-400, meta and glyph ink-500,
-  no accent — the done state's inks, still past 4.5:1 on the card; it is the one place a sentence
-  sits below ink-300, on purpose. A deleted row (under Deleted) is drawn the same way.
+  row is told by its weight, never by faded copy** (owner's decision, 2026-12-21, replacing the
+  2026-12-03 faded row: the root text-role rule keeps every sentence at ink-300 or lighter): the
+  title drops from bold to medium and stays ink-50, the body stays ink-300 (`LEAD_TEXT`), the
+  meta and the web line ink-400 (`META_TEXT`) read or not, the unread dot and word leave, and only
+  the glyphs (decoration) go to ink-500. A deleted row (under Deleted) is drawn the same way.
 - **Every note, step and piece of news carries its actions as buttons** (owner's request,
   2026-12-02: "mark them as read, or do it, or undo it, and see it"; the icons 2026-12-03),
   siblings of the row's text button — never nested in it, so a screen reader reaches each — each
@@ -61,8 +62,8 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   note of its own (`roadmap`), since the app cannot see a page read in the browser and a step
   must check itself off. The steps head Messages under "Getting started" and "3 of 7 done" (words,
   and a lime bar for the eye that a screen reader skips; `StartBar`), then the notes' sections. A
-  done step shows a check AND "Done", is drawn faded and leaves the count; reading one without
-  doing it keeps it listed, faded, but stops its badge; deleting hides it and takes it out of the
+  done step shows a check AND "Done", is drawn as read and leaves the count; reading one without
+  doing it keeps it listed, drawn as read, but stops its badge; deleting hides it and takes it out of the
   total (Deleted offers back only a step still to do). The
   section is listed only while a step not deleted is still to do (`startList`), so a set-up
   lifter never scrolls past a finished checklist. Each step's "Do it" goes where it is done:

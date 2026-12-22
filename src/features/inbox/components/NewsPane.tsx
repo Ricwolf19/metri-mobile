@@ -38,7 +38,7 @@ type Props = {
 
 /**
  * The What's new segment, in the notes' three sections (owner's call,
- * 2026-12-03): Unread, with "Mark all as read"; Read, faded, with "Delete all
+ * 2026-12-03): Unread, with "Mark all as read"; Read, drawn as read, with "Delete all
  * read"; Deleted, folded. An item is read when it is opened, marked with its
  * double check or with "Mark all as read" — no longer by being looked at, or
  * "Mark as unread" could never hold. "See every release" closes the list.
@@ -138,7 +138,7 @@ export const NewsPane = ({ userId, visit, onVisit, onFollow }: Props) => {
     );
   };
 
-  /** A row in Deleted: faded, when it went, and Restore. */
+  /** A row in Deleted: drawn as read, when it went, and Restore. */
   const awayRow = (mark: { id: string; at: number | null }) => {
     const item = news.find((n) => newsMarkId(n.id) === mark.id);
     if (!item) return null;
