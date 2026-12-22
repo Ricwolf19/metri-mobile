@@ -329,10 +329,12 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   (`useOnlineFoodSearch`); a newer query aborts the older one's requests, each source answers on
   its own (a spinner, its results, "Nothing found", or a quiet "Can't search … right now"), and
   the answers are kept per query for the app's run (`search-cache.ts`: ten minutes, a failure 30
-  s). Offline, the section says so and asks nothing. Every failure there is an answer —
-  `OnlineUnavailable` (a refusal — the proxy's 400, 404, 429, 502, 503 —, a timeout, a spent
-  budget, a 429's cooldown), a network failure, an abort — never a `captureError`
-  (`isQuietFailure`).
+  s). Offline, the section says so and asks nothing. Every EXPECTED failure there is an answer —
+  `OnlineUnavailable` (any Open Food Facts refusal, the proxy's contracted 400, 404, 429, 502,
+  503, a timeout, a spent budget, a 429's cooldown), a network failure, an abort — never a
+  `captureError` (`isQuietFailure`). Any OTHER status from metri's own proxy (a plain 500, a
+  401…) is a surprise on our side: `UnexpectedStatus`, not quiet, so it is reported (root,
+  "Telemetry is for surprises only"; `client.test.ts`).
 - **Two sources, each credited under its results.** Open Food Facts' search
   (`search.openfoodfacts.org`, `online/off.ts`), asked STRAIGHT FROM THE PHONE with no key and no
   account: the search words (lower case, Lucene's operators stripped, so they stay words) and a
@@ -359,20 +361,20 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   writes it "—" ("P 13 · C — · F 0"), spoken "unknown" — never a 0. A food's `per100` macros are
   always numbers: the proxy answers 404 for a food missing its energy or a macro, which is
   `fetchUsdaFood`'s null and the "no weight" refusal. No 401: the routes are public
-  (CDN-cached), the phone sends the words or the food id and an `Accept`, NO session and no
-  account data. The proxy allows 100 requests an hour per IP; its 429 shuts it on the phone for
+  (CDN-cached), the phone sends the words or the food id and an `Accept`, NO session, no cookie
+  (`credentials: 'omit'`) and no account data. The proxy allows 100 requests an hour per IP; its 429 shuts it on the phone for
   its `Retry-After` (`createCooldown`, `retryAfterMs` in `rate-gate.ts`: seconds or a date, a
-  minute when unreadable, ten minutes at most). Still for an
-  ACCOUNT HOLDER only (`hasServerAccount`), since local lifters never reach metri's server (root,
-  "What this is"); a local lifter sees a line that an account adds USDA's foods and brands, with
-  the way to make one. **Owner's call pending**: whether a local lifter may reach the public USDA
-  proxy now that it needs no session — until the owner decides, the gate stays. Credited "Food
+  minute when unreadable, ten minutes at most). For EVERY lifter, with or without an account
+  (owner's decision, 2026-12-21: the root's one exception to "local users never reach metri's
+  server", "What this is"): the search reads no account, gates on none and offers none. Only a
+  USDA hit is read through the proxy on a pick (`pickedDetail`): another source's id never goes
+  to metrifitness.com. Credited "Food
   data: USDA FoodData Central" / "Datos de alimentos: USDA FoodData Central" linking to
   fdc.nal.usda.gov (`UsdaCredit`, through `openExternal`). The privacy policy's online features
   (`legal/content.ts`) carry metrifitness.com's "Online features in the app (optional)"
   paragraphs 2 and 3 WORD FOR WORD, then that credit as the section's link (the first paragraph
   stays the app's own, naming Settings); the consent sheet (`online/features.ts`) claims nothing
-  the policy does not, beyond the food id a pick sends. PROVISIONAL: the owner has not reviewed
+  the policy does not. PROVISIONAL: the owner has not reviewed
   this legal copy yet.
 - **FatSecret is no longer searched, but its foods stay** (`food_sources.source` is stored text:
   add, never rename). A food saved from it before 2026-12-21 keeps its `fatsecret` link, so the
@@ -383,7 +385,7 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
 - **A picked online food becomes one of the lifter's OWN foods** (`saveOnlineFood`,
   `online-foods.repo.ts`), so it is found, logged, exported and starred offline from then on and
   every own-food reader knows it unchanged: per 100 g (an Open Food Facts hit carries it; a
-  USDA hit's is read on the pick, `fetchUsdaFood`, and a food the proxy answers 404 for — none,
+  USDA hit's is read on the pick, `pickedDetail` → `fetchUsdaFood`, and a food the proxy answers 404 for — none,
   or one missing its energy or a macro — is refused in words, never guessed), its serving (else 100 g), the brand after the name
   unless the name says it ("Big Mac (McDonald's)"). The pick then opens its detail at that
   serving, with a toast that it is saved and works offline (the list behind the detail cannot

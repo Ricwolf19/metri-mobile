@@ -277,7 +277,7 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   colour alone), every target 44 dp — a `md` segment is 37.5 dp (a 20 dp `text-sm` line,
   `py-2.5` at rem 14) and an `sm` one 27 (`py-1`, the same 14 dp text), slopped to 47.5 and 51,
   and a `ChipRow` or jump-row pill is 36 (`py-2` and a 1 dp border), slopped to 48. The track is
-  one `radiogroup` named by the label. A `Segment` and a `ChipItem` take an
+  one `radiogroup` named by the label, each segment a `radio` (`checked`, `disabled`). A `Segment` and a `ChipItem` take an
   optional `icon`
   (Iconoir, from the barrel) drawn before the label in its ink — for options a glyph says faster,
   like the meals (`nutrition/meal-glyphs.ts`); never decoration on every row.
@@ -347,8 +347,11 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
 tone="warn" | "info">` (a glyph carries the tone, never colour alone, and its word is spoken
   first), a short list of sentences is `<BulletList>`, a sheet's purpose is `Sheet`'s `lead`.
   `Input` is 48 dp (`min-h-12`, a 16 dp value; `multiline` opens as a 96 dp box with its text at
-  the top), speaks its hint or error as its `accessibilityHint` and announces a new error;
-  `Select` matches its height.
+  the top) and speaks its hint or error as its `accessibilityHint`, but never ANNOUNCES an
+  error itself (senior review, 2026-12-21: one per field per change spoke several at once, and
+  one present at mount too): a refused submit announces once, the FIRST invalid field's message
+  in the form's order (`useSaveForm`), and a screen that refuses inside its `onSave` (the
+  account forms) announces its own refusal. `Select` matches its height.
 
 - **One ink per role** (root, "Text colour is a role"; `typography.ts`, held by
   `typography.test.ts`: the order title → body → lead → meta, read copy at 7:1 and meta at 4.5:1

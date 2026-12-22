@@ -19,7 +19,8 @@ in `src/features/nutrition/AGENTS.md`.
   "Your full timeline" runs `buildTimeline` over the whole history and writes it oldest day
   first with each event's detail added back (sets, diary entries, water, marks, notes), so an
   event kind added here reaches the file through `eventOut`'s switch — add it there too. Never a
-  stored path or a thumbnail: photos are metadata unless the zip carries them
+  stored path or a thumbnail: photos are metadata unless the zip carries them, and while
+  photos are locked no export, the plain .json included, is built before the unlock
   (`src/features/plan/AGENTS.md`, "The timeline export").
 - **One pure model** (`events.ts`, vitest): `buildTimeline` turns what the repos read into one
   `TimelineEvent` union, sorted by `compareEvents` (newest day first; within a day the milestones,

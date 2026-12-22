@@ -14,8 +14,9 @@ section relies on, are in `src/components/AGENTS.md`.
   (`TimelineCard`, `/timeline`: the whole history, day by day), then the body map, this week's
   sets per muscle right under it, exercise trends, the body, activity & sleep, and the tab's data
   row LAST, as every module's is ("Your full timeline", `MetricsDataCard`, owner's request
-  2026-12-21: the whole timeline out as one file to analyse, the photos opt-in —
-  `src/features/plan/AGENTS.md`, "The timeline export"). **The
+  2026-12-21: the whole timeline out as one file to analyse, the photos opt-in, every export
+  behind the privacy lock's unlock while photos are locked — `src/features/plan/AGENTS.md`,
+  "The timeline export"). **The
   week's sets** (`WeekSetsCard`, `metrics/muscle-week.ts`) are the working sets since Monday per
   head, counted through `muscleBalance` (so `headShares`' fractional sets, the map's one rule)
   against `WEEKLY_SET_TARGET` (10–20, the guides' range): a bar per muscle on a 0–30 scale, the

@@ -80,11 +80,13 @@ index lists them); these modules are each too small for one.
   closing that sheet undecided records "off", so the invite stops asking, and Settings
   (`OnlineFeaturesCard`, after the privacy lock) holds the same switch and the same sheet. Off,
   nothing of it leaves the phone and it shows nothing beyond its invite. A local lifter may turn
-  one on: it reaches the named third party straight from the phone and NEVER metri's server
-  (root, "What this is"); a part that needs metri's server (USDA FoodData Central through
-  metrifitness.com, which replaced FatSecret on 2026-12-21) is for account holders only and says
-  so in place — even though that proxy no longer needs a session (owner's call pending,
-  `src/features/nutrition/AGENTS.md`, "Online food search"). Adding a feature means an entry
+  one on: it reaches the named third party straight from the phone, and metri's server only
+  through the root's ONE exception (root, "What this is"): the food search's USDA FoodData
+  Central path through metrifitness.com (which replaced FatSecret on 2026-12-21) is for every
+  lifter, with or without an account, the words and a picked food's number alone, no session
+  (owner's decision, 2026-12-21; `src/features/nutrition/AGENTS.md`, "Online food search"). A new
+  feature that needs metri's server is a new owner's call, not a second exception taken for
+  granted. Adding a feature means an entry
   here, its copy in both dictionaries, `legal/content.ts`'s "Online features" and the web's
   privacy policy in the same words; never a feature on by default, never a speculative one.
 - **Being offline** is read once for every screen (`lib/useIsOffline.ts`, a shared

@@ -44,8 +44,12 @@ Read with the root `AGENTS.md`, whose "What this is" holds the export/import pro
   `shareFile` in turn on BOTH platforms (`shareZips`) — no folder picker here. Each item's `file`
   in the JSON is its path from `timeline.json`. The sheet's "Include progress photos" and, under
   it, "Include clips" are OFF each time it opens; they say the count and size up front, except
-  while the photos are locked, when the export asks the lock (`authenticate`) after the sheet is
-  gone and a cancel exports nothing. With no media it is the plain .json.
+  while the photos are locked. With no media it is the plain .json.
+- **Every export asks the privacy lock first** while `isLocked('photos')` — the .json alone
+  too (senior review, 2026-12-21: it carries each photo's pose, time and note and each
+  check-in's note, which the sheet hides while locked): `useTimelineExport` calls
+  `authenticate` after the sheet is gone and before building anything, and a cancel exports
+  nothing (`useTimelineExport.test.tsx`).
 - **It imports nothing**: the file is derived (averages, names in the lifter's language, rounded
   sums) and cannot be restored without guessing; the body log already travels in and out of the
   full backup on `/plan`, whose review covers it, and a body-only import here would be an import

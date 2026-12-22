@@ -161,7 +161,10 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
 - **The ended gap is never judged** (`settleAutoAdherenceThrough`): Continue moves the
   calendar's bookmark to yesterday, so `reconcileAutoAdherence` never writes the days the
   program was ended as missed — the marks start again from the day it runs. Nothing was planned
-  while it was ended (the catch-up only ever reads the RUNNING enrollment).
+  while it was ended (the catch-up only ever reads the RUNNING enrollment). The program
+  running at the time is judged FIRST, in the same transaction (`reconcileAutoAdherence` before
+  it is ended and before the settle): its planned days already passed are marked as ever, never
+  skipped over by the bookmark's move (senior review, 2026-12-21).
 - **What an ended copy still holds**: deleting its program leaves the copy (its sessions read
   their splits' names from it) but it can no longer be continued; it holds no custom exercise
   hostage — `deleteCustomExercise` ignores slots of ended copies and deletes them with the

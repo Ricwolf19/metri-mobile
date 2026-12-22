@@ -7,12 +7,15 @@ modules (MMKV, notifications) → runs on a **development build**, never Expo Go
 OPTIONAL: `users.authKind` separates device-only rows ('local') from Better Auth mirrors
 ('remote'); `src/app/index.tsx` gates on any user row existing. A later sign-in ADOPTS the local
 row in place (same id — `adoptLocalUser`); never create a second row for the same person.
-Local users never reach metri's server (`revalidate`/`pushProfile` early-return); the core is
-offline for everyone, and an OPT-IN online feature may reach a named third party straight from
-the phone, local users included (owner's call, 2026-12-10: `src/features/AGENTS.md`, "Online
-features" — the online food search asks Open Food Facts directly, and USDA FoodData Central
-only through metrifitness.com for an account: owner's decision 2026-12-21, replacing FatSecret;
-whether a local lifter may reach that now-public proxy is the owner's call, pending). Export/import
+Local users never reach metri's server (`revalidate`/`pushProfile` early-return), with ONE
+exception: the opt-in online food search's USDA FoodData Central path through metrifitness.com
+(`GET /api/foods/search`, `GET /api/foods/<fdcId>`), which sends the search words and a picked
+food's number only — no account data, no session, no cookie (owner's decision 2026-12-21). Every
+other server call stays account-only. The core is offline for everyone, and an OPT-IN online
+feature may reach a named third party straight from the phone, local users included (owner's
+call, 2026-12-10: `src/features/AGENTS.md`, "Online features" — the online food search asks Open
+Food Facts directly, and USDA FoodData Central through metrifitness.com, with or without an
+account; it replaced FatSecret on 2026-12-21). Export/import
 is **unconditional** — local users included — and each module carries its own as the LAST block
 of its tab, ONE row ("Export, import, fill it with AI", owner's call 2026-12-03: three cards took
 a screen) whose sheet holds every option (`plan/DataEntryRow`; an option runs once the sheet is
@@ -176,8 +179,9 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   their own (owner's call, 2026-12-10, `src/features/photos/AGENTS.md`) — must stay true and in sync with
   `src/features/legal/content.ts` whenever sync, telemetry or sharing changes (its cloud sync
   paragraph follows `SYNC_PAUSED`, so it never claims a sync that is paused). All Sentry access
-  goes through `src/lib/telemetry.ts` (account id only, `sendDefaultPii: false`, empty DSN = off) —
-  never import `@sentry/react-native` elsewhere.
+  goes through `src/lib/telemetry.ts` (account id only, `sendDefaultPii: false`, empty DSN = off,
+  and no request's query string in a breadcrumb or span: a search's URL holds the lifter's words,
+  `telemetry-scrub.ts`, owner's decision 2026-12-21) — never import `@sentry/react-native` elsewhere.
 - **Animations** use `react-native-reanimated` v4 (shared values + `useAnimatedStyle`; worklets
   wired via babel-preset-expo). React Compiler rules apply: write `.value` only in effects or
   module-scope factories, and before `useAnimatedStyle` captures the value.
