@@ -283,7 +283,8 @@ export const seedDemoData = (userId: string, locale: Locale): DemoSeedSummary | 
       startDate: localDateKey(dateAt(WEEKS * 7, 8)),
       startWeightKg: startWeight,
       rateKgPerWeek: -0.35,
-      durationWeeks: 16,
+      // A cut is planned in blocks of at most CUT_BLOCK_WEEKS (body/plan.ts).
+      durationWeeks: 12,
       checkinWeekday: 2,
       trainingLevel: 'beginner',
       bodyFatPctAtStart: 20,
