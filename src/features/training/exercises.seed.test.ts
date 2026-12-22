@@ -15,6 +15,7 @@ const SQUATS = [
   'kettlebell-goblet-squat',
   'hack-squat',
   'leg-press',
+  'single-leg-press',
 ];
 const SINGLE_LEG = [
   'bulgarian-split-squat',
@@ -32,6 +33,10 @@ const HINGES = [
   'single-leg-romanian-deadlift',
   'kettlebell-swing',
   'hip-thrust',
+  'machine-hip-thrust',
+  'smith-machine-hip-thrust',
+  'single-leg-hip-thrust',
+  'glute-bridge',
   'back-extension',
 ];
 /** Standing, a free load the trunk braces: on the back, in the hands of a hinge, overhead. */
@@ -46,12 +51,15 @@ const BRACED = [
   'single-leg-romanian-deadlift',
   'kettlebell-swing',
   'overhead-press',
+  'single-arm-dumbbell-shoulder-press',
 ];
 const OVERHEAD_PRESSES = [
   'overhead-press',
   'seated-barbell-press',
   'seated-dumbbell-press',
   'machine-shoulder-press',
+  'smith-machine-shoulder-press',
+  'single-arm-dumbbell-shoulder-press',
 ];
 const VERTICAL_PULLS = [
   'lat-pulldown',
@@ -64,6 +72,7 @@ const VERTICAL_PULLS = [
   'negative-pull-up',
   'band-assisted-pull-up',
   'band-lat-pulldown',
+  'single-arm-lat-pulldown',
 ];
 const ROWS = [
   'machine-row',
@@ -73,6 +82,8 @@ const ROWS = [
   'barbell-row',
   'chest-supported-row',
   'band-row',
+  'single-arm-cable-row',
+  'inverted-row',
 ];
 /** A band's pull is too light to load the grip. */
 const BANDS = ['band-lat-pulldown', 'band-row'];

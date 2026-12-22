@@ -15,7 +15,8 @@ import { EXERCISE_SEEDS } from './exercises.seed';
  * movement in the gym, so a catalog id either has its own frames or none —
  * the home exercises the library does not draw (the deficit and close-grip
  * push-ups, the floor press, the band-assisted pull-up, the sliding curl, the
- * kettlebell goblet squat) show none.
+ * kettlebell goblet squat) show none, and so do the v22 variants but the
+ * glute bridge, the warm-up's own frames (none of the others is drawn).
  */
 const VISUAL_IDS = [
   'barbell-back-squat',
@@ -79,6 +80,8 @@ const VISUAL_IDS = [
   'sissy-squat',
   'kettlebell-swing',
   'hanging-knee-raise',
+  // Variants (seed v22): only the bridge, whose frames the warm-up already ships.
+  'glute-bridge',
 ] as const;
 
 export type VisualId = (typeof VISUAL_IDS)[number];

@@ -180,6 +180,61 @@ export const EXERCISE_NAMES: Record<string, Record<Locale, string>> = {
     en: 'Kettlebell Goblet Squat',
   },
   'hanging-knee-raise': { es: 'Elevación de rodillas colgado', en: 'Hanging Knee Raise' },
+  // Variants (seed v22)
+  'smith-machine-shoulder-press': {
+    es: 'Press militar en Smith',
+    en: 'Smith Machine Shoulder Press',
+  },
+  'single-arm-dumbbell-shoulder-press': {
+    es: 'Press militar a una mano con mancuerna',
+    en: 'Single-Arm Dumbbell Shoulder Press',
+  },
+  'smith-machine-incline-press': {
+    es: 'Press inclinado en Smith',
+    en: 'Smith Machine Incline Press',
+  },
+  'machine-incline-press': { es: 'Press inclinado en máquina', en: 'Machine Incline Press' },
+  'incline-push-up': {
+    es: 'Lagartijas inclinadas (manos elevadas)',
+    en: 'Incline Push-Up (Hands Elevated)',
+  },
+  'cable-rear-delt-fly': { es: 'Hombro posterior en polea', en: 'Cable Rear Delt Fly' },
+  'cable-face-pull': { es: 'Face pull en polea', en: 'Cable Face Pull' },
+  'single-arm-cable-row': { es: 'Remo en polea a una mano', en: 'Single-Arm Cable Row' },
+  'inverted-row': { es: 'Remo invertido', en: 'Inverted Row' },
+  'single-arm-lat-pulldown': { es: 'Jalón al pecho a una mano', en: 'Single-Arm Lat Pulldown' },
+  'single-leg-press': { es: 'Prensa a una pierna', en: 'Single-Leg Press' },
+  'machine-hip-thrust': { es: 'Hip thrust en máquina', en: 'Machine Hip Thrust' },
+  'smith-machine-hip-thrust': { es: 'Hip thrust en Smith', en: 'Smith Machine Hip Thrust' },
+  'single-leg-hip-thrust': { es: 'Hip thrust a una pierna', en: 'Single-Leg Hip Thrust' },
+  'glute-bridge': { es: 'Puente de glúteo', en: 'Glute Bridge' },
+  'seated-leg-curl': { es: 'Curl femoral sentado', en: 'Seated Leg Curl' },
+  'single-leg-extension': {
+    es: 'Extensión de cuádriceps a una pierna',
+    en: 'Single-Leg Extension',
+  },
+  'calf-press': { es: 'Pantorrillas en prensa', en: 'Calf Press (Leg Press)' },
+  'concentration-curl': { es: 'Curl concentrado', en: 'Concentration Curl' },
+  'dumbbell-preacher-curl': {
+    es: 'Curl Scott a una mano con mancuerna',
+    en: 'Single-Arm Dumbbell Preacher Curl',
+  },
+  'bayesian-cable-curl': { es: 'Curl bayesiano en polea', en: 'Bayesian Cable Curl' },
+  'band-curl': { es: 'Curl de bíceps con banda', en: 'Band Bicep Curl' },
+  'single-arm-dumbbell-overhead-extension': {
+    es: 'Tríceps tras nuca a una mano con mancuerna',
+    en: 'Single-Arm Dumbbell Overhead Extension',
+  },
+  'single-arm-cable-overhead-extension': {
+    es: 'Tríceps tras nuca en polea a una mano',
+    en: 'Single-Arm Cable Overhead Extension',
+  },
+  'rope-pushdown': { es: 'Extensiones de tríceps en polea con cuerda', en: 'Rope Pushdown' },
+  'single-arm-cable-pushdown': {
+    es: 'Extensión de tríceps en polea a una mano',
+    en: 'Single-Arm Cable Pushdown',
+  },
+  'band-pushdown': { es: 'Extensiones de tríceps con banda', en: 'Band Pushdown' },
 };
 
 /** Technique cues per exercise id. */
@@ -2652,6 +2707,839 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
         "Stopping at hip height: the pelvic tilt is the abs' part.",
       ],
       notes: ['Grip giving out first? Use the floor crunch.'],
+    },
+  },
+  // ── Variants (seed v22) ──────────────────────────────────────────────────
+  'smith-machine-shoulder-press': {
+    es: {
+      summary:
+        'Press militar sentado en el Smith: la guía fija la trayectoria. Indicación principal: **banco justo debajo de la barra**, bájala a la altura de la barbilla y empuja hasta casi bloquear.',
+      setup: [
+        'Banco a **80–90 grados** colocado para que la barra baje frente a la cara, sin rozar la nariz.',
+        'Agarre un poco más ancho que los hombros, antebrazos verticales abajo.',
+      ],
+      execution: [
+        'Destraba la barra y bájala **controlando** hasta la barbilla o la parte alta del pecho.',
+        'Empuja hacia arriba hasta **casi bloquear**, sin despegar la espalda del respaldo.',
+        'Vuelve a trabar la barra girando las muñecas al terminar la serie.',
+      ],
+      mistakes: [
+        '**Banco mal colocado**: si la barra baja por detrás de la cabeza o lejos de la cara, el hombro trabaja en mala posición.',
+        '**Arquear la lumbar** para empujar más: glúteos y espalda pegados al banco.',
+      ],
+    },
+    en: {
+      summary:
+        'Seated overhead press on the Smith machine: the guide fixes the bar path. Main cue: **bench right under the bar**, lower it to chin height and press to almost lockout.',
+      setup: [
+        'Bench at **80–90 degrees**, placed so the bar comes down in front of the face without brushing the nose.',
+        'Grip a little wider than the shoulders, forearms vertical at the bottom.',
+      ],
+      execution: [
+        'Unrack the bar and lower it **under control** to the chin or the top of the chest.',
+        'Press up to **almost lockout** without lifting the back off the pad.',
+        'Rack the bar by turning the wrists when the set is done.',
+      ],
+      mistakes: [
+        '**Bench in the wrong spot**: a bar that comes down behind the head or far from the face puts the shoulder in a bad position.',
+        '**Arching the lower back** to press more: glutes and back stay on the bench.',
+      ],
+    },
+  },
+  'single-arm-dumbbell-shoulder-press': {
+    es: {
+      summary:
+        'Press militar de pie con una sola mancuerna. Indicación principal: **abdomen y glúteos firmes para no ladearte**; el lado libre no deja que el torso se incline.',
+      execution: [
+        'De pie, pies al ancho de la cadera, mancuerna a la altura del hombro con el codo un poco adelante.',
+        'Empuja hacia arriba hasta **casi bloquear**, con el bíceps junto a la oreja.',
+        'Baja **controlando** al hombro y haz todas las repeticiones de un lado antes de cambiar.',
+      ],
+      mistakes: [
+        '**Inclinarte hacia el lado libre** para subir el peso: si pasa, baja la carga.',
+        '**Arquear la lumbar**: costillas abajo y glúteos apretados toda la serie.',
+      ],
+      notes: [
+        'Anota el peso de **una** mancuerna; al trabajar un lado a la vez el abdomen también entrena.',
+      ],
+    },
+    en: {
+      summary:
+        'Standing overhead press with one dumbbell. Main cue: **abs and glutes tight so you do not lean**; the free side keeps the torso from tipping over.',
+      execution: [
+        'Stand with the feet hip-width apart, the dumbbell at shoulder height with the elbow slightly forward.',
+        'Press up to **almost lockout**, the biceps next to the ear.',
+        'Lower **under control** to the shoulder and do every rep on one side before switching.',
+      ],
+      mistakes: [
+        '**Leaning toward the free side** to get the weight up: if it happens, lower the load.',
+        '**Arching the lower back**: ribs down and glutes squeezed the whole set.',
+      ],
+      notes: ['Log the weight of **one** dumbbell; working one side at a time trains the abs too.'],
+    },
+  },
+  'smith-machine-incline-press': {
+    es: {
+      summary:
+        'Press inclinado en el Smith. Indicación principal: **banco a 30–45 grados y la barra bajando a la parte alta del pecho**, escápulas juntas.',
+      execution: [
+        'Coloca el banco para que la barra baje justo debajo de las clavículas.',
+        'Baja **controlando** hasta rozar el pecho, con los codos a unos 45 grados del torso.',
+        'Empuja hasta **casi bloquear** sin despegar las escápulas del banco.',
+      ],
+      mistakes: [
+        '**Banco demasiado inclinado**: pasado los 45 grados el ejercicio se vuelve un press de hombro.',
+        '**Rebotar en el pecho**: la guía no evita el golpe; controla el final.',
+      ],
+    },
+    en: {
+      summary:
+        'Incline press on the Smith machine. Main cue: **bench at 30–45 degrees and the bar coming down to the upper chest**, shoulder blades pinched.',
+      execution: [
+        'Place the bench so the bar comes down just below the collarbones.',
+        'Lower **under control** to touch the chest, elbows about 45 degrees from the torso.',
+        'Press to **almost lockout** without lifting the shoulder blades off the bench.',
+      ],
+      mistakes: [
+        '**Bench too steep**: past 45 degrees it turns into a shoulder press.',
+        '**Bouncing off the chest**: the guide does not stop the impact; control the bottom.',
+      ],
+    },
+  },
+  'machine-incline-press': {
+    es: {
+      summary:
+        'Press inclinado en máquina. Indicación principal: **asiento a la altura que deja los agarres a la altura de la parte alta del pecho**, empuja sin despegar las escápulas.',
+      execution: [
+        'Ajusta el asiento para que los agarres queden a la altura de la parte alta del pecho.',
+        'Empuja hasta **casi bloquear** los codos, sin que los hombros se adelanten.',
+        'Regresa **controlando** hasta sentir el estiramiento del pecho, sin dejar que el peso descanse.',
+      ],
+      mistakes: [
+        '**Asiento muy bajo**: los agarres quedan arriba y el hombro hace el trabajo.',
+        '**Recorrido corto**: la parte estirada es la que más aporta.',
+      ],
+    },
+    en: {
+      summary:
+        'Machine incline press. Main cue: **seat set so the handles line up with the upper chest**, press without letting the shoulder blades come off the pad.',
+      execution: [
+        'Set the seat so the handles sit level with the upper chest.',
+        'Press to **almost lockout** without the shoulders rolling forward.',
+        'Return **under control** until the chest stretches, without letting the stack rest.',
+      ],
+      mistakes: [
+        '**Seat too low**: the handles end up high and the shoulder does the work.',
+        '**Short range**: the stretched part gives the most.',
+      ],
+    },
+  },
+  'incline-push-up': {
+    es: {
+      summary:
+        'Lagartijas con las manos sobre un banco o una superficie elevada: la versión más fácil. Indicación principal: **cuerpo en línea recta de la cabeza a los talones**.',
+      execution: [
+        'Manos sobre el banco un poco más abiertas que los hombros, pies atrás, abdomen y glúteos firmes.',
+        'Baja **en unos 3 s** hasta que el pecho roce el borde, codos a unos 45 grados.',
+        'Empuja hasta estirar los brazos sin que la cadera se quede atrás.',
+      ],
+      mistakes: [
+        '**Cadera caída o levantada**: el cuerpo se mueve en bloque.',
+        '**Codos abiertos a 90 grados**: el hombro sufre; acércalos al torso.',
+      ],
+      notes: [
+        'Entre más baja la superficie, más difícil; cuando hagas 15 limpias, baja de altura o pasa al piso.',
+      ],
+    },
+    en: {
+      summary:
+        'Push-up with the hands on a bench or raised surface: the easiest version. Main cue: **body in a straight line from head to heels**.',
+      execution: [
+        'Hands on the bench a little wider than the shoulders, feet back, abs and glutes tight.',
+        'Lower **in about 3 s** until the chest touches the edge, elbows about 45 degrees.',
+        'Press until the arms are straight without the hips lagging behind.',
+      ],
+      mistakes: [
+        '**Sagging or piked hips**: the body moves as one piece.',
+        '**Elbows flared to 90 degrees**: hard on the shoulder; bring them closer to the torso.',
+      ],
+      notes: [
+        'The lower the surface, the harder it gets; once you reach 15 clean reps, go lower or move to the floor.',
+      ],
+    },
+  },
+  'cable-rear-delt-fly': {
+    es: {
+      summary:
+        'Hombro posterior en polea, cruzando los cables. Indicación principal: **abre los brazos hacia atrás con los codos casi estirados**, sin juntar las escápulas.',
+      setup: [
+        'Dos poleas a la altura de los hombros, sin agarradera: toma el cable izquierdo con la mano derecha y el derecho con la izquierda.',
+      ],
+      execution: [
+        'Párate al centro con los brazos cruzados al frente y los codos ligeramente flexionados.',
+        'Abre los brazos **hacia atrás y afuera** hasta que queden en línea con los hombros.',
+        'Regresa **controlando** al cruce sin perder la tensión.',
+      ],
+      mistakes: [
+        '**Jalar con la espalda** juntando las escápulas: el trabajo es del deltoide posterior.',
+        '**Doblar los codos** de más: se convierte en un remo.',
+      ],
+    },
+    en: {
+      summary:
+        'Rear delt fly on the cables, crossing them. Main cue: **sweep the arms back with the elbows nearly straight**, without pinching the shoulder blades.',
+      setup: [
+        'Two pulleys at shoulder height, no handles: take the left cable in the right hand and the right one in the left.',
+      ],
+      execution: [
+        'Stand in the middle, arms crossed in front, elbows slightly bent.',
+        'Open the arms **back and out** until they line up with the shoulders.',
+        'Return **under control** to the cross without losing tension.',
+      ],
+      mistakes: [
+        '**Pulling with the back** by pinching the shoulder blades: the rear delt does the work.',
+        '**Bending the elbows** too much: it becomes a row.',
+      ],
+    },
+  },
+  'cable-face-pull': {
+    es: {
+      summary:
+        'Face pull en polea con cuerda. Indicación principal: **jala hacia la frente separando las manos**, codos altos y pulgares apuntando hacia atrás al final.',
+      setup: ['Polea a la altura de la cara o un poco más arriba, con la cuerda.'],
+      execution: [
+        'Toma la cuerda con las palmas hacia abajo y da un paso atrás con los brazos estirados.',
+        'Jala hacia la frente **separando las manos** y llevando los codos hacia atrás y arriba.',
+        'Sostén un instante y regresa **controlando**.',
+      ],
+      mistakes: [
+        '**Codos abajo**: se vuelve un remo y el hombro posterior deja de trabajar.',
+        '**Echarte hacia atrás** para mover más peso: el torso se queda quieto.',
+      ],
+    },
+    en: {
+      summary:
+        'Face pull on a cable with the rope. Main cue: **pull toward the forehead spreading the hands**, elbows high and thumbs pointing back at the end.',
+      setup: ['Pulley at face height or a little higher, with the rope.'],
+      execution: [
+        'Hold the rope palms down and step back with the arms straight.',
+        'Pull toward the forehead **spreading the hands** and driving the elbows back and up.',
+        'Hold for a moment and return **under control**.',
+      ],
+      mistakes: [
+        '**Elbows low**: it turns into a row and the rear delts stop working.',
+        '**Leaning back** to move more weight: the torso stays still.',
+      ],
+    },
+  },
+  'single-arm-cable-row': {
+    es: {
+      summary:
+        'Remo en polea con una mano. Indicación principal: **lleva el codo hacia la cadera** y deja que el hombro se estire al frente en cada repetición.',
+      execution: [
+        'Sentado o con una rodilla en el piso frente a la polea media o baja, agarradera en una mano.',
+        'Jala llevando el **codo pegado al costado hacia la cadera**, sin girar el torso.',
+        'Regresa **controlando** hasta estirar el brazo y sentir el dorsal; haz todas las repeticiones de un lado y cambia.',
+      ],
+      mistakes: [
+        '**Girar el torso** para mover el peso: el tronco se queda de frente.',
+        '**Jalar con el bíceps** y acortar el recorrido: piensa en el codo, no en la mano.',
+      ],
+    },
+    en: {
+      summary:
+        'One-arm cable row. Main cue: **drive the elbow toward the hip** and let the shoulder reach forward on every rep.',
+      execution: [
+        'Seated or half-kneeling facing a mid or low pulley, the handle in one hand.',
+        'Pull, driving the **elbow along your side toward the hip**, without twisting the torso.',
+        'Return **under control** until the arm is straight and the lat stretches; do every rep on one side, then switch.',
+      ],
+      mistakes: [
+        '**Twisting the torso** to move the weight: the trunk stays square.',
+        '**Pulling with the biceps** and cutting the range short: think elbow, not hand.',
+      ],
+    },
+  },
+  'inverted-row': {
+    es: {
+      summary:
+        'Remo con tu peso colgado bajo una barra (rack, Smith o una mesa firme). Indicación principal: **cuerpo recto como plancha y el pecho a la barra**.',
+      execution: [
+        'Cuélgate de una barra a la altura de la cadera, agarre un poco más abierto que los hombros, talones en el piso.',
+        'Jala **el pecho hacia la barra** juntando las escápulas, con el cuerpo en línea recta.',
+        'Baja **en unos 3 s** hasta estirar los brazos.',
+      ],
+      mistakes: [
+        '**Cadera caída**: glúteos y abdomen firmes, el cuerpo sube en bloque.',
+        '**Medio recorrido**: el pecho llega a la barra o casi.',
+      ],
+      notes: [
+        'Para hacerlo más fácil sube la barra o dobla las rodillas; para hacerlo más difícil, pies elevados.',
+      ],
+    },
+    en: {
+      summary:
+        'Row with your body weight hanging under a bar (a rack, the Smith or a sturdy table). Main cue: **body straight as a plank and chest to the bar**.',
+      execution: [
+        'Hang from a bar at hip height, grip a little wider than the shoulders, heels on the floor.',
+        'Pull **the chest to the bar** pinching the shoulder blades, the body in a straight line.',
+        'Lower **in about 3 s** until the arms are straight.',
+      ],
+      mistakes: [
+        '**Sagging hips**: glutes and abs tight, the body rises as one piece.',
+        '**Half reps**: the chest reaches the bar or nearly.',
+      ],
+      notes: [
+        'To make it easier, raise the bar or bend the knees; to make it harder, raise the feet.',
+      ],
+    },
+  },
+  'single-arm-lat-pulldown': {
+    es: {
+      summary:
+        'Jalón al pecho con una mano, con agarradera. Indicación principal: **jala el codo hacia la cadera** y deja que el brazo suba estirado arriba.',
+      execution: [
+        'Sentado en el jalón o hincado frente a una polea alta, agarradera en una mano.',
+        'Baja el **codo hacia la cadera**, con la mano llegando a la altura del hombro.',
+        'Sube **controlando** hasta estirar el brazo y sentir el dorsal; termina un lado y cambia.',
+      ],
+      mistakes: [
+        '**Ladear el torso** hacia el lado que jala: el tronco se queda derecho.',
+        '**No estirar arriba**: el estiramiento del dorsal es parte de la repetición.',
+      ],
+    },
+    en: {
+      summary:
+        'One-arm lat pulldown with a handle. Main cue: **pull the elbow down to the hip** and let the arm reach straight up at the top.',
+      execution: [
+        'Seated at the pulldown or kneeling under a high pulley, the handle in one hand.',
+        'Bring the **elbow down to the hip**, the hand finishing at shoulder height.',
+        'Return **under control** until the arm is straight and the lat stretches; finish one side, then switch.',
+      ],
+      mistakes: [
+        '**Leaning toward the working side**: the trunk stays upright.',
+        '**Not reaching at the top**: the lat stretch is part of the rep.',
+      ],
+    },
+  },
+  'single-leg-press': {
+    es: {
+      summary:
+        'Prensa con una pierna. Indicación principal: **pie al centro de la plataforma, rodilla en línea con el pie** y baja solo lo que la cadera aguante sin despegarse.',
+      execution: [
+        'Un pie al centro de la plataforma, el otro apoyado en el piso o fuera de ella.',
+        'Baja **controlando** hasta que la rodilla quede cerca del pecho, sin que la cadera se despegue del respaldo.',
+        'Empuja con todo el pie sin bloquear la rodilla; termina un lado y cambia.',
+      ],
+      mistakes: [
+        '**Rodilla que se mete hacia adentro**: empuja la rodilla en dirección de los dedos.',
+        '**Usar el peso de dos piernas**: empieza con bastante menos de la mitad.',
+      ],
+    },
+    en: {
+      summary:
+        'Leg press one leg at a time. Main cue: **foot in the middle of the platform, knee in line with the foot**, and go only as deep as the hips stay down.',
+      execution: [
+        'One foot in the middle of the platform, the other on the floor or off to the side.',
+        'Lower **under control** until the knee nears the chest, without the hips lifting off the pad.',
+        'Press through the whole foot without locking the knee; finish one side, then switch.',
+      ],
+      mistakes: [
+        '**Knee caving in**: push the knee out over the toes.',
+        '**Using the two-leg weight**: start with well under half.',
+      ],
+    },
+  },
+  'machine-hip-thrust': {
+    es: {
+      summary:
+        'Hip thrust en máquina: la almohadilla sobre la cadera sustituye a la barra. Indicación principal: **barbilla abajo y aprieta los glúteos arriba**, sin arquear la lumbar.',
+      execution: [
+        'Espalda alta contra el respaldo, almohadilla sobre la cadera, pies al ancho de la cadera.',
+        'Sube la cadera hasta que el torso quede **paralelo al piso**, apretando los glúteos un segundo.',
+        'Baja **controlando** sin perder la posición de las costillas.',
+      ],
+      mistakes: [
+        '**Arquear la lumbar** arriba en lugar de terminar con el glúteo.',
+        '**Pies muy lejos**: los femorales toman el trabajo; espinillas verticales arriba.',
+      ],
+    },
+    en: {
+      summary:
+        'Hip thrust on a machine: the pad across the hips stands in for the bar. Main cue: **chin down and squeeze the glutes at the top**, without arching the lower back.',
+      execution: [
+        'Upper back on the pad, the belt or pad over the hips, feet hip-width apart.',
+        'Drive the hips up until the torso is **parallel to the floor**, squeezing the glutes for a second.',
+        'Lower **under control** keeping the ribs down.',
+      ],
+      mistakes: [
+        '**Arching the lower back** at the top instead of finishing with the glutes.',
+        '**Feet too far out**: the hamstrings take over; shins vertical at the top.',
+      ],
+    },
+  },
+  'smith-machine-hip-thrust': {
+    es: {
+      summary:
+        'Hip thrust en el Smith: la guía estabiliza la barra. Indicación principal: **barra sobre el pliegue de la cadera y aprieta los glúteos arriba**.',
+      execution: [
+        'Banco perpendicular a la barra, espalda alta en el borde y la barra (con almohadilla) sobre la cadera.',
+        'Destraba y sube la cadera hasta que el torso quede **paralelo al piso**, barbilla abajo.',
+        'Baja **controlando** y vuelve a trabar al terminar.',
+      ],
+      mistakes: [
+        '**Arquear la lumbar** arriba: termina con el glúteo, no con la espalda.',
+        '**Banco mal colocado**: la barra debe bajar justo sobre la cadera, no sobre el abdomen.',
+      ],
+    },
+    en: {
+      summary:
+        'Hip thrust in the Smith machine: the guide steadies the bar. Main cue: **bar across the hip crease and squeeze the glutes at the top**.',
+      execution: [
+        'Bench across from the bar, upper back on its edge and the padded bar over the hips.',
+        'Unrack and drive the hips up until the torso is **parallel to the floor**, chin down.',
+        'Lower **under control** and rack the bar at the end.',
+      ],
+      mistakes: [
+        '**Arching the lower back** at the top: finish with the glutes, not the back.',
+        '**Bench in the wrong spot**: the bar comes down right on the hips, not on the belly.',
+      ],
+    },
+  },
+  'single-leg-hip-thrust': {
+    es: {
+      summary:
+        'Hip thrust con una pierna, espalda alta en el banco. Indicación principal: **la cadera sube nivelada**, sin que el lado libre se caiga.',
+      execution: [
+        'Espalda alta en el borde del banco, un pie al frente con la espinilla vertical y la otra pierna recogida o estirada.',
+        'Empuja con el talón hasta que el torso quede **paralelo al piso**, apretando el glúteo.',
+        'Baja **en unos 3 s**; termina un lado y cambia.',
+      ],
+      mistakes: [
+        '**Cadera que se ladea**: si el lado libre cae, acorta el recorrido.',
+        '**Arquear la lumbar** para subir más: barbilla abajo, costillas abajo.',
+      ],
+      notes: ['Cuando sea fácil, apoya una mancuerna sobre la cadera del lado que trabaja.'],
+    },
+    en: {
+      summary:
+        'Hip thrust on one leg, upper back on the bench. Main cue: **the hips rise level**, without the free side dropping.',
+      execution: [
+        'Upper back on the edge of the bench, one foot in front with the shin vertical, the other leg tucked or straight.',
+        'Drive through the heel until the torso is **parallel to the floor**, squeezing the glute.',
+        'Lower **in about 3 s**; finish one side, then switch.',
+      ],
+      mistakes: [
+        '**Hips tilting**: if the free side drops, shorten the range.',
+        '**Arching the lower back** to go higher: chin down, ribs down.',
+      ],
+      notes: ['When it gets easy, rest a dumbbell on the working-side hip.'],
+    },
+  },
+  'glute-bridge': {
+    es: {
+      summary:
+        'Puente de glúteo acostado en el piso. Indicación principal: **empuja con los talones y aprieta los glúteos arriba**, sin arquear la lumbar.',
+      execution: [
+        'Boca arriba, rodillas flexionadas y pies al ancho de la cadera, cerca de los glúteos.',
+        'Sube la cadera hasta que rodillas, cadera y hombros queden **en línea**, apretando un segundo.',
+        'Baja **en unos 3 s** sin dejar caer la cadera de golpe.',
+      ],
+      mistakes: [
+        '**Arquear la lumbar** arriba: la cadera sube por el glúteo.',
+        '**Empujar con las puntas**: los talones llevan la fuerza.',
+      ],
+      notes: [
+        'Para cargarlo, apoya una mancuerna o una barra sobre la cadera; si es ligero, haz el hip thrust a una pierna.',
+      ],
+    },
+    en: {
+      summary:
+        'Glute bridge lying on the floor. Main cue: **drive through the heels and squeeze the glutes at the top**, without arching the lower back.',
+      execution: [
+        'Lie face up, knees bent and feet hip-width apart, close to the glutes.',
+        'Lift the hips until knees, hips and shoulders are **in line**, squeezing for a second.',
+        'Lower **in about 3 s** without dropping the hips.',
+      ],
+      mistakes: [
+        '**Arching the lower back** at the top: the glutes lift the hips.',
+        '**Pushing through the toes**: the heels carry the force.',
+      ],
+      notes: [
+        'To load it, rest a dumbbell or a bar on the hips; if it is light, do the single-leg hip thrust.',
+      ],
+    },
+  },
+  'seated-leg-curl': {
+    es: {
+      summary:
+        'Curl femoral en máquina sentado. Indicación principal: **rodilla alineada con el eje de la máquina y el muslo bien sujeto**; flexiona hasta atrás y regresa lento.',
+      setup: [
+        'Ajusta el respaldo para que la rodilla quede en el eje de giro y el rodillo quede sobre el tobillo.',
+        'Baja la almohadilla del muslo hasta que la pierna no se pueda levantar del asiento.',
+      ],
+      execution: [
+        'Flexiona la rodilla llevando el rodillo **lo más atrás posible**, debajo del asiento.',
+        'Sostén un instante y regresa **controlando** hasta casi estirar la pierna.',
+        'Inclinar un poco el torso hacia el frente estira más el femoral.',
+      ],
+      mistakes: [
+        '**Despegar la cadera** del asiento para ayudarte.',
+        '**Soltar el peso** al regresar: la bajada también entrena.',
+      ],
+    },
+    en: {
+      summary:
+        'Seated machine leg curl. Main cue: **knee lined up with the machine pivot and the thigh pinned down**; curl all the way back and return slowly.',
+      setup: [
+        'Set the backrest so the knee sits on the pivot and the roller rests on the ankle.',
+        'Lower the thigh pad until the leg cannot rise off the seat.',
+      ],
+      execution: [
+        'Bend the knee, bringing the roller **as far back as it goes**, under the seat.',
+        'Hold for a moment and return **under control** to almost straight.',
+        'Leaning the torso slightly forward stretches the hamstrings more.',
+      ],
+      mistakes: [
+        '**Lifting the hips** off the seat to help.',
+        '**Dropping the weight** on the way back: the lowering trains too.',
+      ],
+    },
+  },
+  'single-leg-extension': {
+    es: {
+      summary:
+        'Extensión de cuádriceps con una pierna. Indicación principal: **rodilla en el eje de la máquina**, extiende hasta arriba y aprieta un segundo.',
+      execution: [
+        'Ajusta la máquina como en la extensión normal y coloca solo una pierna bajo el rodillo.',
+        'Extiende la rodilla **hasta estirar la pierna**, apretando el cuádriceps.',
+        'Baja **controlando**; termina un lado y cambia.',
+      ],
+      mistakes: [
+        '**Despegar la cadera** del asiento: sujétate de las agarraderas.',
+        '**Patear el peso**: sube y baja con control.',
+      ],
+      notes: [
+        'Sirve para igualar una pierna que se queda atrás; empieza con algo menos de la mitad del peso.',
+      ],
+    },
+    en: {
+      summary:
+        'Leg extension one leg at a time. Main cue: **knee on the machine pivot**, extend all the way and squeeze for a second.',
+      execution: [
+        'Set the machine as for the regular extension and put only one leg under the roller.',
+        'Extend the knee **until the leg is straight**, squeezing the quads.',
+        'Lower **under control**; finish one side, then switch.',
+      ],
+      mistakes: [
+        '**Lifting the hips** off the seat: hold the handles.',
+        '**Kicking the weight**: raise and lower with control.',
+      ],
+      notes: ['Useful to even out a leg that lags; start with a little under half the weight.'],
+    },
+  },
+  'calf-press': {
+    es: {
+      summary:
+        'Pantorrillas en la prensa: empujas la plataforma con las puntas. Indicación principal: **rodillas estiradas pero sin bloquear y el talón bajando lo más posible**.',
+      execution: [
+        'Sentado en la prensa, solo la parte de enfrente del pie en el borde bajo de la plataforma.',
+        'Empuja con las puntas **hasta arriba**, apretando la pantorrilla un segundo.',
+        'Regresa **lento** hasta sentir el estiramiento completo.',
+      ],
+      mistakes: [
+        '**Doblar las rodillas** para mover la plataforma: el trabajo es del tobillo.',
+        '**Rebotar** abajo: pausa un instante en el estiramiento.',
+      ],
+      notes: [
+        'Deja puestos los seguros de la prensa: si el pie se resbala, la plataforma no te cae encima.',
+      ],
+    },
+    en: {
+      summary:
+        'Calf raises on the leg press: you push the platform with the balls of the feet. Main cue: **knees straight but not locked, and the heels dropping as far as they go**.',
+      execution: [
+        'Seated in the leg press, only the front of the foot on the bottom edge of the platform.',
+        'Press through the balls of the feet **all the way up**, squeezing the calves for a second.',
+        'Return **slowly** until you feel the full stretch.',
+      ],
+      mistakes: [
+        '**Bending the knees** to move the platform: the ankle does the work.',
+        '**Bouncing** at the bottom: pause for a moment in the stretch.',
+      ],
+      notes: [
+        'Keep the leg press safeties on: if a foot slips, the platform cannot come down on you.',
+      ],
+    },
+  },
+  'concentration-curl': {
+    es: {
+      summary:
+        'Curl concentrado sentado, el codo apoyado en la parte interna del muslo. Indicación principal: **el brazo no se mueve, solo el antebrazo**.',
+      execution: [
+        'Sentado en el banco, piernas abiertas, el codo apoyado en la cara interna del muslo y el brazo colgando.',
+        'Sube la mancuerna hacia el hombro **girando el meñique hacia arriba**, apretando el bíceps.',
+        'Baja **controlando** hasta casi estirar el codo; termina un lado y cambia.',
+      ],
+      mistakes: [
+        '**Usar el torso** para subir el peso: la espalda se queda quieta.',
+        '**Recorrido corto abajo**: estira el brazo en cada repetición.',
+      ],
+    },
+    en: {
+      summary:
+        'Seated concentration curl, the elbow braced on the inner thigh. Main cue: **the upper arm stays still, only the forearm moves**.',
+      execution: [
+        'Sit on the bench, legs apart, the elbow on the inside of the thigh and the arm hanging.',
+        'Curl the dumbbell to the shoulder, **turning the pinky up**, squeezing the biceps.',
+        'Lower **under control** to almost straight; finish one side, then switch.',
+      ],
+      mistakes: [
+        '**Using the torso** to lift the weight: the back stays still.',
+        '**Short range at the bottom**: straighten the arm every rep.',
+      ],
+    },
+  },
+  'dumbbell-preacher-curl': {
+    es: {
+      summary:
+        'Curl Scott con una mancuerna, un brazo a la vez. Indicación principal: **la axila pegada al borde del banco** y baja hasta casi estirar sin soltar la tensión.',
+      execution: [
+        'Brazo sobre el cojín del banco Scott, axila contra el borde y la mancuerna con la palma hacia arriba.',
+        'Sube hasta que el antebrazo quede casi vertical, **apretando el bíceps**.',
+        'Baja **en unos 3 s** hasta casi estirar el codo; termina un lado y cambia.',
+      ],
+      mistakes: [
+        '**Bloquear y rebotar abajo**: estirado y con carga es la posición más exigente para el codo; controla el final.',
+        '**Levantar el hombro** del cojín para ayudarte.',
+      ],
+    },
+    en: {
+      summary:
+        'Preacher curl with one dumbbell, one arm at a time. Main cue: **armpit tight against the top of the pad**, lower to almost straight without losing tension.',
+      execution: [
+        'Arm on the preacher pad, armpit against the top edge, dumbbell palm up.',
+        'Curl until the forearm is almost vertical, **squeezing the biceps**.',
+        'Lower **in about 3 s** to almost straight; finish one side, then switch.',
+      ],
+      mistakes: [
+        '**Locking out and bouncing at the bottom**: straight and loaded is the most demanding position for the elbow; control the bottom.',
+        '**Lifting the shoulder** off the pad to help.',
+      ],
+    },
+  },
+  'bayesian-cable-curl': {
+    es: {
+      summary:
+        'Curl en polea de espaldas a la torre, el brazo detrás del cuerpo. Indicación principal: **el codo se queda atrás** para que el bíceps trabaje estirado.',
+      execution: [
+        'Polea baja con agarradera; de espaldas a la torre, da un paso al frente hasta que el brazo quede detrás del cuerpo.',
+        'Flexiona el codo **sin que se adelante**, llevando la mano hacia el hombro.',
+        'Baja **controlando** hasta estirar el brazo detrás de ti; termina un lado y cambia.',
+      ],
+      mistakes: [
+        '**Adelantar el codo** al subir: pierdes el estiramiento que hace distinto al ejercicio.',
+        '**Inclinarte** hacia adelante para mover más peso.',
+      ],
+    },
+    en: {
+      summary:
+        'Cable curl facing away from the tower, the arm behind the body. Main cue: **the elbow stays back** so the biceps works in the stretch.',
+      execution: [
+        'Low pulley with a handle; facing away from the tower, step forward until the arm trails behind the body.',
+        'Bend the elbow **without letting it drift forward**, bringing the hand to the shoulder.',
+        'Lower **under control** until the arm is straight behind you; finish one side, then switch.',
+      ],
+      mistakes: [
+        '**Bringing the elbow forward** on the way up: you lose the stretch that sets this curl apart.',
+        '**Leaning** forward to move more weight.',
+      ],
+    },
+  },
+  'band-curl': {
+    es: {
+      summary:
+        'Curl de bíceps con banda, pisándola. Indicación principal: **codos pegados al costado** y baja lento: la banda jala más arriba que abajo.',
+      execution: [
+        'Pisa la banda con los pies al ancho de la cadera y toma los extremos con las palmas hacia el frente.',
+        'Sube las manos hacia los hombros **sin mover los codos**, apretando arriba.',
+        'Baja **en unos 3 s** hasta estirar los brazos.',
+      ],
+      mistakes: [
+        '**Mecer el torso** para terminar la repetición.',
+        '**Codos que se adelantan**: el hombro toma el trabajo.',
+      ],
+      notes: ['Para más tensión, pisa la banda con los pies más abiertos o usa una más dura.'],
+    },
+    en: {
+      summary:
+        'Biceps curl with a band underfoot. Main cue: **elbows pinned to your sides** and lower slowly: the band pulls harder at the top than at the bottom.',
+      execution: [
+        'Stand on the band, feet hip-width apart, holding the ends palms forward.',
+        'Curl the hands toward the shoulders **without moving the elbows**, squeezing at the top.',
+        'Lower **in about 3 s** until the arms are straight.',
+      ],
+      mistakes: [
+        '**Swinging the torso** to finish the rep.',
+        '**Elbows drifting forward**: the shoulder takes over.',
+      ],
+      notes: ['For more tension, stand with the feet wider on the band or use a stronger one.'],
+    },
+  },
+  'single-arm-dumbbell-overhead-extension': {
+    es: {
+      summary:
+        'Tríceps tras nuca con una mancuerna a una mano. Indicación principal: **el codo apunta al techo y no se mueve**; baja la mancuerna detrás de la cabeza y extiende.',
+      execution: [
+        'Sentado con respaldo o de pie, la mancuerna arriba con el brazo estirado junto a la oreja; la otra mano puede sujetar el codo.',
+        'Baja **controlando** la mancuerna detrás de la cabeza, hacia el hombro contrario, hasta sentir el estiramiento.',
+        'Extiende hasta **casi bloquear**; termina un lado y cambia.',
+      ],
+      mistakes: [
+        '**Abrir el codo** hacia el lado: el hombro entra y el tríceps pierde tensión.',
+        '**Arquear la lumbar**: abdomen firme toda la serie.',
+      ],
+      notes: [
+        'Anota el peso de **una** mancuerna. Con una mano cada brazo encuentra su propio recorrido; si el hombro molesta, prueba en polea.',
+      ],
+    },
+    en: {
+      summary:
+        'One-arm dumbbell overhead triceps extension. Main cue: **the elbow points at the ceiling and stays still**; lower the dumbbell behind the head and extend.',
+      execution: [
+        'Seated with a backrest or standing, the dumbbell overhead with the arm straight next to the ear; the other hand can hold the elbow.',
+        'Lower the dumbbell **under control** behind the head, toward the opposite shoulder, until you feel the stretch.',
+        'Extend to **almost lockout**; finish one side, then switch.',
+      ],
+      mistakes: [
+        '**Flaring the elbow** out: the shoulder joins in and the triceps loses tension.',
+        '**Arching the lower back**: abs braced the whole set.',
+      ],
+      notes: [
+        'Log the weight of **one** dumbbell. One arm at a time lets each arm find its own range; if the shoulder complains, try the cable.',
+      ],
+    },
+  },
+  'single-arm-cable-overhead-extension': {
+    es: {
+      summary:
+        'Tríceps tras nuca en polea a una mano. Indicación principal: **el codo junto a la cabeza y quieto**; la polea mantiene la tensión en todo el recorrido.',
+      setup: [
+        'Polea baja con agarradera; de espaldas a la torre, el brazo arriba con el codo flexionado junto a la cabeza.',
+      ],
+      execution: [
+        'Extiende el codo **hacia arriba y un poco al frente** hasta casi bloquear.',
+        'Regresa **controlando** hasta que la mano quede detrás de la cabeza y sientas el estiramiento.',
+        'Termina todas las repeticiones de un lado y cambia.',
+      ],
+      mistakes: [
+        '**Mover el brazo** desde el hombro: solo se mueve el antebrazo.',
+        '**Abrir el codo** hacia el lado al extender.',
+      ],
+    },
+    en: {
+      summary:
+        'One-arm cable overhead triceps extension. Main cue: **elbow next to the head and still**; the cable keeps the tension through the whole range.',
+      setup: [
+        'Low pulley with a handle; facing away from the tower, the arm overhead with the elbow bent next to the head.',
+      ],
+      execution: [
+        'Extend the elbow **up and slightly forward** to almost lockout.',
+        'Return **under control** until the hand is behind the head and you feel the stretch.',
+        'Finish every rep on one side, then switch.',
+      ],
+      mistakes: [
+        '**Moving the upper arm** from the shoulder: only the forearm moves.',
+        '**Flaring the elbow** out as you extend.',
+      ],
+    },
+  },
+  'rope-pushdown': {
+    es: {
+      summary:
+        'Extensiones de tríceps en polea alta con cuerda. Indicación principal: **codos pegados al costado** y abre la cuerda abajo, con las manos a los lados de los muslos.',
+      execution: [
+        'Polea alta con la cuerda, palmas frente a frente, codos pegados al costado y un poco hacia el frente.',
+        'Extiende los codos hacia abajo **separando las manos** al final, apretando el tríceps.',
+        'Sube **controlando** hasta que los antebrazos queden un poco arriba de paralelo.',
+      ],
+      mistakes: [
+        '**Echar el cuerpo encima** del peso: el torso se queda quieto.',
+        '**Codos que suben** al regresar: se mueven solo los antebrazos.',
+      ],
+    },
+    en: {
+      summary:
+        'Triceps pushdown on a high pulley with the rope. Main cue: **elbows pinned to your sides**, and spread the rope at the bottom, hands beside the thighs.',
+      execution: [
+        'High pulley with the rope, palms facing each other, elbows at your sides and slightly forward.',
+        'Extend the elbows down, **spreading the hands** at the end, squeezing the triceps.',
+        'Return **under control** until the forearms are a little above parallel.',
+      ],
+      mistakes: [
+        '**Leaning over the weight**: the torso stays still.',
+        '**Elbows rising** on the way up: only the forearms move.',
+      ],
+    },
+  },
+  'single-arm-cable-pushdown': {
+    es: {
+      summary:
+        'Extensión de tríceps en polea alta a una mano, con agarradera. Indicación principal: **el codo pegado al costado**; extiende hasta bloquear y aprieta.',
+      execution: [
+        'Polea alta con agarradera en una mano (palma hacia abajo o hacia arriba), el codo pegado al costado.',
+        'Extiende el codo hacia abajo **hasta bloquear**, apretando el tríceps un segundo.',
+        'Sube **controlando**; termina un lado y cambia.',
+      ],
+      mistakes: [
+        '**Despegar el codo** del costado: el hombro entra en la repetición.',
+        '**Girar el torso** para empujar con el cuerpo.',
+      ],
+      notes: ['Con la palma hacia arriba (agarre supino) el codo tiende a quedarse más quieto.'],
+    },
+    en: {
+      summary:
+        'One-arm triceps pushdown on a high pulley with a handle. Main cue: **elbow pinned to your side**; extend to lockout and squeeze.',
+      execution: [
+        'High pulley with a handle in one hand (palm down or up), the elbow at your side.',
+        'Extend the elbow down **to lockout**, squeezing the triceps for a second.',
+        'Return **under control**; finish one side, then switch.',
+      ],
+      mistakes: [
+        '**Letting the elbow drift** off your side: the shoulder joins the rep.',
+        '**Twisting the torso** to push with the body.',
+      ],
+      notes: ['Palm up (an underhand grip) tends to keep the elbow stiller.'],
+    },
+  },
+  'band-pushdown': {
+    es: {
+      summary:
+        'Extensiones de tríceps con banda anclada arriba (en una puerta o una barra). Indicación principal: **codos pegados al costado** y estira los brazos hasta abajo.',
+      execution: [
+        'Ancla la banda en lo alto y tómala con las dos manos, codos pegados al costado.',
+        'Extiende los codos hacia abajo **hasta estirar los brazos**, apretando el tríceps.',
+        'Sube **en unos 3 s** hasta que los antebrazos queden un poco arriba de paralelo.',
+      ],
+      mistakes: [
+        '**Mover los codos** hacia el frente al regresar.',
+        '**Inclinarte** sobre la banda para empujar con el cuerpo.',
+      ],
+      notes: ['Para más tensión, da un paso atrás o usa una banda más dura.'],
+    },
+    en: {
+      summary:
+        'Triceps pushdown with a band anchored high (a door or a bar). Main cue: **elbows pinned to your sides** and straighten the arms all the way down.',
+      execution: [
+        'Anchor the band high and hold it with both hands, elbows at your sides.',
+        'Extend the elbows down **until the arms are straight**, squeezing the triceps.',
+        'Return **in about 3 s** until the forearms are a little above parallel.',
+      ],
+      mistakes: [
+        '**Moving the elbows** forward on the way up.',
+        '**Leaning** over the band to push with the body.',
+      ],
+      notes: ['For more tension, step back or use a stronger band.'],
     },
   },
 };

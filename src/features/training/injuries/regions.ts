@@ -216,6 +216,37 @@ export const EXERCISE_REGIONS: Readonly<Record<string, R>> = {
   'machine-crunch': LOADED_FLEXION,
   'decline-sit-up': LOADED_FLEXION,
   'hanging-knee-raise': ['lumbar', 'hip', 'shoulder', 'wrist'],
+  // Variants (seed v22), each read like its family's own kit.
+  'smith-machine-shoulder-press': ['upper_back', 'shoulder', 'elbow'],
+  // Standing, one dumbbell: the trunk resists the lean as the barbell's does.
+  'single-arm-dumbbell-shoulder-press': STANDING_PRESS,
+  'smith-machine-incline-press': MACHINE_PRESS,
+  'machine-incline-press': MACHINE_PRESS,
+  'incline-push-up': PUSH_UP,
+  'cable-rear-delt-fly': RAISE,
+  'cable-face-pull': RAISE,
+  'single-arm-cable-row': ROW_SUPPORTED,
+  // Hanging under a bar, the body straight: the grip holds it, the back rests.
+  'inverted-row': ROW_FREE_HAND,
+  'single-arm-lat-pulldown': OVERHEAD_PULL,
+  'single-leg-press': SUPPORTED_SQUAT,
+  'machine-hip-thrust': ['hip'],
+  'smith-machine-hip-thrust': ['hip'],
+  'single-leg-hip-thrust': ['hip'],
+  'glute-bridge': ['hip'],
+  'seated-leg-curl': KNEE_ONLY,
+  'single-leg-extension': KNEE_ONLY,
+  'calf-press': CALF,
+  'concentration-curl': CURL_FREE,
+  'dumbbell-preacher-curl': CURL_FREE,
+  // The arm drawn back behind the body stretches the front of the shoulder.
+  'bayesian-cable-curl': ['shoulder', 'elbow'],
+  'band-curl': ARM_HELD,
+  'single-arm-dumbbell-overhead-extension': OVERHEAD_EXT_FREE,
+  'single-arm-cable-overhead-extension': OVERHEAD_EXT_CABLE,
+  'rope-pushdown': ARM_HELD,
+  'single-arm-cable-pushdown': ARM_HELD,
+  'band-pushdown': ARM_HELD,
 };
 
 /**

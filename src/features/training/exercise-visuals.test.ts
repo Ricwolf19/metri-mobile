@@ -70,6 +70,24 @@ describe('visualIdFor', () => {
     expect(visualIdFor({ id, name })).toBeNull();
   });
 
+  // v22: the bridge shares the warm-up's frames (the same movement); every
+  // other new variant is drawn nowhere in the library, so it shows none.
+  it('shows the glute bridge its own frames', () => {
+    expect(visualIdFor({ id: 'glute-bridge', name: 'whatever' })).toBe('glute-bridge');
+  });
+
+  it.each([
+    ['single-arm-dumbbell-overhead-extension', 'Single-Arm Dumbbell Overhead Extension'],
+    ['single-arm-cable-overhead-extension', 'Single-Arm Cable Overhead Extension'],
+    ['rope-pushdown', 'Rope Pushdown'],
+    ['smith-machine-incline-press', 'Smith Machine Incline Press'],
+    ['seated-leg-curl', 'Seated Leg Curl'],
+    ['single-leg-press', 'Single-Leg Press'],
+    ['concentration-curl', 'Concentration Curl'],
+  ])("the v22 variant %s shows no art rather than a sibling's", (id, name) => {
+    expect(visualIdFor({ id, name })).toBeNull();
+  });
+
   // Custom exercises match by name against the EN+ES catalog names.
   it.each([
     ['exact ES name', 'Peso muerto convencional', 'deadlift'],

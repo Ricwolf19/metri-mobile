@@ -46,6 +46,63 @@ const wipe = () => {
   db.run(sql`DELETE FROM app_meta`);
 };
 
+/** Every exercise v22 brought, and the ones among them logged per side. */
+const V22_EXERCISES = [
+  'smith-machine-shoulder-press',
+  'single-arm-dumbbell-shoulder-press',
+  'smith-machine-incline-press',
+  'machine-incline-press',
+  'incline-push-up',
+  'cable-rear-delt-fly',
+  'cable-face-pull',
+  'single-arm-cable-row',
+  'inverted-row',
+  'single-arm-lat-pulldown',
+  'single-leg-press',
+  'machine-hip-thrust',
+  'smith-machine-hip-thrust',
+  'single-leg-hip-thrust',
+  'glute-bridge',
+  'seated-leg-curl',
+  'single-leg-extension',
+  'calf-press',
+  'concentration-curl',
+  'dumbbell-preacher-curl',
+  'bayesian-cable-curl',
+  'band-curl',
+  'single-arm-dumbbell-overhead-extension',
+  'single-arm-cable-overhead-extension',
+  'rope-pushdown',
+  'single-arm-cable-pushdown',
+  'band-pushdown',
+];
+const V22_UNILATERAL = [
+  'single-arm-dumbbell-shoulder-press',
+  'single-arm-cable-row',
+  'single-arm-lat-pulldown',
+  'single-leg-press',
+  'single-leg-hip-thrust',
+  'single-leg-extension',
+  'concentration-curl',
+  'dumbbell-preacher-curl',
+  'bayesian-cable-curl',
+  'single-arm-dumbbell-overhead-extension',
+  'single-arm-cable-overhead-extension',
+  'single-arm-cable-pushdown',
+];
+/** The pre-v4 catalog's ids v4 retired: on an old install each may be a lifter's own row. */
+const PRE_V4_RETIRED = [
+  'chest-dip',
+  'front-squat',
+  'face-pull',
+  'arnold-press',
+  'plank',
+  'hanging-leg-raise',
+  'russian-twist',
+  'rowing-machine',
+  'stationary-bike',
+];
+
 describe('seedTraining v4', () => {
   beforeEach(wipe);
 
@@ -152,21 +209,25 @@ describe('seedTraining v4', () => {
       .all()
       .map((r) => r.id)
       .sort();
-    expect(flagged).toEqual([
-      'bulgarian-split-squat',
-      'cable-kickback',
-      'cable-lateral-raise',
-      'dumbbell-kickback',
-      'dumbbell-row',
-      'front-foot-elevated-split-squat',
-      'reverse-lunge',
-      'single-leg-calf-raise',
-      'single-leg-romanian-deadlift',
-      'split-squat',
-      'standing-leg-curl',
-      'step-up',
-      'walking-lunge',
-    ]);
+    expect(flagged).toEqual(
+      [
+        'bulgarian-split-squat',
+        'cable-kickback',
+        'cable-lateral-raise',
+        'dumbbell-kickback',
+        'dumbbell-row',
+        'front-foot-elevated-split-squat',
+        'reverse-lunge',
+        'single-leg-calf-raise',
+        'single-leg-romanian-deadlift',
+        'split-squat',
+        'standing-leg-curl',
+        'step-up',
+        'walking-lunge',
+        // v22's one-side variants.
+        ...V22_UNILATERAL,
+      ].sort(),
+    );
   });
 
   it('v9 re-seed flips the flag on an install that already had the row', async () => {
@@ -1083,6 +1144,105 @@ describe('seedTraining v4', () => {
     expect(seeded.every((e) => !e.isCustom && e.userId === null)).toBe(true);
     expect(seeded.find((e) => e.id === 'push-up')?.name).toBe('Push-Up');
     expect(enrolledCopy()).toEqual(before);
+  });
+
+  it('v22 adds the variants to a v21 install and touches nothing the lifter keeps', async () => {
+    // Arrange: a v21 install running Progression, without the v22 rows, with a
+    // pushdown setting, a logged pushdown set and the lifter's own rope pushdown.
+    await seedTraining();
+    db.insert(users).values({ id: 'u-1', email: null, authKind: 'local', displayName: 'R' }).run();
+    const tplDays = db
+      .select({ id: workoutDays.id })
+      .from(workoutDays)
+      .where(
+        and(like(workoutDays.routineId, 'metri-progression%'), isNull(workoutDays.userProgramId)),
+      )
+      .all();
+    const enrollment = enrollInProgram(
+      'u-1',
+      'metri-progression',
+      tplDays.map((d) => ({ dayId: d.id, weekday: 2 })),
+    );
+    db.delete(exercises).where(inArray(exercises.id, V22_EXERCISES)).run();
+    const stale = new Date(1_000);
+    db.insert(exercises)
+      .values({
+        id: 'u1-rope',
+        name: 'Rope Pushdown',
+        category: 'arms',
+        primaryMuscles: ['triceps'],
+        secondaryMuscles: [],
+        equipment: 'cable',
+        isCustom: true,
+        userId: 'u-1',
+        updatedAt: stale,
+      })
+      .run();
+    db.insert(exerciseSettings)
+      .values({
+        id: 'pushdown-setting',
+        userId: 'u-1',
+        exerciseId: 'tricep-pushdown',
+        restSeconds: 60,
+        alternativeExerciseIds: ['u1-rope'],
+        updatedAt: stale,
+      })
+      .run();
+    db.insert(workoutLogs)
+      .values({
+        id: 'log-1',
+        userId: 'u-1',
+        userProgramId: enrollment.id,
+        workoutDayId: tplDays[0].id,
+        weekNumber: 1,
+        status: 'completed',
+        startedAt: stale,
+      })
+      .run();
+    db.insert(setLogs)
+      .values({
+        id: 'set-1',
+        workoutLogId: 'log-1',
+        exerciseId: 'tricep-pushdown',
+        setNumber: 1,
+        weightKg: 30,
+        reps: 12,
+      })
+      .run();
+    const kept = () => ({
+      custom: db.select().from(exercises).where(eq(exercises.id, 'u1-rope')).all(),
+      settings: db.select().from(exerciseSettings).all(),
+      sets: db.select().from(setLogs).all(),
+      slots: db.select().from(workoutDayExercises).all(),
+      weeks: db.select().from(weekConfigs).all(),
+      routines: db.select().from(routines).all(),
+    });
+    const before = kept();
+    backTo('21');
+
+    // Act
+    await seedTraining();
+
+    // Assert: every variant is a catalog row, flagged per side where it is one…
+    const seeded = db.select().from(exercises).where(inArray(exercises.id, V22_EXERCISES)).all();
+    expect(seeded.map((e) => e.id).sort()).toEqual([...V22_EXERCISES].sort());
+    expect(seeded.every((e) => !e.isCustom && e.userId === null)).toBe(true);
+    expect(
+      seeded
+        .filter((e) => e.unilateral)
+        .map((e) => e.id)
+        .sort(),
+    ).toEqual([...V22_UNILATERAL].sort());
+    // …and nothing the lifter keeps moved: their own exercise, settings,
+    // history, the templates and the enrolled copy are as they were.
+    expect(kept()).toEqual(before);
+    expect(db.select().from(exercises).all()).toHaveLength(EXERCISE_SEEDS.length + 1);
+  });
+
+  // A pre-v4 id may be a row v4 handed to the lifter; the upsert would take it back.
+  it('brings no pre-v4 id back with v22', () => {
+    expect(V22_EXERCISES.filter((id) => PRE_V4_RETIRED.includes(id))).toEqual([]);
+    expect(V22_EXERCISES.every((id) => EXERCISE_SEEDS.some((e) => e.id === id))).toBe(true);
   });
 
   it('v13 re-seed stamps the RM-test week on an existing template routine and nothing else', async () => {

@@ -11,7 +11,14 @@ import { exerciseHeads, knownHeads, type MuscleHead } from './muscles';
  * one variant's loads to another's.
  */
 const FAMILIES: readonly (readonly string[])[] = [
-  ['overhead-press', 'seated-barbell-press', 'seated-dumbbell-press', 'machine-shoulder-press'],
+  [
+    'overhead-press',
+    'seated-barbell-press',
+    'seated-dumbbell-press',
+    'machine-shoulder-press',
+    'smith-machine-shoulder-press',
+    'single-arm-dumbbell-shoulder-press',
+  ],
   [
     'barbell-bench-press',
     'dumbbell-bench-press',
@@ -22,11 +29,18 @@ const FAMILIES: readonly (readonly string[])[] = [
   ],
   // Their own family, not the bench's: an id lives in one family, and standard →
   // deficit → feet raised is the progression a home lifter swaps along first.
-  ['push-up', 'deficit-push-up', 'decline-push-up'],
+  // The hands-raised push-up is the step before the floor.
+  ['push-up', 'deficit-push-up', 'decline-push-up', 'incline-push-up'],
   ['close-grip-bench-press', 'close-grip-push-up'],
-  ['incline-bench-press', 'incline-dumbbell-press'],
+  [
+    'incline-bench-press',
+    'incline-dumbbell-press',
+    'smith-machine-incline-press',
+    'machine-incline-press',
+  ],
   ['dumbbell-fly', 'cable-fly', 'machine-fly'],
-  ['rear-delt-fly', 'machine-rear-delt-fly', 'band-pull-apart'],
+  ['rear-delt-fly', 'machine-rear-delt-fly', 'band-pull-apart', 'cable-rear-delt-fly'],
+  ['band-face-pull', 'cable-face-pull'],
   ['lateral-raise', 'cable-lateral-raise', 'machine-lateral-raise'],
   [
     'machine-row',
@@ -36,6 +50,8 @@ const FAMILIES: readonly (readonly string[])[] = [
     'barbell-row',
     'chest-supported-row',
     'band-row',
+    'single-arm-cable-row',
+    'inverted-row',
   ],
   // The grips are separate exercises (their loads never cross), but on one
   // machine and one pattern they are each other's first swap.
@@ -50,6 +66,7 @@ const FAMILIES: readonly (readonly string[])[] = [
     'negative-pull-up',
     'band-assisted-pull-up',
     'band-lat-pulldown',
+    'single-arm-lat-pulldown',
   ],
   ['pullover', 'cable-pullover'],
   [
@@ -59,6 +76,8 @@ const FAMILIES: readonly (readonly string[])[] = [
     'hack-squat',
     'leg-press',
     'kettlebell-goblet-squat',
+    // The leg press one leg at a time: the same machine, so its first swap.
+    'single-leg-press',
   ],
   // One leg at a time: a lunge family rather than a squat variant, so the
   // per-side log and the dumbbell-per-hand entry stay among their own kind.
@@ -71,10 +90,23 @@ const FAMILIES: readonly (readonly string[])[] = [
     'step-up',
   ],
   ['romanian-deadlift', 'dumbbell-romanian-deadlift', 'single-leg-romanian-deadlift'],
-  ['lying-leg-curl', 'standing-leg-curl', 'nordic-hamstring-curl', 'sliding-leg-curl'],
-  // The one quad isolation that needs no machine.
-  ['leg-extension', 'sissy-squat'],
-  ['standing-calf-raise', 'seated-calf-raise', 'single-leg-calf-raise'],
+  [
+    'hip-thrust',
+    'machine-hip-thrust',
+    'smith-machine-hip-thrust',
+    'single-leg-hip-thrust',
+    'glute-bridge',
+  ],
+  [
+    'lying-leg-curl',
+    'standing-leg-curl',
+    'nordic-hamstring-curl',
+    'sliding-leg-curl',
+    'seated-leg-curl',
+  ],
+  // The sissy squat: the one quad isolation that needs no machine.
+  ['leg-extension', 'sissy-squat', 'single-leg-extension'],
+  ['standing-calf-raise', 'seated-calf-raise', 'single-leg-calf-raise', 'calf-press'],
   ['crunch', 'cable-crunch', 'decline-sit-up', 'machine-crunch', 'hanging-knee-raise'],
   // Supinated curls only: the hammer curl is a different grip, not different kit.
   [
@@ -86,13 +118,26 @@ const FAMILIES: readonly (readonly string[])[] = [
     'spider-curl',
     'barbell-spider-curl',
     'incline-dumbbell-curl',
+    'concentration-curl',
+    'dumbbell-preacher-curl',
+    'bayesian-cable-curl',
+    'band-curl',
   ],
   ['hammer-curl', 'cable-hammer-curl'],
   // Overhead ("tras nuca") and lying ("press francés") are different movements,
   // not different kit: two families, each with its own implements.
-  ['overhead-tricep-extension', 'cable-overhead-extension', 'french-press'],
+  [
+    'overhead-tricep-extension',
+    'cable-overhead-extension',
+    'french-press',
+    'single-arm-dumbbell-overhead-extension',
+    'single-arm-cable-overhead-extension',
+  ],
   ['skullcrusher', 'barbell-skullcrusher'],
   ['cable-kickback', 'dumbbell-kickback'],
+  // The bar, the rope and one handle are grips of one movement (separate
+  // exercises, as the pulldown grips are); the band is the home version.
+  ['tricep-pushdown', 'rope-pushdown', 'single-arm-cable-pushdown', 'band-pushdown'],
 ];
 
 const FAMILY_OF: ReadonlyMap<string, readonly string[]> = new Map(

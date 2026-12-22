@@ -164,4 +164,36 @@ export const CATALOG_REST_SECONDS: Readonly<Record<string, number>> = {
   'band-face-pull': SMALL_ISOLATION,
   'band-pull-apart': SMALL_ISOLATION,
   'hanging-knee-raise': SMALL_ISOLATION,
+
+  // Variants (seed v22) take their family's tier: a Smith press the Smith
+  // bench's, a guided machine its machine's, one side at a time the two-sided
+  // lift's (the header's unilateral rule). The glute bridge is a hip extension
+  // with no load to brace, a large-muscle isolation.
+  'smith-machine-shoulder-press': FREE_WEIGHT_COMPOUND,
+  'single-arm-dumbbell-shoulder-press': FREE_WEIGHT_COMPOUND,
+  'smith-machine-incline-press': FREE_WEIGHT_COMPOUND,
+  'single-leg-press': HEAVY_COMPOUND,
+  'machine-incline-press': SUPPORTED_COMPOUND,
+  'incline-push-up': SUPPORTED_COMPOUND,
+  'single-arm-cable-row': SUPPORTED_COMPOUND,
+  'inverted-row': SUPPORTED_COMPOUND,
+  'single-arm-lat-pulldown': SUPPORTED_COMPOUND,
+  'machine-hip-thrust': SUPPORTED_COMPOUND,
+  'smith-machine-hip-thrust': SUPPORTED_COMPOUND,
+  'single-leg-hip-thrust': SUPPORTED_COMPOUND,
+  'glute-bridge': LARGE_ISOLATION,
+  'seated-leg-curl': LARGE_ISOLATION,
+  'single-leg-extension': LARGE_ISOLATION,
+  'calf-press': SMALL_ISOLATION,
+  'cable-rear-delt-fly': SMALL_ISOLATION,
+  'cable-face-pull': SMALL_ISOLATION,
+  'concentration-curl': SMALL_ISOLATION,
+  'dumbbell-preacher-curl': SMALL_ISOLATION,
+  'bayesian-cable-curl': SMALL_ISOLATION,
+  'band-curl': SMALL_ISOLATION,
+  'single-arm-dumbbell-overhead-extension': SMALL_ISOLATION,
+  'single-arm-cable-overhead-extension': SMALL_ISOLATION,
+  'rope-pushdown': SMALL_ISOLATION,
+  'single-arm-cable-pushdown': SMALL_ISOLATION,
+  'band-pushdown': SMALL_ISOLATION,
 };

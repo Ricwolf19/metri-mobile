@@ -108,9 +108,19 @@ import { warmupSeeds } from './warmup-content';
  * the new lists onto the built-in rows; a custom exercise has a random id and
  * `is_custom`, so it is never touched, and nothing logged moves: the body map,
  * the week's sets and the fatigue read the new lists back over old sets too.
+ *
+ * v22 adds 27 variants of movements the catalog already teaches (owner's
+ * report, 2026-12-21: the overhead extension one arm at a time): the Smith and
+ * machine presses, one-arm rows, pulldowns, curls and triceps work, the
+ * single-leg press and extension, the hip-thrust family, the seated leg curl,
+ * the calf press, cable face pulls and rear-delt flies, bands and body weight
+ * at home. Inserts only, through `seedExercises`' upsert: no id is a pre-v4 one
+ * (a row v4 demoted stays the lifter's), a custom exercise's random id never
+ * collides, and nothing a lifter keeps about an exercise (`exercise_settings`,
+ * notes, history) nor any template or enrolled slot is touched.
  */
 const SEED_KEY = 'training_seed_version';
-const SEED_VERSION = 21;
+const SEED_VERSION = 22;
 
 /** The version this install last seeded at; 0 before its first seed. */
 const seededVersion = (): number => {

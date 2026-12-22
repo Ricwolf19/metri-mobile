@@ -82,7 +82,8 @@ keep their source slug as the file name:
 `cycling`, `band-pull-apart`, `glute-bridge`, `dead-bug`, `scapular-push-up`,
 `bodyweight-squat`, `cat-cow-stretch`, `kneeling-hip-flexor-stretch`,
 `hamstring-stretch`, `doorway-chest-stretch`, `wall-calf-stretch`. The catalog's
-`band-pull-apart` exercise (seed v19) shows the same `band-pull-apart` files.
+`band-pull-apart` exercise (seed v19) shows the same `band-pull-apart` files, and
+its `glute-bridge` exercise (seed v22) the same `glute-bridge` files.
 
 These assets remain under CC BY-SA 4.0. The app's source code is licensed
 separately and is not a derivative of the images.

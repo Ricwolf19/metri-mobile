@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { Equipment } from '@/db/schema';
 
+import { EXERCISE_SEEDS } from './exercises.seed';
+
 import {
   DEFAULT_BAR_KG,
   defaultBarKg,
@@ -295,6 +297,20 @@ describe('reconcileLoad', () => {
       expect(hands(id, true)).toBe(2);
     expect(hands('kettlebell-swing', false, 'kettlebell')).toBe(1);
     expect(hands('kettlebell-goblet-squat', false, 'kettlebell')).toBe(1);
+    // v22's one-arm dumbbell lifts, as the catalog ships them: the row's
+    // number is the one dumbbell the working arm holds, never a pair.
+    for (const id of [
+      'single-arm-dumbbell-overhead-extension',
+      'single-arm-dumbbell-shoulder-press',
+      'concentration-curl',
+      'dumbbell-preacher-curl',
+    ]) {
+      const seed = EXERCISE_SEEDS.find((e) => e.id === id)!;
+      expect({
+        id,
+        hands: exerciseHands({ ...seed, unilateral: seed.unilateral ?? false }),
+      }).toEqual({ id, hands: 1 });
+    }
   });
 });
 

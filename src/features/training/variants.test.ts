@@ -9,6 +9,8 @@ describe('equipmentVariants', () => {
       'seated-barbell-press',
       'seated-dumbbell-press',
       'machine-shoulder-press',
+      'smith-machine-shoulder-press',
+      'single-arm-dumbbell-shoulder-press',
     ]);
     expect(equipmentVariants('my-custom-thing')).toEqual([]);
   });
@@ -33,7 +35,11 @@ describe('equipmentVariants', () => {
   // Home: the push-ups progress among themselves (standard, deficit, feet
   // raised), and a chin-up is a pull-up's first swap either way.
   it('keeps the push-ups a family of their own and the chin-up beside the pull-up', () => {
-    expect(equipmentVariants('push-up')).toEqual(['deficit-push-up', 'decline-push-up']);
+    expect(equipmentVariants('push-up')).toEqual([
+      'deficit-push-up',
+      'decline-push-up',
+      'incline-push-up',
+    ]);
     expect(equipmentVariants('barbell-bench-press')).not.toContain('push-up');
     expect(equipmentVariants('close-grip-push-up')).toEqual(['close-grip-bench-press']);
     expect(equipmentVariants('pull-up')).toContain('chin-up');
@@ -48,6 +54,49 @@ describe('equipmentVariants', () => {
     expect(byId.get('walking-lunge')?.unilateral).toBe(true);
   });
 
+  // v22 (owner's report: the overhead extension done one arm at a time): the
+  // one-side and other-kit versions sit in their movement's family, so the
+  // session's swap sheet offers them from the planned exercise and back.
+  it.each([
+    ['overhead-tricep-extension', 'single-arm-dumbbell-overhead-extension'],
+    ['cable-overhead-extension', 'single-arm-cable-overhead-extension'],
+    ['tricep-pushdown', 'rope-pushdown'],
+    ['tricep-pushdown', 'single-arm-cable-pushdown'],
+    ['tricep-pushdown', 'band-pushdown'],
+    ['dumbbell-curl', 'concentration-curl'],
+    ['preacher-curl', 'dumbbell-preacher-curl'],
+    ['cable-curl', 'bayesian-cable-curl'],
+    ['dumbbell-curl', 'band-curl'],
+    ['lat-pulldown', 'single-arm-lat-pulldown'],
+    ['seated-cable-row', 'single-arm-cable-row'],
+    ['barbell-row', 'inverted-row'],
+    ['leg-press', 'single-leg-press'],
+    ['leg-extension', 'single-leg-extension'],
+    ['lying-leg-curl', 'seated-leg-curl'],
+    ['standing-calf-raise', 'calf-press'],
+    ['hip-thrust', 'machine-hip-thrust'],
+    ['hip-thrust', 'smith-machine-hip-thrust'],
+    ['hip-thrust', 'single-leg-hip-thrust'],
+    ['hip-thrust', 'glute-bridge'],
+    ['incline-bench-press', 'smith-machine-incline-press'],
+    ['incline-dumbbell-press', 'machine-incline-press'],
+    ['overhead-press', 'smith-machine-shoulder-press'],
+    ['seated-dumbbell-press', 'single-arm-dumbbell-shoulder-press'],
+    ['push-up', 'incline-push-up'],
+    ['rear-delt-fly', 'cable-rear-delt-fly'],
+    ['band-face-pull', 'cable-face-pull'],
+  ])('%s and %s swap both ways', (planned, variant) => {
+    expect(equipmentVariants(planned)).toContain(variant);
+    expect(equipmentVariants(variant)).toContain(planned);
+    expect(swapOptions({ exerciseId: planned, alternativeExerciseIds: [] })).toContain(variant);
+  });
+
+  it('keeps the lying French press apart from the one-arm overhead ones', () => {
+    expect(equipmentVariants('skullcrusher')).not.toContain(
+      'single-arm-dumbbell-overhead-extension',
+    );
+  });
+
   it('only names catalog exercises', () => {
     const ids = new Set(EXERCISE_SEEDS.map((e) => e.id));
     for (const id of ids) for (const v of equipmentVariants(id)) expect(ids).toContain(v);
@@ -58,7 +107,13 @@ describe('swapOptions', () => {
   it('lists slot alternatives first, then variants, without duplicates', () => {
     expect(
       swapOptions({ exerciseId: 'lying-leg-curl', alternativeExerciseIds: ['leg-extension'] }),
-    ).toEqual(['leg-extension', 'standing-leg-curl', 'nordic-hamstring-curl', 'sliding-leg-curl']);
+    ).toEqual([
+      'leg-extension',
+      'standing-leg-curl',
+      'nordic-hamstring-curl',
+      'sliding-leg-curl',
+      'seated-leg-curl',
+    ]);
     // Lying and overhead French presses are different movements: separate families.
     expect(equipmentVariants('skullcrusher')).toEqual(['barbell-skullcrusher']);
     expect(equipmentVariants('french-press')).not.toContain('skullcrusher');
@@ -78,6 +133,8 @@ describe('swapOptions', () => {
       'barbell-row',
       'chest-supported-row',
       'band-row',
+      'single-arm-cable-row',
+      'inverted-row',
     ]);
   });
 
@@ -94,6 +151,7 @@ describe('swapOptions', () => {
       'smith-machine-squat',
       'hack-squat',
       'kettlebell-goblet-squat',
+      'single-leg-press',
     ]);
   });
 });

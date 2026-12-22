@@ -28,6 +28,12 @@ const BAND_PULL_APART: Frames = [
   require('@/assets/exercises/band-pull-apart-2.png'),
   require('@/assets/exercises/band-pull-apart-3.png'),
 ];
+/** The warm-up's bridge, and the catalog's (seed v22): the same movement on the floor. */
+const GLUTE_BRIDGE: Frames = [
+  require('@/assets/exercises/glute-bridge-1.png'),
+  require('@/assets/exercises/glute-bridge-2.png'),
+  require('@/assets/exercises/glute-bridge-3.png'),
+];
 
 const EXERCISE_FRAMES = {
   'barbell-back-squat': [
@@ -327,6 +333,7 @@ const EXERCISE_FRAMES = {
     require('@/assets/exercises/hanging-knee-raise-2.png'),
     require('@/assets/exercises/hanging-knee-raise-3.png'),
   ],
+  'glute-bridge': GLUTE_BRIDGE,
 } satisfies Record<VisualId, Frames>;
 
 /** Warm-up step demos — same library and licence as the exercise frames. */
@@ -337,11 +344,7 @@ const WARMUP_FRAMES = {
     require('@/assets/exercises/cycling-3.png'),
   ],
   'band-pull-apart': BAND_PULL_APART,
-  'glute-bridge': [
-    require('@/assets/exercises/glute-bridge-1.png'),
-    require('@/assets/exercises/glute-bridge-2.png'),
-    require('@/assets/exercises/glute-bridge-3.png'),
-  ],
+  'glute-bridge': GLUTE_BRIDGE,
   'dead-bug': [
     require('@/assets/exercises/dead-bug-1.png'),
     require('@/assets/exercises/dead-bug-2.png'),
