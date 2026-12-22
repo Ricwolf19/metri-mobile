@@ -1,9 +1,17 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { ChevronRightIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { Button, Card, Screen, SectionLabel, useToast } from '@/components/ui';
+import {
+  Button,
+  Card,
+  ClampedText,
+  EmptyState,
+  NavRow,
+  Screen,
+  SectionLabel,
+  useToast,
+} from '@/components/ui';
 import { BODY_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { PlanTotals } from '@/features/nutrition/components/PlanTotals';
@@ -15,7 +23,6 @@ import { useOnePress } from '@/features/nutrition/useOnePress';
 import { useI18n, useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTodayKey } from '@/lib/useTodayKey';
-import { useTheme } from '@/theme/theme-context';
 
 /**
  * A day plan: its meals, what the day adds up to, and one tap to log all of it. With a phase
@@ -31,7 +38,6 @@ const PlanDetail = () => {
   const toast = useToast();
   const { user } = useAuth();
   const today = useTodayKey();
-  const { muted } = useTheme();
   const targets = usePhaseTargets(user?.id ?? '');
   const once = useOnePress();
 
@@ -39,7 +45,9 @@ const PlanDetail = () => {
   if (!plan || !user) {
     return (
       <Screen contentClassName="px-5" header={<TopBar showBack />}>
-        <Text className="mt-8 text-sm text-ink-300">{t('food.notFound')}</Text>
+        <View className="mt-8">
+          <EmptyState hint={t('food.notFound')} />
+        </View>
       </Screen>
     );
   }
@@ -79,7 +87,9 @@ const PlanDetail = () => {
     >
       {/* One plan, one page: its description and totals sit on it; only the meals, a list of
           rows to open, keep a card (owner's call, 2026-12-03). */}
-      <Text className={`mt-2 ${BODY_TEXT}`}>{planDescription(plan, locale)}</Text>
+      <ClampedText lines={4} className={`mt-2 ${BODY_TEXT}`}>
+        {planDescription(plan, locale)}
+      </ClampedText>
 
       <SectionLabel label={t('food.dayTotals')} />
       <PlanTotals fitted={fitted} targets={targets} />
@@ -87,8 +97,12 @@ const PlanDetail = () => {
       <SectionLabel label={t('food.theDay')} />
       <Card className="gap-0 py-1">
         {fitted.meals.map(({ slot, meal, totals }, i) => (
-          <Pressable
+          <NavRow
             key={`${slot}-${meal.id}`}
+            overline={t(`diary.meal.${slot}`)}
+            title={mealName(meal, locale)}
+            line={`${num(totals.kcal)} kcal`}
+            lineRole="meta"
             onPress={() =>
               router.push({
                 pathname: '/food/meal/[id]',
@@ -96,22 +110,8 @@ const PlanDetail = () => {
                 params: { id: meal.id, slot, plan: plan.id },
               })
             }
-            accessibilityRole="button"
-            className={['flex-row items-center py-3', i > 0 ? 'border-t border-ink-700' : ''].join(
-              ' ',
-            )}
-          >
-            <View className="min-w-0 flex-1 pr-2">
-              <Text className="font-mono-medium text-[10px] uppercase tracking-wider text-ink-300">
-                {t(`diary.meal.${slot}`)}
-              </Text>
-              <Text className="mt-0.5 text-sm text-ink-50" numberOfLines={1}>
-                {mealName(meal, locale)}
-              </Text>
-              <Text className="text-[11px] text-ink-400">{num(totals.kcal)} kcal</Text>
-            </View>
-            <ChevronRightIcon color={muted} size={16} />
-          </Pressable>
+            className={i > 0 ? 'border-t border-ink-700' : undefined}
+          />
         ))}
       </Card>
     </Screen>

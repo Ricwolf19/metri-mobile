@@ -1,14 +1,15 @@
 import { FlashList } from '@shopify/flash-list';
 import { Redirect, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { ChevronDownIcon, ChevronRightIcon, GalleryIcon } from '@/components/icons';
+import { GalleryIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   BlockingOverlay,
   Button,
   DatePicker,
+  DisclosureRow,
   Screen,
   SCREEN_GUTTER,
   ScreenLead,
@@ -18,7 +19,7 @@ import {
   useToast,
   useUnsavedGuard,
 } from '@/components/ui';
-import { CARD_TITLE, CONTROL_FONT_SCALE, HINT_TEXT } from '@/components/ui/typography';
+import { HINT_TEXT } from '@/components/ui/typography';
 import { LockGate } from '@/features/app-lock/LockGate';
 import { useAuth } from '@/features/auth/auth-context';
 import { pickManyFromLibrary } from '@/features/photos/capture';
@@ -61,7 +62,7 @@ const ImportContent = () => {
   const toast = useToast();
   const today = useTodayKey();
   const { dateKey } = useDateFormat();
-  const { muted, brand } = useTheme();
+  const { brand } = useTheme();
   const edge = useScrollEdge();
   const blocking = useBlockingTask<'import'>();
   const [items, setItems] = useState<DraftItem[]>([]);
@@ -159,33 +160,13 @@ const ImportContent = () => {
       {undated ? (
         <View className="mt-4">
           <Text className={HINT_TEXT}>{t('photos.importUndated')}</Text>
-          <Pressable
+          <DisclosureRow
+            label={t('photos.date')}
+            value={dateKey(fallback)}
+            expanded={editingDate}
             onPress={() => setEditingDate((v) => !v)}
-            accessibilityRole="button"
-            accessibilityState={{ expanded: editingDate }}
-            className="mt-2 min-h-11 flex-row items-center justify-between gap-3 border-y border-ink-700 py-3"
-          >
-            <Text
-              maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-              className="shrink-0 text-sm text-ink-300"
-            >
-              {t('photos.date')}
-            </Text>
-            <View className="min-w-0 shrink flex-row items-center gap-1">
-              <Text
-                numberOfLines={1}
-                maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-                className={`shrink ${CARD_TITLE}`}
-              >
-                {dateKey(fallback)}
-              </Text>
-              {editingDate ? (
-                <ChevronDownIcon color={muted} size={18} />
-              ) : (
-                <ChevronRightIcon color={muted} size={18} />
-              )}
-            </View>
-          </Pressable>
+            className="mt-2"
+          />
           {editingDate ? (
             <View className="mt-2">
               <DatePicker

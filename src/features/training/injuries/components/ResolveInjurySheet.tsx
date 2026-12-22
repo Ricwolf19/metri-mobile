@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Controller } from 'react-hook-form';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ControlledInput, useOpenKey, useSaveForm } from '@/components/form';
 import { Button, DatePicker, Sheet, SheetForm } from '@/components/ui';
-import { CARD_TITLE, LABEL_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { useDateFormat } from '@/lib/useDateFormat';
@@ -12,6 +11,7 @@ import { useTodayKey } from '@/lib/useTodayKey';
 
 import { dateFromKey, localDateKey } from '../../dates';
 import { resolveInjury } from '../injuries.repo';
+import { DateTrigger } from './DateTrigger';
 
 type Props = {
   visible: boolean;
@@ -52,23 +52,17 @@ const ResolveForm = ({ onClose, userId, injuryId, startedOn }: Omit<Props, 'visi
 
   return (
     <SheetForm>
-      <Text className={`mb-1 ${LABEL_TEXT}`}>{t('injury.resolvedOnLabel')}</Text>
       <Controller
         control={form.control}
         name="resolvedOn"
         render={({ field }) => (
           <>
-            <Pressable
+            <DateTrigger
+              label={t('injury.resolvedOnLabel')}
+              value={dateKey(field.value)}
+              expanded={picking}
               onPress={() => setPicking((v) => !v)}
-              accessibilityRole="button"
-              accessibilityLabel={`${t('injury.resolvedOnLabel')}: ${dateKey(field.value)}`}
-              className="min-h-11 flex-row items-center gap-3"
-            >
-              <Text className={`min-w-0 flex-1 ${CARD_TITLE}`}>{dateKey(field.value)}</Text>
-              <Text className="shrink-0 text-sm text-brand">
-                {picking ? t('common.done') : t('injury.changeDate')}
-              </Text>
-            </Pressable>
+            />
             {picking ? (
               <View className="mt-3">
                 <DatePicker

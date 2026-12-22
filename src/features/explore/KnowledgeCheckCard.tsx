@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { BookIcon, ExternalLinkIcon, MapIcon, type IconProps } from '@/components/icons';
 import { Card } from '@/components/ui';
-import { CARD_TITLE, META_TEXT } from '@/components/ui/typography';
+import { CARD_TITLE, LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import { quizUrl, roadmapUrl } from '@/features/beta/links';
 import { useI18n, useT } from '@/i18n';
 import { openExternal } from '@/lib/open-external';
@@ -35,7 +35,7 @@ const WebLink = ({
       </View>
       <View className="flex-1 pr-2">
         <Text className={CARD_TITLE}>{title}</Text>
-        <Text className="mt-0.5 text-sm text-ink-300">{body}</Text>
+        <Text className={`mt-0.5 ${LEAD_TEXT}`}>{body}</Text>
       </View>
       <ExternalLinkIcon color={brand} size={18} />
     </Pressable>

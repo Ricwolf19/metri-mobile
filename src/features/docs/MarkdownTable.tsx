@@ -56,7 +56,7 @@ const GridTable = ({
         <Text
           key={c}
           className={[
-            'font-mono-medium text-[10px] uppercase tracking-wider text-ink-300',
+            'font-mono-medium text-xs uppercase tracking-wider text-ink-300',
             c === 0 ? 'flex-[1.3]' : 'flex-1 pl-2',
           ].join(' ')}
         >
@@ -112,7 +112,7 @@ const StackedTable = ({
           ) : (
             <View key={c} className="mt-1.5 flex-row items-baseline gap-2">
               {headers[c] ? (
-                <Text className="w-20 font-mono-medium text-[10px] uppercase tracking-wider text-ink-300">
+                <Text className="w-20 font-mono-medium text-xs uppercase tracking-wider text-ink-300">
                   {headers[c]}
                 </Text>
               ) : null}

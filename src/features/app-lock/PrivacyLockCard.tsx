@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Card, SectionLabel, Switch } from '@/components/ui';
+import { Card, Notice, SectionLabel, SwitchRow } from '@/components/ui';
 import { useT, type TranslationKey } from '@/i18n';
 import { settings } from '@/lib/storage';
 
@@ -21,18 +21,13 @@ const LockRow = ({ section, available }: { section: LockSection; available: bool
       cancel: t('common.cancel'),
     });
   return (
-    <View className="flex-row items-center gap-4">
-      <View className="min-w-0 flex-1">
-        <Text className="text-sm font-sans-medium text-ink-50">{t(COPY[section].label)}</Text>
-        <Text className="mt-0.5 text-[11px] leading-4 text-ink-300">{t(COPY[section].hint)}</Text>
-      </View>
-      <Switch
-        value={on}
-        onValueChange={toggle}
-        disabled={!available && !on}
-        accessibilityLabel={t(COPY[section].label)}
-      />
-    </View>
+    <SwitchRow
+      title={t(COPY[section].label)}
+      body={t(COPY[section].hint)}
+      value={on}
+      onValueChange={toggle}
+      disabled={!available && !on}
+    />
   );
 };
 
@@ -41,8 +36,9 @@ const LockRow = ({ section, available }: { section: LockSection; available: bool
  * flipped only after the phone's own unlock succeeds. A phone with no PIN,
  * pattern or biometric has nothing to unlock with, so the switches stay off
  * and say why (one already on stays reachable, so it can still be turned off).
+ * `rule`: its heading's line, for the screen to set where the section above ends on the page.
  */
-export const PrivacyLockCard = () => {
+export const PrivacyLockCard = ({ rule = false }: { rule?: boolean }) => {
   const t = useT();
   const [available, setAvailable] = useState(true);
   useEffect(() => {
@@ -57,7 +53,7 @@ export const PrivacyLockCard = () => {
 
   return (
     <>
-      <SectionLabel label={t('lock.sectionTitle')} hint={t('lock.sectionHint')} />
+      <SectionLabel label={t('lock.sectionTitle')} hint={t('lock.sectionHint')} rule={rule} />
       <Card>
         <View className="gap-4">
           {LOCK_SECTIONS.map((s) => (
@@ -65,7 +61,9 @@ export const PrivacyLockCard = () => {
           ))}
         </View>
         {available ? null : (
-          <Text className="mt-3 text-xs leading-5 text-amber-500">{t('lock.unavailable')}</Text>
+          <View className="mt-4">
+            <Notice tone="warn" text={t('lock.unavailable')} />
+          </View>
         )}
       </Card>
     </>

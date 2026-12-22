@@ -70,6 +70,19 @@ describe('Home', () => {
     expect(screen.queryByText('Calendar')).toBeNull();
   });
 
+  // Owner's request, 2026-12-21: a line parts a section from one that ends on the bare page
+  // (History's lone row), never the first section nor one under a card's edge.
+  it('rules "For you" alone, under History\'s row', async () => {
+    await renderWithProviders(<Home />);
+    const rules = screen.getAllByTestId('section-rule', { includeHiddenElements: true });
+    expect(rules).toHaveLength(1);
+    const ancestors = (node: { parent: unknown } | null): unknown[] =>
+      node ? [node, ...ancestors(node.parent as { parent: unknown } | null)] : [];
+    const forYou = screen.getByRole('header', { name: 'For you' });
+    // The rule and the "For you" title share the heading's block.
+    expect(ancestors(forYou)).toContain(rules[0]!.parent);
+  });
+
   // The quick actions and their customize screen are gone.
   it('carries no quick actions', async () => {
     await renderWithProviders(<Home />);

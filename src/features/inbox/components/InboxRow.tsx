@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ExternalLinkIcon, type ActivityIcon } from '@/components/icons';
 import { Button, ClampedText, IconButton } from '@/components/ui';
-import { CONTROL_FONT_SCALE, LEAD_TEXT } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { PRESS_RIPPLE, tokenHex } from '@/theme/tokens';
 
@@ -105,12 +105,13 @@ export const InboxRow = ({
       </View>
       <View className="min-w-0 flex-1">
         <View className="flex-row flex-wrap items-center gap-x-1.5">
-          {unread ? <View className="h-2 w-2 rounded-full bg-lime-400" /> : null}
+          {unread ? <View className="h-2 w-2 rounded-full bg-brand" /> : null}
           <Text
             maxFontSizeMultiplier={CONTROL_FONT_SCALE}
             className={[
-              'shrink text-xs font-sans-medium',
-              unread ? 'text-ink-400' : 'text-ink-500',
+              // META's size and ink whether read or not: a date is data, and
+              // ink-500 is for state, never copy (the read state is the weight below).
+              `shrink font-sans-medium ${META_TEXT}`,
             ].join(' ')}
           >
             {unread ? `${meta} · ${unreadLabel}` : meta}
@@ -118,24 +119,21 @@ export const InboxRow = ({
         </View>
         <Text
           className={[
-            'mt-1 text-base leading-6',
-            unread ? 'font-sans-bold text-ink-50' : 'font-sans-medium text-ink-400',
+            // Read or not, the title stays a title (ink-50): a read note drops a
+            // weight, not below the ink a sentence needs.
+            'mt-1 text-base leading-6 text-ink-50',
+            unread ? 'font-sans-bold' : 'font-sans-medium',
           ].join(' ')}
         >
           {title}
         </Text>
-        <ClampedText
-          lines={2}
-          className={`mt-1 ${unread ? LEAD_TEXT : 'text-sm leading-5 text-ink-400'}`}
-        >
+        <ClampedText lines={2} className={`mt-1 ${LEAD_TEXT}`}>
           {body}
         </ClampedText>
         {external ? (
           <View className="mt-1.5 flex-row items-center gap-1.5">
             <ExternalLinkIcon color={unread ? WEB_GLYPH : GLYPH_READ} size={13} />
-            <Text className={`text-xs ${unread ? 'text-ink-400' : 'text-ink-500'}`}>
-              {t('inbox.opensWeb')}
-            </Text>
+            <Text className={META_TEXT}>{t('inbox.opensWeb')}</Text>
           </View>
         ) : null}
       </View>

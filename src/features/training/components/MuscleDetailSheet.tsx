@@ -87,9 +87,7 @@ const HeadBlock = ({
 
       {exercises.length ? (
         <View className="mt-3">
-          <Text className="mb-1 font-mono-medium text-[10px] uppercase tracking-wider text-ink-300">
-            {t('stats.viaExercises')}
-          </Text>
+          <Text className={`mb-1 ${LABEL_TEXT}`}>{t('stats.viaExercises')}</Text>
           {exercises.slice(0, 5).map((e) => (
             <View key={e.id} className="flex-row items-center justify-between py-0.5">
               <Text className="flex-1 text-xs text-ink-200" numberOfLines={1}>

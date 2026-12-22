@@ -228,33 +228,30 @@ const RecipeForm = ({
           accessibilityLabel={t('recipe.name')}
           maxLength={60}
         />
-        <View className="flex-row gap-2">
-          <View className="flex-1">
-            <ControlledInput
-              control={form.control}
-              name="servings"
-              rules={{ validate: (v) => servingsOf(v) != null }}
-              label={t('recipe.servings')}
-              hint={t('recipe.servingsHint')}
-              keyboardType="number-pad"
-              maxLength={3}
-            />
-          </View>
-          <View className="flex-1">
-            <ControlledInput
-              control={form.control}
-              name="cooked"
-              rules={{ validate: (v) => cookedOf(v) !== undefined }}
-              label={t('recipe.cooked')}
-              keyboardType="decimal-pad"
-              maxLength={7}
-            />
-          </View>
-        </View>
-        <Text className={LEAD_TEXT}>{t('recipe.cookedHint')}</Text>
+        {/* Stacked full width: side by side, the Spanish labels wrapped to different heights. */}
+        <ControlledInput
+          control={form.control}
+          name="servings"
+          rules={{ validate: (v) => servingsOf(v) != null }}
+          label={t('recipe.servings')}
+          hint={t('recipe.servingsHint')}
+          keyboardType="number-pad"
+          maxLength={3}
+        />
+        <ControlledInput
+          control={form.control}
+          name="cooked"
+          rules={{ validate: (v) => cookedOf(v) !== undefined }}
+          label={t('recipe.cooked')}
+          hint={t('recipe.cookedHint')}
+          keyboardType="decimal-pad"
+          maxLength={7}
+        />
       </View>
 
-      <SectionLabel label={t('recipe.ingredients')} hint={t('recipe.ingredientsHint')} />
+      {/* Each section past the first is ruled: every one ends on the bare page, under a field,
+          a button or the stats (owner's request, 2026-12-21). */}
+      <SectionLabel label={t('recipe.ingredients')} hint={t('recipe.ingredientsHint')} rule />
       {lines.length ? (
         <FoodLinesCard
           lines={lines}
@@ -278,7 +275,7 @@ const RecipeForm = ({
 
       {lines.length ? (
         <>
-          <SectionLabel label={t('recipe.scale')} hint={t('recipe.scaleHint')} />
+          <SectionLabel label={t('recipe.scale')} hint={t('recipe.scaleHint')} rule />
           <View className="flex-row items-end gap-2">
             <View className="flex-1">
               <Input
@@ -300,6 +297,7 @@ const RecipeForm = ({
       ) : null}
 
       <SectionLabel
+        rule
         label={t('recipe.perServing')}
         hint={
           portion != null

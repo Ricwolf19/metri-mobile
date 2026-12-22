@@ -6,6 +6,7 @@ import {
   recencyFill,
   UNTRAINED_FILL,
 } from '@/features/training/muscle-colors';
+import { META_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -20,7 +21,7 @@ export type MapView = 'balance' | 'fatigue' | 'strength';
 export const LegendDot = ({ color, label }: { color: string; label: string }) => (
   <View className="flex-row items-center gap-1.5">
     <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} />
-    <Text className="text-[11px] text-ink-400">{label}</Text>
+    <Text className={META_TEXT}>{label}</Text>
   </View>
 );
 

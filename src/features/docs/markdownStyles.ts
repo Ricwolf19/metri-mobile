@@ -31,16 +31,18 @@ const headingFace = { fontFamily: BOLD, fontWeight: 'bold', color: heading };
  * highlighting is compiled out).
  *
  * ONE module constant: the renderer caches its normalised style by reference.
- * Sizes are dp and scale with the OS font size, as body copy must.
+ * Sizes are dp and scale with the OS font size, as body copy must. The headings
+ * step clearly over the 15 dp body (2026-12-21: an h4 at the body's size read
+ * as a bold sentence), with more room above each than under it.
  */
 export const MARKDOWN_STYLE: MarkdownStyle = {
-  paragraph: { ...body, marginTop: 0, marginBottom: 12 },
+  paragraph: { ...body, lineHeight: 24, marginTop: 0, marginBottom: 12 },
   h1: { ...headingFace, fontSize: 22, lineHeight: 28, marginTop: 12, marginBottom: 6 },
-  h2: { ...headingFace, fontSize: 18, lineHeight: 24, marginTop: 14, marginBottom: 6 },
-  h3: { ...headingFace, fontSize: 16, lineHeight: 22, marginTop: 10, marginBottom: 4 },
-  h4: { ...headingFace, fontSize: 15, lineHeight: 22, marginTop: 10, marginBottom: 4 },
-  h5: { ...headingFace, fontSize: 15, lineHeight: 22, marginTop: 10, marginBottom: 4 },
-  h6: { ...headingFace, fontSize: 15, lineHeight: 22, marginTop: 10, marginBottom: 4 },
+  h2: { ...headingFace, fontSize: 20, lineHeight: 26, marginTop: 22, marginBottom: 8 },
+  h3: { ...headingFace, fontSize: 17, lineHeight: 24, marginTop: 18, marginBottom: 6 },
+  h4: { ...headingFace, fontSize: 15, lineHeight: 22, marginTop: 14, marginBottom: 4 },
+  h5: { ...headingFace, fontSize: 15, lineHeight: 22, marginTop: 14, marginBottom: 4 },
+  h6: { ...headingFace, fontSize: 15, lineHeight: 22, marginTop: 14, marginBottom: 4 },
   strong: { fontFamily: BOLD, fontWeight: 'bold', color: heading },
   em: { fontStyle: 'italic' },
   link: { color: accent, underline: true },
@@ -48,7 +50,7 @@ export const MARKDOWN_STYLE: MarkdownStyle = {
     ...body,
     marginTop: 0,
     marginBottom: 12,
-    itemSpacing: 4,
+    itemSpacing: 8,
     marginLeft: 16,
     gapWidth: 10,
     bulletSize: 5,

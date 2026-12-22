@@ -11,6 +11,7 @@ import {
   Screen,
   SectionLabel,
   SourceTag,
+  UnitSuffix,
   useToast,
   useUnsavedGuard,
 } from '@/components/ui';
@@ -209,13 +210,17 @@ const FoodForm = ({
     setScanned((prev) => ({ ...prev, ...filled }));
   };
 
-  const field = (label: string, name: NumberField, required = false) => (
+  // The unit sits in the field, not the label: "Protein g" wrapped in Spanish and the
+  // rows' fields fell out of line.
+  const field = (label: string, name: NumberField, unit?: string, required = false) => (
     <View className="flex-1">
       <ControlledInput
         control={form.control}
         name={name}
         rules={required ? { validate: (v) => num(v) > 0 } : undefined}
         label={label}
+        accessibilityLabel={unit ? `${label} (${unit})` : label}
+        rightSlot={unit ? <UnitSuffix label={unit} /> : undefined}
         keyboardType="decimal-pad"
         maxLength={6}
       />
@@ -267,17 +272,17 @@ const FoodForm = ({
 
       <SectionLabel label={t('diary.per100Label')} hint={t('diary.per100Hint')} />
       <View className="gap-3">
-        <View className="flex-row gap-2">
-          {field(t('goal.kcal'), 'kcal', true)}
-          {field(`${t('goal.protein')} g`, 'protein')}
+        <View className="flex-row items-start gap-2">
+          {field(t('goal.kcal'), 'kcal', undefined, true)}
+          {field(t('goal.protein'), 'protein', 'g')}
         </View>
-        <View className="flex-row gap-2">
-          {field(`${t('goal.carbs')} g`, 'carbs')}
-          {field(`${t('goal.fat')} g`, 'fat')}
+        <View className="flex-row items-start gap-2">
+          {field(t('goal.carbs'), 'carbs', 'g')}
+          {field(t('goal.fat'), 'fat', 'g')}
         </View>
-        <View className="flex-row gap-2">
-          {field(`${t('diary.fiber')} g`, 'fiber')}
-          {field(t('diary.servingG'), 'serving')}
+        <View className="flex-row items-start gap-2">
+          {field(t('diary.fiber'), 'fiber', 'g')}
+          {field(t('diary.servingG'), 'serving', 'g')}
         </View>
         <Text className={HINT_TEXT}>{t('diary.servingHint')}</Text>
       </View>

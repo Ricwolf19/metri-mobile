@@ -42,7 +42,7 @@ export const BadgesEditor = ({
             >
               <Text
                 numberOfLines={1}
-                className="shrink font-mono-medium text-[11px] tracking-wide text-ink-200"
+                className="shrink font-mono-medium text-xs tracking-wide text-ink-200"
               >
                 {badgeLabel(b, locale)}
               </Text>

@@ -85,7 +85,9 @@ const SavedMealScreen = () => {
   if (!saved) {
     return (
       <Screen contentClassName="px-5" header={<TopBar showBack title={t('savedMeal.title')} />}>
-        <Text className="mt-8 text-sm text-ink-300">{t('savedMeal.gone')}</Text>
+        <View className="mt-8">
+          <EmptyState hint={t('savedMeal.gone')} />
+        </View>
       </Screen>
     );
   }
@@ -201,7 +203,9 @@ const SavedMealForm = ({
         maxLength={60}
       />
 
-      <SectionLabel label={t('savedMeal.foods')} hint={t('savedMeal.foodsHint')} />
+      {/* Each section past the first is ruled: every one ends on the bare page, under a field,
+          a button or the stats (owner's request, 2026-12-21). */}
+      <SectionLabel label={t('savedMeal.foods')} hint={t('savedMeal.foodsHint')} rule />
       {lines.length ? (
         <FoodLinesCard
           lines={lines}
@@ -226,6 +230,7 @@ const SavedMealForm = ({
       {logTo ? (
         <>
           <SectionLabel
+            rule
             label={t('savedMeal.portions')}
             hint={t('savedMeal.portionsHint', { half: 0.5, double: 2 })}
           />
@@ -243,8 +248,8 @@ const SavedMealForm = ({
       ) : null}
 
       {/* What gets logged when it is opened to log (the portions in), else the meal itself. */}
+      <SectionLabel label={t('food.totals')} rule />
       <MacroStats
-        className="mt-6"
         macros={logged ? sumTotals(logged) : lines.length > 0 && !logTo ? totals : null}
       />
 

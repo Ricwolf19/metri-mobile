@@ -116,7 +116,7 @@ export const WeekStrip = ({ today }: { today: string }) => {
               accessibilityState={{ selected: selected === key }}
               className="w-11 items-center gap-1"
             >
-              <Text className="font-mono-medium text-[10px] uppercase text-ink-400">
+              <Text className="font-mono-medium text-xs uppercase text-ink-400">
                 {labels[weekdayIndex]}
               </Text>
               <View

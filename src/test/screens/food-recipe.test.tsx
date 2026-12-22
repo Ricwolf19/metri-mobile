@@ -193,7 +193,7 @@ describe('a recipe', () => {
   it('says so when the recipe is gone', async () => {
     mockParams = { id: 'r-gone' };
     await renderWithProviders(<RecipeScreen />);
-    expect(screen.getByText('That recipe is no longer here: it was deleted.')).toBeTruthy();
+    expect(screen.getByText('That recipe is no longer here. It was deleted.')).toBeTruthy();
   });
 });
 

@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 
 import { ControlledInput, ControlledSegmentedControl, useSaveForm } from '@/components/form';
 import { BrandLogo, Button, Screen, SegmentedControl, type Segment } from '@/components/ui';
-import { BODY_TEXT, CARD_TITLE, LABEL_TEXT } from '@/components/ui/typography';
+import { BODY_TEXT, CARD_TITLE, HINT_TEXT, LABEL_TEXT } from '@/components/ui/typography';
 import type { ActivityLevel, Sex } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { quizUrl } from '@/features/beta/links';
@@ -117,7 +117,7 @@ const Onboarding = () => {
         <View className="gap-6">
           <View>
             <Text className={CARD_TITLE}>{t('onb.aboutYou')}</Text>
-            <Text className="mt-0.5 text-xs text-ink-300">{t('onb.aboutYouHint')}</Text>
+            <Text className={`mt-0.5 ${HINT_TEXT}`}>{t('onb.aboutYouHint')}</Text>
           </View>
 
           <ControlledSegmentedControl

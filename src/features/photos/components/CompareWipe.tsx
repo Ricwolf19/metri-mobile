@@ -91,13 +91,13 @@ export const CompareWipe = ({
         </View>
         <Text
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className="absolute left-2 top-2 rounded-full bg-ink-950/80 px-2 py-0.5 font-mono-medium text-[10px] uppercase tracking-wider text-brand"
+          className="absolute left-2 top-2 rounded-full bg-ink-950/80 px-2 py-0.5 font-mono-medium text-xs uppercase tracking-wider text-brand"
         >
           {t('photos.before')}
         </Text>
         <Text
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className="absolute right-2 top-2 rounded-full bg-ink-950/80 px-2 py-0.5 font-mono-medium text-[10px] uppercase tracking-wider text-brand"
+          className="absolute right-2 top-2 rounded-full bg-ink-950/80 px-2 py-0.5 font-mono-medium text-xs uppercase tracking-wider text-brand"
         >
           {t('photos.after')}
         </Text>

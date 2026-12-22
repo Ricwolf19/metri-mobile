@@ -15,7 +15,7 @@ import {
   WarningIcon,
 } from '@/components/icons';
 import { PressableScale } from '@/components/ui';
-import { HINT_TEXT, ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
+import { HINT_TEXT, ITEM_TITLE, META_TEXT, VALUE_TEXT } from '@/components/ui/typography';
 import { siteLabelKey } from '@/features/body/sites';
 import { fromCm, lengthUnitFor } from '@/features/body/units';
 import { MIN_WEIGH_INS } from '@/features/body/weekly';
@@ -164,9 +164,11 @@ const SessionBody = ({ event, fmt }: { event: SessionEvent; fmt: Fmt }) => {
   return (
     <>
       <Text className={ITEM_TITLE} numberOfLines={2}>
-        {event.dayName != null
-          ? dayDisplayName({ name: event.dayName, orderIndex: event.dayOrder ?? 0 }, t)
-          : t('timeline.session')}
+        {event.free
+          ? t('freeSession.title')
+          : event.dayName != null
+            ? dayDisplayName({ name: event.dayName, orderIndex: event.dayOrder ?? 0 }, t)
+            : t('timeline.session')}
       </Text>
       <Text className={`mt-0.5 ${META_TEXT}`}>{line}</Text>
       {event.records.length ? (
@@ -231,7 +233,7 @@ const TapeBody = ({ event, fmt }: { event: TapeEvent; fmt: Fmt }) => {
             <Text className={HINT_TEXT} numberOfLines={1}>
               {t(siteLabelKey(s.site))}
             </Text>
-            <Text className="text-sm font-sans-semibold text-ink-50">
+            <Text className={`text-sm ${VALUE_TEXT}`}>
               {`${numberText(fromCm(s.valueCm, units), style)} ${unit}`}
               {s.deltaCm != null ? (
                 <Text className={META_TEXT}>{`  ${signed(fromCm(s.deltaCm, units), style)}`}</Text>

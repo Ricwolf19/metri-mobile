@@ -72,7 +72,7 @@ describe('WeekSetsCard', () => {
     await show([]);
     expect(
       screen.getByText(
-        "Nothing logged since Monday yet: every set you finish fills its muscles' bars.",
+        "Nothing logged since Monday yet. Every set you finish fills its muscles' bars.",
       ),
     ).toBeOnTheScreen();
   });

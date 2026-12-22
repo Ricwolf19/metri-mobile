@@ -40,7 +40,11 @@ export const UpdateSheet = ({ update, visible, onClose }: Props) => {
   return (
     <Sheet visible={visible} onClose={onClose}>
       <ScrollArea inSheet>
-        <Text numberOfLines={1} className="text-lg font-sans-bold text-ink-50">
+        <Text
+          numberOfLines={2}
+          accessibilityRole="header"
+          className="text-lg font-sans-bold text-ink-50"
+        >
           {t('release.sheetTitle', { version: release.version })}
         </Text>
         <Text className="mt-0.5 text-sm text-ink-400">{meta.join(' · ')}</Text>

@@ -3,7 +3,15 @@ import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
-import { ChipRow, Screen, SCREEN_GUTTER, SectionLabel, TextLink } from '@/components/ui';
+import {
+  ChipRow,
+  EmptyState,
+  Screen,
+  SCREEN_GUTTER,
+  SectionLabel,
+  TextLink,
+} from '@/components/ui';
+import { META_TEXT } from '@/components/ui/typography';
 import { CalcChart } from '@/features/calculators/components/CalcChart';
 import type { CalcChart as Chart } from '@/features/calculators/types';
 import { catalogFood } from '@/features/nutrition/catalog';
@@ -40,7 +48,9 @@ const FoodDetail = () => {
   if (!food) {
     return (
       <Screen contentClassName="px-5" header={<TopBar showBack />}>
-        <Text className="mt-8 text-sm text-ink-300">{t('food.notFound')}</Text>
+        <View className="mt-8">
+          <EmptyState hint={t('food.notFound')} />
+        </View>
       </Screen>
     );
   }
@@ -100,7 +110,8 @@ const FoodDetail = () => {
 
       {usedIn.length ? (
         <>
-          <SectionLabel label={t('food.usedIn')} />
+          {/* After the chart on the bare page, a line; the label's card needs none. */}
+          <SectionLabel label={t('food.usedIn')} rule />
           {/* Each link a 44 dp row: a 12 dp line of text left most of a thumb outside it. */}
           {usedIn.map((m) => (
             <TextLink
@@ -113,9 +124,7 @@ const FoodDetail = () => {
         </>
       ) : null}
 
-      <Text className="mt-6 text-center text-[11px] leading-4 text-ink-400">
-        {t('diary.dataCredit')}
-      </Text>
+      <Text className={`mt-6 text-center ${META_TEXT}`}>{t('diary.dataCredit')}</Text>
     </Screen>
   );
 };

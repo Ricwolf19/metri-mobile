@@ -7,6 +7,7 @@ import { TopBar } from '@/components/TopBar';
 import {
   Button,
   ChipRow,
+  EmptyState,
   Screen,
   SCREEN_GUTTER,
   SegmentedControl,
@@ -14,7 +15,7 @@ import {
   type ChipItem,
   type Segment,
 } from '@/components/ui';
-import { LABEL_TEXT } from '@/components/ui/typography';
+import { LABEL_TEXT, LEAD_TEXT } from '@/components/ui/typography';
 import type { MediaAlign, ProgressPhoto, ProgressPose } from '@/db/schema';
 import { LockGate } from '@/features/app-lock/LockGate';
 import { useAuth } from '@/features/auth/auth-context';
@@ -93,7 +94,9 @@ const CompareContent = () => {
         contentClassName="px-5 pb-10"
         header={<TopBar showBack title={t('photos.compare')} />}
       >
-        <Text className="mt-2 text-sm text-ink-300">{t('compare.needTwo')}</Text>
+        <View className="mt-2">
+          <EmptyState hint={t('compare.needTwo')} />
+        </View>
       </Screen>
     );
   }
@@ -312,9 +315,7 @@ const CompareContent = () => {
               </View>
             ) : null}
           </View>
-          {aligning ? (
-            <Text className="mt-2 text-sm text-ink-300">{t('compare.alignHint')}</Text>
-          ) : null}
+          {aligning ? <Text className={`mt-2 ${LEAD_TEXT}`}>{t('compare.alignHint')}</Text> : null}
         </View>
       ) : null}
 
@@ -324,11 +325,11 @@ const CompareContent = () => {
 
       <View className="mt-5 gap-2">
         {mode === 'grid' ? (
-          <Text className="text-sm text-ink-300">{t('compare.pickGrid')}</Text>
+          <Text className={LEAD_TEXT}>{t('compare.pickGrid')}</Text>
         ) : (
           <>
             <SegmentedControl size="sm" segments={slotSegments} value={slot} onChange={setSlot} />
-            <Text className="text-sm text-ink-300">{t('compare.pickSlot')}</Text>
+            <Text className={LEAD_TEXT}>{t('compare.pickSlot')}</Text>
           </>
         )}
         <ComparePicker entries={list} pose={pose} marks={marks} onPick={pick} />

@@ -13,7 +13,7 @@ import {
   TOP_BAR_GAP,
   type ChipItem,
 } from '@/components/ui';
-import { HINT_TEXT, LABEL_TEXT } from '@/components/ui/typography';
+import { HINT_TEXT, ITEM_TITLE, withInk } from '@/components/ui/typography';
 import { addDays } from '@/features/body/weekly';
 import { dateFromKey } from '@/features/training/dates';
 import { useT, type TranslationKey } from '@/i18n';
@@ -38,6 +38,9 @@ const FILTER_KEY: Record<TimelineFilter, TranslationKey> = {
   photos: 'timeline.filter.photos',
 };
 
+/** A day's name: an item's weight, a step under the events' own ink, so the day reads as a heading. */
+const DAY_TITLE = withInk(ITEM_TITLE, 'text-ink-300');
+
 /** A day's heading on the rail: a small ring, then the day — "Today", "Yesterday", else its date. */
 const DayHeading = ({ label }: { label: string }) => (
   <View className="flex-row items-center pb-1 pt-3">
@@ -45,7 +48,7 @@ const DayHeading = ({ label }: { label: string }) => (
       <RailLine />
       <View className="h-2.5 w-2.5 rounded-full border-2 border-ink-500 bg-ink-900" />
     </View>
-    <Text accessibilityRole="header" className={LABEL_TEXT} numberOfLines={1}>
+    <Text accessibilityRole="header" className={DAY_TITLE} numberOfLines={1}>
       {label}
     </Text>
   </View>

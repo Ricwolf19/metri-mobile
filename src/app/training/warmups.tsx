@@ -4,8 +4,16 @@ import { Text, View } from 'react-native';
 
 import { ChevronRightIcon, PlusIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { Card, FadeInUp, PressableScale, Screen, ScreenLead, SectionLabel } from '@/components/ui';
-import { CARD_TITLE, HINT_TEXT } from '@/components/ui/typography';
+import {
+  Card,
+  ClampedText,
+  FadeInUp,
+  PressableScale,
+  Screen,
+  ScreenLead,
+  SectionLabel,
+} from '@/components/ui';
+import { CARD_TITLE, LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { warmupCopy } from '@/features/training/warmup-content';
 import { warmupsQuery } from '@/features/training/warmups.repo';
@@ -51,28 +59,33 @@ const Warmups = () => {
           <View key={group.kind}>
             <SectionLabel label={group.label} />
             <View className="gap-2">
-              {list.map(({ row, copy }, i) => (
-                <FadeInUp key={row.id} delay={Math.min(i, 5) * 40}>
-                  <PressableScale
-                    onPress={() =>
-                      router.push({ pathname: '/training/warmup/[id]', params: { id: row.id } })
-                    }
-                  >
-                    <Card className="flex-row items-center">
-                      <View className="flex-1 pr-3">
-                        <Text className={CARD_TITLE}>{copy.name}</Text>
-                        <Text className={`mt-0.5 ${HINT_TEXT}`} numberOfLines={2}>
-                          {copy.description}
-                        </Text>
-                        <Text className="mt-1 font-mono-medium text-[11px] uppercase tracking-wider text-ink-400">
-                          {t('warmup.stepCount', { count: copy.steps.length })}
-                        </Text>
-                      </View>
-                      <ChevronRightIcon color={muted} size={18} />
-                    </Card>
-                  </PressableScale>
-                </FadeInUp>
-              ))}
+              {list.map(({ row, copy }, i) => {
+                const open = () =>
+                  router.push({ pathname: '/training/warmup/[id]', params: { id: row.id } });
+                return (
+                  <FadeInUp key={row.id} delay={Math.min(i, 5) * 40}>
+                    <PressableScale onPress={open}>
+                      <Card className="flex-row items-center">
+                        <View className="flex-1 pr-3">
+                          <Text className={CARD_TITLE}>{copy.name}</Text>
+                          {/* The program cards' lead: two lines, then "Read more" opens it. */}
+                          <ClampedText
+                            lines={2}
+                            onReadMore={open}
+                            className={`mt-1.5 ${LEAD_TEXT}`}
+                          >
+                            {copy.description}
+                          </ClampedText>
+                          <Text className={`mt-1.5 ${META_TEXT}`}>
+                            {t('warmup.stepCount', { count: copy.steps.length })}
+                          </Text>
+                        </View>
+                        <ChevronRightIcon color={muted} size={18} />
+                      </Card>
+                    </PressableScale>
+                  </FadeInUp>
+                );
+              })}
             </View>
           </View>
         );
@@ -85,7 +98,7 @@ const Warmups = () => {
           </View>
           <View className="flex-1 pr-2">
             <Text className={CARD_TITLE}>{t('warmup.create')}</Text>
-            <Text className="mt-0.5 text-sm text-ink-300">{t('warmup.createSub')}</Text>
+            <Text className={`mt-0.5 ${LEAD_TEXT}`}>{t('warmup.createSub')}</Text>
           </View>
           <ChevronRightIcon color={brand} />
         </Card>

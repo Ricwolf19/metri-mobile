@@ -38,7 +38,7 @@ export const PickedThumb = ({
           <Text
             numberOfLines={1}
             maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-            className="font-mono-medium text-[10px] text-ink-200"
+            className="font-mono-medium text-xs text-ink-200"
           >
             {clipLengthText(durationMs) ?? ''}
           </Text>

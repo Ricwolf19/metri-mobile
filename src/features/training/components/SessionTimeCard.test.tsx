@@ -73,7 +73,7 @@ describe('SessionTimeCard', () => {
       />,
     );
     expect(
-      screen.getByText('Planned rest averages 2:30; none was timed this session.'),
+      screen.getByText('Planned rest averages 2:30. None was timed this session.'),
     ).toBeTruthy();
   });
 });

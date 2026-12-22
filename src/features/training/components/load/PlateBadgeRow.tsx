@@ -86,7 +86,7 @@ export const PlateBadgeRow = ({
               >
                 <Text
                   maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-                  className="text-[11px] font-sans-bold tabular-nums text-brandContrast"
+                  className="text-xs font-sans-bold tabular-nums text-brandContrast"
                 >
                   {num(count)}
                 </Text>

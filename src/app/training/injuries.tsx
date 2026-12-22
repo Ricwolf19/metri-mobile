@@ -3,12 +3,11 @@ import { Text } from 'react-native';
 
 import { CheckCircleIcon, PlusIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { Screen, ScreenLead, SectionLabel } from '@/components/ui';
+import { NavRow, Screen, ScreenLead, SectionLabel } from '@/components/ui';
 import { HINT_TEXT } from '@/components/ui/typography';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
 import { ActiveInjuryRow } from '@/features/training/injuries/components/ActiveInjuryRow';
-import { InjuryRow } from '@/features/training/injuries/components/InjuryRow';
 import { injuriesQuery } from '@/features/training/injuries/injuries.repo';
 import { problemName } from '@/features/training/injuries/locks';
 import { useT } from '@/i18n';
@@ -48,21 +47,24 @@ const InjuriesScreen = () => {
       {!active.length ? (
         <Text className={`mb-2 ${HINT_TEXT}`}>{t('injury.noneActive')}</Text>
       ) : null}
-      <InjuryRow
+      <NavRow
         icon={<PlusIcon color={muted} size={20} />}
         title={t('injury.record')}
-        sub={t('injury.recordSub')}
+        line={t('injury.recordSub')}
         onPress={() => router.push('/training/injury/new')}
       />
 
       <SectionLabel label={t('injury.past')} />
       {past.length ? (
         past.map((p) => (
-          <InjuryRow
+          <NavRow
             key={p.id}
             icon={<CheckCircleIcon color={muted} size={20} />}
             title={problemName(p, t)}
-            sub={[`${dateKey(p.startedOn)} – ${dateKey(p.resolvedOn ?? p.startedOn)}`, p.resolution]
+            line={[
+              `${dateKey(p.startedOn)} – ${dateKey(p.resolvedOn ?? p.startedOn)}`,
+              p.resolution,
+            ]
               .filter(Boolean)
               .join(' · ')}
             onPress={() => open(p.id)}

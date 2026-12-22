@@ -44,7 +44,7 @@ export const SessionTimeline = ({
                 <Text className="ml-2 font-mono text-xs text-ink-200">{formatSet(s)}</Text>
               </View>
               {s.restSeconds != null ? (
-                <Text className="mt-0.5 font-mono text-[11px] text-ink-400">
+                <Text className="mt-0.5 font-mono text-xs text-ink-400">
                   {t('dayDetail.restTaken', { time: formatRest(s.restSeconds) })}
                 </Text>
               ) : null}

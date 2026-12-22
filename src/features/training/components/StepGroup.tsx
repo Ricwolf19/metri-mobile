@@ -110,7 +110,7 @@ export const StepGroup = ({
           <Text
             numberOfLines={1}
             maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-            className="font-mono-medium text-[9px] uppercase leading-3 tracking-wider text-ink-300"
+            className="font-mono-medium text-xs uppercase leading-4 tracking-wider text-ink-300"
           >
             {legend}
           </Text>

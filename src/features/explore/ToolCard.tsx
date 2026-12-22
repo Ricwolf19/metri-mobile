@@ -3,7 +3,7 @@ import { memo, type ComponentType } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ChevronRightIcon, type IconProps } from '@/components/icons';
-import { LEAD_TEXT } from '@/components/ui/typography';
+import { CARD_TITLE, LEAD_TEXT } from '@/components/ui/typography';
 import { useTheme } from '@/theme/theme-context';
 import { PRESS_RIPPLE } from '@/theme/tokens';
 
@@ -42,7 +42,7 @@ export const ToolCard = memo(({ tool }: { tool: Tool }) => {
           <Icon color={accent} size={20} />
         </View>
         <View className="flex-1">
-          <Text className="text-base font-sans-semibold leading-6 text-ink-50">{tool.title}</Text>
+          <Text className={CARD_TITLE}>{tool.title}</Text>
           <Text className={`mt-0.5 ${LEAD_TEXT}`}>{tool.body}</Text>
         </View>
         <ChevronRightIcon color={muted} size={18} />

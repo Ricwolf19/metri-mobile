@@ -1,7 +1,7 @@
 import { Text, View, type DimensionValue } from 'react-native';
 
 import { Card, EmptyState, PressableScale, SectionLabel } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
 import { ManualButton } from '@/features/manuals/ManualButton';
 import { WeekSetsShare } from '@/features/share/metrics/MetricsShare';
 import { LegendDot } from '@/features/training/components/MapLegend';
@@ -139,9 +139,7 @@ export const WeekSetsCard = ({ rows, empty, onOpen }: Props) => {
         <View className="mt-4 flex-row flex-wrap items-center gap-x-4 gap-y-1">
           <View className="flex-row items-center gap-1.5">
             <View className="h-2.5 w-4 rounded-sm border border-ink-300" />
-            <Text className="text-[11px] text-ink-400">
-              {t('metrics.weekSetsTarget', { min, max })}
-            </Text>
+            <Text className={META_TEXT}>{t('metrics.weekSetsTarget', { min, max })}</Text>
           </View>
           {(['low', 'optimal', 'high'] as const).map((status) => (
             <LegendDot

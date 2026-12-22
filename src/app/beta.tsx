@@ -2,8 +2,8 @@ import { Text, View } from 'react-native';
 
 import { DownloadIcon, FlaskIcon, GithubIcon, MailIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { Button, Card, Screen, SectionLabel, TextLink } from '@/components/ui';
-import { BODY_TEXT, HINT_TEXT } from '@/components/ui/typography';
+import { BulletList, Button, Card, Notice, Screen, SectionLabel, TextLink } from '@/components/ui';
+import { BODY_TEXT, CARD_TITLE, HINT_TEXT } from '@/components/ui/typography';
 import { betaLinks, downloadPageUrl } from '@/features/beta/links';
 import { SYNC_PAUSED } from '@/features/sync/paused';
 import { useRouter } from 'expo-router';
@@ -12,16 +12,9 @@ import { APP_VERSION } from '@/lib/env';
 import { openExternal } from '@/lib/open-external';
 import { useTheme } from '@/theme/theme-context';
 
-const Bullet = ({ text }: { text: string }) => (
-  <View className="flex-row items-start gap-3">
-    <View className="mt-2 h-1.5 w-1.5 rounded-full bg-brand" />
-    <Text className={`flex-1 ${BODY_TEXT}`}>{text}</Text>
-  </View>
-);
-
 const Step = ({ n, text }: { n: number; text: string }) => (
   <View className="flex-row items-start gap-3">
-    <View className="mt-0.5 h-6 w-6 items-center justify-center rounded-full bg-brand/15">
+    <View className="h-6 w-6 items-center justify-center rounded-full bg-brand/15">
       <Text className="font-mono-medium text-xs text-brand">{n}</Text>
     </View>
     <Text className={`flex-1 ${BODY_TEXT}`}>{text}</Text>
@@ -74,14 +67,13 @@ const Beta = () => {
           className="mt-1.5"
           onPress={() => openExternal(downloadPageUrl(locale))}
         />
-        <Text className={`mt-2 text-center ${BODY_TEXT}`}>{t('beta.introBody')}</Text>
+        <Text className={`mt-2 self-stretch ${BODY_TEXT}`}>{t('beta.introBody')}</Text>
       </Card>
 
       {/* Automatic vs manual updates */}
       <SectionLabel label={t('beta.updatesTitle')} />
-      <Card className="gap-3">
-        <Bullet text={t('beta.updatesAuto')} />
-        <Bullet text={t('beta.updatesManual')} />
+      <Card>
+        <BulletList items={[t('beta.updatesAuto'), t('beta.updatesManual')]} />
       </Card>
 
       {/* Manual install walkthrough */}
@@ -91,6 +83,8 @@ const Beta = () => {
         <Step n={2} text={t('beta.installStep2')} />
         <Step n={3} text={t('beta.installStep3')} />
         <Step n={4} text={t('beta.installStep4')} />
+        {/* The one step that can lose data: its own block, never mid-sentence. */}
+        <Notice tone="warn" text={t('beta.installWarn')} />
         <Text className={`border-t border-ink-700 pt-4 ${HINT_TEXT}`}>
           {t(SYNC_PAUSED ? 'beta.installNotePaused' : 'beta.installNote')}
         </Text>
@@ -115,7 +109,7 @@ const Beta = () => {
       <Card className="mt-7 bg-ink-850">
         <View className="flex-row items-center gap-2">
           <MailIcon color={brand} size={16} />
-          <Text className="shrink font-mono-medium text-xs uppercase tracking-wider text-brand">
+          <Text accessibilityRole="header" className={`shrink ${CARD_TITLE}`}>
             {t('beta.notifyTitle')}
           </Text>
         </View>

@@ -4,7 +4,13 @@ import { Text, View } from 'react-native';
 import { CheckIcon, StarIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import { Button, Card, Screen, SectionLabel } from '@/components/ui';
-import { BODY_TEXT, CARD_TITLE, HINT_TEXT, LEAD_TEXT } from '@/components/ui/typography';
+import {
+  BODY_TEXT,
+  CARD_TITLE,
+  CONTROL_FONT_SCALE,
+  HINT_TEXT,
+  LEAD_TEXT,
+} from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import type { Tier } from '@/features/auth/entitlements';
 import { DataCard } from '@/features/plan/DataCard';
@@ -39,7 +45,10 @@ const TierCard = ({ cardTier, current }: { cardTier: Tier; current: boolean }) =
         <Text className={`min-w-0 flex-1 pr-3 ${CARD_TITLE}`}>{t(TIER_LABEL[cardTier])}</Text>
         {current ? (
           <View className="shrink-0 rounded-full bg-brand/15 px-2.5 py-1">
-            <Text className="font-mono-medium text-[10px] uppercase tracking-wider text-brand">
+            <Text
+              maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+              className="font-mono-medium text-xs uppercase tracking-wider text-brand"
+            >
               {t('plan.currentBadge')}
             </Text>
           </View>

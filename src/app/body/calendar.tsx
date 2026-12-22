@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
 import { Card, EmptyState, Screen, SectionLabel, useDialog } from '@/components/ui';
-import { BODY_TEXT, ITEM_TITLE } from '@/components/ui/typography';
+import { BODY_TEXT, CONTROL_FONT_SCALE, ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { applyAdjustment } from '@/features/body/body-goals.repo';
 import { judgedTrend, type WeekStatus } from '@/features/body/calendar';
@@ -88,27 +88,66 @@ const BodyCalendar = () => {
             </Card>
           ) : null}
 
-          <SectionLabel label={t('goal.weekByWeek')} hint={t('goal.weekByWeekHint')} />
+          <SectionLabel
+            label={t('goal.weekByWeek')}
+            hint={t('goal.weekByWeekHint', { unit: units })}
+          />
           <Card className="gap-0 py-1">
-            {log.calendar.map((row, i) => (
+            {/* The columns' names, for the eye: each row speaks its own. */}
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              className="flex-row items-end gap-2 pb-1 pt-2"
+            >
+              <View className="min-w-0 flex-1" />
+              <Text
+                maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+                className={`min-w-14 text-right ${META_TEXT}`}
+              >
+                {t('goal.colTarget')}
+              </Text>
+              <Text
+                maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+                className={`min-w-14 text-right ${META_TEXT}`}
+              >
+                {t('goal.colActual')}
+              </Text>
+              <Text
+                maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+                className={`min-w-20 text-right ${META_TEXT}`}
+              >
+                {t('goal.colStatus')}
+              </Text>
+            </View>
+            {log.calendar.map((row) => (
               <View
                 key={row.week}
-                className={[
-                  'flex-row items-center py-3',
-                  i > 0 ? 'border-t border-ink-700' : '',
-                ].join(' ')}
+                accessible
+                accessibilityLabel={t('goal.weekRow', {
+                  n: row.week + 1,
+                  target: `${num(fromKg(row.targetKg, units))} ${units}`,
+                  actual:
+                    row.actualKg != null
+                      ? `${num(fromKg(row.actualKg, units))} ${units}`
+                      : t('goal.noActual'),
+                  status:
+                    row.status === 'pending' ? t('goal.noActual') : t(`goal.status.${row.status}`),
+                })}
+                className="flex-row items-center gap-2 border-t border-ink-700 py-3"
               >
                 <View className="min-w-0 flex-1">
                   <Text className={ITEM_TITLE}>{t('goal.weekN', { n: row.week + 1 })}</Text>
-                  <Text className="text-[11px] text-ink-400">{dateKey(row.weekStart)}</Text>
+                  <Text className={META_TEXT}>{dateKey(row.weekStart)}</Text>
                 </View>
-                <Text className="w-16 text-right text-sm text-ink-300">
+                <Text className="min-w-14 text-right text-sm text-ink-300">
                   {num(fromKg(row.targetKg, units))}
                 </Text>
-                <Text className="w-16 text-right text-sm font-sans-semibold text-ink-50">
+                <Text className="min-w-14 text-right text-sm font-sans-semibold text-ink-50">
                   {row.actualKg != null ? num(fromKg(row.actualKg, units)) : '—'}
                 </Text>
-                <Text className={['w-20 text-right text-xs', STATUS_CLASS[row.status]].join(' ')}>
+                <Text
+                  className={['min-w-20 text-right text-xs', STATUS_CLASS[row.status]].join(' ')}
+                >
                   {t(`goal.status.${row.status}`)}
                 </Text>
               </View>

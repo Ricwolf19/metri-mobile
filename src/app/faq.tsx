@@ -59,7 +59,7 @@ const Faq = () => {
           {SYNC_LEGEND.map(({ tone, key }) => (
             <View key={key} className="flex-row items-center gap-2.5">
               <SyncLineSwatch tone={tone} />
-              <Text className="min-w-0 flex-1 text-sm text-ink-300">{t(key)}</Text>
+              <Text className={`min-w-0 flex-1 ${BODY_TEXT}`}>{t(key)}</Text>
             </View>
           ))}
         </Card>
@@ -97,7 +97,7 @@ const Faq = () => {
       </View>
 
       {/* Links */}
-      <SectionLabel label={t('faq.linksTitle')} />
+      <SectionLabel label={t('faq.linksTitle')} rule />
       <View className="gap-2">
         <Button
           label={t('faq.linkWeb')}

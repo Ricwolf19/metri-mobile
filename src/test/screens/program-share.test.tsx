@@ -10,11 +10,15 @@ import { renderWithProviders } from '@/test/render';
 // tests sit here. Only what the pages read is stubbed — the program row, the lifter, the
 // enrollment — and no database is opened.
 type MockProgram = { id: string; name: string; description: string; isCustom: boolean };
+type MockEnrollment = { id: string; programId: string; effortMode: null };
 const mockState: {
   program: MockProgram | null;
-  enrollments: { id: string; programId: string; effortMode: null }[];
-} = { program: null, enrollments: [] };
+  enrollments: MockEnrollment[];
+  /** Ended runs that can be continued (`resumableEnrollmentsQuery`). */
+  resumables: { enrollment: MockEnrollment; programName: string }[];
+} = { program: null, enrollments: [], resumables: [] };
 const mockPush = jest.fn();
+const mockResume = jest.fn();
 const mockDismissTo = jest.fn();
 
 jest.mock(
@@ -38,7 +42,16 @@ jest.mock('@/lib/telemetry', () => ({ captureError: () => {} }));
 jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
 jest.mock('@/lib/crypto', () => ({ randomId: () => 'id' }));
 jest.mock('@/db/useLiveQuery', () => ({
-  useLiveQuery: () => ({ data: mockState.enrollments }),
+  useLiveQuery: (query: unknown) => ({
+    data: query === 'resumables' ? mockState.resumables : mockState.enrollments,
+  }),
+}));
+jest.mock('@/features/training/resume.repo', () => ({
+  resumableEnrollmentsQuery: () => 'resumables',
+  resumePlace: () => 'Phase 2 · Week 5 of 12',
+}));
+jest.mock('@/features/training/useResumeProgram', () => ({
+  useResumeProgram: () => ({ resuming: false, onShow: () => {}, resume: mockResume }),
 }));
 jest.mock('@/features/auth/auth-context', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 jest.mock('@/features/training/programs.repo', () => ({
@@ -77,6 +90,7 @@ describe('sharing a program by QR', () => {
     settings.setLocale('en');
     mockState.program = null;
     mockState.enrollments = [];
+    mockState.resumables = [];
     jest.clearAllMocks();
   });
 
@@ -105,6 +119,31 @@ describe('sharing a program by QR', () => {
       pathname: '/training/program/share/[id]',
       params: { id: CUSTOM.id },
     });
+  });
+
+  // Owner's request, 2026-12-21: an ended run is picked up where it was left.
+  it('offers to continue an ended run where it stood, and to start it over', async () => {
+    mockState.program = CUSTOM;
+    const ended = { id: 'up-old', programId: CUSTOM.id, effortMode: null };
+    mockState.resumables = [{ enrollment: ended, programName: CUSTOM.name }];
+    await renderWithProviders(<ProgramDetail />);
+    expect(screen.getByText(/You ended this program at Phase 2 · Week 5 of 12/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue where you left off' }));
+    expect(mockResume).toHaveBeenCalledWith(ended, expect.any(Function));
+    await fireEvent.press(screen.getByRole('button', { name: 'Start it over' }));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/training/start/[id]',
+      params: { id: CUSTOM.id },
+    });
+  });
+
+  it('offers no Continue for a program that runs now', async () => {
+    mockState.program = CUSTOM;
+    const running = { id: 'up-now', programId: CUSTOM.id, effortMode: null };
+    mockState.enrollments = [running];
+    mockState.resumables = [{ enrollment: { ...running, id: 'up-old' }, programName: CUSTOM.name }];
+    await renderWithProviders(<ProgramDetail />);
+    expect(screen.queryByRole('button', { name: 'Continue where you left off' })).toBeNull();
   });
 
   // A deep link to a preset's share screen leaves for the program instead of drawing codes.

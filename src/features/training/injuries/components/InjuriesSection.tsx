@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 
 import { HistoryIcon, PlusIcon, SwapIcon } from '@/components/icons';
-import { SectionLabel } from '@/components/ui';
+import { NavRow, SectionLabel } from '@/components/ui';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
@@ -11,7 +11,6 @@ import { injuriesQuery } from '../injuries.repo';
 import { useInjuryLocks } from '../useInjuryLocks';
 import { useRemainingProgram } from '../useRemainingProgram';
 import { ActiveInjuryRow } from './ActiveInjuryRow';
-import { InjuryRow } from './InjuryRow';
 
 /**
  * The Train tab's "Injuries & pain" (owner's call, 2026-12-10): each active
@@ -31,7 +30,13 @@ export const InjuriesSection = ({ userId }: { userId: string }) => {
 
   return (
     <>
-      <SectionLabel label={t('injury.title')} hint={t('injury.sectionHint')} anchor="injuries" />
+      {/* Ruled: it follows the warm-ups' row on the bare page. */}
+      <SectionLabel
+        label={t('injury.title')}
+        hint={t('injury.sectionHint')}
+        anchor="injuries"
+        rule
+      />
       {active.map((problem) => (
         <ActiveInjuryRow
           key={problem.id}
@@ -42,24 +47,24 @@ export const InjuriesSection = ({ userId }: { userId: string }) => {
         />
       ))}
       {exposed.length ? (
-        <InjuryRow
+        <NavRow
           icon={<SwapIcon color={brand} size={20} />}
           title={t('injury.adaptCta')}
-          sub={t('injury.lockedCount', { n: exposed.length })}
+          line={t('injury.lockedCount', { n: exposed.length })}
           onPress={() => router.push('/training/injury/adapt')}
         />
       ) : null}
-      <InjuryRow
+      <NavRow
         icon={<PlusIcon color={muted} size={20} />}
         title={t('injury.record')}
-        sub={t('injury.recordSub')}
+        line={t('injury.recordSub')}
         onPress={() => router.push('/training/injury/new')}
       />
       {past ? (
-        <InjuryRow
+        <NavRow
           icon={<HistoryIcon color={muted} size={20} />}
           title={t('injury.history')}
-          sub={t('injury.historyCount', { n: past })}
+          line={t('injury.historyCount', { n: past })}
           onPress={() => router.push('/training/injuries')}
         />
       ) : null}

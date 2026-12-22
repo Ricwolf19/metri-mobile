@@ -86,9 +86,9 @@ describe('a food made from a package', () => {
     // The brand is in the name already.
     expect(field('Name').props.value).toBe('Sabritas Original');
     expect(field('Calories').props.value).toBe('520');
-    expect(field('Protein g').props.value).toBe('');
+    expect(field('Protein (g)').props.value).toBe('');
 
-    await fireEvent.changeText(field('Protein g'), '6');
+    await fireEvent.changeText(field('Protein (g)'), '6');
     await save();
     expect(mockCreateWithCode).toHaveBeenCalledWith(
       'u1',
@@ -101,7 +101,7 @@ describe('a food made from a package', () => {
     mockParams = { from: 'off:7501030467090' };
     await renderWithProviders(<NewFood />);
     expect(field('Name').props.value).toBe('Pan blanco, Bimbo');
-    expect(field('Serving g').props.value).toBe('55.5');
+    expect(field('Serving (g)').props.value).toBe('55.5');
     expect(screen.getByText('Barcode 7501030467090: scanning it finds this food.')).toBeTruthy();
     await save();
     expect(mockCreateWithCode).toHaveBeenCalledWith(

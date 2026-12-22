@@ -181,7 +181,7 @@ describe('sign-up', () => {
     await create();
     expect(
       await screen.findByText(
-        'Enter just your name: no links, email addresses or special symbols.',
+        'Enter just your name, with no links, email addresses or special symbols.',
       ),
     ).toBeTruthy();
     expect(mockSignUp).not.toHaveBeenCalled();

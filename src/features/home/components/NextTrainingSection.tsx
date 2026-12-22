@@ -4,9 +4,11 @@ import { Pressable, Text, View } from 'react-native';
 
 import { PlaySolidIcon, WarningIcon } from '@/components/icons';
 import { BlockingOverlay, Button, Card, SectionLabel, Skeleton } from '@/components/ui';
-import { CARD_TITLE, LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
+import { CARD_TITLE, HINT_TEXT, LEAD_TEXT, META_TEXT, withInk } from '@/components/ui/typography';
+import { ManualButton } from '@/features/manuals/ManualButton';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { dateFromKey } from '@/features/training/adherence.repo';
+import { isFreeSession } from '@/features/training/free-session';
 import { SplitPreviewSheet } from '@/features/training/components/SplitPreviewSheet';
 import { LOCK_HEX } from '@/features/training/injuries/locks';
 import { useInjuryLocks } from '@/features/training/injuries/useInjuryLocks';
@@ -19,10 +21,12 @@ import {
   splitPreview,
 } from '@/features/training/session.repo';
 import { useEnrollment } from '@/features/training/useEnrollment';
+import { useStartFreeSession } from '@/features/training/useStartFreeSession';
 import { useStartSplit } from '@/features/training/useStartSplit';
 import { useI18n, useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
+import { HOME_MANUALS } from '../manuals';
 import { nextTraining } from '../next-training';
 
 type Props = { userId: string; today: string };
@@ -31,7 +35,9 @@ type Props = { userId: string; today: string };
  * The training a lifter opens the app for: the session under way with
  * Continue, else the split up next (the Train tab's rule) with a compact Start
  * that runs the Train tab's own start flow. The row itself opens the split to
- * read, as it does there. With no program, the way to the Train tab.
+ * read, as it does there. With no program, the way to the Train tab. With no
+ * split left to train — no program, or the week done — a free session too
+ * (owner's request, 2026-12-21: a holiday, another gym).
  */
 export const NextTrainingSection = ({ userId, today }: Props) => {
   const t = useT();
@@ -46,6 +52,7 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
     [enrollment?.id, enrollment?.currentWeek],
   );
   const starter = useStartSplit(userId);
+  const freeStarter = useStartFreeSession(userId);
   // The split opened to read; null when the sheet is closed.
   const [preview, setPreview] = useState<ScheduledDay | null>(null);
   // The split's exercises that load a problem the lifter reported (owner's call, 2026-12-10).
@@ -67,6 +74,9 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
     : null;
 
   const toTrain = () => router.navigate('/training');
+  const freeButton = (
+    <Button label={t('freeSession.start')} variant="secondary" onPress={freeStarter.start} />
+  );
 
   const body = (() => {
     switch (state.kind) {
@@ -80,7 +90,11 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
                 {t('home.inProgress')}
               </Text>
               <Text className="mt-1 text-lg font-sans-bold text-ink-50">
-                {state.day ? dayDisplayName(state.day, t) : t('training.resume')}
+                {state.day
+                  ? dayDisplayName(state.day, t)
+                  : isFreeSession(actives[0])
+                    ? t('freeSession.title')
+                    : t('training.resume')}
               </Text>
             </View>
             {/* Its own box: a compact button aligns itself to the top of a row. */}
@@ -130,11 +144,15 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
               </Text>
               <Text className="mt-1 text-lg font-sans-bold text-ink-50">{name}</Text>
               {program ? <Text className={`mt-0.5 ${META_TEXT}`}>{program}</Text> : null}
-              {carried ? <Text className="mt-0.5 text-xs text-info">{carried}</Text> : null}
+              {carried ? (
+                <Text className={`mt-0.5 ${withInk(HINT_TEXT, 'text-info')}`}>{carried}</Text>
+              ) : null}
               {lockedLine ? (
                 <View className="mt-1 flex-row items-center gap-1.5">
                   <WarningIcon color={LOCK_HEX} size={13} />
-                  <Text className="min-w-0 shrink text-xs font-sans-semibold text-red-400">
+                  <Text
+                    className={`min-w-0 shrink font-sans-semibold ${withInk(HINT_TEXT, 'text-red-400')}`}
+                  >
                     {lockedLine}
                   </Text>
                 </View>
@@ -162,8 +180,9 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
             <Text className={CARD_TITLE}>{t('home.weekDoneTitle')}</Text>
             {program ? <Text className={`mt-0.5 ${META_TEXT}`}>{program}</Text> : null}
             <Text className={`mt-2 ${LEAD_TEXT}`}>{t('home.weekDoneBody')}</Text>
-            <View className="mt-4">
+            <View className="mt-4 gap-3">
               <Button label={t('home.openTrain')} variant="secondary" onPress={toTrain} />
+              {freeButton}
             </View>
           </Card>
         );
@@ -172,8 +191,9 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
           <Card>
             <Text className={CARD_TITLE}>{t('home.noProgramTitle')}</Text>
             <Text className={`mt-1 ${LEAD_TEXT}`}>{t('home.noProgramBody')}</Text>
-            <View className="mt-4">
+            <View className="mt-4 gap-3">
               <Button label={t('home.choosePlan')} variant="brandSoft" onPress={toTrain} />
+              {freeButton}
             </View>
           </Card>
         );
@@ -183,7 +203,11 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
   return (
     <>
       {/* First on Home (owner's call, 2026-12-03): the reason the app is opened. */}
-      <SectionLabel label={t('home.training')} className="mt-0" />
+      <SectionLabel
+        label={t('home.training')}
+        info={<ManualButton manual={HOME_MANUALS.training} />}
+        className="mt-0"
+      />
       {body}
       <SplitPreviewSheet
         split={
@@ -200,8 +224,12 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
         locks={locks}
       />
       <BlockingOverlay
-        visible={starter.starting}
-        onShow={starter.onShow}
+        visible={starter.starting || freeStarter.starting}
+        // One overlay for both starts: each runs only the job it was handed.
+        onShow={() => {
+          starter.onShow();
+          freeStarter.onShow();
+        }}
         label={t('training.startingWorkout')}
       />
     </>

@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 import { XIcon } from '@/components/icons';
 import { ChipRow, IconButton, type ChipItem } from '@/components/ui';
-import { META_TEXT } from '@/components/ui/typography';
+import { HINT_TEXT, META_TEXT, withInk } from '@/components/ui/typography';
 import type { ProgressPose } from '@/db/schema';
 import { formatClockTime } from '@/features/training/schedule';
 import { useT } from '@/i18n';
@@ -61,7 +61,7 @@ export const ImportRow = ({
           />
         </View>
         {failed ? (
-          <Text className="mt-1.5 text-xs leading-5 text-red-400">
+          <Text className={`mt-1.5 ${withInk(HINT_TEXT, 'text-red-400')}`}>
             {t('photos.importUnreadable')}
           </Text>
         ) : null}
@@ -69,7 +69,7 @@ export const ImportRow = ({
       <IconButton
         icon={<XIcon color={muted} size={16} />}
         onPress={onRemove}
-        accessibilityLabel={t('photos.importRemove')}
+        accessibilityLabel={t('photos.importRemove', { item: when ? `${kind} · ${when}` : kind })}
         tone="ghost"
       />
     </View>

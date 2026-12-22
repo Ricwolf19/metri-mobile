@@ -5,6 +5,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
+  Notice,
   Screen,
   SectionLabel,
   Select,
@@ -13,7 +14,13 @@ import {
   useScrollEdge,
   type SelectItem,
 } from '@/components/ui';
-import { BODY_TEXT, CARD_TITLE, HINT_TEXT, LEAD_TEXT } from '@/components/ui/typography';
+import {
+  BODY_TEXT,
+  CARD_TITLE,
+  HINT_TEXT,
+  LEAD_TEXT,
+  VALUE_TEXT,
+} from '@/components/ui/typography';
 import type { BodyPhase, TrainingLevel } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { startGoal } from '@/features/body/body-goals.repo';
@@ -377,7 +384,7 @@ const BodyGoalEditor = () => {
                         : t('goal.recommendBmi', { max: inUnits(goal.maxKg), unit: units })}
                 </Text>
                 {goal && goalWeight <= goalMin ? (
-                  <Text className="text-xs leading-5 text-amber-500">{t('goal.atFloor')}</Text>
+                  <Notice tone="warn" text={t('goal.atFloor')} />
                 ) : null}
               </Block>
             ) : null}
@@ -424,7 +431,7 @@ const BodyGoalEditor = () => {
               // Derived, never picked: the goal and the pace decide the length.
               <Block title={t('goal.duration')}>
                 <View>
-                  <Text className="text-xl font-sans-bold text-ink-50">
+                  <Text className={`text-xl ${VALUE_TEXT}`}>
                     {t('goal.weeks', { n: plan.firstBlockWeeks })}
                   </Text>
                   <Text className={`mt-1 ${HINT_TEXT}`}>
@@ -472,15 +479,17 @@ const BodyGoalEditor = () => {
                     })}
               </Text>
               <Text className={`mt-2 ${HINT_TEXT}`}>
-                {t(macros.basis === 'lean' ? 'goal.basisLean' : 'goal.basisBodyweight')}{' '}
-                {t('goal.carbsLever')}
+                {t(macros.basis === 'lean' ? 'goal.basisLean' : 'goal.basisBodyweight')}
               </Text>
+              <Text className={`mt-2 ${HINT_TEXT}`}>{t('goal.carbsLever')}</Text>
               {macros.floored ? (
-                <Text className="mt-2 text-xs leading-5 text-amber-500">{t('goal.floored')}</Text>
+                <View className="mt-3">
+                  <Notice tone="warn" text={t('goal.floored')} />
+                </View>
               ) : macros.outsideBand ? (
-                <Text className="mt-2 text-xs leading-5 text-amber-500">
-                  {t('goal.outsideBand')}
-                </Text>
+                <View className="mt-3">
+                  <Notice tone="warn" text={t('goal.outsideBand')} />
+                </View>
               ) : null}
             </View>
           ) : (

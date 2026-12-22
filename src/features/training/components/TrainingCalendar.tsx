@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
 import { Card } from '@/components/ui';
-import { ITEM_TITLE } from '@/components/ui/typography';
+import { ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
 import type { TrainingDayStatus } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { useI18n, useT, type TranslationKey } from '@/i18n';
@@ -169,7 +169,7 @@ export const TrainingCalendar = ({ today }: { today: string }) => {
       >
         {weekdays.map((w, i) => (
           <View key={i} className="items-center" style={{ width: `${100 / 7}%` }}>
-            <Text className="font-mono-medium text-[10px] uppercase text-ink-400">{w}</Text>
+            <Text className="font-mono-medium text-xs uppercase text-ink-400">{w}</Text>
           </View>
         ))}
       </View>
@@ -203,7 +203,7 @@ export const TrainingCalendar = ({ today }: { today: string }) => {
                     color: look.text,
                     textDecorationLine: look.strike ? 'line-through' : 'none',
                   }}
-                  className={['text-[11px]', cell.status ? 'font-sans-semibold' : ''].join(' ')}
+                  className={['text-xs', cell.status ? 'font-sans-semibold' : ''].join(' ')}
                 >
                   {cell.day}
                 </Text>
@@ -220,7 +220,7 @@ export const TrainingCalendar = ({ today }: { today: string }) => {
         {LEGEND.map((item) => (
           <View key={item.status} className="flex-row items-center gap-1.5">
             <Swatch paint={adherenceCell(theme, { status: item.status })} />
-            <Text className="text-[11px] text-ink-400">{t(item.key)}</Text>
+            <Text className={META_TEXT}>{t(item.key)}</Text>
           </View>
         ))}
       </View>

@@ -13,6 +13,7 @@ import {
   CARD_GUTTER,
   ChipRow,
   ChoiceCarousel,
+  ClampedText,
   EmptyState,
   SectionLabel,
   SegmentedControl,
@@ -198,13 +199,13 @@ export const AnalyticsSection = () => {
       <Card>
         <ChoiceCarousel items={viewCards} value={view} onChange={setView} bleed={CARD_GUTTER} />
         {/* What the chosen view reads, right under the choice. */}
-        <Text className={`mt-3 ${HINT_TEXT}`}>
+        <ClampedText lines={3} className={`mt-3 ${HINT_TEXT}`}>
           {view === 'balance'
             ? t('stats.balanceHint', { min: WEEKLY_SET_TARGET.min, max: WEEKLY_SET_TARGET.max })
             : view === 'fatigue'
               ? t('stats.fatigueHint')
               : t('stats.strengthHint')}
-        </Text>
+        </ClampedText>
         <View className="mt-3">
           <ChipRow items={windowChips} value={days} onChange={pickWindow} bleed={CARD_GUTTER} />
         </View>
@@ -236,7 +237,7 @@ export const AnalyticsSection = () => {
         </View>
 
         {/* The map is tappable and nothing else says so. */}
-        <Text className="mt-3 text-xs leading-5 text-accent">{t('stats.tapMuscle')}</Text>
+        <Text className={`mt-3 ${HINT_TEXT}`}>{t('stats.tapMuscle')}</Text>
 
         {hasSets ? null : (
           <View className="mt-3">

@@ -6,6 +6,7 @@ import { ShareIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
+  FieldLabel,
   CARD_WIDTH,
   FORMAT_RATIO,
   outputSize,
@@ -17,6 +18,7 @@ import {
   type Segment,
   type ShareFormat,
 } from '@/components/ui';
+import { CONTROL_FONT_SCALE, HINT_TEXT, META_TEXT } from '@/components/ui/typography';
 import { keepUnlockedWhile } from '@/features/app-lock/lock';
 import { LockGate } from '@/features/app-lock/LockGate';
 import { useAuth } from '@/features/auth/auth-context';
@@ -72,6 +74,8 @@ const ShareContent = () => {
   const [showDates, setShowDates] = useState(true);
   const [hideFace, setHideFace] = useState(false);
   const [band, setBand] = useState(0.3);
+  const bandText = (v: number) =>
+    t('compare.percent', { n: Math.round((BAND_MIN + v * (BAND_MAX - BAND_MIN)) * 100) });
 
   if (!user) return <Redirect href="/progress" />;
   const pose = isPose(params.pose) ? params.pose : null;
@@ -163,7 +167,7 @@ const ShareContent = () => {
             value={stats}
             onChange={setStats}
           />
-          <Text className="mt-1.5 text-xs text-ink-300">{t('progressShare.statsHint')}</Text>
+          <Text className={`mt-1.5 ${HINT_TEXT}`}>{t('progressShare.statsHint')}</Text>
         </View>
         {/* The switches sit with the other options, on the page: no card around them. */}
         <View className="gap-1">
@@ -180,19 +184,28 @@ const ShareContent = () => {
             onValueChange={setHideFace}
           />
           {hideFace ? (
-            <Slider
-              value={band}
-              onChange={setBand}
-              accessibilityLabel={t('progressShare.faceBand')}
-              valueText={(v) =>
-                t('compare.percent', {
-                  n: Math.round((BAND_MIN + v * (BAND_MAX - BAND_MIN)) * 100),
-                })
-              }
-            />
+            <View className="mt-2">
+              {/* For the eye: the slider speaks its own name and value. */}
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                className="flex-row items-baseline justify-between gap-3"
+              >
+                <FieldLabel label={t('progressShare.faceBand')} />
+                <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className={META_TEXT}>
+                  {bandText(band)}
+                </Text>
+              </View>
+              <Slider
+                value={band}
+                onChange={setBand}
+                accessibilityLabel={t('progressShare.faceBand')}
+                valueText={bandText}
+              />
+            </View>
           ) : null}
         </View>
-        <Text className="text-xs text-ink-300">{t('progressShare.privacy')}</Text>
+        <Text className={HINT_TEXT}>{t('progressShare.privacy')}</Text>
         <Button
           variant="brand"
           label={t('share.action')}

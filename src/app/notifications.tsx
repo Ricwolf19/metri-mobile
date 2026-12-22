@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
-import { Card, Screen, SectionLabel, Stepper, SwitchRow } from '@/components/ui';
-import { CONTROL_FONT_SCALE, HINT_TEXT } from '@/components/ui/typography';
+import { Card, FieldLabel, Screen, SectionLabel, Stepper, SwitchRow } from '@/components/ui';
+import { HINT_TEXT } from '@/components/ui/typography';
 import { TrainingCalendarCard } from '@/features/calendar/TrainingCalendarCard';
 import { DIARY_REMINDER_HOUR } from '@/features/notifications/diary-reminder';
 import {
@@ -30,19 +30,6 @@ import { listSeparator } from '@/lib/number-format';
 import { settings } from '@/lib/storage';
 import { useClockFormat } from '@/lib/useClockFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
-
-/** A control's name inside a card: the form fields' label, never a section heading. */
-const FieldLabel = ({ label, className }: { label: string; className?: string }) => (
-  <Text
-    maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-    className={[
-      'font-mono-medium text-xs uppercase tracking-wider text-ink-300',
-      className ?? '',
-    ].join(' ')}
-  >
-    {label}
-  </Text>
-);
 
 const EventCard = ({ event }: { event: NotificationEvent }) => {
   const t = useT();
@@ -86,7 +73,7 @@ const EventCard = ({ event }: { event: NotificationEvent }) => {
         return (
           <>
             <FieldLabel label={timesLabel} />
-            <View className="mt-2">
+            <View className="mt-0.5">
               <Stepper
                 value={times}
                 min={1}
@@ -96,8 +83,10 @@ const EventCard = ({ event }: { event: NotificationEvent }) => {
                 incLabel={t('common.increaseNamed', { label: timesLabel })}
               />
             </View>
-            <FieldLabel label={dayLabel} className="mt-5" />
-            <View className="mt-2">
+            <View className="mt-5">
+              <FieldLabel label={dayLabel} />
+            </View>
+            <View className="mt-0.5">
               <Stepper
                 value={monthDayOf(cfg)}
                 min={1}
@@ -112,7 +101,9 @@ const EventCard = ({ event }: { event: NotificationEvent }) => {
                 {t('notifEvent.monthDays', { days: monthDaysOf(cfg).join(listSeparator(style)) })}
               </Text>
             ) : null}
-            <FieldLabel label={t('notifEvent.time')} className="mt-5" />
+            <View className="mt-5">
+              <FieldLabel label={t('notifEvent.time')} />
+            </View>
             <StartTimeField
               value={fromHourMinute(cfg.hour, cfg.minute)}
               open={timeOpen}
@@ -126,13 +117,15 @@ const EventCard = ({ event }: { event: NotificationEvent }) => {
         return (
           <>
             <FieldLabel label={t('notifEvent.days')} />
-            <View className="mt-2">
+            <View className="mt-0.5">
               <WeekdayChips
                 selected={cfg.weekdays}
                 onPress={(weekday) => update({ weekdays: toggleWeekday(cfg.weekdays, weekday) })}
               />
             </View>
-            <FieldLabel label={t('notifEvent.time')} className="mt-5" />
+            <View className="mt-5">
+              <FieldLabel label={t('notifEvent.time')} />
+            </View>
             <StartTimeField
               value={fromHourMinute(cfg.hour, cfg.minute)}
               open={timeOpen}
@@ -193,12 +186,14 @@ const Notifications = () => {
       />
 
       {masterOn
-        ? EVENT_GROUPS.map(({ group, labelKey, hintKey }) => {
+        ? EVENT_GROUPS.map(({ group, labelKey, hintKey }, i) => {
             const events = NOTIFICATION_EVENTS.filter((e) => e.group === group);
             if (!events.length) return null;
             return (
               <View key={group}>
-                <SectionLabel label={t(labelKey)} hint={t(hintKey)} />
+                {/* The first sits under the master switch on the bare page: a line parts them.
+                    The rest follow a card, whose edge does. */}
+                <SectionLabel label={t(labelKey)} hint={t(hintKey)} rule={i === 0} />
                 <View className="gap-3">
                   {events.map((event) => (
                     <EventCard key={event.id} event={event} />

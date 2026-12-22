@@ -1,19 +1,20 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { ChevronRightIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
   Card,
+  EmptyState,
+  NavRow,
   Screen,
   SectionLabel,
   SegmentedControl,
   useToast,
   type Segment,
 } from '@/components/ui';
-import { HINT_TEXT, META_TEXT } from '@/components/ui/typography';
+import { HINT_TEXT } from '@/components/ui/typography';
 import type { Meal } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { MacroStats } from '@/features/nutrition/components/MacroStats';
@@ -27,7 +28,6 @@ import { useOnePress } from '@/features/nutrition/useOnePress';
 import { useI18n, useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTodayKey } from '@/lib/useTodayKey';
-import { useTheme } from '@/theme/theme-context';
 
 /**
  * A meal idea: what is in it, what it adds up to, and one tap to log it. Opened from a day
@@ -51,7 +51,6 @@ const MealDetail = () => {
   const toast = useToast();
   const { user } = useAuth();
   const today = useTodayKey();
-  const { muted } = useTheme();
   const targets = usePhaseTargets(user?.id ?? '');
   const once = useOnePress();
 
@@ -64,7 +63,9 @@ const MealDetail = () => {
   if (!meal || !user) {
     return (
       <Screen contentClassName="px-5" header={<TopBar showBack />}>
-        <Text className="mt-8 text-sm text-ink-300">{t('food.notFound')}</Text>
+        <View className="mt-8">
+          <EmptyState hint={t('food.notFound')} />
+        </View>
       </Screen>
     );
   }
@@ -127,25 +128,14 @@ const MealDetail = () => {
       <SectionLabel label={t('food.ingredients')} />
       <Card className="gap-0 py-1">
         {items.map((i, index) => (
-          <Pressable
+          <NavRow
             key={i.food.id}
+            title={locale === 'es' ? i.food.es : i.food.en}
+            line={`${num(i.grams)} g · ${num(i.totals.kcal)} kcal`}
+            lineRole="meta"
             onPress={() => router.push({ pathname: '/food/[id]', params: { id: i.food.id } })}
-            accessibilityRole="button"
-            className={[
-              'flex-row items-center py-3',
-              index > 0 ? 'border-t border-ink-700' : '',
-            ].join(' ')}
-          >
-            <View className="min-w-0 flex-1 pr-2">
-              <Text className="text-sm text-ink-50" numberOfLines={1}>
-                {locale === 'es' ? i.food.es : i.food.en}
-              </Text>
-              <Text className={META_TEXT}>
-                {num(i.grams)} g · {num(i.totals.kcal)} kcal
-              </Text>
-            </View>
-            <ChevronRightIcon color={muted} size={16} />
-          </Pressable>
+            className={index > 0 ? 'border-t border-ink-700' : undefined}
+          />
         ))}
       </Card>
 

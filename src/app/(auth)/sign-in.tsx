@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { BrandMark, Button, Screen, TextLink, useToast } from '@/components/ui';
+import { HINT_TEXT } from '@/components/ui/typography';
 import { TopBar } from '@/components/TopBar';
 import { useAuth } from '@/features/auth/auth-context';
 import {
@@ -148,14 +149,15 @@ const SignIn = () => {
           }
         />
 
-        <Text className="text-xs text-ink-300">{t('auth.cloudNote')}</Text>
+        <Text className={HINT_TEXT}>{t('auth.cloudNote')}</Text>
 
         <Button variant="brand" label={t('auth.signIn')} onPress={onSubmit} loading={form.saving} />
       </View>
 
       <Pressable
         onPress={() => router.push('/(auth)/sign-up')}
-        className="mt-8 flex-row items-center justify-center"
+        // The row is the 44 dp target: the words alone stood ~20 dp tall.
+        className="mt-8 min-h-11 flex-row items-center justify-center"
         accessibilityRole="button"
       >
         {/* One Text with a nested run, so the pair wraps as a sentence instead of
@@ -169,7 +171,7 @@ const SignIn = () => {
       {/* The open-source promise: the full app works with no account at all. */}
       <Pressable
         onPress={() => router.push('/(auth)/local-setup')}
-        className="mt-4 items-center"
+        className="mt-2 min-h-11 items-center justify-center"
         accessibilityRole="button"
       >
         <Text className="text-sm font-sans-semibold text-ink-300">{t('auth.continueWithout')}</Text>

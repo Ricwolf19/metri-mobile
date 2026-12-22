@@ -6,6 +6,7 @@ import { EditIcon, TrashIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
+  ClampedText,
   HoldButton,
   IconButton,
   Screen,
@@ -144,7 +145,7 @@ const InjuryScreen = () => {
     >
       <View className="mt-2">
         <StatRow>
-          <Stat label={t('injury.statStarted')} value={dateKey(injury.startedOn)} />
+          <Stat label={t('injury.updates')} value={num(updates.length)} />
           <Stat label={t('injury.statPainStart')} value={num(injury.pain)} unit="/10" />
           <Stat label={t('injury.statPainNow')} value={num(painNow)} unit="/10" />
         </StatRow>
@@ -152,19 +153,25 @@ const InjuryScreen = () => {
       {injury.triggers ? (
         <View className="mt-5">
           <Text className={LABEL_TEXT}>{t('injury.triggersLabel')}</Text>
-          <Text className={`mt-1 ${BODY_TEXT}`}>{injury.triggers}</Text>
+          <ClampedText lines={4} className={`mt-1 ${BODY_TEXT}`}>
+            {injury.triggers}
+          </ClampedText>
         </View>
       ) : null}
       {injury.notes ? (
         <View className="mt-5">
           <Text className={LABEL_TEXT}>{t('injury.notesLabel')}</Text>
-          <Text className={`mt-1 ${BODY_TEXT}`}>{injury.notes}</Text>
+          <ClampedText lines={4} className={`mt-1 ${BODY_TEXT}`}>
+            {injury.notes}
+          </ClampedText>
         </View>
       ) : null}
       {!active && injury.resolution ? (
         <View className="mt-5">
           <Text className={LABEL_TEXT}>{t('injury.resolution')}</Text>
-          <Text className={`mt-1 ${BODY_TEXT}`}>{injury.resolution}</Text>
+          <ClampedText lines={4} className={`mt-1 ${BODY_TEXT}`}>
+            {injury.resolution}
+          </ClampedText>
         </View>
       ) : null}
 

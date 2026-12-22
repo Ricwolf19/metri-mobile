@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
-import { Card, EmptyState, Stat, StatRow } from '@/components/ui';
-import { BODY_TEXT, HINT_TEXT } from '@/components/ui/typography';
+import { BulletList, Card, EmptyState, Stat, StatRow } from '@/components/ui';
+import { BODY_TEXT, CONTROL_FONT_SCALE, LABEL_TEXT } from '@/components/ui/typography';
 import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
 import { settings } from '@/lib/storage';
@@ -33,14 +33,10 @@ export const WeightVsTargetCard = ({ row }: { row: CalendarRow | null }) => {
       </Text>
       {verdict === 'push' ? (
         <View className="mt-3 gap-1.5">
-          <Text className="font-mono-medium text-[10px] uppercase tracking-wider text-ink-300">
+          <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className={LABEL_TEXT}>
             {t('goal.leversTitle')}
           </Text>
-          {LEVERS.map((lever) => (
-            <Text key={lever} className={HINT_TEXT}>
-              · {t(leverKey(lever))}
-            </Text>
-          ))}
+          <BulletList items={LEVERS.map((lever) => t(leverKey(lever)))} />
         </View>
       ) : null}
     </Card>

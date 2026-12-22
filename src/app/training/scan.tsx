@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
-import { BlockingOverlay, Button, ClampedText, Screen, useToast } from '@/components/ui';
+import { BlockingOverlay, Button, ClampedText, Notice, Screen, useToast } from '@/components/ui';
 import { BODY_TEXT, CARD_TITLE, HINT_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { importSharedProgram, missingCatalogExercises } from '@/features/plan/program-share';
@@ -22,7 +22,7 @@ import { useBlockingTask } from '@/lib/useBlockingTask';
 /** Why the scan cannot finish here; the message says what to do. */
 type Blocked = 'programShare.newer' | 'programShare.missing';
 /** A passing remark under the camera; the scan carries on. */
-type Notice = 'programShare.foreign' | 'programShare.other' | 'programShare.corrupt';
+type Remark = 'programShare.foreign' | 'programShare.other' | 'programShare.corrupt';
 
 /**
  * Receive a program from another phone (its `/training/program/share/[id]`).
@@ -46,7 +46,7 @@ const ScanProgram = () => {
   // the camera already had in flight must not start a new collection under the card.
   const settled = useRef(false);
   const [progress, setProgress] = useState<{ have: number; total: number } | null>(null);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notice, setNotice] = useState<Remark | null>(null);
   const [received, setReceived] = useState<SharedProgram | null>(null);
   const [blocked, setBlocked] = useState<Blocked | null>(null);
 
@@ -193,7 +193,11 @@ const ScanProgram = () => {
             </Text>
           </View>
         ) : null}
-        {notice ? <Text className="mt-3 text-xs leading-5 text-amber-500">{t(notice)}</Text> : null}
+        {notice ? (
+          <View className="mt-3">
+            <Notice tone="warn" text={t(notice)} />
+          </View>
+        ) : null}
       </>
     );
   })();

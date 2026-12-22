@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import {
   ControlledInput,
@@ -16,13 +16,12 @@ import {
   RangeField,
   Screen,
   ScreenLead,
-  SectionLabel,
   useUnsavedGuard,
 } from '@/components/ui';
-import { CARD_TITLE, HINT_TEXT } from '@/components/ui/typography';
 import { INJURY_REGIONS, INJURY_SIDES, type InjuryRegion, type InjurySide } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { dateFromKey, localDateKey } from '@/features/training/dates';
+import { DateTrigger } from '@/features/training/injuries/components/DateTrigger';
 import { createInjury, getInjury, updateInjury } from '@/features/training/injuries/injuries.repo';
 import { hasSides, REGION_KEY } from '@/features/training/injuries/regions';
 import { useT } from '@/i18n';
@@ -132,68 +131,68 @@ const InjuryForm = () => {
         />
       }
     >
-      <ScreenLead text={t('injury.formLead')} />
+      <ScreenLead text={t('injury.formLead')} note={t('injury.formDisclaimer')} />
 
-      <SectionLabel label={t('injury.whereLabel')} className="mt-6" />
-      <ControlledSelect
-        control={form.control}
-        name="region"
-        accessibilityLabel={t('injury.whereLabel')}
-        items={INJURY_REGIONS.map((r) => ({ value: r, label: t(REGION_KEY[r]) }))}
-      />
-      {isRegion(region) && hasSides(region) ? (
-        <View className="mt-4">
-          <ControlledSegmentedControl
+      {/* Every field names itself (its label), one style for the whole form: a SectionLabel
+          heads a section, never a field. */}
+      <View className="gap-5">
+        <View>
+          <ControlledSelect
             control={form.control}
-            name="side"
-            label={t('injury.sideLabel')}
-            segments={INJURY_SIDES.map((s) => ({ value: s, label: t(`injury.sideOpt.${s}`) }))}
+            name="region"
+            label={t('injury.whereLabel')}
+            items={INJURY_REGIONS.map((r) => ({ value: r, label: t(REGION_KEY[r]) }))}
           />
+          {isRegion(region) && hasSides(region) ? (
+            <View className="mt-4">
+              <ControlledSegmentedControl
+                control={form.control}
+                name="side"
+                label={t('injury.sideLabel')}
+                segments={INJURY_SIDES.map((s) => ({
+                  value: s,
+                  label: t(`injury.sideOpt.${s}`),
+                }))}
+              />
+            </View>
+          ) : null}
         </View>
-      ) : null}
 
-      <SectionLabel label={t('injury.startedLabel')} />
-      <Controller
-        control={form.control}
-        name="startedOn"
-        render={({ field }) => (
-          <>
-            <Pressable
-              onPress={() => setPickingDate((v) => !v)}
-              accessibilityRole="button"
-              accessibilityLabel={`${t('injury.startedLabel')}: ${dateKey(field.value)}`}
-              className="min-h-11 flex-row items-center gap-3"
-            >
-              <Text className={`min-w-0 flex-1 ${CARD_TITLE}`}>{dateKey(field.value)}</Text>
-              <Text className="shrink-0 text-sm text-brand">
-                {pickingDate ? t('common.done') : t('injury.changeDate')}
-              </Text>
-            </Pressable>
-            {pickingDate ? (
-              <View className="mt-3">
-                <DatePicker
-                  value={dateFromKey(field.value)}
-                  // No problem starts tomorrow: the wheel clamps to today.
-                  onChange={(next) => {
-                    const key = localDateKey(next);
-                    field.onChange(key > today ? today : key);
-                  }}
-                  yearsBack={10}
-                />
-              </View>
-            ) : null}
-          </>
-        )}
-      />
+        <Controller
+          control={form.control}
+          name="startedOn"
+          render={({ field }) => (
+            <View>
+              <DateTrigger
+                label={t('injury.startedLabel')}
+                value={dateKey(field.value)}
+                expanded={pickingDate}
+                onPress={() => setPickingDate((v) => !v)}
+              />
+              {pickingDate ? (
+                <View className="mt-3">
+                  <DatePicker
+                    value={dateFromKey(field.value)}
+                    // No problem starts tomorrow: the wheel clamps to today.
+                    onChange={(next) => {
+                      const key = localDateKey(next);
+                      field.onChange(key > today ? today : key);
+                    }}
+                    yearsBack={10}
+                  />
+                </View>
+              ) : null}
+            </View>
+          )}
+        />
 
-      {/* The field names itself (its label beside the value); the scale is said under it. */}
-      <View className="mt-6">
         <Controller
           control={form.control}
           name="pain"
           render={({ field }) => (
             <RangeField
               label={t('injury.painLabel')}
+              hint={t('injury.painHint')}
               value={field.value}
               onChange={field.onChange}
               min={0}
@@ -202,28 +201,25 @@ const InjuryForm = () => {
             />
           )}
         />
-        <Text className={`mt-1 ${HINT_TEXT}`}>{t('injury.painHint')}</Text>
+
+        <ControlledInput
+          control={form.control}
+          name="triggers"
+          label={t('injury.triggersLabel')}
+          hint={t('injury.triggersHint')}
+          maxLength={200}
+          multiline
+        />
+
+        <ControlledInput
+          control={form.control}
+          name="notes"
+          label={t('injury.notesLabel')}
+          hint={t('injury.notesHint')}
+          maxLength={1000}
+          multiline
+        />
       </View>
-
-      <SectionLabel label={t('injury.triggersLabel')} />
-      <ControlledInput
-        control={form.control}
-        name="triggers"
-        accessibilityLabel={t('injury.triggersLabel')}
-        hint={t('injury.triggersHint')}
-        maxLength={200}
-        multiline
-      />
-
-      <SectionLabel label={t('injury.notesLabel')} />
-      <ControlledInput
-        control={form.control}
-        name="notes"
-        accessibilityLabel={t('injury.notesLabel')}
-        hint={t('injury.notesHint')}
-        maxLength={1000}
-        multiline
-      />
     </Screen>
   );
 };

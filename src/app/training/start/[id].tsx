@@ -4,7 +4,15 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
-import { BlockingOverlay, Button, Card, Screen, useDialog, useToast } from '@/components/ui';
+import {
+  BlockingOverlay,
+  Button,
+  Card,
+  Screen,
+  ScreenLead,
+  useDialog,
+  useToast,
+} from '@/components/ui';
 import { BODY_TEXT, CARD_TITLE, HINT_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { WeekdayChips } from '@/features/training/components/WeekdayChips';
@@ -168,7 +176,7 @@ const StartProgram = () => {
   if (problems.length) {
     return (
       <Screen scroll edges={['top']} contentClassName="px-5 pb-10" header={header}>
-        <Text className={`mb-4 ${BODY_TEXT}`}>{t('start.problemsBody')}</Text>
+        <ScreenLead text={t('start.problemsBody')} />
         <View className="gap-3">
           {problems.map((p, i) => (
             <Card key={`${p.kind}-${i}`} className="flex-row items-center">
@@ -196,7 +204,7 @@ const StartProgram = () => {
         <Button variant="brand" label={t('start.confirm')} disabled={!complete} onPress={confirm} />
       }
     >
-      <Text className={`mb-3 ${BODY_TEXT}`}>{t('start.scheduleBody')}</Text>
+      <ScreenLead text={t('start.scheduleBody')} />
 
       {counts.map((count) => {
         const phases = tree.routines.filter((r) => r.days.length === count);
@@ -223,10 +231,7 @@ const StartProgram = () => {
                   const weekday = weekdayOf.get(day.id);
                   return (
                     <View key={day.id} className="flex-row items-center">
-                      <Text
-                        numberOfLines={1}
-                        className="w-28 shrink-0 font-mono-medium text-xs uppercase tracking-wider text-brand"
-                      >
+                      <Text numberOfLines={1} className={`min-w-24 shrink-0 pr-2 ${META_TEXT}`}>
                         {weekday == null ? '—' : t(WEEKDAY_KEY[weekday])}
                       </Text>
                       <Text className="min-w-0 flex-1 text-sm text-ink-50" numberOfLines={1}>

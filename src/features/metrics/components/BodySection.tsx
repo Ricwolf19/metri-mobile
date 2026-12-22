@@ -17,6 +17,7 @@ import { WeighInSheet } from '@/features/body/components/WeighInSheet';
 import { siteLabelKey } from '@/features/body/sites';
 import { fromCm, lengthUnitFor } from '@/features/body/units';
 import { useBodyLog } from '@/features/body/useBodyLog';
+import { HowItWorksLink } from '@/features/docs/HowItWorksLink';
 import { ManualButton } from '@/features/manuals/ManualButton';
 import { WeightTrendShare } from '@/features/share/metrics/MetricsShare';
 import { MIN_WEIGH_INS, addDays, daysBetween } from '@/features/body/weekly';
@@ -126,7 +127,11 @@ export const BodySection = () => {
               }}
             />
           ) : (
-            <EmptyState hint={t('body.emptyTrend')} />
+            <>
+              <EmptyState hint={t('body.emptyTrend')} />
+              {/* No weigh-in or check-in yet: the guide to the body log. */}
+              <HowItWorksLink docId="how-body-photos#weighing-in" center />
+            </>
           )}
         </View>
 

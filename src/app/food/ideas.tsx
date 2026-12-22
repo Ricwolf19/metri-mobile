@@ -2,11 +2,13 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { ChevronRightIcon, GridIcon, LeafIcon } from '@/components/icons';
+import { GridIcon, LeafIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
   Card,
+  ClampedText,
+  NavRow,
   Screen,
   SectionLabel,
   SegmentedControl,
@@ -20,7 +22,6 @@ import { fitPlan, planDescription, planName, PLAN_SEEDS } from '@/features/nutri
 import { usePhaseTargets } from '@/features/nutrition/useDiary';
 import { useI18n, useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
-import { useTheme } from '@/theme/theme-context';
 
 type Filter = 'all' | 'breakfast' | 'lunch' | 'dinner' | 'vegan';
 
@@ -39,7 +40,6 @@ const FoodIdeas = () => {
   const { user } = useAuth();
   const targets = usePhaseTargets(user?.id ?? '');
   const router = useRouter();
-  const { muted } = useTheme();
   const [filter, setFilter] = useState<Filter>('all');
 
   const segments: Segment<Filter>[] = [
@@ -57,29 +57,18 @@ const FoodIdeas = () => {
   const renderMeal = (meal: MealSeed, index: number) => {
     const totals = mealTotals(meal);
     return (
-      <Pressable
+      <NavRow
         key={meal.id}
+        title={mealName(meal, locale)}
+        line={`${num(totals.kcal)} kcal · ${t('diary.macroLine', {
+          p: Math.round(totals.proteinG),
+          c: Math.round(totals.carbsG),
+          f: Math.round(totals.fatG),
+        })}`}
+        lineRole="meta"
         onPress={() => router.push({ pathname: '/food/meal/[id]', params: { id: meal.id } })}
-        accessibilityRole="button"
-        className={['flex-row items-center py-3', index > 0 ? 'border-t border-ink-700' : ''].join(
-          ' ',
-        )}
-      >
-        <View className="min-w-0 flex-1 pr-2">
-          <Text className="text-sm text-ink-50" numberOfLines={1}>
-            {mealName(meal, locale)}
-          </Text>
-          <Text className="text-[11px] text-ink-400">
-            {num(totals.kcal)} kcal ·{' '}
-            {t('diary.macroLine', {
-              p: Math.round(totals.proteinG),
-              c: Math.round(totals.carbsG),
-              f: Math.round(totals.fatG),
-            })}
-          </Text>
-        </View>
-        <ChevronRightIcon color={muted} size={16} />
-      </Pressable>
+        className={index > 0 ? 'border-t border-ink-700' : undefined}
+      />
     );
   };
 
@@ -134,9 +123,15 @@ const FoodIdeas = () => {
                     <Text className={`ml-1 ${META_TEXT}`}>{t('diary.kcal')}</Text>
                   </View>
                 </View>
-                <Text className={`mt-1 ${BODY_TEXT}`} numberOfLines={3}>
+                <ClampedText
+                  lines={3}
+                  className={`mt-1 ${BODY_TEXT}`}
+                  onReadMore={() =>
+                    router.push({ pathname: '/food/plan/[id]', params: { id: plan.id } })
+                  }
+                >
                   {planDescription(plan, locale)}
-                </Text>
+                </ClampedText>
                 <Text className={`mt-2 ${META_TEXT}`}>
                   {t('food.planMeals', { n: fitted.meals.length })} ·{' '}
                   {targets

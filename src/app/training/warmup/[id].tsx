@@ -224,7 +224,7 @@ const WarmupDetail = () => {
               )}
             >
               <View className="h-6 w-6 items-center justify-center rounded-full bg-brand/15">
-                <Text className="text-[11px] font-sans-bold text-brand">{i + 1}</Text>
+                <Text className="text-xs font-sans-bold text-brand">{i + 1}</Text>
               </View>
               <View className="flex-1">
                 <Text className="text-sm font-sans-medium text-ink-50">{step.name}</Text>

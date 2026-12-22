@@ -17,14 +17,14 @@ import {
   SectionLabel,
   SegmentedControl,
   type Segment,
-  Switch,
+  SwitchRow,
   useDialog,
   useToast,
   Select,
   TextLink,
   type SelectItem,
 } from '@/components/ui';
-import { BODY_TEXT, CARD_TITLE, ITEM_TITLE } from '@/components/ui/typography';
+import { BODY_TEXT, CARD_TITLE, HINT_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { LockGate } from '@/features/app-lock/LockGate';
 import { PrivacyLockCard } from '@/features/app-lock/PrivacyLockCard';
 import { useAuth } from '@/features/auth/auth-context';
@@ -235,7 +235,7 @@ const ProfileContent = () => {
           and the menu's Account & sync entry are the status surface. While it is
           paused for maintenance (`paused.ts`) the line says so instead. */}
       {isPremium ? (
-        <Text className="mt-4 text-center text-xs text-ink-300">
+        <Text className={`mt-4 ${HINT_TEXT}`}>
           {t(SYNC_PAUSED ? 'sync.pausedNote' : 'sync.autoHint')}
         </Text>
       ) : null}
@@ -289,7 +289,7 @@ const ProfileContent = () => {
       )}
 
       {/* Which private sections ask for the phone's own unlock. */}
-      <PrivacyLockCard />
+      <PrivacyLockCard rule={!isLocalOnly} />
 
       {/* The opt-in online features: off until turned on (features/online). */}
       <OnlineFeaturesCard />
@@ -307,7 +307,7 @@ const ProfileContent = () => {
 
       {/* Updates. The download page is a browser link, so local users get it
           too without touching the network; release emails are account-only. */}
-      <SectionLabel label={t('release.sectionTitle')} />
+      <SectionLabel label={t('release.sectionTitle')} rule />
       <Card>
         <MetricRow label={t('release.installed')} value={APP_VERSION} />
         <TextLink
@@ -317,17 +317,12 @@ const ProfileContent = () => {
           onPress={() => openExternal(downloadPageUrl(locale))}
         />
         {isLocalOnly ? null : (
-          <View className="mt-4 flex-row items-center gap-4 border-t border-ink-700 pt-4">
-            <View className="flex-1">
-              <Text className="text-sm font-sans-medium text-ink-50">{t('release.emails')}</Text>
-              <Text className="mt-0.5 text-[11px] leading-4 text-ink-300">
-                {t('release.emailsHint')}
-              </Text>
-            </View>
-            <Switch
+          <View className="mt-4 border-t border-ink-700 pt-4">
+            <SwitchRow
+              title={t('release.emails')}
+              body={t('release.emailsHint')}
               value={releaseEmails}
               onValueChange={onReleaseEmailsChange}
-              accessibilityLabel={t('release.emails')}
             />
           </View>
         )}
@@ -335,12 +330,14 @@ const ProfileContent = () => {
 
       {/* Language. A lone control under its heading sits on the page: the
           heading delimits it, a card around it only took room (owner's call,
-          2026-12-03), as do the time format, the workout switch and the formats. */}
+          2026-12-03), as do the time format, the workout switch and the formats.
+          A section after one of those bare controls is ruled; after a card, its
+          edge already parts them (owner's request, 2026-12-21). */}
       <SectionLabel label={t('profile.language')} />
       <SegmentedControl segments={localeSegments} value={locale} onChange={onLocaleChange} />
 
       {/* Time format */}
-      <SectionLabel label={t('profile.timeFormat')} />
+      <SectionLabel label={t('profile.timeFormat')} rule />
       <SegmentedControl segments={clockSegments} value={clock} onChange={onClockChange} />
 
       {/* Units, two of them: the app-wide one (body weight, goals, a calculator's
@@ -351,7 +348,7 @@ const ProfileContent = () => {
       <Card>
         <Text className={`mb-2 ${ITEM_TITLE}`}>{t('profile.unitsGlobal')}</Text>
         <SegmentedControl segments={UNIT_SEGMENTS} value={units} onChange={onUnitsChange} />
-        <Text className="mt-2 text-[11px] leading-4 text-ink-300">{t('profile.unitsHint')}</Text>
+        <Text className={`mt-2 ${HINT_TEXT}`}>{t('profile.unitsHint')}</Text>
         <View className="my-4 h-px bg-ink-700" />
         <Text className={`mb-2 ${ITEM_TITLE}`}>{t('profile.unitsEquipment')}</Text>
         <SegmentedControl
@@ -359,29 +356,20 @@ const ProfileContent = () => {
           value={equipment.units}
           onChange={onEquipmentUnitsChange}
         />
-        <Text className="mt-2 text-[11px] leading-4 text-ink-300">
-          {t('profile.unitsEquipmentHint')}
-        </Text>
+        <Text className={`mt-2 ${HINT_TEXT}`}>{t('profile.unitsEquipmentHint')}</Text>
       </Card>
 
       {/* Workout: how the session's set rows open. A device setting, like the ± steps. */}
       <SectionLabel label={t('profile.workout')} />
-      <View className="flex-row items-center gap-4">
-        <View className="min-w-0 flex-1">
-          <Text className="text-sm font-sans-medium text-ink-50">{t('profile.setPrefill')}</Text>
-          <Text className="mt-0.5 text-[11px] leading-4 text-ink-300">
-            {t('profile.setPrefillHint')}
-          </Text>
-        </View>
-        <Switch
-          value={setPrefill.enabled}
-          onValueChange={setPrefill.setEnabled}
-          accessibilityLabel={t('profile.setPrefill')}
-        />
-      </View>
+      <SwitchRow
+        title={t('profile.setPrefill')}
+        body={t('profile.setPrefillHint')}
+        value={setPrefill.enabled}
+        onValueChange={setPrefill.setEnabled}
+      />
 
       {/* Date format */}
-      <SectionLabel label={t('dateFormat.title')} />
+      <SectionLabel label={t('dateFormat.title')} rule />
       <Select
         items={dateFormatItems}
         value={dateFormat.format}
@@ -390,7 +378,7 @@ const ProfileContent = () => {
       />
 
       {/* Number format: how every number in the app reads ("23,000 lb"), a device setting too. */}
-      <SectionLabel label={t('numberFormat.title')} />
+      <SectionLabel label={t('numberFormat.title')} rule />
       <Select
         items={numberFormatItems}
         value={numberFormat.format}
@@ -399,7 +387,7 @@ const ProfileContent = () => {
       />
 
       {/* Body metrics */}
-      <SectionLabel label={t('profile.bodyMetrics')} />
+      <SectionLabel label={t('profile.bodyMetrics')} rule />
       <Card>
         {hasMetrics ? (
           <>
@@ -464,12 +452,12 @@ const ProfileContent = () => {
           accessibilityRole="button"
           className="min-h-11 min-w-11 items-center justify-center"
         >
-          <Text className="text-xs font-sans-semibold text-ink-400">{t('profile.beta')}</Text>
+          <Text className="text-sm font-sans-semibold text-ink-300">{t('profile.beta')}</Text>
         </Pressable>
         <Text
           importantForAccessibility="no"
           accessibilityElementsHidden
-          className="text-xs text-ink-500"
+          className="text-sm text-ink-500"
         >
           ·
         </Text>
@@ -478,7 +466,7 @@ const ProfileContent = () => {
           accessibilityRole="button"
           className="min-h-11 min-w-11 items-center justify-center"
         >
-          <Text className="text-xs font-sans-semibold text-ink-400">{t('legal.title')}</Text>
+          <Text className="text-sm font-sans-semibold text-ink-300">{t('legal.title')}</Text>
         </Pressable>
       </View>
     </Screen>

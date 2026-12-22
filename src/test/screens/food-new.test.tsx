@@ -84,15 +84,15 @@ describe('a new food from a scanned label', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Scan' }));
 
     expect(field('Calories').props.value).toBe('470');
-    expect(field('Protein g').props.value).toBe('6.8');
-    expect(field('Carbs g').props.value).toBe('59');
-    expect(field('Fat g').props.value).toBe('23');
-    expect(field('Serving g').props.value).toBe('30');
+    expect(field('Protein (g)').props.value).toBe('6.8');
+    expect(field('Carbs (g)').props.value).toBe('59');
+    expect(field('Fat (g)').props.value).toBe('23');
+    expect(field('Serving (g)').props.value).toBe('30');
     // Fiber was not on the label: left as it was, untagged.
-    expect(field('Fiber g').props.value).toBe('');
+    expect(field('Fiber (g)').props.value).toBe('');
     expect(screen.getAllByText('From the label')).toHaveLength(5);
 
-    await fireEvent.changeText(field('Protein g'), '7');
+    await fireEvent.changeText(field('Protein (g)'), '7');
     expect(screen.getAllByText('From the label')).toHaveLength(4);
 
     // Nothing is written by the scan; the name is still the lifter's to give.
