@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.33.0](https://github.com/Ricwolf19/metri-mobile/compare/metri-v1.32.0...metri-v1.33.0) (2026-12-23)
+
+
+### Features
+
+* **nutrition:** log a recipe as it was eaten ([ccf4887](https://github.com/Ricwolf19/metri-mobile/commit/ccf488717adf0e256ebdccb9da470c79c6f6eb99))
+* **nutrition:** put the water under the calories ([357fa67](https://github.com/Ricwolf19/metri-mobile/commit/357fa67807f45886e04c99e4fa0a37febbc51105))
+* **nutrition:** start clean, search the web library ([098f16b](https://github.com/Ricwolf19/metri-mobile/commit/098f16b4075e42353610065ffa5e5ed08b8acc49))
+* **nutrition:** update foods and recipes by file ([1c3f71e](https://github.com/Ricwolf19/metri-mobile/commit/1c3f71e865df175937ae5cfa73986c81ee027e16))
+* **release:** close the update popup by choice ([ff2ff56](https://github.com/Ricwolf19/metri-mobile/commit/ff2ff56dbbf64d4fe8acf669bd062913d1971e20))
+* **training:** find the plan that fits ([6300975](https://github.com/Ricwolf19/metri-mobile/commit/6300975f91aaa0df912dffa33f1293ad8d40a534))
+* **training:** judge failure by what it costs ([d6c7c0d](https://github.com/Ricwolf19/metri-mobile/commit/d6c7c0d15ffe50801e1605d3687f583881cdca88))
+* **training:** start a plan over without asking ([80ed710](https://github.com/Ricwolf19/metri-mobile/commit/80ed7106ecaa9f09d87939d9dc3dad73774b0f10))
+
 ## [1.32.0](https://github.com/Ricwolf19/metri-mobile/compare/metri-v1.31.0...metri-v1.32.0) (2026-12-22)
 
 
