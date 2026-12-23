@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { Button } from '@/components/ui';
 import { anySheetOpen } from '@/components/ui/sheet-open';
@@ -30,6 +30,9 @@ describe('DataEntryRow', () => {
     settings.setLocale('en');
     jest.clearAllMocks();
   });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
 
   // Owner's call, 2026-12-03: one compact row, its options a tap away.
   it('is one row until tapped, then a sheet with every option', async () => {
@@ -57,12 +60,17 @@ describe('DataEntryRow', () => {
       </DataEntryRow>,
     );
     await fireEvent.press(screen.getByRole('button', { name: /Your training data/ }));
+    // The fall is held: on a busy machine a real one ended before the second tap.
+    jest.useFakeTimers();
     await fireEvent.press(screen.getByText('Export it'));
     // A second tap during the fall queues nothing.
     await fireEvent.press(screen.getByText('Export it'));
     expect(mockJob).not.toHaveBeenCalled();
 
-    await waitFor(() => expect(mockJob).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(mockJob).toHaveBeenCalledTimes(1);
     expect(mockJob).toHaveBeenCalledWith(false);
     expect(screen.queryByText('Export it')).toBeNull();
   });
