@@ -470,8 +470,8 @@ Train is your daily training, one section after another.
   or a day around an injury. It counts for your records and volume. Your
   program stays where it was.
 - **Programs** opens **All programs**. That screen starts with the
-  program you're running and your own programs, with **Create your own** and
-  **Scan a program**. The ready-made plans and **Train at home** follow.
+  program you're running, then your own. The ready-made plans and **Train at
+  home** follow. **Create your own** and **Scan a program** add one of yours.
 - **Warm-up & mobility** holds ready-made routines and your own.
 - **Injuries & pain** records what hurts. Every exercise that loads that area
   is then marked locked. The lock never blocks you. The first set of a locked

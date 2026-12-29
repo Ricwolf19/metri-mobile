@@ -489,8 +489,9 @@ Entrenar es tu entrenamiento diario, una sección tras otra.
   o un día en que entrenas alrededor de una lesión. Cuenta para tus récords y
   tu volumen. Tu programa se queda donde estaba.
 - **Programas** abre **Todos los programas**. Esa pantalla empieza con el
-  programa que tienes en curso y los tuyos, con **Crea el tuyo** y **Escanear un
-  programa**. Después vienen los planes listos y **Entrena en casa**.
+  programa que tienes en curso y sigue con los tuyos. Después vienen los planes
+  listos y **Entrena en casa**. **Crea el tuyo** y **Escanear un programa**
+  agregan uno propio.
 - **Calentamiento y movilidad** reúne rutinas listas y las tuyas.
 - **Lesiones y dolor** registra lo que te duele. Desde ahí, cada ejercicio que
   carga esa zona queda marcado como bloqueado. El bloqueo nunca te detiene. La
