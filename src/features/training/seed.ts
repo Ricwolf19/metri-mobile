@@ -118,9 +118,12 @@ import { warmupSeeds } from './warmup-content';
  * (a row v4 demoted stays the lifter's), a custom exercise's random id never
  * collides, and nothing a lifter keeps about an exercise (`exercise_settings`,
  * notes, history) nor any template or enrolled slot is touched.
+ *
+ * v23 adds two glute movements, the hip abduction machine and the cable glute
+ * kickback: inserts only, as in v22.
  */
 const SEED_KEY = 'training_seed_version';
-const SEED_VERSION = 22;
+const SEED_VERSION = 23;
 
 /** The version this install last seeded at; 0 before its first seed. */
 const seededVersion = (): number => {
