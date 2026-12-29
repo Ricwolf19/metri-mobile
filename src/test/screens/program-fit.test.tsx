@@ -69,5 +69,9 @@ describe('Find your plan', () => {
     expect(screen.getByText(/^You have months of steady work/)).toBeTruthy();
     await pick('Not yet');
     expect(screen.getByText('Metri Foundations')).toBeTruthy();
+    // The plan that comes by focus asks for one, with nothing chosen and where to start.
+    for (const name of ['Balanced', 'Lower body', 'Upper body'])
+      expect(screen.getByRole('radio', { name })).not.toBeChecked();
+    expect(screen.getByText(/If you have never trained, start with Balanced\.$/)).toBeTruthy();
   });
 });

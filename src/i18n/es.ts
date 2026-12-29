@@ -2655,6 +2655,12 @@ export const es: Record<TranslationKey, string> = {
   'programs.chooseSub': 'Planes listos, planes para casa o uno que armes tú.',
   'programs.search': 'Buscar programas',
   'programs.noMatch': 'Ningún programa coincide con «{query}».',
+  'focus.label': 'Enfoque',
+  'focus.balanced': 'Equilibrado',
+  'focus.lower': 'Tren inferior',
+  'focus.upper': 'Tren superior',
+  'focus.hint':
+    'Elige qué quieres entrenar más desde la semana 5. Si nunca has entrenado, empieza con Equilibrado.',
   'start.problemsTitle': 'Aún no se puede iniciar',
   'start.problemsBody': 'Este programa aún no está listo para iniciar.',
   'start.problem.noPhases': 'El programa no tiene fases.',

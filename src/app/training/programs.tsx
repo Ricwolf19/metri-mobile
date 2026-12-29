@@ -20,7 +20,13 @@ import { ProgramRow } from '@/features/training/components/ProgramRow';
 import { ProgramSection } from '@/features/training/components/ProgramSection';
 import { activeEnrollmentQuery } from '@/features/training/enroll';
 import { isHomePreset, presetProgramCopy } from '@/features/training/programs';
-import { isAnswered, programFit, readFitAnswers } from '@/features/training/programs/program-fit';
+import {
+  focusVersions,
+  isAnswered,
+  planOf,
+  programFit,
+  readFitAnswers,
+} from '@/features/training/programs/program-fit';
 import { ownProgramsQuery, recommendedProgramsQuery } from '@/features/training/programs.repo';
 import { useI18n, useT } from '@/i18n';
 import { settings } from '@/lib/storage';
@@ -56,10 +62,16 @@ const Programs = () => {
   if (!user) return <Redirect href="/" />;
 
   const fit = isAnswered(answers) ? programFit(answers) : null;
-  const runningId = enrollments[0]?.programId ?? null;
-  const nameOf = (p: Program) => presetProgramCopy(p.id, locale)?.name ?? p.name;
+  // Whichever of a plan's focus versions runs, its one card is the tab's.
+  const runningId = enrollments[0] ? planOf(enrollments[0].programId) : null;
+  // A version is found by its own name, on its plan's card.
+  const namesOf = (p: Program) => [
+    presetProgramCopy(p.id, locale)?.name ?? p.name,
+    ...focusVersions(p.id).map((v) => presetProgramCopy(v.programId, locale)?.name ?? ''),
+  ];
   const needle = fold(query.trim());
-  const shown = (p: Program) => p.id !== runningId && (!needle || fold(nameOf(p)).includes(needle));
+  const shown = (p: Program) =>
+    p.id !== runningId && (!needle || namesOf(p).some((name) => fold(name).includes(needle)));
   const ready = recommended.filter((p) => shown(p) && !isHomePreset(p.id));
   const atHome = recommended.filter((p) => shown(p) && isHomePreset(p.id));
   const mine = own.filter(shown);

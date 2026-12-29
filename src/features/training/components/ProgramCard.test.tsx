@@ -55,6 +55,50 @@ describe('ProgramCard', () => {
     });
   });
 
+  // Owner, 2026-12-28: one card for the three versions, with nothing chosen for the lifter.
+  it('offers a plan’s focus on its one card and opens the version picked', async () => {
+    await renderWithProviders(
+      <ProgramCard program={program('metri-foundations', 'Metri Foundations')} />,
+    );
+    const options = screen.getAllByRole('radio');
+    expect(options.map((o) => o.props.accessibilityLabel)).toEqual([
+      'Balanced',
+      'Lower body',
+      'Upper body',
+    ]);
+    for (const option of options) expect(option).not.toBeChecked();
+    await fireEvent.press(screen.getByRole('button', { name: 'Start Metri Foundations' }));
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/training/start/[id]',
+      params: { id: 'metri-foundations' },
+    });
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Lower body' }));
+    expect(screen.getByText('Metri Foundations: Lower body')).toBeTruthy();
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Read more about Metri Foundations: Lower body' }),
+    );
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/training/program/[id]',
+      params: { id: 'metri-foundations-lower', focus: 'lower' },
+    });
+
+    // Balanced has the plan's own id: the pick travels, or the start would ask again.
+    await fireEvent.press(screen.getByRole('radio', { name: 'Balanced' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Start Metri Foundations' }));
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/training/start/[id]',
+      params: { id: 'metri-foundations', focus: 'balanced' },
+    });
+  });
+
+  it('asks for no focus on a plan that comes in one version', async () => {
+    await renderWithProviders(
+      <ProgramCard program={program('metri-progression', 'Metri Progression')} />,
+    );
+    expect(screen.queryByRole('radio')).toBeNull();
+  });
+
   it('speaks Spanish', async () => {
     settings.setLocale('es');
     await renderWithProviders(

@@ -36,6 +36,7 @@ import { CARD_TITLE, HINT_TEXT, LEAD_TEXT, META_TEXT } from '@/components/ui/typ
 import { useAuth } from '@/features/auth/auth-context';
 import { NearbyLinks } from '@/features/nearby/NearbyLinks';
 import { canShareProgram } from '@/features/plan/program-share';
+import { FocusPicker } from '@/features/training/components/FocusPicker';
 import { ProgramAbout } from '@/features/training/components/ProgramAbout';
 import {
   ProgramQuickView,
@@ -47,6 +48,7 @@ import {
   presetProgramCopy,
   presetRoutineName,
 } from '@/features/training/programs';
+import { focusOf, focusVersions } from '@/features/training/programs/program-fit';
 import { deleteProgramTree } from '@/features/training/authoring.repo';
 import type { EffortMode } from '@/db/schema';
 import { EFFORT_MODES, effortModeFor } from '@/features/training/effort-mode';
@@ -84,7 +86,7 @@ const EFFORT_MODE_ICON: Record<EffortMode, ChoiceCard<EffortMode>['Icon']> = {
 
 /** Program detail: phases/splits (schedule shown when active), a quick view of any phase or split, Start / Continue / Switch, Edit + hold-to-delete for the owner. */
 const ProgramDetail = () => {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, focus: picked } = useLocalSearchParams<{ id: string; focus?: string }>();
   const router = useRouter();
   const t = useT();
   const { muted } = useTheme();
@@ -101,6 +103,10 @@ const ProgramDetail = () => {
   const { data: enrollments } = useLiveQuery(activeEnrollmentQuery(user?.id ?? ''), [user?.id]);
   const enrollment = enrollments[0] ?? null;
   const enrolledHere = enrollment?.programId === programId;
+  // The running version is a fact; anywhere else only what the lifter picked is marked.
+  const focus = enrolledHere
+    ? focusVersions(programId).find((v) => v.programId === programId)?.focus
+    : focusOf(programId, picked);
   // An ended run of this program, to pick up where it was left (owner's request, 2026-12-21).
   const { data: resumables } = useLiveQuery(resumableEnrollmentsQuery(user?.id ?? ''), [user?.id]);
   const ended = enrolledHere
@@ -167,7 +173,11 @@ const ProgramDetail = () => {
     }
     router.push({
       pathname: '/training/start/[id]',
-      params: enrollment ? { id: programId, switch: '1' } : { id: programId },
+      params: {
+        id: programId,
+        ...(enrollment ? { switch: '1' } : {}),
+        ...(focus ? { focus } : {}),
+      },
     });
   };
   const primaryLabel = enrolledHere
@@ -248,6 +258,14 @@ const ProgramDetail = () => {
           </View>
         ) : null}
       </FadeInUp>
+
+      {/* The page is the picked version's: its phases, its sheet and what Start begins. */}
+      <FocusPicker
+        className="mb-6"
+        programId={programId}
+        value={focus}
+        onChange={(next, versionId) => router.setParams({ id: versionId, focus: next })}
+      />
 
       {lockedHere ? (
         // Glyph and words, never the colour alone: the splits say which in the quick view.

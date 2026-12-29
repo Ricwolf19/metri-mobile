@@ -15,6 +15,7 @@ import {
 } from '@/components/ui';
 import { BODY_TEXT, CARD_TITLE, HINT_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
+import { FocusPicker } from '@/features/training/components/FocusPicker';
 import { WeekdayChips } from '@/features/training/components/WeekdayChips';
 import {
   StartValidationError,
@@ -24,7 +25,12 @@ import {
 } from '@/features/training/enroll';
 import { db } from '@/db/client';
 import { WEEKDAY_KEY, dayDisplayName, routineDisplayName } from '@/features/training/labels';
-import { fitAdvice, readFitAnswers } from '@/features/training/programs/program-fit';
+import {
+  fitAdvice,
+  focusOf,
+  focusVersions,
+  readFitAnswers,
+} from '@/features/training/programs/program-fit';
 import { isBeginnerPreset, presetProgramCopy } from '@/features/training/programs';
 import { getProgram, getProgramTree } from '@/features/training/programs.repo';
 import {
@@ -84,18 +90,26 @@ const PickGroup = ({ boxed, children }: { boxed: boolean; children: ReactNode })
  * every phase. Each pick opens on the conventional pattern (`suggestWeekdays`),
  * so a lifter can start on one tap; every phase with that count takes those
  * days in split order (`scheduleFromPicks`). The hour is not part of the plan.
+ *
+ * A plan with a version per focus waits for one (owner's call, 2026-12-28), unless
+ * the lifter picked it where they came from: what starts is that version's program.
  */
 const StartProgram = () => {
-  const { id, switch: switching } = useLocalSearchParams<{ id: string; switch?: string }>();
+  const {
+    id,
+    switch: switching,
+    focus: arrivedWith,
+  } = useLocalSearchParams<{ id: string; switch?: string; focus?: string }>();
   const router = useRouter();
   const t = useT();
   const { locale } = useI18n();
   const toast = useToast();
   const dialog = useDialog();
   const { user } = useAuth();
-  const programId = typeof id === 'string' ? id : '';
+  const [programId, setProgramId] = useState(typeof id === 'string' ? id : '');
+  const [focus, setFocus] = useState(() => focusOf(programId, arrivedWith));
 
-  const [program] = useState(() => (programId ? getProgram(programId) : null));
+  const [program, setProgram] = useState(() => (programId ? getProgram(programId) : null));
   const [tree, setTree] = useState(() => getProgramTree(programId));
   const [problems, setProblems] = useState<StartProblem[]>(() => validateProgramForStart(tree));
   // Only the counts the lifter changed; the rest stay on the suggestion, which
@@ -123,7 +137,9 @@ const StartProgram = () => {
   const entries = scheduleFromPicks(tree, picks);
   const weekdayOf = new Map(entries.map((e) => [e.dayId, e.weekday]));
   const complete =
-    counts.every((n) => isPickComplete(n, pickFor(n))) && isScheduleComplete(tree, entries);
+    (!focusVersions(programId).length || !!focus) &&
+    counts.every((n) => isPickComplete(n, pickFor(n))) &&
+    isScheduleComplete(tree, entries);
 
   /** Toggle a day; a full pick takes no more until one is dropped. */
   const toggleDay = (count: number, weekday: number) => {
@@ -201,7 +217,7 @@ const StartProgram = () => {
   const header = (
     <TopBar
       showBack
-      title={program.name}
+      title={presetProgramCopy(programId, locale)?.name ?? program.name}
       subtitle={problems.length ? t('start.problemsTitle') : t('start.scheduleTitle')}
     />
   );
@@ -237,6 +253,20 @@ const StartProgram = () => {
         <Button variant="brand" label={t('start.confirm')} disabled={!complete} onPress={start} />
       }
     >
+      {/* First: the days below are the chosen version's. */}
+      <FocusPicker
+        className="mb-6"
+        programId={programId}
+        value={focus}
+        onChange={(next, versionId) => {
+          const versionTree = getProgramTree(versionId);
+          setFocus(next);
+          setProgramId(versionId);
+          setProgram(getProgram(versionId));
+          setTree(versionTree);
+          setProblems(validateProgramForStart(versionTree));
+        }}
+      />
       <ScreenLead text={t('start.scheduleBody')} />
 
       {counts.map((count) => {

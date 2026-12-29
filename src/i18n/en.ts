@@ -2614,6 +2614,12 @@ export const en = {
   'programs.chooseSub': 'Ready-made plans, plans for home, or one you build yourself.',
   'programs.search': 'Search programs',
   'programs.noMatch': 'No program matches “{query}”.',
+  'focus.label': 'Focus',
+  'focus.balanced': 'Balanced',
+  'focus.lower': 'Lower body',
+  'focus.upper': 'Upper body',
+  'focus.hint':
+    'Choose what you want to train more from week 5. If you have never trained, start with Balanced.',
   'start.problemsTitle': 'Not ready to start',
   'start.problemsBody': 'This program is not ready to start yet.',
   'start.problem.noPhases': 'The program has no phases.',

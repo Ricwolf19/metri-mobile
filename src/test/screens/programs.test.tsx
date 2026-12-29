@@ -98,6 +98,21 @@ describe('the programs catalogue', () => {
     });
   });
 
+  // The tab shows the running program: its plan is not offered again here, whichever version runs.
+  it('leaves out the plan whose focus version is running', async () => {
+    mockState.enrollments = [{ id: 'up1', programId: 'metri-foundations-lower' }];
+    await renderWithProviders(<Programs />);
+    expect(screen.queryByText('Metri Foundations')).toBeNull();
+    expect(screen.getByText('Train at home')).toBeTruthy();
+  });
+
+  it('finds a plan by the name of one of its versions', async () => {
+    mockState.own = mine(7);
+    await renderWithProviders(<Programs />);
+    await fireEvent.changeText(screen.getByPlaceholderText('Search programs'), 'lower body');
+    expect(screen.getByText('Metri Foundations')).toBeTruthy();
+  });
+
   it('heads a long catalogue with a search that narrows every list', async () => {
     mockState.own = mine(7);
     await renderWithProviders(<Programs />);
