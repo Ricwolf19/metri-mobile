@@ -11,8 +11,8 @@ import type { PresetCopy, ProgramSeed, SlotSeed, WeekSeed } from './types';
  * heavy compounds — encoded on both the slot default and every week.
  */
 
-const REST_DEFAULT = 120;
-const REST_HEAVY = 180;
+export const REST_DEFAULT = 120;
+export const REST_HEAVY = 180;
 
 type DaySeed = ProgramSeed['routines'][number]['days'][number];
 
@@ -25,7 +25,7 @@ const w = (sets: number, reps: number, restSeconds: number): WeekSeed => ({
 });
 
 /** Sets vary per week, reps stay constant. */
-const fixedRow = (
+export const fixedRow = (
   setsPerWeek: [number, number, number, number],
   reps: number,
   restSeconds: number,
@@ -42,7 +42,7 @@ const descending = (repsPerSet: number[], restSeconds: number): WeekSeed => ({
 });
 
 /** The phase-3 pattern used by every pyramid row: 3x 8-6-4, 3x 8-6-4, 2x 8-6, 2x 8-6. */
-const falsePyramid = (restSeconds: number): WeekSeed[] => [
+export const falsePyramid = (restSeconds: number): WeekSeed[] => [
   descending([8, 6, 4], restSeconds),
   descending([8, 6, 4], restSeconds),
   descending([8, 6], restSeconds),
@@ -92,7 +92,7 @@ type Week = 0 | 1 | 2 | 3;
 const col = (weeks: WeekSeed[], week: Week): WeekSeed[] => [weeks[week]];
 
 /** Cue on the false pyramids: the sheets ask for ONE weight, the 8-rep max, across the sets. */
-const SAME_WEIGHT = ['Mismo peso'];
+export const SAME_WEIGHT = ['Mismo peso'];
 
 const phase3SideA = (week: Week): SlotSeed[] => [
   // The sheet draws the seated ab-crunch machine here.

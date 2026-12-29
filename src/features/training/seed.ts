@@ -120,7 +120,9 @@ import { warmupSeeds } from './warmup-content';
  * notes, history) nor any template or enrolled slot is touched.
  *
  * v23 adds two glute movements, the hip abduction machine and the cable glute
- * kickback: inserts only, as in v22.
+ * kickback, and Foundations' focus versions (`metri-foundations-lower`,
+ * `metri-foundations-upper`; owner's call, 2026-12-28), which use them: inserts
+ * only, as in v22. Foundations and every enrolled copy stay as they are.
  */
 const SEED_KEY = 'training_seed_version';
 const SEED_VERSION = 23;

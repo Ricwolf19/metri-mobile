@@ -33,6 +33,17 @@ describe('program lists', () => {
     ).toEqual(['Seed']);
   });
 
+  // One plan, three versions (owner, 2026-12-28): the lists show the plan, its card the versions.
+  it('recommends a plan once, never each of its focus versions', () => {
+    for (const id of ['metri-foundations-lower', 'metri-foundations', 'metri-foundations-upper'])
+      db.insert(programs).values({ id, name: id, isCustom: false }).run();
+    expect(
+      recommendedProgramsQuery()
+        .all()
+        .map((p) => p.id),
+    ).toEqual(['metri-foundations']);
+  });
+
   it('counts exercise slots per split in the tree', () => {
     const program = createCustomProgram('me', { name: 'PPL' });
     const phase = addRoutine(program.id, null, { name: 'Base' });

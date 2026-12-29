@@ -120,6 +120,8 @@ describe('seedTraining v4', () => {
     const templates = db.select().from(programs).where(isNull(programs.userProgramId)).all();
     expect(templates.map((p) => p.id).sort()).toEqual([
       'metri-foundations',
+      'metri-foundations-lower',
+      'metri-foundations-upper',
       'metri-home-3',
       'metri-home-4',
       'metri-home-5',

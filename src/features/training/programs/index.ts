@@ -3,6 +3,12 @@ import type { Locale } from '@/i18n';
 
 import { FOUNDATIONS_CONTENT, METRI_FOUNDATIONS } from './metri-foundations';
 import {
+  FOUNDATIONS_LOWER_CONTENT,
+  FOUNDATIONS_UPPER_CONTENT,
+  METRI_FOUNDATIONS_LOWER,
+  METRI_FOUNDATIONS_UPPER,
+} from './metri-foundations-focus';
+import {
   HOME_CONTENT_3,
   HOME_CONTENT_4,
   HOME_CONTENT_5,
@@ -21,6 +27,8 @@ export type { PresetMore, ProgramSeed } from './types';
  */
 export const PROGRAM_SEEDS: ProgramSeed[] = [
   METRI_FOUNDATIONS,
+  METRI_FOUNDATIONS_LOWER,
+  METRI_FOUNDATIONS_UPPER,
   METRI_PROGRESSION,
   METRI_HOME_3,
   METRI_HOME_4,
@@ -30,11 +38,13 @@ export const PROGRAM_SEEDS: ProgramSeed[] = [
 /**
  * The presets a beginner starts on: every working set to failure, effort in plain
  * words (`PRESET_EFFORT_MODE` 'simple') and sets that open empty until the lifter
- * asks for prefill (`prefillEnabled`). Foundations, and the 3- and 4-day home
- * plans, their beginner versions (owner's call, 2026-12-01).
+ * asks for prefill (`prefillEnabled`). Foundations with its focus versions, and
+ * the 3- and 4-day home plans, their beginner versions (owner's call, 2026-12-01).
  */
 const BEGINNER_PRESET_IDS: ReadonlySet<string> = new Set([
   METRI_FOUNDATIONS.id,
+  METRI_FOUNDATIONS_LOWER.id,
+  METRI_FOUNDATIONS_UPPER.id,
   METRI_HOME_3.id,
   METRI_HOME_4.id,
 ]);
@@ -51,6 +61,8 @@ export const isBeginnerPreset = (programId: string | null | undefined): boolean 
  */
 export const PRESET_EFFORT_MODE: Readonly<Partial<Record<string, EffortMode>>> = {
   [METRI_FOUNDATIONS.id]: 'simple',
+  [METRI_FOUNDATIONS_LOWER.id]: 'simple',
+  [METRI_FOUNDATIONS_UPPER.id]: 'simple',
   [METRI_PROGRESSION.id]: 'rir',
   [METRI_HOME_3.id]: 'simple',
   [METRI_HOME_4.id]: 'simple',
@@ -98,6 +110,8 @@ export const presetPhaseOrders = (programId: string, orderIndex: number): number
  * enrolling writes the resolved strings into the user's copy. */
 const PRESET_CONTENT: Record<string, Record<Locale, PresetCopy>> = {
   [METRI_FOUNDATIONS.id]: FOUNDATIONS_CONTENT,
+  [METRI_FOUNDATIONS_LOWER.id]: FOUNDATIONS_LOWER_CONTENT,
+  [METRI_FOUNDATIONS_UPPER.id]: FOUNDATIONS_UPPER_CONTENT,
   [METRI_PROGRESSION.id]: PROGRESSION_CONTENT,
   [METRI_HOME_3.id]: HOME_CONTENT_3,
   [METRI_HOME_4.id]: HOME_CONTENT_4,
