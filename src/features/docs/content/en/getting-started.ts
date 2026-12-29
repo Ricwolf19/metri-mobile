@@ -493,7 +493,7 @@ split needs exercises. Then it asks for the days you train, and that schedule
 drives your calendar. One program runs at a time. Ending one keeps every
 workout you logged, and **Continue** picks it up later at the same week. A
 program's page also holds **Effort logging**, **Print / PDF** and, on a program
-of your own, **Suggest weights** and **Share by QR**.
+of your own, **Share by QR**.
 
 [Programs and your week](/docs/how-training-programs),
 [Training off-plan](/docs/how-free-session) and
@@ -511,8 +511,7 @@ the reps and the weight without opening anything.
 Each program logs effort its own way, under **Effort logging**. It is
 **Professional** (reps in reserve), **Simple** (failure, hard, moderate or
 easy) or **Free** (only when you want to). Add a set, skip one, or swap an
-exercise for one of its alternatives. On a program of your own, **Suggest
-weights** adds a suggested load to the set you're on.
+exercise for one of its alternatives.
 
 The session finishes itself once its last planned set is logged or skipped.
 The check at the top finishes it early. The summary shows volume, working
@@ -522,7 +521,7 @@ sets, duration and new records. Your **share card**, the **Effort check** and
 [The session](/docs/how-the-session),
 [Sets, load and effort](/docs/how-sets-load-effort),
 [Swaps, variants and warm-ups](/docs/how-swaps-warmups) and
-[Suggestions, records and trends](/docs/how-progression) cover the session.
+[Records and trends](/docs/how-progression) cover the session.
 
 ### The rest timer
 
@@ -1249,8 +1248,6 @@ The page also holds how the program logs its sets.
 
 - **Effort logging** picks **Professional** (reps in reserve), **Simple**
   (failure, hard, moderate or easy) or **Free** (only when you want to).
-- **Suggest weights**, on a program of your own, adds a suggested load beside
-  each set. It starts off.
 - **Print / PDF** makes a sheet with a box per set to write the weight in.
 - **Share by QR**, on a program of your own, shows the codes another phone
   scans.
@@ -1483,8 +1480,8 @@ current program, or from its day on the calendar. **Delete session** removes a
 session logged by mistake. The program moves back to the week it leaves
 unfinished, and the day's mark goes with it.
 
-> **Tip:** Log every set as you go, even the ones that went badly. The suggestions, the
-> records and the effort check all read what you logged.
+> **Tip:** Log every set as you go, even the ones that went badly. The records and the
+> effort check read what you logged.
 
 ## Related
 
@@ -1571,8 +1568,7 @@ session changes the equipment unit only.
 
 A side stepped with **−** and **+** snaps to 0.25 kg, or 0.5 lb. Nothing else
 snaps. A number you type, or one the sheet builds, is logged exactly as it
-reads, so 101.3 stays 101.3. A suggested load rounds down to what your gym
-holds.
+reads, so 101.3 stays 101.3.
 
 The [plate calculator](/calculators/plates) on metrifitness.com works out
 the same plates.
@@ -1652,66 +1648,23 @@ exercise your own program sends to failure in every set.
 
 - [Intensity & proximity to failure](/docs/training-intensity) explains RIR
   and failure.
-- [Suggestions, records and trends](/docs/how-progression) covers what the app
-  reads from these numbers.
+- [Records and trends](/docs/how-progression) covers what the app reads from
+  these numbers.
 - [The session](/docs/how-the-session) covers logging a set.`,
   },
   {
     id: 'how-progression',
     category: 'getting-started',
     order: 13,
-    title: 'Suggestions, records and trends',
+    title: 'Records and trends',
     description:
-      'How the metri app works out a suggested load and when to take it, what counts as a record, how the estimated max and the trends read, and what to do when a lift stops moving.',
-    tags: [
-      'app',
-      'suggestion',
-      'progression',
-      'records',
-      'pr',
-      'e1rm',
-      'trends',
-      'most improved',
-      'stall',
-    ],
+      'What the metri app counts as a record, how the estimated max and the trends read, and what to do when a lift stops moving.',
+    tags: ['app', 'progression', 'records', 'pr', 'e1rm', 'trends', 'most improved', 'stall'],
     body: `Progress is a trend over weeks, not one good day. The metri app reads every
-set you log through one number, an estimated max, and uses it for three
-things. It suggests the next load, it stars your records and it draws your
-trends. [Records, progress and suggested loads](/docs/records-and-suggestions)
-has every rule and number. This guide is where to find each one and how to use
-it.
-
-## The suggested load
-
-The suggestion shows only on a program of your own. Turn on **Suggest weights**
-on the program's page. It starts off, and the choice is kept per program. The
-ready-made plans never show it, because they progress by reps and effort and
-the load is your call.
-
-When it's on, the live row shows one line, such as "≈ 62.5 kg × 8 @ RIR 2 ·
-from set 1 today". **Use** fills in the weight and the reps. It never fills
-the effort, and it never fills a set by itself.
-
-- **Set 1** reads your most recent sessions of the exercise at similar reps.
-- **Set 2 onwards** reads the set you just logged. On target, the weight
-  stays. Easier than asked, it climbs. Harder, it drops.
-- **The load rounds down** to what your gym holds, so it's always a weight you
-  can load.
-
-\`\`\`metri-demo
-suggestion
-\`\`\`
-
-## When to take it
-
-Take it when the line reads plain and your warm-up felt normal. Skip it when
-today is off, after a bad night, a long gap or a new setup. "Rough estimate"
-marks a number that had to stretch, so treat it as a starting point. "Start
-lighter" means it's been a long time.
-
-The line can't see sleep, food or stress. That's why set 2 listens to set 1.
-If set 1 lands harder than its target, the next suggestion comes down, and
-that's the system working.
+set you log through one number, an estimated max, and uses it for two things.
+It stars your records and it draws your trends.
+[Records and progress](/docs/records-and-suggestions) has every rule and
+number. This guide is where to find each one and how to use it.
 
 ## Records
 
@@ -1781,8 +1734,8 @@ explains how.
 
 ## Related
 
-- [Records, progress and suggested loads](/docs/records-and-suggestions) has
-  every rule, with examples.
+- [Records and progress](/docs/records-and-suggestions) has every rule, with
+  examples.
 - [When to test a max](/docs/when-to-test-rm) covers where a real test fits.
 - [Sets, load and effort](/docs/how-sets-load-effort) covers the effort check.`,
   },
@@ -1831,7 +1784,7 @@ A free session is work you did, so most of the app counts it.
 | ------------------------------------------ | -------------------------------------------------- |
 | Records, the estimated max and the trends  | Your program's week, which doesn't move            |
 | Weekly volume and the body map             | Your program's adherence and streak                |
-| The history, the timeline and the export   | The next program session's prefill and suggestion  |
+| The history, the timeline and the export   | The next program session's prefill                 |
 
 The calendar marks its day **Other activity**, which never breaks a streak.
 If you also trained your program that day, the day stays **Trained**. The
@@ -2743,8 +2696,7 @@ that the sets may be too light, or that every set went to failure. Each comes
 with what to do. Treat it as a pattern to look at, never a verdict.
 [Training intensity](/docs/training-intensity) explains
 [RIR](/docs/glossary), and
-[Records, progress and suggested loads](/docs/records-and-suggestions) the
-estimated max.
+[Records and progress](/docs/records-and-suggestions) the estimated max.
 
 > **In the app:** The app estimates a 1RM from the sets you log on every exercise and keeps the trend and your PRs on your phone.
 
@@ -2797,8 +2749,8 @@ deload, a cut or a busy month explains most of them.
 
 - [Volume and frequency](/docs/volume-frequency): how many sets, and how
   often.
-- [Records, progress and suggested loads](/docs/records-and-suggestions):
-  records and the estimated max.
+- [Records and progress](/docs/records-and-suggestions): records and the
+  estimated max.
 - [Reading your numbers](/docs/reading-your-numbers): weight and tape
   together.
 - [Body log and progress photos](/docs/how-body-photos): the readings behind

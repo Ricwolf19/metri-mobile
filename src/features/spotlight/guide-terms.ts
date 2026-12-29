@@ -35,7 +35,7 @@ export const GUIDE_TERMS: Readonly<Record<string, readonly string[]>> = {
     'effort',
     'esfuerzo',
   ],
-  'how-progression': ['records', 'récords', 'suggested load', 'carga sugerida', 'e1RM'],
+  'how-progression': ['records', 'récords', 'trends', 'tendencias', 'e1RM'],
   'how-free-session': [
     'free session',
     'sesión libre',

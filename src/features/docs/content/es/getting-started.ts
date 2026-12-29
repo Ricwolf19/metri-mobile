@@ -512,8 +512,7 @@ necesita ejercicios. Luego te pide los días que entrenas, y ese horario mueve
 tu calendario. Solo corre un programa a la vez. Terminar uno conserva todos los
 entrenamientos que registraste, y **Continuar** lo retoma después en la misma
 semana. La página de un programa también tiene **Registro del esfuerzo**,
-**Imprimir / PDF** y, en un programa tuyo, **Sugerir pesos** y **Compartir
-QR**.
+**Imprimir / PDF** y, en un programa tuyo, **Compartir QR**.
 
 [Los programas y tu semana](/docs/how-training-programs),
 [Entrenar fuera del plan](/docs/how-free-session) y
@@ -532,8 +531,7 @@ discos en una barra, el pasador en una máquina y una mancuerna de tu rack. Los
 Cada programa registra el esfuerzo a su manera, en **Registro del esfuerzo**.
 Es **Profesional** (reps en reserva), **Sencillo** (fallo, difícil, moderado o
 fácil) o **Libre** (solo cuando quieras). Agrega una serie, salta una o cambia
-un ejercicio por una de sus alternativas. En un programa tuyo, **Sugerir
-pesos** agrega una carga sugerida a la serie en la que estás.
+un ejercicio por una de sus alternativas.
 
 La sesión termina sola cuando registras u omites su última serie planificada.
 La palomita de arriba la termina antes. El resumen muestra volumen, series
@@ -543,8 +541,7 @@ compartir**, la **Revisión del esfuerzo** y **¿Algún dolor o molestia?**
 [La sesión](/docs/how-the-session),
 [Series, carga y esfuerzo](/docs/how-sets-load-effort),
 [Cambios, variantes y calentamiento](/docs/how-swaps-warmups) y
-[Sugerencias, récords y tendencias](/docs/how-progression) explican la
-sesión.
+[Récords y tendencias](/docs/how-progression) explican la sesión.
 
 ### El temporizador de descanso
 
@@ -1322,8 +1319,6 @@ La página también guarda cómo registra el programa sus series.
 - **Registro del esfuerzo** elige **Profesional** (repeticiones en reserva),
   **Sencillo** (al fallo, dura, moderada o fácil) o **Libre** (solo si
   quieres).
-- **Sugerir pesos**, en un programa tuyo, agrega una carga sugerida junto a
-  cada serie. Empieza apagado.
 - **Imprimir / PDF** crea una hoja con un recuadro por serie para anotar el
   peso.
 - **Compartir QR**, en un programa tuyo, muestra los códigos que escanea otro
@@ -1570,8 +1565,8 @@ Más tarde, una sesión registrada ya no se puede reabrir. Ábrela desde
 sesión** quita una sesión registrada por error. El programa regresa a la semana
 que deja sin terminar, y la marca del día se va con ella.
 
-> **Consejo:** Registra cada serie conforme avanzas, incluso las que salieron mal. Las
-> sugerencias, los récords y la revisión del esfuerzo leen lo que registraste.
+> **Consejo:** Registra cada serie conforme avanzas, incluso las que salieron mal. Los
+> récords y la revisión del esfuerzo leen lo que registraste.
 
 ## Relacionado
 
@@ -1660,8 +1655,7 @@ selector kg/lb arriba de la sesión cambia solo la unidad del equipo.
 
 Un lado que mueves con **−** y **+** se ajusta a 0.25 kg, o 0.5 lb. Nada más se
 ajusta. Un número que escribes, o uno que arma la hoja, se registra tal cual se
-lee, así que 101.3 se queda en 101.3. Una carga sugerida se redondea hacia
-abajo a lo que tiene tu gimnasio.
+lee, así que 101.3 se queda en 101.3.
 
 La [calculadora de discos](/calculators/plates) de
 metrifitness.com calcula los mismos discos.
@@ -1745,20 +1739,19 @@ todas las series.
 
 - [Intensidad y cercanía al fallo](/docs/training-intensity) explica el RIR
   y el fallo.
-- [Sugerencias, récords y tendencias](/docs/how-progression) cubre lo que la
-  app lee de estos números.
+- [Récords y tendencias](/docs/how-progression) cubre lo que la app lee de
+  estos números.
 - [La sesión](/docs/how-the-session) cubre cómo registrar una serie.`,
   },
   {
     id: 'how-progression',
     category: 'getting-started',
     order: 13,
-    title: 'Sugerencias, récords y tendencias',
+    title: 'Récords y tendencias',
     description:
-      'Cómo calcula la app de metri una carga sugerida y cuándo usarla, qué cuenta como récord, cómo se leen el máximo estimado y las tendencias, y qué hacer cuando un levantamiento deja de avanzar.',
+      'Qué cuenta como récord en la app de metri, cómo se leen el máximo estimado y las tendencias, y qué hacer cuando un levantamiento deja de avanzar.',
     tags: [
       'app',
-      'sugerencia',
       'progresión',
       'récords',
       'pr',
@@ -1769,46 +1762,9 @@ todas las series.
     ],
     body: `El progreso es una tendencia de semanas, no un buen día. La app de metri lee
 cada serie que registras con un solo número, un máximo estimado, y lo usa para
-tres cosas. Sugiere la siguiente carga, marca tus récords con una estrella y
-dibuja tus tendencias.
-[Récords, progreso y cargas sugeridas](/docs/records-and-suggestions) tiene
-cada regla y cada número. Esta guía dice dónde encontrar cada uno y cómo
-usarlo.
-
-## La carga sugerida
-
-La sugerencia solo aparece en un programa tuyo. Activa **Sugerir pesos** en la
-página del programa. Empieza apagada, y la elección se guarda por programa. Los
-planes listos nunca la muestran, porque progresan por reps y esfuerzo, y la
-carga la decides tú.
-
-Cuando está activa, la fila activa muestra una línea, como «≈ 62.5 kg × 8 @
-RIR 2 · según tu serie 1 de hoy». **Usar** llena el peso y las reps. Nunca llena
-el esfuerzo, y nunca llena una serie por sí sola.
-
-- **La serie 1** lee tus sesiones más recientes del ejercicio con reps
-  parecidas.
-- **De la serie 2 en adelante** lee la serie que acabas de registrar. Si diste
-  en el objetivo, el peso se queda. Si fue más fácil de lo pedido, sube. Si fue
-  más difícil, baja.
-- **La carga se redondea hacia abajo** a lo que tiene tu gimnasio, así que
-  siempre es un peso que puedes cargar.
-
-\`\`\`metri-demo
-suggestion
-\`\`\`
-
-## Cuándo usarla
-
-Úsala cuando la línea se lea sin avisos y tu calentamiento se sintió normal.
-Sáltala si hoy no es tu día, tras una mala noche, una pausa larga o un equipo
-nuevo. «Estimación aproximada» marca un número que tuvo que estirarse, así que
-tómalo como punto de partida. «Empieza más ligero» significa que pasó mucho
-tiempo.
-
-La línea no ve el sueño, la comida ni el estrés. Por eso la serie 2 escucha a
-la serie 1. Si la serie 1 sale más difícil que su objetivo, la siguiente
-sugerencia baja, y eso es el sistema funcionando.
+dos cosas. Marca tus récords con una estrella y dibuja tus tendencias.
+[Récords y progreso](/docs/records-and-suggestions) tiene cada regla y cada
+número. Esta guía dice dónde encontrar cada uno y cómo usarlo.
 
 ## Récords
 
@@ -1886,8 +1842,8 @@ semana para el músculo, o pasa a la siguiente fase.
 
 ## Relacionado
 
-- [Récords, progreso y cargas sugeridas](/docs/records-and-suggestions)
-  tiene cada regla, con ejemplos.
+- [Récords y progreso](/docs/records-and-suggestions) tiene cada regla, con
+  ejemplos.
 - [Cuándo probar un máximo](/docs/when-to-test-rm) cubre dónde encaja una
   prueba real.
 - [Series, carga y esfuerzo](/docs/how-sets-load-effort) cubre la revisión
@@ -1940,7 +1896,7 @@ Una sesión libre es trabajo que hiciste, así que casi toda la app la cuenta.
 | ------------------------------------------------- | ---------------------------------------------------------- |
 | Los récords, el máximo estimado y las tendencias  | La semana de tu programa, que no avanza                    |
 | El volumen semanal y el mapa corporal             | La constancia y la racha de tu programa                    |
-| El historial, la línea de tiempo y la exportación | El prellenado y la sugerencia de la siguiente sesión del programa |
+| El historial, la línea de tiempo y la exportación | El prellenado de la siguiente sesión del programa          |
 
 El calendario marca su día como **Otra actividad**, que nunca rompe una racha.
 Si ese día también entrenaste tu programa, el día se queda en **Entrené**. El
@@ -2905,8 +2861,7 @@ que todas las series fueron al fallo. Cada una trae qué hacer. Tómala como un
 patrón para revisar, nunca como un veredicto.
 [Intensidad y cercanía al fallo](/docs/training-intensity) explica el
 [RIR](/docs/glossary), y
-[Récords, progreso y cargas sugeridas](/docs/records-and-suggestions) el
-máximo estimado.
+[Récords y progreso](/docs/records-and-suggestions) el máximo estimado.
 
 > **En la app:** La app estima tu 1RM a partir de las series que registras en cada ejercicio y guarda la tendencia y tus PRs en tu teléfono.
 
@@ -2961,8 +2916,8 @@ fracaso. Una descarga, una definición o un mes ocupado explican la mayoría.
 
 - [Volumen y frecuencia](/docs/volume-frequency): cuántas series y cada
   cuánto.
-- [Récords, progreso y cargas sugeridas](/docs/records-and-suggestions):
-  los récords y el máximo estimado.
+- [Récords y progreso](/docs/records-and-suggestions): los récords y el
+  máximo estimado.
 - [Interpretar tus números](/docs/reading-your-numbers): el peso y la cinta
   juntos.
 - [Registro corporal y fotos de progreso](/docs/how-body-photos): las
