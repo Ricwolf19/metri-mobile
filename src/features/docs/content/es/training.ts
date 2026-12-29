@@ -344,7 +344,7 @@ No solo progresas agregando peso. En orden aproximado de prioridad:
 
 ## Encuentra el peso con series de aproximación
 
-Las series de aproximación son series cortas y ligeras del mismo ejercicio,
+Las [series de aproximación](/docs/glossary) son series cortas y ligeras del mismo ejercicio,
 camino a tu peso de trabajo. Preparan el movimiento y te dicen cuál es el peso
 de trabajo de hoy. Se quedan lejos del fallo y ninguna cuenta como volumen.
 
@@ -1640,7 +1640,8 @@ ya se siente listo después de una serie, empieza.
 - Ribeiro B, et al. The role of specific warm-up during bench press and squat exercises: a novel approach. Int J Environ Res Public Health. 2020;17(18):6882.
 - Enes A, et al. Warming up to improved performance? Effects of different specific warm-up protocols on neuromuscular performance in trained individuals. Sports Med Health Sci. 2026;8(6):691-697.
 - Ribeiro AS, Romanzini M, Schoenfeld BJ, Souza MF, Avelar A, Cyrino ES. Effect of different warm-up procedures on the performance of resistance training exercises. Percept Mot Skills. 2014;119(1):133-145.
-- Iversen VM, Norum M, Schoenfeld BJ, Fimland MS. No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review. Sports Med. 2021;51(10):2079-2095.`,
+- Iversen VM, Norum M, Schoenfeld BJ, Fimland MS. No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review. Sports Med. 2021;51(10):2079-2095.
+- Behm DG, Blazevich AJ, Kay AD, McHugh M. Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review. Appl Physiol Nutr Metab. 2016;41(1):1-11.`,
   },
   {
     id: 'set-types',
@@ -1672,7 +1673,7 @@ Elige uno por esa razón.
 | Tipo                    | Cuándo tiene sentido                                         | En los programas listos                |
 | ----------------------- | ------------------------------------------------------------ | -------------------------------------- |
 | **Series fijas**        | Lo normal para casi todo                                     | Sí                                     |
-| **Top set + back-off**  | Buscas fuerza y volumen en un ejercicio grande               | Sí: Progresión, y Metri Home de 5 días |
+| **Top set + back-off**  | Buscas fuerza y volumen en un ejercicio grande               | Sí: Progresión y el plan de casa de 5 días |
 | **Series descendentes** | Un solo peso, menos reps conforme te cansas                  | Sí: Cimientos                          |
 | **Drop set**            | Última serie de un ejercicio de aislamiento, con poco tiempo | No                                     |
 | **Superserie**          | Dos ejercicios de aislamiento de músculos opuestos           | No                                     |
@@ -1728,8 +1729,8 @@ ningún descanso entre ellos. Lo que cuenta es qué juntas.
 | **Músculos opuestos** | Curl de bíceps + extensión de tríceps en polea | Conservas tus reps, y uno descansa mientras el otro trabaja   |
 | **El mismo músculo**  | Aperturas de pecho + lagartijas                | El segundo ejercicio pierde reps, así que haces menos trabajo |
 
-- **¿Es eficiente?** Sí, con músculos opuestos. En 19 estudios, las superseries
-  dieron fuerza y músculo parecidos en menos tiempo.
+- **¿Es eficiente?** Sí, con músculos opuestos. Una revisión de 19
+  estudios encontró fuerza y músculo parecidos en menos tiempo.
 - **Lo que cuesta:** más esfuerzo, más daño muscular y quizá más días para
   recuperarte.
 - **Dónde no queda:** en los multiarticulares pesados. Necesitan su descanso
@@ -1881,8 +1882,9 @@ embarazo. Varios llevan todas las series al fallo.
 ## Menopausia y después
 
 Aquí levantar pesas importa todavía más, porque el músculo y el hueso se pierden con
-los años si no los usas. En un ensayo supervisado, mujeres después de la menopausia con
-poca masa ósea levantaron pesado dos veces por semana, y su densidad ósea subió.
+los años si no los usas. En un ensayo, mujeres después de la menopausia
+con poca masa ósea levantaron pesado e hicieron algo de saltos dos veces por
+semana, con supervisión, y su densidad ósea subió.
 [Por qué entrenar importa](/docs/why-training-matters) tiene los números. Si
 tienes osteoporosis o apenas empiezas con las pesas, arranca con alguien que te
 guíe.
@@ -1904,6 +1906,7 @@ guíe.
 - Colenso-Semple LM, D'Souza AC, Elliott-Sale KJ, Phillips SM. Current evidence shows no influence of women's menstrual cycle phase on acute strength performance or adaptations to resistance exercise training. Front Sports Act Living. 2023;5:1054542.
 - Salamunes ACC, Williams NI, De Souza MJ. Are menstrual disturbances associated with an energy availability threshold? A critical review of the evidence. Appl Physiol Nutr Metab. 2024;49(5):584-598.
 - Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr. 1990;51(2):241-247.
-- Kyle UG, Schutz Y, Dupertuis YM, Pichard C. Body composition interpretation: contributions of the fat-free mass index and the body fat mass index. Nutrition. 2003;19(7-8):597-604.`,
+- Kyle UG, Schutz Y, Dupertuis YM, Pichard C. Body composition interpretation: contributions of the fat-free mass index and the body fat mass index. Nutrition. 2003;19(7-8):597-604.
+- Watson SL, et al. High-intensity resistance and impact training improves bone mineral density and physical function in postmenopausal women with osteopenia and osteoporosis: the LIFTMOR randomized controlled trial. J Bone Miner Res. 2018;33(2):211-220.`,
   },
 ];

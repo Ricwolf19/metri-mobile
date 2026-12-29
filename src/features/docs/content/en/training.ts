@@ -322,7 +322,7 @@ You don't only progress by adding weight. In rough priority:
 
 ## Find the weight with ramp-up sets
 
-Ramp-up sets are short, light sets of the same exercise on the way to your
+[Ramp-up sets](/docs/glossary) are short, light sets of the same exercise on the way to your
 working weight. They get the movement ready and tell you what today's working
 weight is. They stay far from failure, and none of them count as volume.
 
@@ -1538,7 +1538,8 @@ one set, start.
 - Ribeiro B, et al. The role of specific warm-up during bench press and squat exercises: a novel approach. Int J Environ Res Public Health. 2020;17(18):6882.
 - Enes A, et al. Warming up to improved performance? Effects of different specific warm-up protocols on neuromuscular performance in trained individuals. Sports Med Health Sci. 2026;8(6):691-697.
 - Ribeiro AS, Romanzini M, Schoenfeld BJ, Souza MF, Avelar A, Cyrino ES. Effect of different warm-up procedures on the performance of resistance training exercises. Percept Mot Skills. 2014;119(1):133-145.
-- Iversen VM, Norum M, Schoenfeld BJ, Fimland MS. No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review. Sports Med. 2021;51(10):2079-2095.`,
+- Iversen VM, Norum M, Schoenfeld BJ, Fimland MS. No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review. Sports Med. 2021;51(10):2079-2095.
+- Behm DG, Blazevich AJ, Kay AD, McHugh M. Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review. Appl Physiol Nutr Metab. 2016;41(1):1-11.`,
   },
   {
     id: 'set-types',
@@ -1569,7 +1570,7 @@ for that reason.
 | Type                    | When it makes sense                                   | In the ready-made programs                 |
 | ----------------------- | ----------------------------------------------------- | ------------------------------------------ |
 | **Straight sets**       | The default for almost everything                     | Yes                                        |
-| **Top set + back-offs** | You want strength and volume on a big lift            | Yes: Progression, and Metri Home on 5 days |
+| **Top set + back-offs** | You want strength and volume on a big lift            | Yes: Progression and the 5-day home plan |
 | **Descending sets**     | One weight, fewer reps as you tire                    | Yes: Foundations                           |
 | **Drop set**            | Last set of an isolation exercise, short on time      | No                                         |
 | **Superset**            | Two isolation exercises for opposite muscles          | No                                         |
@@ -1625,8 +1626,8 @@ or no rest between them. What you pair makes the difference.
 | **Opposite muscles** | Biceps curl + triceps pushdown | You keep your reps, and one rests while the other works |
 | **Same muscle**      | Chest fly + push-up            | The second exercise loses reps, so you do less work     |
 
-- **Is it efficient?** Yes, with opposite muscles. In 19 studies, supersets gave
-  similar strength and muscle in less time.
+- **Is it efficient?** Yes, with opposite muscles. A review of 19 studies
+  found similar strength and muscle in less time.
 - **What it costs:** more effort, more muscle damage and maybe more days to
   recover.
 - **Where it doesn't fit:** the heavy compound lifts. They need their full rest.
@@ -1773,8 +1774,9 @@ written for pregnancy. Several take every set to failure.
 ## Menopause and after
 
 Lifting matters even more here, because muscle and bone fade with the years unless
-you use them. In one supervised trial, women past menopause with low bone mass lifted heavy twice a
-week, and their bone density went up.
+you use them. In one trial, women past menopause with low bone
+mass did supervised heavy lifting and some jumping work twice a week, and their
+bone density went up.
 [Why training matters](/docs/why-training-matters) has the numbers. If you have
 osteoporosis or you're new to lifting, start with someone who can coach you.
 
@@ -1793,6 +1795,7 @@ osteoporosis or you're new to lifting, start with someone who can coach you.
 - Colenso-Semple LM, D'Souza AC, Elliott-Sale KJ, Phillips SM. Current evidence shows no influence of women's menstrual cycle phase on acute strength performance or adaptations to resistance exercise training. Front Sports Act Living. 2023;5:1054542.
 - Salamunes ACC, Williams NI, De Souza MJ. Are menstrual disturbances associated with an energy availability threshold? A critical review of the evidence. Appl Physiol Nutr Metab. 2024;49(5):584-598.
 - Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr. 1990;51(2):241-247.
-- Kyle UG, Schutz Y, Dupertuis YM, Pichard C. Body composition interpretation: contributions of the fat-free mass index and the body fat mass index. Nutrition. 2003;19(7-8):597-604.`,
+- Kyle UG, Schutz Y, Dupertuis YM, Pichard C. Body composition interpretation: contributions of the fat-free mass index and the body fat mass index. Nutrition. 2003;19(7-8):597-604.
+- Watson SL, et al. High-intensity resistance and impact training improves bone mineral density and physical function in postmenopausal women with osteopenia and osteoporosis: the LIFTMOR randomized controlled trial. J Bone Miner Res. 2018;33(2):211-220.`,
   },
 ];
