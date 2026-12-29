@@ -199,7 +199,6 @@ describe('ExerciseDoneCard', () => {
       logId,
       startedAt: at(day).getTime(),
       finishedAt: at(day).getTime(),
-      prior: 0,
       sets: [
         {
           weightKg: 60,
@@ -209,8 +208,6 @@ describe('ExerciseDoneCard', () => {
           open: false,
           n: 10,
           load: null,
-          ordinal: 0,
-          restBeforeSeconds: null,
           at: at(day).getTime(),
         },
       ],

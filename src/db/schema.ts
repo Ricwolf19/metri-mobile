@@ -183,8 +183,7 @@ export type ProgressPhoto = typeof progressPhotos.$inferSelect;
  *     never mutates the shared template.
  *
  * Weeks are stored **routine-relative (1–4)**; the absolute program week is
- * derived from the routine's `order_index` + position. Suggested weights are
- * derived from `set_logs` history (no MMKV cache). All FKs are intentionally
+ * derived from the routine's `order_index` + position. All FKs are intentionally
  * loose text refs (matching the rest of the schema; expo-sqlite runs with
  * foreign_keys OFF) — referential cleanup is handled in repo code.
  * ──────────────────────────────────────────────────────────────────────────── */

@@ -224,7 +224,7 @@ export const muscleStrength = (
 
   for (const set of sets) {
     const e1rm = recordEstimate(
-      rateSet({ ...set, createdAt: new Date(set.at) }, 0),
+      rateSet({ ...set, createdAt: new Date(set.at) }),
       isLoadless(index.get(set.exerciseId)?.equipment),
     );
     for (const [head, share] of sharesFor(set, index)) {

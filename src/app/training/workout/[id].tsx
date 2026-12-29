@@ -99,9 +99,7 @@ import {
 import { nextSetPrefill, weightText } from '@/features/training/set-prefill';
 import { expandRows } from '@/features/training/set-rows';
 import { muscleIndex } from '@/features/training/stats.repo';
-import { priorSharedSets } from '@/features/training/strength';
 import { useSetPrefill } from '@/features/training/useSetPrefill';
-import { useSuggestionSetting } from '@/features/training/useSuggestionSetting';
 import { prefillSourceKey } from '@/features/training/variants';
 import { readFocusSlot, writeFocusSlot, type Effort } from '@/features/training/workout-drafts';
 import { useI18n, useT } from '@/i18n';
@@ -250,9 +248,6 @@ const WorkoutSession = () => {
   // A beginner's Foundations session opens its sets empty unless the lifter
   // switched prefill on in Settings.
   const { enabled: prefill } = useSetPrefill(enrollment?.programId);
-  // The set suggestion: off on the built-in programs and with no program, a
-  // switch (off until turned on) on a custom one. Live, like the effort mode.
-  const { enabled: suggest } = useSuggestionSetting(enrollment?.programId);
   const { data: sets } = useLiveQuery(setLogsQuery(typeof id === 'string' ? id : ''), [id]);
 
   // Prefill source per snapshot slot, keyed by the exercise ON the slot and
@@ -308,9 +303,7 @@ const WorkoutSession = () => {
   const [addOpen, setAddOpen] = useState(false);
   const factsById = new Map(factRows.map((r) => [r.id, r]));
   const settingById = new Map(settingRows.map((r) => [r.exerciseId, r]));
-  // What each exercise trains, read once: the set suggestion counts the work
-  // already done on the same muscle groups (`priorSharedSets`), today and in
-  // each session of its history (the card hands it to `suggestionHistory`).
+  // What each exercise trains, read once: the finish card's figure (the card stays off the table).
   const muscles = useMemo(() => muscleIndex(), []);
   // What the slot in view asked last week, for its week objective line: read
   // per slot and week, never per render (`previousWeekPlan`).
@@ -975,16 +968,8 @@ const WorkoutSession = () => {
               previous={previousBySlot.get(current.slotId) ?? null}
               sessionStartedAt={log.startedAt}
               muscles={muscles}
-              priorShared={priorSharedSets(
-                sets
-                  .filter((s) => !s.isWarmup)
-                  .map((s) => ({ exerciseId: s.exerciseId, at: s.createdAt.getTime() })),
-                current.exerciseId,
-                muscles,
-              )}
               previousWeek={current.slotId === focusedSlotId ? previousWeek : null}
               prefill={prefill}
-              suggest={suggest}
               effortMode={effortMode}
               logOnly={free}
               facts={factsById.get(current.exerciseId) ?? null}

@@ -80,7 +80,6 @@ export const highlightSources = (
       rir: setLogs.rir,
       isFailure: setLogs.isFailure,
       rpe: setLogs.rpe,
-      restBeforeSeconds: setLogs.restBeforeSeconds,
       exerciseId: setLogs.exerciseId,
       exerciseName: exercises.name,
       equipment: exercises.equipment,

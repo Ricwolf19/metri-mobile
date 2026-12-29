@@ -50,10 +50,8 @@ export const SettingKeys = {
   // Whether the live set row opens prefilled; absent = automatic (off on metri
   // Foundations, see training/set-prefill `prefillEnabled`). Read through `useSetPrefill`.
   setPrefill: 'training.setPrefill',
-  // The programs whose sessions show the set suggestion: a JSON list of template
-  // program ids, custom programs only; absent = off everywhere (see training/
-  // set-suggestion `suggestionEnabled`). Read through `useSuggestionSetting`.
-  setSuggestion: 'training.setSuggestion',
+  // `training.setSuggestion` is retired (weight suggestions were removed on 2026-12-28; it held a
+  // JSON list of program ids, and old installs still do): never reuse the id.
   // `metrics.layout` is retired (the Metrics tab has one fixed order since 2026-12-01): never
   // reuse the id.
   // `settings.showExerciseArt` is retired (illustrations live on the exercise screen only).

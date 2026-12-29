@@ -1,10 +1,9 @@
-import { and, asc, desc, eq, gte, lt, ne } from 'drizzle-orm';
+import { and, asc, eq, gte } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import { exercises, setLogs, workoutLogs, type Equipment, type LoadDetail } from '@/db/schema';
 
 import { localDateKey } from './adherence.repo';
-import { FREE_SESSION_ID } from './free-session';
 import type { LoadedSet, MuscleIndex } from './muscle-load';
 
 /** One working set as the history reads it: enough to rate it (`rateSets`) and to count its volume. */
@@ -18,7 +17,6 @@ type HistorySet = {
   rir: number | null;
   isFailure: boolean;
   rpe: number | null;
-  restBeforeSeconds: number | null;
 };
 
 export type ExerciseSession = {
@@ -35,7 +33,7 @@ type HistoryRow = HistorySet & {
   completedAt: Date | null;
 };
 
-/** What every history read selects: the set, its effort and rest, and when its session ran. */
+/** What every history read selects: the set, its effort, and when its session ran. */
 const historyColumns = {
   logId: workoutLogs.id,
   startedAt: workoutLogs.startedAt,
@@ -48,7 +46,6 @@ const historyColumns = {
   rir: setLogs.rir,
   isFailure: setLogs.isFailure,
   rpe: setLogs.rpe,
-  restBeforeSeconds: setLogs.restBeforeSeconds,
 };
 
 /**
@@ -63,13 +60,6 @@ const historyOrder = [
   asc(setLogs.createdAt),
 ];
 
-/**
- * `planOnly`: leave out free sessions — what a program continues from (the set
- * suggestion) never reads one (owner's request, 2026-12-21: "register it, don't
- * continue the progression from it"). Records and progress read them all.
- */
-const notFree = ne(workoutLogs.userProgramId, FREE_SESSION_ID);
-
 /** One exercise's working sets in the lifter's own COMPLETED sessions: every history read's filter. */
 const ownHistoryOf = (userId: string, exerciseId: string) => [
   eq(workoutLogs.userId, userId),
@@ -82,57 +72,14 @@ const ownHistoryOf = (userId: string, exerciseId: string) => [
  * Live: every completed working set of one exercise, the lifter's own,
  * oldest session first (deps: user + exercise). A reopened session is in
  * progress, so it is in nobody's history until it is finished again.
- * `range` keeps the sessions started from `from` and before `before`, in SQL:
- * a window never reads the years outside it.
  */
-export const exerciseHistoryQuery = (
-  userId: string,
-  exerciseId: string,
-  range: { from?: Date; before?: Date; planOnly?: boolean } = {},
-) =>
+export const exerciseHistoryQuery = (userId: string, exerciseId: string) =>
   db
     .select(historyColumns)
     .from(setLogs)
     .innerJoin(workoutLogs, eq(workoutLogs.id, setLogs.workoutLogId))
-    .where(
-      and(
-        ...ownHistoryOf(userId, exerciseId),
-        range.from && gte(workoutLogs.startedAt, range.from),
-        range.before && lt(workoutLogs.startedAt, range.before),
-        range.planOnly ? notFree : undefined,
-      ),
-    )
+    .where(and(...ownHistoryOf(userId, exerciseId)))
     .orderBy(...historyOrder);
-
-/**
- * The first working set of the exercise's newest completed session started
- * before `before` — newest by start, then id, `historyOrder` read backwards —
- * as one row (none without one), however long the history.
- */
-export const newestSessionSetQuery = (
-  userId: string,
-  exerciseId: string,
-  before: Date,
-  planOnly = false,
-) =>
-  db
-    .select(historyColumns)
-    .from(setLogs)
-    .innerJoin(workoutLogs, eq(workoutLogs.id, setLogs.workoutLogId))
-    .where(
-      and(
-        ...ownHistoryOf(userId, exerciseId),
-        lt(workoutLogs.startedAt, before),
-        planOnly ? notFree : undefined,
-      ),
-    )
-    .orderBy(
-      desc(workoutLogs.startedAt),
-      desc(workoutLogs.id),
-      asc(setLogs.setNumber),
-      asc(setLogs.createdAt),
-    )
-    .limit(1);
 
 /** Rows of one exercise (already ordered by session, then set) folded into sessions. */
 export const groupSessions = (rows: readonly HistoryRow[]): ExerciseSession[] => {

@@ -7,8 +7,8 @@ import { objectiveText, type WeekObjective } from '../week-objective';
 /**
  * The week objective under "Last training": what the plan asks this week
  * against last week, in one neutral line — "This week RIR 2-3 (last week RIR
- * 3-4): add a little weight". Body copy, so it wraps; no glyph, no colour,
- * no arrow: it compares the plan, never the lifter.
+ * 3-4)". Body copy, so it wraps; no glyph, no colour, no arrow: it compares
+ * the plan, never the lifter.
  */
 export const WeekObjectiveLine = ({ objective }: { objective: WeekObjective }) => {
   const t = useT();

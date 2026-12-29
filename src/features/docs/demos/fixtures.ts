@@ -3,9 +3,8 @@ import { lbToKg } from '@/features/bmr/calc';
 import type { Per100 } from '@/features/nutrition/foods';
 import type { Targets } from '@/features/nutrition/reports';
 import { EXERCISE_SEEDS } from '@/features/training/exercises.seed';
-import { loadLadder, type LoadLadder } from '@/features/training/load-rounding';
 import type { LoadedSet, MuscleIndex } from '@/features/training/muscle-load';
-import { barsFor, DEFAULT_DUMBBELL_RACK, type Bar } from '@/features/training/plate-math';
+import { barsFor, type Bar } from '@/features/training/plate-math';
 import { rateSets, type RatedSession, type RatedSet } from '@/features/training/strength';
 import type { TranslationKey } from '@/i18n/en';
 import type { Units } from '@/lib/storage';
@@ -39,21 +38,8 @@ const DEMO_EXERCISE_ID = 'barbell-bench-press';
 /** The planned sets: 3 × 8–10 at 1–2 reps in reserve. */
 export const DEMO_GROUP: SetGroup = { sets: 3, reps: 8, repsMax: 10, rirMin: 1, rirMax: 2 };
 
-/** The rest the plan asks between sets, in seconds. */
-export const DEMO_REST_SECONDS = 90;
-
 /** The demos' bar: the gym's standard one (20 kg, 45 lb). */
 export const demoBar = (unit: Units): Bar => barsFor(unit)[0];
-
-/** How a bar's loads round: its weight, then two of the smallest plate. */
-export const demoLadder = (unit: Units): LoadLadder =>
-  loadLadder({
-    mode: { mode: 'perSide', baseKg: demoBar(unit).kg, sides: 2 },
-    equipment: 'barbell',
-    unit,
-    rack: DEFAULT_DUMBBELL_RACK[unit],
-    stack: null,
-  });
 
 /** The plates on ONE side to start from, in the display unit: 100 kg, or 225 lb. */
 export const DEMO_SIDE_PLATES: Record<Units, number[]> = { kg: [25, 15], lb: [45, 45] };
@@ -71,7 +57,6 @@ export const sampleSession = (
     logId: id,
     startedAt: at,
     finishedAt: at,
-    prior: 0,
     sets: sampleRated(sets, unit, at),
   };
 };
@@ -83,7 +68,6 @@ export const sampleRated = (sets: readonly SampleSet[], unit: Units, at: number)
       reps: s.reps,
       rir: s.rir,
       isFailure: false,
-      restBeforeSeconds: DEMO_REST_SECONDS,
       load: null,
       createdAt: new Date(at),
     })),
@@ -112,15 +96,6 @@ export const sampleSetLog = (
   createdAt: new Date(0),
   updatedAt: null,
 });
-
-/** Last session, three ways: over the range (the load goes up), in it (holds), under it (drops). */
-export type LastSession = 'up' | 'hold' | 'down';
-
-export const LAST_SESSIONS: Record<LastSession, SampleSet[]> = {
-  up: [set(100, 225, 11, 2), set(100, 225, 10, 2), set(100, 225, 10, 1)],
-  hold: [set(100, 225, 9, 2), set(100, 225, 8, 2), set(100, 225, 8, 1)],
-  down: [set(100, 225, 6, 1), set(100, 225, 5, 1), set(100, 225, 5, 0)],
-};
 
 /** The effort check's case: last time 100 × 8 at RIR 2, today more weight for the same reps and reserve. */
 export const EFFORT_CHECK = {

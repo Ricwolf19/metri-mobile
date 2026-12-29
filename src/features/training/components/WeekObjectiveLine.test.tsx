@@ -11,19 +11,14 @@ const now = [{ sets: 4, reps: 6, rirMin: 2, rirMax: 3 }];
 const last = { groups: [{ sets: 4, reps: 6, rirMin: 3, rirMax: 4 }], otherPhase: null };
 
 describe('WeekObjectiveLine', () => {
-  it('reads the change and, when the hint agrees, which way the load goes', async () => {
+  it('reads what the plan changed, in either language', async () => {
+    const objective = weekObjective({ now, last })!;
     settings.setLocale('en');
-    const agrees = weekObjective({ now, last, startHint: 92.5, lastStart: 90 })!;
-    await renderWithProviders(<WeekObjectiveLine objective={agrees} />);
-    expect(
-      screen.getByText('This week RIR 2-3 (last week RIR 3-4): add a little weight'),
-    ).toBeTruthy();
-  });
-
-  it('reads the change alone when the hint does not move with the plan', async () => {
+    const view = await renderWithProviders(<WeekObjectiveLine objective={objective} />);
+    expect(screen.getByText('This week RIR 2-3 (last week RIR 3-4)')).toBeTruthy();
+    await view.unmount();
     settings.setLocale('es');
-    const flat = weekObjective({ now, last, startHint: 90, lastStart: 90 })!;
-    await renderWithProviders(<WeekObjectiveLine objective={flat} />);
+    await renderWithProviders(<WeekObjectiveLine objective={objective} />);
     expect(screen.getByText('Esta semana RIR 2-3 (la semana pasada RIR 3-4)')).toBeTruthy();
   });
 });

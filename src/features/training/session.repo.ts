@@ -1464,7 +1464,6 @@ export const sessionSummary = (logId: string, locale: Locale = 'en'): SessionSum
       startedAt: log?.startedAt.getTime() ?? 0,
       finishedAt: (log?.completedAt ?? log?.startedAt)?.getTime() ?? 0,
       sets: rateSets(sets),
-      prior: 0,
     };
     const record = log ? sessionRecord(before, now, { loadless }) : null;
     const entry: SummaryExercise = {

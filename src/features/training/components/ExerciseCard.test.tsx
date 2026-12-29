@@ -1,15 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { act, cleanup, fireEvent, renderHook, screen } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react-native';
 import { useRef, useState, type ComponentProps } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
 import type { LoadDetail, PlannedSlot, SetLog } from '@/db/schema';
-import { SettingKeys, settings, storage } from '@/lib/storage';
+import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
 import { NO_EFFORT } from '../effort-mode';
-import type { SuggestionHistory } from '../set-suggestion';
-import { useSuggestionSetting } from '../useSuggestionSetting';
 import { clearSessionDrafts, type Effort } from '../workout-drafts';
 import { ExerciseCard } from './ExerciseCard';
 import { SessionControlBar, type FocusedRow, type RowControls } from './SessionControlBar';
@@ -50,18 +48,12 @@ jest.mock('../exercises.repo', () => ({
   exercisesQuery: () => ({ all: () => [] }),
 }));
 jest.mock('../exercise-settings.repo', () => ({ upsertExerciseSetting: jest.fn() }));
-// The suggestion's history read; each test hands the card the history it needs.
 // The finish card's record reads the exercise's rated sessions: none here.
 jest.mock('../strength.repo', () => ({
-  suggestionHistory: () => mockHistory.current,
   ratedSessionsOf: () => [],
 }));
 jest.mock('./SessionNotes', () => ({ SessionNotes: () => null }));
 jest.mock('./LastTraining', () => ({ LastTraining: () => null }));
-
-const mockHistory: { current: SuggestionHistory } = {
-  current: { sessions: [], lastEver: null },
-};
 
 // The exercises the card can read (its own and what a swap offers); empty unless a test fills it.
 const mockLibrary = new Map<string, object>();
@@ -138,10 +130,8 @@ const element = (props: Partial<Props> = {}) => (
     previous={null}
     sessionStartedAt={new Date(0)}
     muscles={new Map()}
-    priorShared={0}
     previousWeek={null}
     prefill
-    suggest
     effortMode="rir"
     facts={{ equipment: 'dumbbell', unilateral: false }}
     loadSetting={null}
@@ -613,109 +603,36 @@ describe('ExerciseCard', () => {
     });
   });
 
-  describe('the set suggestion', () => {
+  // The plan's own change, on a built-in program and on the lifter's alike: the
+  // card reads the same plan whatever program it came from.
+  describe('the week objective', () => {
     const RIR_2 = { ...PLANNED, setGroups: [{ sets: 3, reps: 8, rirMin: 2, rirMax: 2 }] };
 
-    // A hint, never a fill: with prefill off the row opens empty and Use is the lifter's act.
-    it('fills the live row on Use and keeps an effort already picked', async () => {
-      const requestEffort = jest.fn(async (): Promise<Effort | null> => ({
-        rir: 2,
-        failure: false,
-      }));
-      await card({ planned: RIR_2, prefill: false, requestEffort });
-      expect(screen.getByText('≈ 22.5 kg × 8 @ RIR 2 · from set 2 today')).toBeTruthy();
-      await fireEvent.press(screen.getByRole('button', { name: 'Effort: not set' }));
-      await fireEvent.press(screen.getByRole('button', { name: /Fills the set/ }));
-      expect(screen.getByRole('button', { name: 'Weight: 22.5 kg' })).toBeTruthy();
-      expect(screen.getByLabelText('Reps').props.value).toBe('8');
-      await fireEvent.press(screen.getByRole('button', { name: 'Add set' }));
-      expect(mockLogSet).toHaveBeenCalledWith(
-        expect.objectContaining({ weightKg: 22.5, reps: 8, rir: 2, isFailure: false }),
-      );
-      expect(requestEffort).toHaveBeenCalledTimes(1);
-    });
-
-    it('says how to start an exercise never trained', async () => {
-      await card({ planned: RIR_2, sets: [] });
-      expect(
-        screen.getByText('No history yet: start with a weight you could lift about 11 times'),
-      ).toBeTruthy();
-    });
-
-    it('rides on the live row only, never on a correction', async () => {
-      await card({ planned: RIR_2 });
-      await fireEvent.press(screen.getByRole('button', { name: 'Edit set 1' }));
-      expect(screen.getAllByText(/^≈ /)).toHaveLength(1);
-    });
-
-    it('draws the week objective under "Last training" when the plan changed', async () => {
+    it('names this week and last week, and never says what to do with the weight', async () => {
       await card({
         planned: RIR_2,
         previousWeek: { groups: [{ sets: 3, reps: 8, rirMin: 3, rirMax: 3 }], otherPhase: null },
       });
-      expect(
-        screen.getByText('This week RIR 2 (last week RIR 3): add a little weight'),
-      ).toBeTruthy();
-    });
-  });
-
-  // Owner's call, 2026-12-01: never on a built-in program, a switch (off until turned on)
-  // on a custom one. The card is fed the way the workout screen feeds it.
-  describe('the suggestion switch', () => {
-    const RIR_2 = { ...PLANNED, setGroups: [{ sets: 3, reps: 8, rirMin: 2, rirMax: 2 }] };
-    const LAST_WEEK = {
-      groups: [{ sets: 3, reps: 8, rirMin: 3, rirMax: 3 }],
-      otherPhase: null,
-    };
-
-    const Session = ({ templateId }: { templateId: string | null }) =>
-      element({
-        planned: RIR_2,
-        previousWeek: LAST_WEEK,
-        suggest: useSuggestionSetting(templateId).enabled,
-      });
-
-    const switchOn = async (templateId: string) => {
-      const { result } = await renderHook(() => useSuggestionSetting(templateId));
-      await act(() => result.current.setEnabled(true));
-    };
-
-    /** No hint on any row, and the objective compares the plans without a direction. */
-    const expectOff = () => {
-      expect(screen.queryAllByText(/^≈ /)).toHaveLength(0);
       expect(screen.getByText('This week RIR 2 (last week RIR 3)')).toBeTruthy();
-    };
-
-    beforeEach(() => {
-      storage.remove(SettingKeys.setSuggestion);
+      // The live row holds its fields alone: no hint beside them.
+      expect(screen.queryAllByText(/^≈ /)).toHaveLength(0);
     });
 
-    it('is off on a custom program until its switch is turned on', async () => {
-      await renderWithProviders(<Session templateId="my-program" />);
-      expectOff();
+    it('has no line when the plan did not change', async () => {
+      await card({
+        planned: RIR_2,
+        previousWeek: { groups: RIR_2.setGroups, otherPhase: null },
+      });
+      expect(screen.queryByText(/^This week/)).toBeNull();
     });
 
-    it('hints on a custom program with its switch on', async () => {
-      await switchOn('my-program');
-      await renderWithProviders(<Session templateId="my-program" />);
-      expect(screen.getByText('≈ 22.5 kg × 8 @ RIR 2 · from set 2 today')).toBeTruthy();
-      expect(
-        screen.getByText('This week RIR 2 (last week RIR 3): add a little weight'),
-      ).toBeTruthy();
-    });
-
-    it.each(['metri-foundations', 'metri-progression', 'metri-home-3'])(
-      'never hints on the built-in %s, whatever is stored',
-      async (preset) => {
-        storage.set(SettingKeys.setSuggestion, JSON.stringify([preset]));
-        await renderWithProviders(<Session templateId={preset} />);
-        expectOff();
-      },
-    );
-
-    it('never hints in a session with no program', async () => {
-      await renderWithProviders(<Session templateId={null} />);
-      expectOff();
+    it('opens the live row on the set just logged, beside the line', async () => {
+      await card({
+        planned: RIR_2,
+        previousWeek: { groups: [{ sets: 3, reps: 8, rirMin: 3, rirMax: 3 }], otherPhase: null },
+      });
+      expect(screen.getByRole('button', { name: 'Weight: 22.5 kg' })).toBeTruthy();
+      expect(screen.getByLabelText('Reps').props.value).toBe('8');
     });
   });
 
