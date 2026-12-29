@@ -5,10 +5,11 @@ import * as bodyConfigs from './configs/body';
 import { bodyfat, whtr } from './configs/body';
 import * as cardioConfigs from './configs/cardio';
 import * as energyConfigs from './configs/energy';
-import { macrosConfig, tdeeConfig } from './configs/energy';
+import { deficit, macrosConfig, tdeeConfig } from './configs/energy';
 import * as strengthConfigs from './configs/strength';
 import { plates } from './configs/strength';
 import * as unitConfigs from './configs/units';
+import { KG_PER_LB } from './math';
 import type { CalcUnits } from './measures';
 import { initialCalcValues } from './prefill';
 import type { CalcConfig, CalcValues } from './types';
@@ -71,6 +72,19 @@ describe("the calculators against metrifitness.com's", () => {
     expect(result?.primaryValue).toBe('2,434');
     expect(row('calc.result.cut')).toBe('2,191 kcal');
     expect(row('calc.result.bulk')).toBe('2,677 kcal');
+  });
+
+  // The web's `configs/energy.test.ts` holds the same line.
+  it('warns when a cut loses over 1 % of body weight a week', () => {
+    const note = (current: number, goal: number, rate: number) =>
+      deficit.compute({ current, goal, rate }, fmt, KG)?.noteKey;
+    // 1 kg a week is 1.8 % of 55 kg and 0.9 % of 110 kg.
+    expect(note(55, 50, 1)).toBe('calc.deficit.fast');
+    expect(note(110, 90, 1)).toBe('calc.deficit.lose');
+    // Exactly 1 % says nothing, nor does 1.5 lb a week at 150 lb once held in kg.
+    expect(note(90, 60, 0.9)).toBe('calc.deficit.lose');
+    expect(note(150 * KG_PER_LB, 60, 1.5 * KG_PER_LB)).toBe('calc.deficit.lose');
+    expect(note(55, 60, 1)).toBe('calc.deficit.gain');
   });
 
   it('reads a tape to the millimetre', () => {

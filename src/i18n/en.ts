@@ -2387,6 +2387,7 @@ export const en = {
   'calc.hr.z5': 'Z5 · Maximal',
   'calc.deficit.lose': 'Fat loss',
   'calc.deficit.gain': 'Weight gain',
+  'calc.deficit.fast': 'Over 1% of your body weight a week. A slower rate keeps more muscle.',
   'calc.met.walking': 'Walking',
   'calc.met.running': 'Running',
   'calc.met.cycling': 'Cycling',

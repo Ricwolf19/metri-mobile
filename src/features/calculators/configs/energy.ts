@@ -305,7 +305,11 @@ export const deficit: CalcConfig = {
         r.direction === 'lose' ? 'calc.result.dailyDeficit' : 'calc.result.dailySurplus',
       primaryValue: fmt(r.dailyKcal),
       primaryUnit: 'kcal',
-      noteKey: r.direction === 'lose' ? 'calc.deficit.lose' : 'calc.deficit.gain',
+      noteKey: r.tooFast
+        ? 'calc.deficit.fast'
+        : r.direction === 'lose'
+          ? 'calc.deficit.lose'
+          : 'calc.deficit.gain',
       rows: [
         {
           labelKey: r.direction === 'lose' ? 'calc.result.toLose' : 'calc.result.toGain',

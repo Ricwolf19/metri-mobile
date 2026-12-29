@@ -88,6 +88,7 @@ describe('calorieDeficit', () => {
       dailyKcal: 550,
       weeks: 10,
       months: 2.3,
+      tooFast: false,
     });
   });
 
