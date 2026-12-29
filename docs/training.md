@@ -26,8 +26,8 @@ algorithm and its evidence. Here is what spans files.
 
 - **Tied to no program, and logging only** (owner; ADR 0012): nothing in one asks about a plan.
 - **A new read that joins splits or enrollments must handle one itself** (`isFreeSession`).
-- **Registered, never continued from** (owner): prefill, "Last training" and the suggestion of a program's
-  session never read one. Records, progress, volume and recovery do.
+- **Registered, never continued from** (owner): prefill and "Last training" of a program's session never
+  read one. Records, progress, volume and recovery do.
 
 ## Sessions and history
 
@@ -52,17 +52,15 @@ algorithm and its evidence. Here is what spans files.
 - **The weight is never typed in the row** (owner): its field opens the load sheet in every mode.
 - **No up or down comparison beside the inputs** (owner): it read a technique or deload set as worse.
 
-## Load, records and the suggestion
+## Load and records
 
 - **`weight_kg` is the number the lifter names and `load` is how it was built** (ADR 0007). Volume goes through
   `setVolumeKg`. Everything else reads `weight_kg`.
 - **How many dumbbells is the exercise's fact, never asked** (owner; `exerciseHands`).
 - **Sum volume unrounded and round once, in the display unit**: whole kg first read 100 × 20 lb as "1999.5 lb".
-- **Records, progress and the suggestion read one estimate** (`strength.ts`). Nothing else computes an e1RM.
-- **The suggestion is a hint, never a fill, and never shows on a preset** (owner). The presets' sheets progress by
-  reps and effort, which is the lifter's call. On a custom program it is a switch, off by default.
-- **A suggestion under last time's weight is usually not a bug.** It solves the same strength for the middle of
-  the row's range, rounds down to what the gym holds, and plans no progress of its own.
+- **Records and progress read one estimate** (`strength.ts`). Nothing else computes an e1RM.
+- **metri suggests no weight** (owner): how much to add is the lifter's call. The week's effort line says what the
+  program asks for, never what to load.
 
 ## Effort
 

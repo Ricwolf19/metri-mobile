@@ -7,7 +7,7 @@ date: 2026-10-06
 
 `weight_kg` holds what the lifter would say out loud: the bar with its plates, the pin on a stack, or ONE
 dumbbell. How it was built is stored beside it (`load`), and only volume derives a total from the two.
-Records, the estimate, the suggestion and prefill read the named number.
+Records, the estimate and prefill read the named number.
 
 ## Consequences
 

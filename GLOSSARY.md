@@ -117,13 +117,9 @@ How an enrollment asks for effort: by RIR, in plain words, or not at all.
 The numbers a set row opens with, taken from sets the lifter logged.
 _Avoid_: Suggestion
 
-**Suggestion**:
-A weight and reps worked out for the next set, shown as a hint the lifter may take.
-_Avoid_: Prefill, recommendation
-
 **Estimate**:
-The strength metri infers from a set's weight, reps and effort. There is one, behind every record,
-trend and suggestion.
+The strength metri infers from a set's weight, reps and effort. There is one, behind every record
+and trend.
 _Avoid_: Max (a tested 1RM)
 
 **Record**:
