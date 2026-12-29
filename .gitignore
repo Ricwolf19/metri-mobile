@@ -63,9 +63,6 @@ secrets.json
 # Claude Code local config & plugins
 .claude/
 
-# Specs, tickets and grilling state, kept between sessions (docs/agents/issue-tracker.md)
-.scratch/
-
 example
 
 # generated native folders

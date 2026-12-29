@@ -8,6 +8,8 @@ before changing either, since they carry the why of each step.
 - **`runtimeVersion` is a fingerprint of the native layer** (ADR 0003), with `fingerprint.config.js`'s
   skips. Reverting the policy or deleting the config strands every install from OTA.
 - **CI decides APK or OTA from that fingerprint**, never a person (owner).
+- **A line in the root `.gitignore` changes it too**, and makes the next release an APK for nothing. Ignore a
+  folder from a `.gitignore` inside it, as `.scratch/` does.
 - **A flag in package.json's `enriched-markdown` block is a native change**: it compiles features out of
   the renderer.
 - **`trustedDependencies` must hold Skia**, or bun skips its postinstall and the build has no Skia. It

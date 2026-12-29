@@ -16,7 +16,7 @@ the dev's word too: publish it, then change the line and link the issues in `sta
 
 ## State that outlives a session
 
-`.scratch/` is git-ignored and holds one folder per feature, whichever tracker it uses:
+`.scratch/` stays out of git (by its own `.gitignore`) and holds one folder per feature, whichever tracker it uses:
 
 ```
 .scratch/<feature-slug>/
