@@ -338,21 +338,21 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       about: [
         `Fat-Free Mass Index (FFMI) is like BMI but for lean mass only. It tells you how much muscle you carry relative to height, and is popular for gauging muscular development and natural-physique potential.`,
       ],
-      formula: `fat-free mass = weight × (1 − bodyfat%)\nFFMI = FFM / height(m)²\nnormalized = FFMI + 6.1 × (1.8 − height_m)`,
+      formula: `fat-free mass = weight × (1 − bodyfat%)\nFFMI = FFM / height(m)²\nnormalized (men) = FFMI + 6.1 × (1.8 − height_m)`,
       how: [
-        `Enter your weight, height and body-fat percentage (use the body-fat calculator if you don't know it). We compute fat-free mass, divide by height squared, then normalize to a 1.8 m reference so people of different heights can be compared.`,
+        `Enter your sex, weight, height and body-fat percentage (use the body-fat calculator if you don't know it). We compute fat-free mass and divide it by height squared. A man's result is then normalized to a 1.8 m reference so different heights can be compared. A woman's stays raw, because that adjustment was fitted on men.`,
       ],
       interpret: [
-        `For men, ~18–20 is average, 22–23 is excellent, and the mid-20s approach the natural ceiling; values much above ~25 are uncommon without exceptional genetics. Use it to track muscle gain, not as a hard limit.`,
+        `For men, ~18–20 is average, 22–23 is excellent, and the mid-20s approach the natural ceiling. Values much above ~25 are uncommon without exceptional genetics. For women, 15–16.5 is average, 18–19 is excellent, and 24 or more is very rare. Use it to track muscle gain, not as a hard limit.`,
       ],
       faq: [
         {
           q: `What's a good FFMI?`,
-          a: `Around 18–20 is average for trained men, 22–23 is excellent, and ~25 is near the natural upper range. Women's reference values run lower.`,
+          a: `For men, around 18–20 is average, 22–23 is excellent, and ~25 is near the natural upper range. Women's ranges run lower: 15–16.5 is average, 18–19 is excellent, and 24 or more is very rare.`,
         },
         {
           q: `Why normalize FFMI?`,
-          a: `Normalizing to 1.8 m height removes the bias that taller people get higher raw scores, making comparisons fairer.`,
+          a: `Normalizing to 1.8 m height removes the bias that taller people get higher raw scores, making comparisons fairer. The adjustment was fitted on men, so women's ranges read the raw number.`,
         },
         {
           q: `Do I need an accurate body-fat number?`,
@@ -368,21 +368,21 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       about: [
         `El índice de masa libre de grasa (FFMI) es como el IMC pero solo con masa magra. Indica cuánto músculo tienes en relación a la altura y es popular para valorar el desarrollo muscular y el potencial natural.`,
       ],
-      formula: `masa libre de grasa = peso × (1 − %grasa)\nFFMI = MLG / altura(m)²\nnormalizado = FFMI + 6.1 × (1.8 − altura_m)`,
+      formula: `masa libre de grasa = peso × (1 − %grasa)\nFFMI = MLG / altura(m)²\nnormalizado (hombres) = FFMI + 6.1 × (1.8 − altura_m)`,
       how: [
-        `Ingresa tu peso, altura y porcentaje de grasa (usa la calculadora de grasa corporal si no lo sabes). Calculamos la masa libre de grasa, la dividimos por la altura al cuadrado y la normalizamos a una referencia de 1.8 m para poder comparar alturas distintas.`,
+        `Ingresa tu sexo, peso, altura y porcentaje de grasa (usa la calculadora de grasa corporal si no lo sabes). Calculamos la masa libre de grasa y la dividimos por la altura al cuadrado. El resultado de un hombre se normaliza a una referencia de 1.8 m para poder comparar alturas distintas. El de una mujer se queda en bruto, porque ese ajuste se hizo con hombres.`,
       ],
       interpret: [
-        `En hombres, ~18–20 es media, 22–23 es excelente y los 25 se acercan al techo natural; valores muy por encima de ~25 son raros sin genética excepcional. Úsalo para seguir la ganancia muscular, no como límite rígido.`,
+        `En hombres, ~18–20 es media, 22–23 es excelente y los 25 se acercan al techo natural. Valores muy por encima de ~25 son raros sin genética excepcional. En mujeres, 15–16.5 es media, 18–19 es excelente y 24 o más es muy poco común. Úsalo para seguir la ganancia muscular, no como límite rígido.`,
       ],
       faq: [
         {
           q: `¿Qué FFMI es bueno?`,
-          a: `En torno a 18–20 es media en hombres entrenados, 22–23 es excelente y ~25 es casi el tope natural. En mujeres los valores de referencia son menores.`,
+          a: `En hombres, en torno a 18–20 es media, 22–23 es excelente y ~25 es casi el tope natural. Los rangos de las mujeres son menores: 15–16.5 es media, 18–19 es excelente y 24 o más es muy poco común.`,
         },
         {
           q: `¿Por qué se normaliza el FFMI?`,
-          a: `Normalizar a 1.8 m de altura elimina el sesgo de que las personas más altas obtengan puntuaciones brutas mayores, haciendo más justa la comparación.`,
+          a: `Normalizar a 1.8 m de altura elimina el sesgo de que las personas más altas obtengan puntuaciones brutas mayores, haciendo más justa la comparación. El ajuste se hizo con hombres, así que los rangos de las mujeres leen el número bruto.`,
         },
         {
           q: `¿Necesito un % de grasa preciso?`,

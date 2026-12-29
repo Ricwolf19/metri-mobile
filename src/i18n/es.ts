@@ -1752,7 +1752,7 @@ export const es: Record<TranslationKey, string> = {
   'warmup.trainHint': 'Rutinas RAMP listas y tus propias secuencias',
   'warmup.sub': 'Antes y después de la sesión',
   'warmup.why':
-    'Calienta en cuatro pasos. Sube la temperatura, activa los músculos que van a trabajar y moviliza las articulaciones del ejercicio. Después sube la carga con 2 series al 40 % y al 80 % de tu peso de trabajo, aproximadamente. Deja los estiramientos sostenidos para después, porque antes de levantar te restan fuerza.',
+    'Calienta en cuatro pasos. Sube la temperatura, activa los músculos que van a trabajar y moviliza las articulaciones del ejercicio. Después haz 2 series de aproximación en el primer ejercicio grande, 6 repeticiones con cerca del 40 % de tu peso de trabajo y de 3 a 5 con cerca del 80 %. Si vas a hacer 6 repeticiones o menos, agrega una al 60 %. Para 3 o menos, agrega también una sola repetición al 90 %. Las series de 15 o más, los ejercicios de aislamiento y los músculos que ya trabajaste normalmente no necesitan ninguna. Deja los estiramientos sostenidos para después, porque antes de levantar te restan fuerza.',
   'warmup.sectionWarmup': 'Calentamiento',
   'warmup.sectionMobility': 'Movilidad',
   'warmup.stepCount': '{count} pasos',
@@ -2390,6 +2390,7 @@ export const es: Record<TranslationKey, string> = {
   'calc.ffmi.excellent': 'Excelente',
   'calc.ffmi.superior': 'Superior',
   'calc.ffmi.suspicious': 'Excepcional',
+  'calc.ffmi.rare': 'Muy poco común',
   'calc.whtr.low': 'Bajo (bajo peso)',
   'calc.whtr.healthy': 'Saludable',
   'calc.whtr.increased': 'Riesgo aumentado',
@@ -2400,6 +2401,8 @@ export const es: Record<TranslationKey, string> = {
   'calc.hr.z4': 'Z4 · Umbral',
   'calc.hr.z5': 'Z5 · Máximo',
   'calc.deficit.lose': 'Pérdida de grasa',
+  'calc.deficit.fast':
+    'Perderías más del 1% de tu peso por semana. Un ritmo más lento conserva más músculo.',
   'calc.deficit.gain': 'Ganancia de peso',
   'calc.met.walking': 'Caminar',
   'calc.met.running': 'Correr',
@@ -2629,6 +2632,12 @@ export const es: Record<TranslationKey, string> = {
   'programs.chooseSub': 'Planes listos, planes para casa o uno que armes tú.',
   'programs.search': 'Buscar programas',
   'programs.noMatch': 'Ningún programa coincide con «{query}».',
+  'focus.label': 'Enfoque',
+  'focus.balanced': 'Equilibrado',
+  'focus.lower': 'Tren inferior',
+  'focus.upper': 'Tren superior',
+  'focus.hint':
+    'Elige qué quieres entrenar más desde la semana 5. Si nunca has entrenado, empieza con Equilibrado.',
   'start.problemsTitle': 'Aún no se puede iniciar',
   'start.problemsBody': 'Este programa aún no está listo para iniciar.',
   'start.problem.noPhases': 'El programa no tiene fases.',

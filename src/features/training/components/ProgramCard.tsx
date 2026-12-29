@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import {
@@ -12,8 +13,10 @@ import {
 import { CARD_TITLE, LEAD_TEXT } from '@/components/ui/typography';
 import type { Program } from '@/db/schema';
 import { presetProgramAbout, presetProgramCopy } from '@/features/training/programs';
+import type { Focus } from '@/features/training/programs/program-fit';
 import { useI18n, useT } from '@/i18n';
 
+import { FocusPicker } from './FocusPicker';
 import { StartButton } from './StartButton';
 
 type Props = { program: Program };
@@ -25,16 +28,19 @@ type Props = { program: Program };
  * as badges and "Read more", which opens the detail, where the rest waits; a
  * program of the lifter's own clamps its description to two lines, whose
  * "Read more" opens the detail too, as the body does (edit/delete live there).
+ * A plan with a version per focus is ONE card (owner's call, 2026-12-28): it
+ * reads as the version picked, and what it opens is told the pick.
  */
 export const ProgramCard = ({ program }: Props) => {
   const router = useRouter();
   const t = useT();
   const { locale } = useI18n();
-  const preset = presetProgramCopy(program.id, locale);
-  const about = presetProgramAbout(program.id, locale);
+  const [picked, setPicked] = useState<{ id: string; focus: Focus } | null>(null);
+  const params = picked ?? { id: program.id };
+  const preset = presetProgramCopy(params.id, locale);
+  const about = presetProgramAbout(params.id, locale);
   const name = preset?.name ?? program.name;
-  const openDetail = () =>
-    router.push({ pathname: '/training/program/[id]', params: { id: program.id } });
+  const openDetail = () => router.push({ pathname: '/training/program/[id]', params });
 
   return (
     <PressableScale onPress={openDetail}>
@@ -45,9 +51,7 @@ export const ProgramCard = ({ program }: Props) => {
           </Text>
           <StartButton
             accessibilityLabel={t('training.startProgram', { name })}
-            onPress={() =>
-              router.push({ pathname: '/training/start/[id]', params: { id: program.id } })
-            }
+            onPress={() => router.push({ pathname: '/training/start/[id]', params })}
           />
         </View>
         {preset && about ? (
@@ -58,6 +62,13 @@ export const ProgramCard = ({ program }: Props) => {
             <View className="mt-3">
               <BadgeRow items={about.facts.map((value) => ({ value }))} bleed={CARD_GUTTER} />
             </View>
+            <FocusPicker
+              bare
+              className="mt-3"
+              programId={program.id}
+              value={picked?.focus}
+              onChange={(focus, id) => setPicked({ id, focus })}
+            />
             {/* One "Read more" per card: its spoken name says which program it opens. */}
             <ReadMoreButton
               className="mt-2"

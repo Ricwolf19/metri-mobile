@@ -1315,6 +1315,11 @@ Toca un programa para abrir su página. Una entrada corta dice qué es, y los
 datos debajo dan el nivel, los días por semana, la duración y dónde se
 entrena. **Leer más** abre para quién es y qué necesita.
 
+Cimientos también tiene un **Enfoque**: **Equilibrado**, **Tren inferior** o
+**Tren superior**. Elígelo en su tarjeta, en su página o al iniciarlo. Nada viene
+elegido. [Cómo elegir tu programa](/docs/choosing-your-program#elige-un-enfoque)
+dice qué cambia en cada uno.
+
 Toca una fase o un split para abrir una vista rápida de sus sesiones. Avanza
 entre fases, elige un split y una semana, y lee exactamente qué te pedirá esa
 sesión.
@@ -2066,7 +2071,8 @@ grupos, **Calentamiento** y **Movilidad**. Las listas siguen cuatro pasos. Sube
 tu temperatura, activa los músculos que van a trabajar y moviliza las
 articulaciones que pide el ejercicio. Luego sube con 2 series a cerca de 40% y
 80% de tu peso de trabajo. Los estiramientos sostenidos van después de
-entrenar.
+entrenar. [Calentamiento, aproximación y series efectivas](/docs/warm-up-sets)
+dice cuándo un ejercicio pide más pasos y cuándo no pide ninguno.
 
 Abre una rutina para leer sus pasos, y **Ver demostración** para ver uno. Las
 rutinas listas no se pueden cambiar, así que **Crear mi copia** te da una para

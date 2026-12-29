@@ -124,6 +124,50 @@ export const glossaryTerms: GlossaryTerm[] = [
     meaning: 'Con qué frecuencia entrenas un músculo o movimiento por semana.',
   },
   {
+    term: 'Calentamiento',
+    meaning:
+      'El trabajo general antes de levantar: unos minutos de movimiento suave y movilidad para las articulaciones que vas a usar. Las series de aproximación van después.',
+  },
+  {
+    term: 'Series de aproximación',
+    meaning:
+      'Series cortas y fáciles del mismo ejercicio con menos peso, camino al peso de trabajo. También les dicen series de calentamiento. No cuentan como volumen.',
+  },
+  {
+    term: 'Series efectivas',
+    meaning:
+      'Las series que pide tu plan, con el peso y el esfuerzo reales del día. También les dicen series de trabajo o series duras. Son las que cuentan como volumen.',
+  },
+  {
+    term: 'Top set',
+    meaning:
+      'La serie más pesada de un ejercicio ese día, muchas veces al fallo o cerca. Después pueden ir series back-off, más ligeras.',
+  },
+  {
+    term: 'Series back-off',
+    meaning: 'Series más ligeras que van después del top set, para sumar volumen con menos fatiga.',
+  },
+  {
+    term: 'Drop set',
+    meaning:
+      'Una serie llevada al fallo o cerca, que sigue de inmediato con menos peso, una o varias veces. Ahorra tiempo en el trabajo de aislamiento.',
+  },
+  {
+    term: 'Superserie',
+    meaning:
+      'Dos ejercicios seguidos, con poco o ningún descanso entre ellos. Con músculos opuestos conservas tus reps. Con el mismo músculo pierdes algunas.',
+  },
+  {
+    term: 'Rest-pause',
+    meaning:
+      'Una serie dura, una pausa de unos 15 a 30 segundos y unas reps más con el mismo peso.',
+  },
+  {
+    term: 'Series cluster',
+    meaning:
+      'Series pesadas divididas en grupos pequeños de reps, con descansos cortos adentro, para que las reps pierdan menos velocidad.',
+  },
+  {
     term: 'Unilateral',
     meaning:
       'Entrenar un lado a la vez (sentadilla búlgara, remo a una mano): cada lado hace las mismas series y reps, y la serie cuenta una vez, no una por lado.',

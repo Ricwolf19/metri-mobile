@@ -52,9 +52,11 @@ jest.mock('@/features/training/programs.repo', () => ({
 }));
 jest.mock('@/features/training/useEnrollment', () => ({
   useEnrollment: () => {
-    const listed = [...mockState.recommended, ...mockState.own].find(
-      (p) => p.id === mockState.running,
-    );
+    const { recommended, own, running } = mockState;
+    // A focus version is in neither list, as in the app: the hook reads it by its id.
+    const listed =
+      [...recommended, ...own].find((p) => p.id === running) ??
+      (running ? { id: running, name: running, isCustom: false } : undefined);
     const program = listed && { ...listed, name: mockState.readAs ?? listed.name };
     return {
       enrollment: program ? { id: 'up1', programId: program.id } : null,
@@ -123,6 +125,42 @@ describe('the programs catalogue', () => {
       pathname: '/training/program/[id]',
       params: { id: 'p1' },
     });
+  });
+
+  // A version is in no list, since its plan's one card offers it: the page still leads with it.
+  it('heads the page with a running focus version, its plan offered nowhere else', async () => {
+    mockState.running = 'metri-foundations-lower';
+    await renderWithProviders(<Programs />);
+    expect(order()).toEqual([
+      'Current program',
+      'Find your plan',
+      'Train at home',
+      'Your programs',
+    ]);
+    expect(screen.queryByText('Metri Foundations')).toBeNull();
+    await fireEvent.press(screen.getByText('Metri Foundations: Lower body'));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/training/program/[id]',
+      params: { id: 'metri-foundations-lower' },
+    });
+  });
+
+  it('finds a running version by its own name, never by another version’s', async () => {
+    mockState.own = mine(7);
+    mockState.running = 'metri-foundations-lower';
+    await renderWithProviders(<Programs />);
+    const search = screen.getByPlaceholderText('Search programs');
+    await fireEvent.changeText(search, 'lower body');
+    expect(order()).toEqual(['Current program']);
+    await fireEvent.changeText(search, 'upper body');
+    expect(screen.queryByText('Current program')).toBeNull();
+  });
+
+  it('finds a plan by the name of one of its versions', async () => {
+    mockState.own = mine(7);
+    await renderWithProviders(<Programs />);
+    await fireEvent.changeText(screen.getByPlaceholderText('Search programs'), 'lower body');
+    expect(screen.getByText('Metri Foundations')).toBeTruthy();
   });
 
   it('heads the page with a running program of the lifter’s own, listed once', async () => {

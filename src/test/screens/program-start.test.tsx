@@ -11,12 +11,13 @@ jest.mock(
   () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
 );
 let mockId = 'metri-foundations';
+let mockFocus: string | undefined;
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   ...jest.requireActual<object>('expo-router'),
   Redirect: () => null,
   useFocusEffect: () => {},
-  useLocalSearchParams: () => ({ id: mockId }),
+  useLocalSearchParams: () => ({ id: mockId, focus: mockFocus }),
   useNavigation: () => ({ addListener: () => () => {} }),
   useRouter: () => ({ back: () => {}, push: mockPush, dismissTo: () => {} }),
 }));
@@ -81,6 +82,7 @@ describe('starting a program', () => {
     settings.setLocale('en');
     jest.clearAllMocks();
     mockId = 'metri-foundations';
+    mockFocus = 'balanced';
     mockRunning = [];
   });
 
@@ -130,6 +132,39 @@ describe('starting a program', () => {
     await render();
     await press('Start program');
     expect(mockEnroll).toHaveBeenCalledTimes(1);
+  });
+
+  // Owner, 2026-12-28: a preference, asked by name, with nothing chosen for the lifter.
+  it('waits for a focus, then starts that version', async () => {
+    settings.setProgramFit({ ...TRAINED, reserve: 'no' });
+    mockFocus = undefined;
+    await render();
+    for (const name of ['Balanced', 'Lower body', 'Upper body'])
+      expect(screen.getByRole('radio', { name })).not.toBeChecked();
+    expect(screen.getByRole('button', { name: 'Start program' })).toBeDisabled();
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Upper body' }));
+    expect(screen.getByText('Metri Foundations: Upper body')).toBeTruthy();
+    await press('Start program');
+    expect(mockEnroll).toHaveBeenCalledWith('u1', 'metri-foundations-upper', [], 'en');
+  });
+
+  it('opens on the version picked on the card, which can still be changed', async () => {
+    settings.setProgramFit({ ...TRAINED, reserve: 'no' });
+    mockId = 'metri-foundations-lower';
+    mockFocus = undefined;
+    await render();
+    expect(screen.getByRole('radio', { name: 'Lower body' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Balanced' }));
+    await press('Start program');
+    expect(mockEnroll).toHaveBeenCalledWith('u1', 'metri-foundations', [], 'en');
+  });
+
+  it('asks for no focus on a plan that comes in one version', async () => {
+    mockId = 'metri-progression';
+    mockFocus = undefined;
+    await render();
+    expect(screen.queryByRole('radio')).toBeNull();
   });
 
   it("asks nothing about the lifter's own program", async () => {

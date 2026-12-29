@@ -247,6 +247,10 @@ export const EXERCISE_REGIONS: Readonly<Record<string, R>> = {
   'rope-pushdown': ARM_HELD,
   'single-arm-cable-pushdown': ARM_HELD,
   'band-pushdown': ARM_HELD,
+  // Glutes on their own (seed v23). The kickback's standing leg only holds the
+  // body, with a hand on the tower: the hip that moves is what it loads.
+  'hip-abduction-machine': ['hip'],
+  'cable-glute-kickback': ['hip'],
 };
 
 /**

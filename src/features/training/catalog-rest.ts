@@ -196,4 +196,8 @@ export const CATALOG_REST_SECONDS: Readonly<Record<string, number>> = {
   'rope-pushdown': SMALL_ISOLATION,
   'single-arm-cable-pushdown': SMALL_ISOLATION,
   'band-pushdown': SMALL_ISOLATION,
+
+  // Glutes on their own (seed v23): one joint, a large muscle.
+  'hip-abduction-machine': LARGE_ISOLATION,
+  'cable-glute-kickback': LARGE_ISOLATION,
 };

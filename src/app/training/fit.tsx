@@ -11,7 +11,7 @@ import {
   SegmentedControl,
   TextLink,
 } from '@/components/ui';
-import { BODY_TEXT, CARD_TITLE, ITEM_TITLE } from '@/components/ui/typography';
+import { BODY_TEXT, CARD_TITLE, HINT_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
 import { quizUrl } from '@/features/beta/links';
@@ -19,6 +19,7 @@ import { ProgramCard } from '@/features/training/components/ProgramCard';
 import {
   FIT_ORDER,
   FIT_QUESTIONS,
+  focusVersions,
   isAnswered,
   programFit,
   readFitAnswers,
@@ -96,6 +97,10 @@ const FindPlan = () => {
 
           <SectionLabel label={t('fit.yourPlan')} hint={t(`fit.plan.${fit.planReason}`)} rule />
           {program ? <ProgramCard program={program} /> : null}
+          {/* The focus is the card's; where a newcomer starts is said here (owner, 2026-12-28). */}
+          {focusVersions(fit.programId).length ? (
+            <Text className={`mt-2 ${HINT_TEXT}`}>{t('focus.hint')}</Text>
+          ) : null}
           {fit.needsDays ? (
             <Text className={`mt-3 ${BODY_TEXT}`}>{t('fit.needsDays', { n: fit.needsDays })}</Text>
           ) : null}

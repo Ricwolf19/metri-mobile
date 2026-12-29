@@ -4,6 +4,10 @@ import {
   FIT_ORDER,
   FIT_QUESTIONS,
   fitAdvice,
+  focusOf,
+  focusVersions,
+  isAnswered,
+  planOf,
   programFit,
   readFitAnswers,
   type FitAnswers,
@@ -106,7 +110,43 @@ describe('the presets it knows', () => {
     const days = String(Math.max(...weeks)) as FitAnswers['days'];
     const reserve = isBeginnerPreset(id) ? 'no' : 'yes';
     // The answers that lead to it, with exactly the days it takes: it fits, and asks for no more.
-    expect(fit({ place, days, reserve })).toMatchObject({ programId: id, needsDays: null });
+    // A focus version is reached through its plan, whose days and effort it keeps.
+    expect(fit({ place, days, reserve })).toMatchObject({ programId: planOf(id), needsDays: null });
+  });
+});
+
+// Owner, 2026-12-28: one plan, three versions; the focus is a preference asked by name.
+describe('the versions of a plan', () => {
+  it('lists Foundations balanced first, then by focus, from any of the three', () => {
+    const versions = [
+      { focus: 'balanced', programId: 'metri-foundations' },
+      { focus: 'lower', programId: 'metri-foundations-lower' },
+      { focus: 'upper', programId: 'metri-foundations-upper' },
+    ];
+    for (const { programId } of versions) expect(focusVersions(programId)).toEqual(versions);
+    for (const id of ['metri-progression', 'metri-home-3', 'my-own'])
+      expect(focusVersions(id)).toEqual([]);
+  });
+
+  it('knows every version the app ships', () => {
+    const ids = PROGRAM_SEEDS.map((p) => p.id);
+    const versions = focusVersions('metri-foundations').map((v) => v.programId);
+    expect(ids.filter((id) => id.startsWith('metri-foundations'))).toEqual(versions);
+  });
+
+  it('reads a version back to its plan, and any other program as itself', () => {
+    expect(planOf('metri-foundations-upper')).toBe('metri-foundations');
+    expect(planOf('metri-foundations')).toBe('metri-foundations');
+    expect(planOf('my-own')).toBe('my-own');
+  });
+
+  // The plan's own id says nothing of a choice: opened without one, it asks.
+  it('takes a focus as chosen from a version, or from what the lifter picked', () => {
+    expect(focusOf('metri-foundations-lower', undefined)).toBe('lower');
+    expect(focusOf('metri-foundations', undefined)).toBeUndefined();
+    expect(focusOf('metri-foundations', 'balanced')).toBe('balanced');
+    expect(focusOf('metri-foundations', 'junk')).toBeUndefined();
+    expect(focusOf('metri-progression', 'balanced')).toBeUndefined();
   });
 });
 
@@ -127,5 +167,20 @@ describe('the stored answers and the advice before a start', () => {
       fit: { programId: 'metri-progression' },
     });
     expect(fitAdvice('my-own', {})).toBeNull();
+  });
+
+  it('reads a focus version as the plan it belongs to', () => {
+    const foundations = { ...TRAINED, reserve: 'no' } as const;
+    expect(fitAdvice('metri-foundations-lower', foundations)).toBeNull();
+    expect(fitAdvice('metri-foundations-lower', {})).toEqual({ kind: 'ask' });
+    expect(fitAdvice('metri-foundations-upper', TRAINED)).toMatchObject({
+      kind: 'other',
+      fit: { programId: 'metri-progression' },
+    });
+  });
+
+  // A new question would have made every stored result incomplete.
+  it('still reads answers stored before there was a focus as a whole result', () => {
+    expect(isAnswered(readFitAnswers({ ...TRAINED }))).toBe(true);
   });
 });

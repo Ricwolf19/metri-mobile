@@ -136,6 +136,9 @@ export const EXERCISE_SHORT_NAMES: Record<string, Record<Locale, string>> = {
   'rope-pushdown': { en: 'Rope Pushdown', es: 'Tríceps cuerda' },
   'single-arm-cable-pushdown': { en: 'SA Pushdown', es: 'Tríceps 1 brazo' },
   'band-pushdown': { en: 'Band Pushdown', es: 'Tríceps banda' },
+  // Glutes on their own (seed v23)
+  'hip-abduction-machine': { en: 'Hip Abduction', es: 'Abducción máq.' },
+  'cable-glute-kickback': { en: 'Glute Kickback', es: 'Patada glúteo' },
 };
 
 /** Filler words a short name can drop, both languages. */

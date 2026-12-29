@@ -1720,7 +1720,7 @@ export const en = {
   'warmup.trainHint': 'Ready-made RAMP routines and your own sequences',
   'warmup.sub': 'Before and after the session',
   'warmup.why':
-    'Warm up in four steps. Raise your temperature, activate the muscles that will work and mobilise the joints the lift needs. Then ramp up with 2 sets at about 40% and 80% of your working weight. Save held stretches for after training, because before lifting they cost you strength.',
+    'Warm up in four steps. Raise your temperature, activate the muscles that will work and mobilise the joints the lift needs. Then do 2 ramp-up sets on the first big lift, 6 reps at about 40% of your working weight and 3 to 5 at about 80%. If you will do 6 reps or fewer, add one at 60%. For 3 or fewer, add a single rep at 90% too. Sets of 15 or more, isolation exercises and muscles you already worked usually need none. Save held stretches for after training, because before lifting they cost you strength.',
   'warmup.sectionWarmup': 'Warm-up',
   'warmup.sectionMobility': 'Mobility',
   'warmup.stepCount': '{count} steps',
@@ -2350,6 +2350,7 @@ export const en = {
   'calc.ffmi.excellent': 'Excellent',
   'calc.ffmi.superior': 'Superior',
   'calc.ffmi.suspicious': 'Exceptional',
+  'calc.ffmi.rare': 'Very rare',
   'calc.whtr.low': 'Low (underweight)',
   'calc.whtr.healthy': 'Healthy',
   'calc.whtr.increased': 'Increased risk',
@@ -2360,6 +2361,8 @@ export const en = {
   'calc.hr.z4': 'Z4 · Threshold',
   'calc.hr.z5': 'Z5 · Maximal',
   'calc.deficit.lose': 'Fat loss',
+  'calc.deficit.fast':
+    "You'd lose over 1% of your body weight a week. A slower rate keeps more muscle.",
   'calc.deficit.gain': 'Weight gain',
   'calc.met.walking': 'Walking',
   'calc.met.running': 'Running',
@@ -2588,6 +2591,12 @@ export const en = {
   'programs.chooseSub': 'Ready-made plans, plans for home, or one you build yourself.',
   'programs.search': 'Search programs',
   'programs.noMatch': 'No program matches “{query}”.',
+  'focus.label': 'Focus',
+  'focus.balanced': 'Balanced',
+  'focus.lower': 'Lower body',
+  'focus.upper': 'Upper body',
+  'focus.hint':
+    'Choose what you want to train more from week 5. If you have never trained, start with Balanced.',
   'start.problemsTitle': 'Not ready to start',
   'start.problemsBody': 'This program is not ready to start yet.',
   'start.problem.noPhases': 'The program has no phases.',

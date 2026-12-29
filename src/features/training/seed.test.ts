@@ -90,6 +90,9 @@ const V22_UNILATERAL = [
   'single-arm-cable-overhead-extension',
   'single-arm-cable-pushdown',
 ];
+/** The two glute movements v23 brought. */
+const V23_EXERCISES = ['hip-abduction-machine', 'cable-glute-kickback'];
+const V23_UNILATERAL = ['cable-glute-kickback'];
 /** The pre-v4 catalog's ids v4 retired: on an old install each may be a lifter's own row. */
 const PRE_V4_RETIRED = [
   'chest-dip',
@@ -117,6 +120,8 @@ describe('seedTraining v4', () => {
     const templates = db.select().from(programs).where(isNull(programs.userProgramId)).all();
     expect(templates.map((p) => p.id).sort()).toEqual([
       'metri-foundations',
+      'metri-foundations-lower',
+      'metri-foundations-upper',
       'metri-home-3',
       'metri-home-4',
       'metri-home-5',
@@ -226,6 +231,7 @@ describe('seedTraining v4', () => {
         'walking-lunge',
         // v22's one-side variants.
         ...V22_UNILATERAL,
+        ...V23_UNILATERAL,
       ].sort(),
     );
   });
@@ -1243,6 +1249,21 @@ describe('seedTraining v4', () => {
   it('brings no pre-v4 id back with v22', () => {
     expect(V22_EXERCISES.filter((id) => PRE_V4_RETIRED.includes(id))).toEqual([]);
     expect(V22_EXERCISES.every((id) => EXERCISE_SEEDS.some((e) => e.id === id))).toBe(true);
+  });
+
+  it('v23 brings the two glute movements to an install that has the rest, its history untouched', async () => {
+    await seedTraining();
+    db.delete(exercises).where(inArray(exercises.id, V23_EXERCISES)).run();
+    db.run(sql`UPDATE app_meta SET value = '22' WHERE key = 'training_seed_version'`);
+
+    await seedTraining();
+
+    const brought = db.select().from(exercises).where(inArray(exercises.id, V23_EXERCISES)).all();
+    expect(brought.map((e) => [e.id, e.primaryMuscles, e.isCustom]).sort()).toEqual([
+      ['cable-glute-kickback', ['glutes'], false],
+      ['hip-abduction-machine', ['glutes'], false],
+    ]);
+    expect(V23_EXERCISES.filter((id) => PRE_V4_RETIRED.includes(id))).toEqual([]);
   });
 
   it('v13 re-seed stamps the RM-test week on an existing template routine and nothing else', async () => {

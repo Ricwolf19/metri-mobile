@@ -39,7 +39,7 @@ const WEB_PARAMS: Record<string, string[]> = {
   macros: ['calories', 'weight', 'goal', 'bodyFat'],
   bodyfat: ['sex', 'height', 'neck', 'waist', 'hip'],
   bmi: ['height', 'weight'],
-  ffmi: ['weight', 'height', 'bodyFat'],
+  ffmi: ['sex', 'weight', 'height', 'bodyFat'],
   water: ['weight', 'activity'],
   plates: ['target', 'bar', 'rack'],
   idealweight: ['sex', 'height'],

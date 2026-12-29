@@ -1244,6 +1244,11 @@ Tap a program to open its page. A short lead says what it is, and the facts
 under it give the level, the days a week, the length and where it's trained.
 **Read more** opens who it's for and what it needs.
 
+Foundations also has a **Focus**: **Balanced**, **Lower body** or **Upper body**.
+Pick one on its card, on its page or as you start it. Nothing is picked for you.
+[Choosing your program](/docs/choosing-your-program#choose-a-focus) says what
+each one changes.
+
 Tap a phase or a split to open a quick view of its sessions. Step through the
 phases, pick a split and a week, and read exactly what that session will ask.
 
@@ -1945,6 +1950,8 @@ On the Train tab, **Warm-up & mobility** opens the routines in two groups,
 temperature, activate the muscles that will work and mobilise the joints the
 lift needs. Then ramp up with 2 sets at about 40% and 80% of your working
 weight. Held stretches belong after training.
+[Warm-up, ramp-up and working sets](/docs/warm-up-sets) says when a lift needs
+more steps, and when it needs none.
 
 Open a routine to read its steps, and **Show demo** to see one. The ready-made
 routines can't be changed, so **Make my own copy** gives you one to edit.

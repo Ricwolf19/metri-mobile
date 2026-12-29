@@ -322,22 +322,23 @@ You don't only progress by adding weight. In rough priority:
 
 ## Find the weight with ramp-up sets
 
-Never walk up to a working weight cold. Ramp-up (warm-up) sets do two jobs:
-they warm the joints and they tell you what today's working weight is. Each one
-stays far from failure, roughly **10 reps in reserve**, and none of them count
-as volume.
+[Ramp-up sets](/docs/glossary) are short, light sets of the same exercise on the way to your
+working weight. They get the movement ready and tell you what today's working
+weight is. They stay far from failure, and none of them count as volume.
 
-| Ramp-up set | Load (of working weight) |
-| ----------- | ------------------------ |
-| 1           | ~20%                     |
-| 2           | ~40%                     |
-| 3           | ~60%                     |
-| 4           | ~80%                     |
-| Working set | 100%                     |
+| Set         | Load (of working weight) | Reps |
+| ----------- | ------------------------ | ---- |
+| Ramp-up 1   | 40%                      | 6    |
+| Ramp-up 2   | 80%                      | 3–5  |
+| Working set | 100%                     | 7–14 |
+
+That fits the first big lift for a muscle. Heavier sets take a step or two more,
+and isolation work usually needs none.
+[Warm-up, ramp-up and working sets](/docs/warm-up-sets) has the full table.
 
 If the 80% set feels heavier than usual, take a little off the working weight
-today: the ramp already told you. On a new exercise, the ramp is also how you
-find the right weight in the first place. The
+today: the ramp-up already told you. On a new exercise, it is also how you find
+the right weight in the first place. The
 [plate calculator](/calculators/plates) tells you what to load for each
 jump.
 
@@ -350,7 +351,8 @@ jump.
 
 With straight sets, holding the weight gets you 8, then 7, then 6. Trimming ~5%
 per set keeps every set on target. With descending sets the drop *is* the plan,
-so the weight stays put.
+so the weight stays put. [Set types](/docs/set-types) covers these and the rest,
+from top sets to supersets.
 
 ## Double progression
 
@@ -438,7 +440,7 @@ but you stop at 4 and leave 2–3 in the tank.
 > **Tip:** No RIR stated means the set goes to technical failure: "4×12" reads as "4×12
 > to failure".
 
-## Ramping intensity across a block
+## Raising intensity across a block
 
 A common 4-week block trims RIR every week, so intensity rises as you adapt:
 
@@ -465,16 +467,17 @@ with, so the remaining sets genuinely land at RIR 3–4. Between sets, shaving
 Beginners systematically misjudge RIR: they feel 1–2 reps out when they are 5
 away. Until your sense of effort calibrates (months, not weeks), take every
 working set to technical failure, safely and with good form. A set stopped at
-15 that could have reached 20 was a warm-up, not a stimulus.
+15 that could have reached 20 was too easy to count.
 
 ## Why 3–5 RIR is mostly wasted work
 
 A set that ends with 3–5 reps left produces little fatigue, but also much less
 result per set: growth climbs as sets get closer to failure, because the last
 hard reps are where tension is highest. Such a set is not worthless, but it
-takes many more of them to match a few hard ones. Either push the set or count
-it as a warm-up. The exception is a planned sub-maximal week inside a ramp like
-the one above, and even there the block ends at failure.
+takes many more of them to match a few hard ones. Push the set, or don't count
+it as a [working set](/docs/warm-up-sets). The exception is a planned
+sub-maximal week inside a block like the one above, and even there the block
+ends at failure.
 
 ## Adjusting the weight
 
@@ -517,7 +520,8 @@ between them. The three interact, and the first is the one that drives growth.
 | Over 20                | Only if you recover and keep improving |
 
 A "hard set" is one close to failure (see
-[intensity](/docs/training-intensity)). Ramp-up sets do not count. The range is
+[intensity](/docs/training-intensity)).
+[Ramp-up sets](/docs/warm-up-sets) do not count. The range is
 not a cliff (8 or 22 sets still do something), but recovery, and whether your
 numbers keep climbing, tell you where you sit. More isn't better; *better* is
 better: more weight, or more reps at the same weight.
@@ -547,7 +551,9 @@ did three.
 ## Density: rest enough to lift heavy
 
 Short rests reduce the load you can move, and load is what creates tension.
-Don't build a program on 30–60 s rests, circuits or supersets.
+Don't build a program on 30–60 s rests or circuits. When time is short, pair two
+isolation exercises for opposite muscles instead, so each one rests while the
+other works. [Set types](/docs/set-types) covers when that pays off.
 
 | Exercise type                           | Rest between sets |
 | --------------------------------------- | ----------------- |
@@ -683,13 +689,15 @@ have done every column of every split; the next block changes the prescription
 
 ## How to run a session
 
-1. Warm up with ramp-up sets; they do not count as working sets. The
-   [plate calculator](/calculators/plates) tells you what to load for each
-   jump.
+1. Warm up, then do your [ramp-up sets](/docs/warm-up-sets). They do not count
+   as working sets. The [plate calculator](/calculators/plates) tells you
+   what to load for each jump.
 2. Do **every set of an exercise before moving on** to the next one.
 3. **Keep the exercise order.** A movement done first performs better than the
    same movement done third; reorder and your numbers become incomparable.
-4. No supersets, tri-sets or circuits: rest fully so the load stays heavy.
+4. Rest fully between sets so the load stays heavy. Supersets and drop sets are
+   a way to save time on isolation work, never on the big lifts. See
+   [set types](/docs/set-types).
 5. Log **weight and reps for every set**, including the ones you missed.
 
 ## Scheduling the week
@@ -1249,6 +1257,9 @@ few weeks of learning the barbell lifts.
       'progression',
       'home',
       'start',
+      'focus',
+      'lower body',
+      'upper body',
     ],
     body: `The best program is the one written for where you are now. One that is too easy
 wastes weeks. One that is too hard asks you to judge things you can't judge
@@ -1293,6 +1304,25 @@ reserve. If you can't tell 1 from 4, their numbers mean little.
 No ready-made plan here is written for advanced lifters. Progression is the
 closest one, and a program you build yourself may suit you better.
 
+## Choose a focus
+
+Foundations comes in three versions. They share the first four weeks, the three
+days and the effort. What changes from week 5 is which muscles get more sets.
+
+| Version        | What it does                                                                       |
+| -------------- | ---------------------------------------------------------------------------------- |
+| **Balanced**   | The original plan                                                                  |
+| **Lower body** | More sets for the glutes and legs. The upper body gets fewer                       |
+| **Upper body** | More sets for the back, shoulders and biceps. The legs get fewer                   |
+
+- **Never trained before?** Take Balanced. Everything grows at the start, and you
+  don't know your preferences yet.
+- **Trained before?** Pick what you want to work on more. It's a preference, for
+  anyone.
+
+No study shows that a focus beats the balanced plan. It moves sets from one place
+to another, it doesn't add them. Every muscle still trains every week.
+
 ## Isn't failure bad, then?
 
 Not by itself. On the beginner plans the loads and the exercises are chosen for
@@ -1327,5 +1357,395 @@ progress too.
 - [Progressive overload](/docs/progressive-overload): how the weights go up.
 - [Technique: ROM, TUT & tempo](/docs/lifting-technique): what a good rep is.
 - [Training at home](/docs/training-at-home): what it can and can't do.`,
+  },
+  {
+    id: 'warm-up-sets',
+    category: 'training',
+    order: 11,
+    title: 'Warm-up, ramp-up and working sets',
+    description:
+      "What each one is, which sets count toward your volume, how many ramp-up sets a lift needs and how they find today's weight.",
+    tags: [
+      'warm-up',
+      'ramp-up sets',
+      'approximation sets',
+      'warm-up sets',
+      'working sets',
+      'effective sets',
+      'hard sets',
+    ],
+    body: `When a plan says 4×8, it means four **working sets**. What you do before them has
+names of its own, and they get mixed up. Some lifters count easy sets as
+training. Others walk up to their heaviest set cold.
+
+| Step             | What it is                                            | Effort           | Counts as volume |
+| ---------------- | ----------------------------------------------------- | ---------------- | ---------------- |
+| **Warm-up**      | A few minutes of easy movement and mobility           | Easy             | No               |
+| **Ramp-up sets** | The same exercise, lighter, on the way to your weight | Far from failure | No               |
+| **Working sets** | The sets your plan asks for                           | Close to failure | Yes              |
+
+## One thing, several names
+
+- [Warm-up](/docs/glossary) is the general part. It isn't tied to an
+  exercise.
+- [Ramp-up sets](/docs/glossary) are also called warm-up sets or
+  approximation sets. All three names mean the same sets.
+- [Working sets](/docs/glossary) are also called effective sets or
+  hard sets. These are the ones that build muscle and strength.
+
+## The warm-up
+
+Five to ten minutes are enough. Raise your temperature with something easy, wake
+up the muscles that will work and move the joints the first lift needs. Moving
+stretches fit well here. Leave held stretches for after training, because they
+can cost you a little strength.
+
+Short on time? Shorten this part first and keep the ramp-up sets. They prepare
+the exact movement you are about to load.
+
+## How many ramp-up sets
+
+It depends on how heavy the working sets are, and on whether the muscle has
+already worked today. The loads are a share of **today's working weight**, not of
+your 1RM.
+
+| Your working sets                                      | Ramp-up sets                       |
+| ------------------------------------------------------ | ---------------------------------- |
+| First compound lift for a muscle, 7–14 reps            | 40% × 6, 80% × 3–5                 |
+| First compound lift for a muscle, 4–6 reps             | 40% × 6, 60% × 4, 80% × 2–3        |
+| First compound lift for a muscle, 1–3 reps             | 40% × 5, 60% × 3, 80% × 2, 90% × 1 |
+| Isolation, 15 or more reps, or a muscle already worked | Usually none                       |
+
+- **Round** to the nearest weight your gym lets you load.
+- **Rest** about a minute between them, and 2 to 3 minutes before the first
+  working set.
+- **Only time for one?** Do the 80% one.
+- On a squat or a press you can start with the empty bar for 5 to 10 reps. It
+  rehearses the movement. Skip it when 40% is already close to the bar.
+
+Two examples, with a 20 kg bar:
+
+| Working sets | Ramp-up sets                      |
+| ------------ | --------------------------------- |
+| 60 kg × 10   | 25 kg × 6, 47.5 kg × 3–5          |
+| 100 kg × 5   | 40 kg × 6, 60 kg × 4, 80 kg × 2–3 |
+
+The [plate calculator](/calculators/plates) tells you what to load for each
+one. Testing a max is a different job, with
+[its own ladder](/docs/when-to-test-rm).
+
+## Let them find today's weight
+
+Pay attention to the 80% set. If it moves like it always does, load the weight
+you planned. If it feels heavier than usual, take a little off today.
+
+On a new exercise there is no planned weight yet. Climb in small steps until a
+short set starts to feel like work, and take your first working set there. Write
+it down, because next time you start from that number.
+
+## Which sets count
+
+Only working sets count toward your
+[10 to 20 weekly sets](/docs/volume-frequency) per muscle. Two mistakes blur the
+line.
+
+- **A ramp-up set that tires you.** It steals reps from the sets that matter.
+  Keep the reps low and stop while it still feels easy.
+- **A working set that was too easy.** A set of 8 with 7 more reps in you did
+  the job of a ramp-up set. See
+  [how close to failure to train](/docs/training-intensity).
+
+> **In the app:** The app turns the sets you log into weekly volume per muscle and shows fatigue and recency on a body map, all on one phone.
+
+## What the evidence says
+
+The research is small and measures a single session, not months of training.
+
+- In one trial, the working sets went a little better after 40% and 80%, or after
+  80% alone, than after 40% alone.
+- In two other trials, lifters did as many reps with no ramp-up sets at all. Both
+  used loads of around 8 to 10 reps.
+- The 60% and 90% steps for heavy work come from coaching practice.
+
+So treat the table as practical help, not as a rule. If a lift feels ready after
+one set, start.
+
+> **Note:** No trial shows that ramp-up sets prevent injuries. What they do give you is
+> practice with the movement and a check on the weight before it gets heavy.
+
+## Related
+
+- [Progressive overload](/docs/progressive-overload): how the working weight
+  goes up.
+- [Set types](/docs/set-types): top sets, back-offs, drop sets and supersets.
+- [Intensity & proximity to failure](/docs/training-intensity): how hard a
+  working set should be.
+- [Swaps, variants and warm-ups](/docs/how-swaps-warmups): the warm-up routines
+  in the metri app.
+
+## Sources & references
+
+- Ribeiro B, et al. The role of specific warm-up during bench press and squat exercises: a novel approach. Int J Environ Res Public Health. 2020;17(18):6882.
+- Enes A, et al. Warming up to improved performance? Effects of different specific warm-up protocols on neuromuscular performance in trained individuals. Sports Med Health Sci. 2026;8(6):691-697.
+- Ribeiro AS, Romanzini M, Schoenfeld BJ, Souza MF, Avelar A, Cyrino ES. Effect of different warm-up procedures on the performance of resistance training exercises. Percept Mot Skills. 2014;119(1):133-145.
+- Iversen VM, Norum M, Schoenfeld BJ, Fimland MS. No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review. Sports Med. 2021;51(10):2079-2095.
+- Behm DG, Blazevich AJ, Kay AD, McHugh M. Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review. Appl Physiol Nutr Metab. 2016;41(1):1-11.`,
+  },
+  {
+    id: 'set-types',
+    category: 'training',
+    order: 12,
+    title: 'Set types: top sets, drop sets, supersets and more',
+    description:
+      "Straight sets, top sets and back-offs, descending sets, drop sets, supersets, rest-pause and clusters: what each one is, when it helps and whether it's worth it.",
+    tags: [
+      'set types',
+      'straight sets',
+      'top set',
+      'back-off',
+      'descending sets',
+      'drop set',
+      'superset',
+      'rest-pause',
+      'cluster set',
+    ],
+    body: `A set type is a way to arrange hard sets: how the weight, the reps and the rest
+change from one to the next. None of them is a shortcut to more muscle. A 2026
+review compared seven advanced methods with traditional sets and found no clear
+winner for strength, power or size.
+
+What they do change is **how long you train** and **how tired you get**. Pick one
+for that reason.
+
+| Type                    | When it makes sense                                   | In the ready-made programs                 |
+| ----------------------- | ----------------------------------------------------- | ------------------------------------------ |
+| **Straight sets**       | The default for almost everything                     | Yes                                        |
+| **Top set + back-offs** | You want strength and volume on a big lift            | Yes: Progression and the 5-day home plan |
+| **Descending sets**     | One weight, fewer reps as you tire                    | Yes: Foundations                           |
+| **Drop set**            | Last set of an isolation exercise, short on time      | No                                         |
+| **Superset**            | Two isolation exercises for opposite muscles          | No                                         |
+| **Rest-pause**          | Isolation or machines, once you train with experience | No                                         |
+| **Cluster sets**        | Heavy strength or power work, not extra growth        | No                                         |
+
+## Straight sets
+
+The same reps on every set, with full rest between them, like 3×8. They are
+simple to log and easy to compare from week to week. If you don't know which type
+to use, use these.
+
+## Top set and back-off sets
+
+The [top set](/docs/glossary) comes first and is the heaviest of the day.
+Then you take weight off and do your
+[back-off sets](/docs/glossary). For example, 1×6 to failure and
+then 3×6 with 3 or 4 reps in reserve.
+
+You lift heavy while you're fresh and still get your volume, with less fatigue
+than taking every set to the limit. It fits the squat, the bench press and other
+big lifts. You need to judge your
+[reps in reserve](/docs/training-intensity) for it to work.
+
+## Descending sets
+
+The weight stays the same and the reps go down as you tire, like 8-6-4. You load
+the bar once, so it is practical for heavy lifts. Don't mix them up with drop
+sets. Here you rest fully between sets and the weight never changes.
+[Progressive overload](/docs/progressive-overload) compares them with straight
+sets.
+
+## Drop sets
+
+In a [drop set](/docs/glossary) you reach failure or get close, take
+some weight off and keep going without resting. You can drop once or several
+times.
+
+- **Is it efficient?** Yes, with your time. Muscle grows about as much as with
+  traditional sets, and some versions take a half to a third of the time.
+- **Where it fits:** the last set of a lateral raise, a leg extension, a curl or a
+  machine.
+- **Where it doesn't:** squats, deadlifts and heavy presses. Tired technique
+  under a heavy bar is a bad trade.
+
+## Supersets
+
+A [superset](/docs/glossary) is two exercises back to back, with little
+or no rest between them. What you pair makes the difference.
+
+| Pair                 | Example                        | What happens                                            |
+| -------------------- | ------------------------------ | ------------------------------------------------------- |
+| **Opposite muscles** | Biceps curl + triceps pushdown | You keep your reps, and one rests while the other works |
+| **Same muscle**      | Chest fly + push-up            | The second exercise loses reps, so you do less work     |
+
+- **Is it efficient?** Yes, with opposite muscles. A review of 19 studies
+  found similar strength and muscle in less time.
+- **What it costs:** more effort, more muscle damage and maybe more days to
+  recover.
+- **Where it doesn't fit:** the heavy compound lifts. They need their full rest.
+
+## Rest-pause
+
+In [rest-pause](/docs/glossary) you do a hard set, breathe for some 15
+to 30 seconds and squeeze out a few more reps with the same weight. It packs
+several hard sets into one.
+
+Two small studies of trained people found strength and muscle similar to
+traditional sets, or slightly better. That is little evidence. Leave it for when
+you have training behind you, on machines and isolation exercises.
+
+## Cluster sets
+
+A [cluster set](/docs/glossary) splits a heavy set into small groups
+of reps, with short rests inside it. For example, 6 reps done as 2 + 2 + 2, with
+20 seconds between pairs. The reps slow down less.
+
+Across 29 studies, strength, power and muscle ended up the same as with
+traditional sets, probably with less fatigue along the way. It is a tool for heavy strength
+or power work. For building muscle it adds nothing.
+
+## Before you add one
+
+1. **Get your straight sets right first.** Hard sets, enough of them every week
+   and good technique matter far more than the type.
+2. **Keep them away from the big lifts.** Drop sets, supersets and rest-pause
+   belong on isolation work and machines.
+3. **Use them when time is short,** not in every exercise of every session.
+4. **Change one thing at a time,** or you won't know what worked.
+
+The metri app logs each set on its own, and your program shows its top set and
+its back-offs. It has no special mode for drop sets or supersets.
+
+> **In the app:** Follow a program in the app: each week shows what's prescribed, and you log weight, reps and RIR against it, set by set, on one phone.
+
+## Related
+
+- [Warm-up, ramp-up and working sets](/docs/warm-up-sets): what comes before the
+  first hard set.
+- [Volume & frequency](/docs/volume-frequency): how many sets, and how long to
+  rest.
+- [Intensity & proximity to failure](/docs/training-intensity): how hard each one
+  should be.
+- [How a program works](/docs/how-a-program-works): where the sets fit in a week.
+
+## Sources & references
+
+- Cowley N, Nicholson V, Timmins R, Munteanu G, Weakley J. The effects of advanced resistance training prescription methods on strength, power, hypertrophy, and performance adaptations in healthy adults: a systematic review and Bayesian network meta-analysis. Sports Med. 2026;56(8):1955-1977.
+- Zhang X, Weakley J, Li H, Li Z, García-Ramos A. Superset versus traditional resistance training prescriptions: a systematic review and meta-analysis exploring acute and chronic effects on mechanical, metabolic, and perceptual variables. Sports Med. 2025;55(4):953-975.
+- Sødal LK, Kristiansen E, Larsen S, van den Tillaar R. Effects of drop sets on skeletal muscle hypertrophy: a systematic review and meta-analysis. Sports Med Open. 2023;9:66.
+- Prestes J, et al. Strength and muscular adaptations after 6 weeks of rest-pause vs. traditional multiple-sets resistance training in trained subjects. J Strength Cond Res. 2019;33(7S):S113-S121.
+- Enes A, et al. Rest-pause and drop-set training elicit similar strength and hypertrophy adaptations compared with traditional sets in resistance-trained males. Appl Physiol Nutr Metab. 2021;46(11):1417-1424.
+- Davies TB, Tran DL, Hogan CM, Haff GG, Latella C. Chronic effects of altering resistance training set configurations using cluster sets: a systematic review and meta-analysis. Sports Med. 2021;51(4):707-736.
+- Iversen VM, Norum M, Schoenfeld BJ, Fimland MS. No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review. Sports Med. 2021;51(10):2079-2095.`,
+  },
+  {
+    id: 'training-for-women',
+    category: 'training',
+    order: 13,
+    title: "Training for women: what changes and what doesn't",
+    description:
+      'Women and men build muscle the same way. What stays the same in your training, which numbers do change, and what to know about your cycle, pregnancy and menopause.',
+    tags: [
+      'women',
+      'strength training',
+      'menstrual cycle',
+      'period',
+      'pregnancy',
+      'menopause',
+      'body fat',
+      'ffmi',
+    ],
+    body: `Women don't need a different kind of training. They need the same good program
+as anyone: hard sets, enough of them and a little more over time. What does change
+is some of the **numbers around it**, such as calories and body fat.
+
+## What stays the same
+
+Across 29 studies where women and men followed the same training, muscle grew
+almost the same in relative terms. Men gained slightly more in absolute size,
+since they usually start with more muscle. An earlier review found the same for
+muscle and for leg strength. In the upper body, women's strength improved more
+relative to where they started.
+
+So these don't depend on your sex:
+
+- **Sets.** [10 to 20 hard sets](/docs/volume-frequency) per muscle each week.
+- **Effort.** Working sets [close to failure](/docs/training-intensity). Light
+  weights that never get hard do little for anyone.
+- **Exercises.** Squats, deadlifts, presses and rows. No exercise is only for
+  women or only for men.
+- **Progress.** [Add reps or weight](/docs/progressive-overload) when the plan
+  gets easy.
+- **Protein.** The [same grams per kilo](/docs/macros). A lighter body simply
+  needs fewer in total.
+
+Which muscles you want to train more is a matter of taste, not of sex. Anyone can
+[choose a focus](/docs/choosing-your-program#choose-a-focus).
+
+## The numbers that do change
+
+| Number         | What changes                                                                        | Where to see yours                                  |
+| -------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Daily calories | At the same weight, height and age, the formula gives a woman 166 kcal less at rest | [TDEE calculator](/calculators/tdee)           |
+| Body fat       | The same look sits some 7–8 points higher, and the tape method also needs your hips | [Body-fat calculator](/calculators/bodyfat)   |
+| FFMI           | At a normal weight, 14.6–16.8 for women and 16.7–19.8 for men                       | [FFMI calculator](/calculators/ffmi)           |
+| Cut or bulk    | The body-fat bands that decide it are higher                                        | [Cut, bulk or maintain?](/docs/choosing-your-phase) |
+
+Never compare yourself with a man's body-fat chart. 22% is a fit, healthy number
+for a woman, and an average one for a man.
+
+Pace matters as well if you're lighter. Losing 1 kg a week takes a deficit of
+about 1,100 kcal a day, whoever you are. At 55 kg that is close to 2% of your
+weight every week, which is too fast. Think in percentages and stay under 1%. The
+[calorie deficit calculator](/calculators/deficit) shows what each
+pace asks of you.
+
+## Your menstrual cycle
+
+You don't need a program built around your cycle. A 2023 review of the research
+found no good evidence that its phases change your strength or your results. The
+studies are few, and many are poorly done.
+
+What you feel is still real. Go by the day, not by the calendar:
+
+- **A good day?** Train as planned.
+- **Cramps, bad sleep or no energy?** Drop a set or leave one or two more reps in
+  reserve. An easier session still counts.
+- **The scale went up?** Fluid rises around your period. Compare the same week of
+  each cycle, as [reading your numbers](/docs/reading-your-numbers) explains.
+
+> **Warning:** If your period stops or becomes irregular, see a doctor. Eating too little for
+> how much you train is one common cause, and adding training won't fix it.
+
+## Pregnancy and after birth
+
+Ask your doctor or midwife before you start, continue or go back to training. They
+know your case, and this guide doesn't. The ready-made programs here are not
+written for pregnancy. Several take every set to failure.
+
+## Menopause and after
+
+Lifting matters even more here, because muscle and bone fade with the years unless
+you use them. In one trial, women past menopause with low bone
+mass did supervised heavy lifting and some jumping work twice a week, and their
+bone density went up.
+[Why training matters](/docs/why-training-matters) has the numbers. If you have
+osteoporosis or you're new to lifting, start with someone who can coach you.
+
+## Related
+
+- [Volume & frequency](/docs/volume-frequency): how many sets, and how often.
+- [Cut, bulk or maintain?](/docs/choosing-your-phase): the bands for women.
+- [Reading your numbers](/docs/reading-your-numbers): the scale, the tape and what
+  moves them.
+- [Set types](/docs/set-types): ways to arrange your sets, and when they help.
+
+## Sources & references
+
+- Refalo MC, Nuckols G, Galpin AJ, Gallagher IJ, Hamilton DL, Fyfe JJ. Sex differences in absolute and relative changes in muscle size following resistance training in healthy adults: a systematic review with Bayesian meta-analysis. PeerJ. 2025;13:e19042.
+- Roberts BM, Nuckols G, Krieger JW. Sex differences in resistance training: a systematic review and meta-analysis. J Strength Cond Res. 2020;34(5):1448-1460.
+- Colenso-Semple LM, D'Souza AC, Elliott-Sale KJ, Phillips SM. Current evidence shows no influence of women's menstrual cycle phase on acute strength performance or adaptations to resistance exercise training. Front Sports Act Living. 2023;5:1054542.
+- Salamunes ACC, Williams NI, De Souza MJ. Are menstrual disturbances associated with an energy availability threshold? A critical review of the evidence. Appl Physiol Nutr Metab. 2024;49(5):584-598.
+- Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr. 1990;51(2):241-247.
+- Kyle UG, Schutz Y, Dupertuis YM, Pichard C. Body composition interpretation: contributions of the fat-free mass index and the body fat mass index. Nutrition. 2003;19(7-8):597-604.
+- Watson SL, et al. High-intensity resistance and impact training improves bone mineral density and physical function in postmenopausal women with osteopenia and osteoporosis: the LIFTMOR randomized controlled trial. J Bone Miner Res. 2018;33(2):211-220.`,
   },
 ];

@@ -39,6 +39,11 @@ _Avoid_: Plan (the account's tier, or a day plan of food), routine
 A program metri ships. Copy calls it a "ready-made plan".
 _Avoid_: Template (any program not yet started), built-in plan
 
+**Focus**:
+The half of the body a preset gives more sets to: Balanced, Lower body or Upper body. Each focus is a preset of its
+own, shown as one card.
+_Avoid_: Variant (the same movement on other kit), goal
+
 **Enrollment**:
 One lifter's run of a program, on a copy of it that is theirs to edit.
 _Avoid_: Subscription, active program (an enrollment can have ended)

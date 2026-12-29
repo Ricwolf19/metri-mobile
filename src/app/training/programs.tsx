@@ -19,7 +19,13 @@ import { useAuth } from '@/features/auth/auth-context';
 import { ProgramRow } from '@/features/training/components/ProgramRow';
 import { ProgramSection } from '@/features/training/components/ProgramSection';
 import { isHomePreset, presetProgramCopy } from '@/features/training/programs';
-import { isAnswered, programFit, readFitAnswers } from '@/features/training/programs/program-fit';
+import {
+  focusVersions,
+  isAnswered,
+  planOf,
+  programFit,
+  readFitAnswers,
+} from '@/features/training/programs/program-fit';
 import { ownProgramsQuery, recommendedProgramsQuery } from '@/features/training/programs.repo';
 import { useEnrollment } from '@/features/training/useEnrollment';
 import { useI18n, useT } from '@/i18n';
@@ -59,16 +65,25 @@ const Programs = () => {
   if (!user) return <Redirect href="/" />;
 
   const fit = isAnswered(answers) ? programFit(answers) : null;
+  const runningId = enrollment?.programId ?? null;
+  const runningPlanId = runningId && planOf(runningId);
   // From the live lists: the hook reads the program once, so a rename would not reach this page.
-  const running = [...recommended, ...own].find((p) => p.id === enrollment?.programId) ?? null;
+  // A focus version is in no list, since its plan's card offers it, and a preset is never renamed.
+  const running =
+    [...recommended, ...own].find((p) => p.id === runningId) ??
+    (runningPlanId !== runningId ? (structure?.program ?? null) : null);
   const nameOf = (p: Program) => presetProgramCopy(p.id, locale)?.name ?? p.name;
   const needle = fold(query.trim());
-  const matches = (p: Program) => !needle || fold(nameOf(p)).includes(needle);
-  const shown = (p: Program) => p.id !== running?.id && matches(p);
+  const says = (name: string) => !needle || fold(name).includes(needle);
+  // A plan is found by the name of any of its versions, and is not offered while one of them runs.
+  const versionNames = (p: Program) =>
+    focusVersions(p.id).map((v) => presetProgramCopy(v.programId, locale)?.name ?? '');
+  const shown = (p: Program) =>
+    p.id !== runningPlanId && [nameOf(p), ...versionNames(p)].some(says);
   const ready = recommended.filter((p) => shown(p) && !isHomePreset(p.id));
   const atHome = recommended.filter((p) => shown(p) && isHomePreset(p.id));
   const mine = own.filter(shown);
-  const runningShown = !!running && matches(running);
+  const runningShown = !!running && says(nameOf(running));
   const searchable = recommended.length + own.length >= SEARCH_FROM;
   const nothing = !!needle && !runningShown && !ready.length && !atHome.length && !mine.length;
   const ownFirst = own.some((p) => p.id !== running?.id);

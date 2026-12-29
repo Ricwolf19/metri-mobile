@@ -33,6 +33,48 @@ const PLANS = {
 
 type PlanId = keyof typeof PLANS;
 
+/** What a version of a plan gives more sets to; `balanced` is the plan as it was written. */
+const FOCUSES = ['balanced', 'lower', 'upper'] as const;
+export type Focus = (typeof FOCUSES)[number];
+
+/**
+ * The plans that come in a version per focus (owner's call, 2026-12-28), each version its own
+ * program. The level never picks one: the focus is a preference, asked by name with nothing
+ * chosen for the lifter, and never a question here, where it would undo the stored answers.
+ */
+const VERSIONS: Partial<Record<PlanId, Record<Focus, string>>> = {
+  'metri-foundations': {
+    balanced: 'metri-foundations',
+    lower: 'metri-foundations-lower',
+    upper: 'metri-foundations-upper',
+  },
+};
+
+/** The plan a version belongs to, by its balanced id; any other program is its own. */
+export const planOf = (programId: string): string =>
+  Object.entries(VERSIONS).find(([, versions]) =>
+    Object.values(versions).includes(programId),
+  )?.[0] ?? programId;
+
+/** Every version of a program's plan, balanced first; none when it comes in one. */
+export const focusVersions = (programId: string): { focus: Focus; programId: string }[] => {
+  const plan = planOf(programId);
+  const versions = isPlan(plan) ? VERSIONS[plan] : undefined;
+  return versions ? FOCUSES.map((focus) => ({ focus, programId: versions[focus] })) : [];
+};
+
+/**
+ * The focus the lifter chose: what they picked, or the version they opened. The balanced one
+ * has the plan's own id, so on its own that id is no choice.
+ */
+export const focusOf = (programId: string, picked: string | undefined): Focus | undefined => {
+  const versions = focusVersions(programId);
+  return (
+    versions.find((v) => v.focus === picked) ??
+    versions.find((v) => v.programId === programId && v.focus !== 'balanced')
+  )?.focus;
+};
+
 const isPlan = (programId: string): programId is PlanId => Object.hasOwn(PLANS, programId);
 
 export type FitQuestion = keyof typeof FIT_QUESTIONS;
@@ -121,15 +163,17 @@ export const isAnswered = (a: Partial<FitAnswers>): a is FitAnswers =>
   FIT_ORDER.every((q) => a[q] != null);
 
 /**
- * What to say before a program starts: nothing for the lifter's own, or for one that fits; `ask`
- * while the level was never checked; `other` when their answers point at another plan.
+ * What to say before a program starts: nothing for the lifter's own, or for one that fits (any
+ * version of the fitting plan does); `ask` while the level was never checked; `other` when their
+ * answers point at another plan.
  */
 export const fitAdvice = (
   programId: string,
   answers: Partial<FitAnswers>,
 ): { kind: 'ask' } | { kind: 'other'; fit: ProgramFit } | null => {
-  if (!isPlan(programId)) return null;
+  const plan = planOf(programId);
+  if (!isPlan(plan)) return null;
   if (!isAnswered(answers)) return { kind: 'ask' };
   const fit = programFit(answers);
-  return fit.programId === programId ? null : { kind: 'other', fit };
+  return fit.programId === plan ? null : { kind: 'other', fit };
 };

@@ -154,11 +154,6 @@ export const appGlossaryTerms: GlossaryTerm[] = [
       'El peso de **una** mancuerna (el «peso por mancuerna» de la hoja): lo que registras en un ejercicio con mancuernas. Con una en cada mano, el peso movido (peso × reps) lo cuenta dos veces',
   },
   {
-    term: 'Series de aproximación',
-    meaning:
-      'Series ligeras de calentamiento que no cuentan (~RIR 10), subiendo hasta el peso de trabajo',
-  },
-  {
     term: 'Recomposición',
     meaning:
       'Perder grasa y ganar músculo con el mismo peso corporal, normalmente en mantenimiento',

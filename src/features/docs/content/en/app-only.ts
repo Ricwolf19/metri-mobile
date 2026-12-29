@@ -157,10 +157,6 @@ export const appGlossaryTerms: GlossaryTerm[] = [
       'The weight of **one** dumbbell (the sheet\'s "weight per dumbbell"): what you log on a dumbbell exercise. With one in each hand, the weight moved (weight × reps) counts it twice',
   },
   {
-    term: 'Ramp-up sets',
-    meaning: "Light warm-up sets that don't count (~RIR 10), climbing toward the working weight",
-  },
-  {
     term: 'Recomposition',
     meaning: 'Losing fat and gaining muscle at the same bodyweight, usually at maintenance',
   },

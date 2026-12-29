@@ -227,7 +227,8 @@ FFMI          = fat-free mass ÷ height(m)²
 \`\`\`
 
 **Normalized FFMI** adjusts the result to a 1.8 m reference so heights compare
-fairly.
+fairly. That adjustment was fitted on men, so men read the normalized number and
+women read the raw one.
 
 ## Reading the scale (men)
 
@@ -242,9 +243,26 @@ fairly.
 
 The natural ceiling sits around **25**.
 
-> **Note:** You need an accurate **body-fat %** for this to mean anything; estimate it
-> with the [body-fat calculator](/calculators/bodyfat) first. Women's
-> ranges run a few points lower.
+## Reading the scale (women)
+
+| Raw FFMI | Meaning       |
+| -------- | ------------- |
+| Under 15 | Below average |
+| 15–16.5  | Average       |
+| 16.5–18  | Above average |
+| 18–19    | Excellent     |
+| 19–24    | Superior      |
+| 24+      | Very rare     |
+
+No study publishes these labels. In a survey of US adults, 15, 16.5 and 18 sit at
+the same percentiles as the men's 18, 20 and 22, and 19 is the 99th. The top range
+comes from 372 female college athletes, where only 2.5% passed **23.9**. It marks
+what is rare, not a natural limit.
+
+> **Note:** You need an accurate **body-fat %** for this to mean anything. Estimate it with
+> the [body-fat calculator](/calculators/bodyfat) first. Read the range as a
+> rough place on a scale, since the methods studies use can differ by about two
+> points.
 
 ## Try it
 
@@ -252,7 +270,9 @@ Run your numbers in the [FFMI calculator](/calculators/ffmi).
 
 ## Sources & references
 
-- Kouri EM, Pope HG, Katz DL, Oliva P. Fat-free mass index in users and nonusers of anabolic-androgenic steroids. Clin J Sport Med. 1995;5(4):223-228.`,
+- Kouri EM, Pope HG, Katz DL, Oliva P. Fat-free mass index in users and nonusers of anabolic-androgenic steroids. Clin J Sport Med. 1995;5(4):223-228.
+- Kudsk KA, Munoz-Del-Rio A, Busch RA, Kight CE, Schoeller DA. Stratification of fat-free mass index percentiles for body composition based on National Health and Nutrition Examination Survey III bioelectric impedance data. JPEN J Parenter Enteral Nutr. 2017;41(2):249-257.
+- Harty PS, Zabriskie HA, Stecker RA, et al. Upper and lower thresholds of fat-free mass index in a large cohort of female collegiate athletes. J Sports Sci. 2019;37(20):2381-2388.`,
   },
   {
     id: 'lb-kg-conversion',

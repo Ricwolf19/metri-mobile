@@ -33,6 +33,7 @@ import { ManualButton } from '@/features/manuals/ManualButton';
 import { TrainingDataCard } from '@/features/plan/TrainingDataCard';
 import { isRmTestWeek } from '@/features/training/progression';
 import { presetProgramCopy } from '@/features/training/programs';
+import { planOf } from '@/features/training/programs/program-fit';
 import { SplitPreviewSheet } from '@/features/training/components/SplitPreviewSheet';
 import { SplitRow } from '@/features/training/components/SplitRow';
 import { StartButton } from '@/features/training/components/StartButton';
@@ -133,7 +134,9 @@ const Training = () => {
   const pending = nextPendingSplit(days, resolvedIds);
   const activeProgramId = structure?.program?.id ?? null;
   // The catalogue's counts, the program running now left out: there it heads the page, in no group.
-  const readyCount = recommended.filter((p) => p.id !== activeProgramId).length;
+  // Whichever of a plan's focus versions runs, the plan is the one left out.
+  const activePlanId = activeProgramId && planOf(activeProgramId);
+  const readyCount = recommended.filter((p) => p.id !== activePlanId).length;
   const ownCount = own.filter((p) => p.id !== activeProgramId).length;
 
   const resolvedStatus = new Map<string, WorkoutStatus>(

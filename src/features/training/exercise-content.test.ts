@@ -61,6 +61,17 @@ describe('exercise technique content', () => {
     expect(EXERCISE_CONTENT['cable-crunch']).toBeDefined();
   });
 
+  // `cable-kickback` is the triceps one: the two must never read as the same movement.
+  it('tells the glute kickback from the triceps one by name, with cues for both', () => {
+    for (const locale of LOCALES) {
+      const glute = EXERCISE_NAMES['cable-glute-kickback']?.[locale] ?? '';
+      expect(glute).toMatch(/glute|glúteo/i);
+      expect(glute).not.toBe(EXERCISE_NAMES['cable-kickback'][locale]);
+    }
+    expect(EXERCISE_CONTENT['cable-glute-kickback']).toBeDefined();
+    expect(EXERCISE_CONTENT['hip-abduction-machine']).toBeDefined();
+  });
+
   it('only documents exercises that ship in the catalog', () => {
     for (const id of documented) expect(SEED_IDS).toContain(id);
   });

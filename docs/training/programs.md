@@ -9,6 +9,10 @@ catalogue: change them here first, then there.
 - **Foundations and Progression follow their source sheets.** A prescription, rest or cue changes because the
   sheet says so, not by taste. A pause has a length only where the sheet prints one.
 - **A cue never names a grip or kit**: that makes it another exercise (`variants.ts`).
+- **Foundations comes in a version per focus** (owner, 2026-12-28): Balanced, Lower body and Upper body, each its
+  own program (`planOf`). The last two follow the owner's tables, not a sheet: sets move and never add up.
+- **A focus is a preference** (owner): named by the muscles and never by sex, with nothing preselected. No copy says
+  one beats Balanced, and the level check never asks about it.
 - **Metri Home needs only dumbbells, a bench, a doorway bar and bands** (owner). Its 3- and 4-day plans are
   beginner versions, to failure with no RIR (owner).
 - **A home program phase ends in a REP test, never a 1RM**: a home has neither the load nor the safeties. The

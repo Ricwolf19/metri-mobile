@@ -235,6 +235,9 @@ export const EXERCISE_NAMES: Record<string, Record<Locale, string>> = {
     en: 'Single-Arm Cable Pushdown',
   },
   'band-pushdown': { es: 'Extensiones de tríceps con banda', en: 'Band Pushdown' },
+  // Glutes on their own (seed v23)
+  'hip-abduction-machine': { es: 'Abducción de cadera en máquina', en: 'Machine Hip Abduction' },
+  'cable-glute-kickback': { es: 'Patada de glúteo en polea', en: 'Cable Glute Kickback' },
 };
 
 /** Technique cues per exercise id. */
@@ -3204,6 +3207,86 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
         '**Lifting the hips** off the seat to help.',
         '**Dropping the weight** on the way back: the lowering trains too.',
       ],
+    },
+  },
+  'hip-abduction-machine': {
+    es: {
+      summary:
+        'Abducción de cadera sentado en la máquina. Indicación principal: **abre las rodillas con los glúteos y regresa lento**, sin separar la cadera del asiento.',
+      setup: [
+        'Siéntate con la espalda apoyada y las almohadillas **por fuera de las rodillas**.',
+        'Ajusta el tope para empezar con las piernas juntas, o lo más juntas que puedas sin molestia.',
+      ],
+      execution: [
+        'Empuja hacia afuera con las rodillas **hasta donde llegues sin mover la cadera**.',
+        'Sostén un segundo con las piernas abiertas.',
+        'Regresa **en 2 o 3 s**, sin dejar que el peso descanse entre repeticiones.',
+      ],
+      mistakes: [
+        '**Rebotar** con impulso: si no puedes sostener un segundo, baja el peso.',
+        '**Levantar la cadera** del asiento para abrir más.',
+      ],
+      notes: [
+        'Trabaja sobre todo la parte alta y lateral del glúteo. Acompaña a la sentadilla y al hip thrust, pero no los sustituye.',
+      ],
+    },
+    en: {
+      summary:
+        'Seated hip abduction on the machine. Main cue: **open the knees with the glutes and return slowly**, keeping the hips on the seat.',
+      setup: [
+        'Sit with your back supported and the pads on the **outside of the knees**.',
+        'Set the stop so you start with the legs together, or as close as is comfortable.',
+      ],
+      execution: [
+        'Push the knees outward **as far as you can without moving the hips**.',
+        'Hold for a second with the legs open.',
+        'Return **in 2 to 3 s**, without letting the weight rest between reps.',
+      ],
+      mistakes: [
+        '**Bouncing** with momentum: if you cannot hold for a second, lower the weight.',
+        '**Lifting the hips** off the seat to open further.',
+      ],
+      notes: [
+        'It works mostly the upper, outer glutes. It goes with the squat and the hip thrust, but does not replace them.',
+      ],
+    },
+  },
+  'cable-glute-kickback': {
+    es: {
+      summary:
+        'Patada de glúteo en polea, una pierna a la vez. Indicación principal: **lleva el talón hacia atrás desde la cadera**, sin arquear la espalda baja.',
+      setup: [
+        '**Polea abajo** y la tobillera en la pierna que trabaja.',
+        'Sujétate de la torre, inclina un poco el torso y deja la rodilla de apoyo ligeramente flexionada.',
+      ],
+      execution: [
+        'Lleva la pierna **hacia atrás** hasta que el glúteo se apriete, con la cadera mirando al frente.',
+        'Sostén un instante y regresa **controlando** hasta que el pie quede junto al otro.',
+        'Haz todas las repeticiones de un lado antes de cambiar.',
+      ],
+      mistakes: [
+        '**Arquear la espalda baja** para subir más el pie: el recorrido termina cuando la cadera deja de moverse.',
+        '**Girar la cadera** hacia el lado que trabaja.',
+      ],
+      notes: ['Es un ejercicio ligero: súbele peso solo si la espalda no se mueve.'],
+    },
+    en: {
+      summary:
+        'Cable glute kickback, one leg at a time. Main cue: **drive the heel back from the hip**, without arching the lower back.',
+      setup: [
+        '**Low pulley** and the ankle strap on the working leg.',
+        'Hold the tower, lean the torso slightly forward and keep the standing knee slightly bent.',
+      ],
+      execution: [
+        'Take the leg **back** until the glute squeezes, with the hips facing forward.',
+        'Hold for a moment and return **under control** until the foot is beside the other.',
+        'Do all the reps on one side before switching.',
+      ],
+      mistakes: [
+        '**Arching the lower back** to lift the foot higher: the rep ends when the hip stops moving.',
+        '**Turning the hips** toward the working side.',
+      ],
+      notes: ['It is a light exercise: add weight only if your back stays still.'],
     },
   },
   'single-leg-extension': {
