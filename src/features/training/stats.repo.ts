@@ -10,7 +10,7 @@ import type { LoadedSet, MuscleIndex } from './muscle-load';
 type HistorySet = {
   weightKg: number;
   reps: number;
-  /** Lets volume count two dumbbells (`setVolumeKg`) and a machine's history be told apart. */
+  /** Lets volume count two dumbbells (`setVolumeKg`). */
   load: LoadDetail | null;
   setNumber: number;
   createdAt: Date;

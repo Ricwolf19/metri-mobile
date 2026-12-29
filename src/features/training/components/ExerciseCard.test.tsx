@@ -614,8 +614,6 @@ describe('ExerciseCard', () => {
         previousWeek: { groups: [{ sets: 3, reps: 8, rirMin: 3, rirMax: 3 }], otherPhase: null },
       });
       expect(screen.getByText('This week RIR 2 (last week RIR 3)')).toBeTruthy();
-      // The live row holds its fields alone: no hint beside them.
-      expect(screen.queryAllByText(/^≈ /)).toHaveLength(0);
     });
 
     it('has no line when the plan did not change', async () => {

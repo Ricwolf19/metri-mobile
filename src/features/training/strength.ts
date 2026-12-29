@@ -158,8 +158,8 @@ const estimate = (set: RatedSet, loadless: boolean, maxN: number, maxRir: number
 
 /**
  * The estimate a MAX may be claimed from (a record's "best estimated max",
- * the exercise page's e1RM, a muscle's best, a %1RM row): at most 12 reps to
- * failure and 3 in reserve. Null for anything else, and for loadless kit.
+ * the exercise page's e1RM, a muscle's best): at most 12 reps to failure and 3
+ * in reserve. Null for anything else, and for loadless kit.
  */
 export const recordEstimate = (set: RatedSet, loadless = false): number | null =>
   estimate(set, loadless, E1RM_MAX_N, RELIABLE_RIR);
