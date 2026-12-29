@@ -33,6 +33,7 @@ export {
 
 export {
   FFMI_RANGES,
+  type FfmiBand,
   bmi,
   bmiCategory,
   bodyFatCategory,

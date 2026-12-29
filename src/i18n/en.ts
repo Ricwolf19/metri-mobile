@@ -1746,7 +1746,7 @@ export const en = {
   'warmup.trainHint': 'Ready-made RAMP routines and your own sequences',
   'warmup.sub': 'Before and after the session',
   'warmup.why':
-    'Warm up in four steps. Raise your temperature, activate the muscles that will work and mobilise the joints the lift needs. Then do 2 ramp-up sets on the first big lift, 6 reps at about 40% of your working weight and 3 to 5 at about 80%. If you will do 6 reps or fewer, add one at 60%. Isolation exercises and muscles you already worked usually need none. Save held stretches for after training, because before lifting they cost you strength.',
+    'Warm up in four steps. Raise your temperature, activate the muscles that will work and mobilise the joints the lift needs. Then do 2 ramp-up sets on the first big lift, 6 reps at about 40% of your working weight and 3 to 5 at about 80%. If you will do 6 reps or fewer, add one at 60%. For 3 or fewer, add a single rep at 90% too. Sets of 15 or more, isolation exercises and muscles you already worked usually need none. Save held stretches for after training, because before lifting they cost you strength.',
   'warmup.sectionWarmup': 'Warm-up',
   'warmup.sectionMobility': 'Mobility',
   'warmup.stepCount': '{count} steps',
@@ -2387,7 +2387,8 @@ export const en = {
   'calc.hr.z4': 'Z4 · Threshold',
   'calc.hr.z5': 'Z5 · Maximal',
   'calc.deficit.lose': 'Fat loss',
-  'calc.deficit.fast': 'Over 1% of your body weight a week. A slower rate keeps more muscle.',
+  'calc.deficit.fast':
+    "You'd lose over 1% of your body weight a week. A slower rate keeps more muscle.",
   'calc.deficit.gain': 'Weight gain',
   'calc.met.walking': 'Walking',
   'calc.met.running': 'Running',

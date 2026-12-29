@@ -71,7 +71,10 @@ export const ffmi = ({
   return { raw: round(raw), normalized: round(normalized) };
 };
 
-type FfmiRange = { band: string; upto: number };
+export type FfmiBand =
+  'below' | 'average' | 'aboveAverage' | 'excellent' | 'superior' | 'suspicious' | 'rare';
+
+type FfmiRange = { band: FfmiBand; upto: number };
 
 /**
  * The FFMI ranges, lowest first, each with where it ends. Men's read the
@@ -101,7 +104,7 @@ export const FFMI_RANGES: Record<Sex, readonly FfmiRange[]> = {
 };
 
 /** The range `index` falls in: a man's normalized FFMI, a woman's raw one. */
-export const ffmiBand = (index: number, sex: Sex): string =>
+export const ffmiBand = (index: number, sex: Sex): FfmiBand =>
   FFMI_RANGES[sex].find((range) => index < range.upto)?.band ?? 'below';
 
 export const idealWeight = (sex: Sex, heightCm: number) => {

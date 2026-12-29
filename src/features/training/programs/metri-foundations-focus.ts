@@ -291,7 +291,7 @@ export const FOUNDATIONS_LOWER_CONTENT: Record<Locale, PresetCopy> = {
     description: LEAD_LOWER,
     facts: EN.facts,
     more: {
-      who: 'Beginners who want more work for the lower body: there are no reps in reserve to judge.',
+      who: 'Beginners who want more work for the lower body. There are no reps in reserve to judge.',
       needs: EN.more.needs,
       runs: [
         'Phase 1 (weeks 1–4): the same full body as Foundations.',
@@ -313,7 +313,7 @@ export const FOUNDATIONS_LOWER_CONTENT: Record<Locale, PresetCopy> = {
     description: 'Cimientos con más series para glúteos y piernas desde la semana 5.',
     facts: ES.facts,
     more: {
-      who: 'Principiantes que quieren más trabajo de tren inferior: no hay repeticiones en reserva que calcular.',
+      who: 'Principiantes que quieren más trabajo de tren inferior. No hay repeticiones en reserva que calcular.',
       needs: ES.more.needs,
       runs: [
         'Fase 1 (semanas 1–4): el mismo full body de Cimientos.',
@@ -338,7 +338,7 @@ export const FOUNDATIONS_UPPER_CONTENT: Record<Locale, PresetCopy> = {
     description: LEAD_UPPER,
     facts: EN.facts,
     more: {
-      who: 'Beginners who want more work for the upper body: there are no reps in reserve to judge.',
+      who: 'Beginners who want more work for the upper body. There are no reps in reserve to judge.',
       needs: EN.more.needs,
       runs: [
         'Phase 1 (weeks 1–4): the same full body as Foundations.',
@@ -360,7 +360,7 @@ export const FOUNDATIONS_UPPER_CONTENT: Record<Locale, PresetCopy> = {
     description: 'Cimientos con más series para espalda, hombros y bíceps desde la semana 5.',
     facts: ES.facts,
     more: {
-      who: 'Principiantes que quieren más trabajo de tren superior: no hay repeticiones en reserva que calcular.',
+      who: 'Principiantes que quieren más trabajo de tren superior. No hay repeticiones en reserva que calcular.',
       needs: ES.more.needs,
       runs: [
         'Fase 1 (semanas 1–4): el mismo full body de Cimientos.',

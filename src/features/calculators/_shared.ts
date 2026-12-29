@@ -1,6 +1,7 @@
 import type { TranslationKey } from '@/i18n/en';
 import { numberText, type NumberStyle } from '@/lib/number-format';
 
+import type { FfmiBand } from './math';
 import type { CalcFormat, CalcValues, FieldMeasure, SelectOption } from './types';
 
 /**
@@ -77,7 +78,7 @@ export const BF_NOTE: Record<string, TranslationKey> = {
   high: 'calc.bf.high',
 };
 
-export const FFMI_NOTE: Record<string, TranslationKey> = {
+export const FFMI_NOTE: Record<FfmiBand, TranslationKey> = {
   below: 'calc.ffmi.below',
   average: 'calc.ffmi.average',
   aboveAverage: 'calc.ffmi.aboveAverage',
