@@ -133,7 +133,8 @@ const Training = () => {
   const resolvedIds = new Set(completedRows.map((r) => r.dayId));
   const pending = nextPendingSplit(days, resolvedIds);
   const activeProgramId = structure?.program?.id ?? null;
-  // The catalogue's counts, the program running now left out as the catalogue leaves it.
+  // The catalogue's counts, the program running now left out: there it heads the page, in no group.
+  // Whichever of a plan's focus versions runs, the plan is the one left out.
   const activePlanId = activeProgramId && planOf(activeProgramId);
   const readyCount = recommended.filter((p) => p.id !== activePlanId).length;
   const ownCount = own.filter((p) => p.id !== activeProgramId).length;

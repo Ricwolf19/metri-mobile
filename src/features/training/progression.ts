@@ -40,8 +40,7 @@ export const totalProgramWeeks = (routines: Routine[]): number =>
 
 /**
  * Round a load to the nearest plate increment (2.5 kg) — the dev seed's
- * arithmetic. A session's suggestion rounds DOWN onto the gym's own loads
- * (`load-rounding.ts`), and every estimate is `strength.ts`'s.
+ * arithmetic. Every estimate is `strength.ts`'s.
  */
 export const roundToPlate = (weightKg: number, increment = 2.5): number =>
   Math.max(0, Math.round(weightKg / increment) * increment);

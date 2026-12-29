@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { badgeDetail, badgeLabel, cueLine, isSameWeightCue } from './badge-copy';
+import { badgeDetail, badgeLabel, cueLine } from './badge-copy';
 
 describe('badgeLabel', () => {
   it('resolves a preset cue into the app language whichever language it was stored in', () => {
@@ -45,15 +45,5 @@ describe('badgeDetail', () => {
   it('has nothing to add to a grip or a typed cue', () => {
     expect(badgeDetail('Agarre supino', 'en')).toBeNull();
     expect(badgeDetail('Tempo 3-1-1', 'en')).toBeNull();
-  });
-});
-
-describe('isSameWeightCue', () => {
-  // The set suggestion keeps set 1's weight on Foundations' false pyramids.
-  it('knows the same-weight cue in either spelling, and nothing else', () => {
-    expect(isSameWeightCue('Mismo peso')).toBe(true);
-    expect(isSameWeightCue(' same weight ')).toBe(true);
-    expect(isSameWeightCue('Pausa')).toBe(false);
-    expect(isSameWeightCue('Same weight please')).toBe(false);
   });
 });

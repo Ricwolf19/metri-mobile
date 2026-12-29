@@ -14,6 +14,8 @@ import type { Manual } from './types';
  * sheet mounts on the first tap (it rises from a mount that is already open,
  * `Sheet`'s layout effect), so a tab with a "?" on every heading carries no
  * sheets until one is asked for — metrifitness.com's hint does the same.
+ * Place it where a sheet can open: never inside another sheet, nor among the
+ * session's set rows.
  */
 export const ManualButton = ({ manual }: { manual: Manual }) => {
   const t = useT();

@@ -6,7 +6,7 @@ type Theme = { brand: string; brandContrast: string };
 type CellState = { status?: TrainingDayStatus; today?: boolean; future?: boolean };
 
 /** Red-500: the one "missed" colour across calendar, strip and day sheet. */
-export const MISSED = '#ef4444';
+export const MISSED = tokenHex('--red-500');
 /** Text on the red fill stays near-black ("black letters" is the spec). */
 const ON_MISSED = tokenHex('--brand-contrast');
 

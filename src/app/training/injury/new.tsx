@@ -63,7 +63,7 @@ const InjuryForm = () => {
   const today = useTodayKey();
   const { dateKey } = useDateFormat();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  // Read once: the form's baseline (AGENTS.md, "Forms").
+  // Read once: the form's baseline (docs/ui.md "Forms").
   const [editing] = useState(() => (id ? getInjury(userId, id) : null));
   const [pickingDate, setPickingDate] = useState(false);
   const created = useRef<string | null>(null);

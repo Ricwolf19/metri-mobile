@@ -1,5 +1,5 @@
 /**
- * Display-only number formatting by the lifter's style (AGENTS.md#conventions, Numbers): thousands
+ * Display-only number formatting by the lifter's style (docs/ui.md "Numbers, dates, units"): thousands
  * grouped from 1,000 and the decimal separator of the style. Rounding stays with each caller (a
  * weight to its plate step, a body weight to its decimal): this only writes the number it is given.
  * Exported files and stored strings keep machine numbers, and a text field holds the decimal

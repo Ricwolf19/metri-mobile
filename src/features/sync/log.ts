@@ -1,3 +1,4 @@
+import { parseJsonArray } from '@/lib/safe-json';
 import { storage } from '@/lib/storage';
 
 /**
@@ -27,8 +28,7 @@ let cache: SyncLogEntry[] | null = null;
 
 export const getSyncLog = (): SyncLogEntry[] => {
   if (cache) return cache;
-  const raw = storage.getString(KEY);
-  cache = raw ? (JSON.parse(raw) as SyncLogEntry[]) : [];
+  cache = parseJsonArray<SyncLogEntry>(storage.getString(KEY), []);
   return cache;
 };
 

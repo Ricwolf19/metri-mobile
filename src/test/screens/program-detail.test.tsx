@@ -46,9 +46,6 @@ jest.mock('@/features/training/resume.repo', () => ({
 jest.mock('@/features/training/useResumeProgram', () => ({
   useResumeProgram: () => ({ resuming: false, onShow: () => {}, resume: () => {} }),
 }));
-jest.mock('@/features/training/useSuggestionSetting', () => ({
-  useSuggestionSetting: () => ({ offered: false, enabled: false, setEnabled: () => {} }),
-}));
 jest.mock('@/features/training/authoring.repo', () => ({ deleteProgramTree: () => true }));
 jest.mock('@/features/training/injuries/adapt.repo', () => ({ exerciseIdsOn: () => [] }));
 jest.mock('@/features/training/injuries/useInjuryLocks', () => ({

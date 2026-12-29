@@ -43,7 +43,7 @@ describe('topSet', () => {
       weightKg: 70,
       reps: 6,
     });
-    expect(topSet(sets([70, 6, 3], [70, 6, 1]))).toMatchObject({ ordinal: 0 });
+    expect(topSet(sets([70, 6, 3], [70, 6, 1]))).toMatchObject({ rir: 3 });
     expect(topSet([])).toBeNull();
   });
 });

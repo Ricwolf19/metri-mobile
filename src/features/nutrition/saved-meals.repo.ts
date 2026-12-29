@@ -9,7 +9,7 @@ import type { NewEntry } from './food-log.repo';
 /**
  * Saved meals ("My usual breakfast"): a meal from the diary kept under a name and logged again in
  * one tap, each food at its amount. LOCAL ONLY for now: neither table is synced, so a delete
- * records no tombstone (`features/sync/AGENTS.md`).
+ * records no tombstone (`docs/sync.md`).
  */
 
 /** One food of a saved meal (or of anything logged as several entries): a diary entry without

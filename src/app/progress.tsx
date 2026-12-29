@@ -54,7 +54,7 @@ type Item =
 /**
  * The progress timeline: every photo check-in, newest first under month
  * headings, narrowed by pose or to the clips. It grows a card a week for
- * years, so the list virtualizes and IS the scroller (src/components/AGENTS.md "Long lists");
+ * years, so the list virtualizes and IS the scroller (docs/ui.md "Screens");
  * the lead line, the filter and the compare action ride as its header, and its
  * foot is the storage block (counts, size, export, picking check-ins). The bar
  * holds the two ways in: the gallery import and the camera. While check-ins are

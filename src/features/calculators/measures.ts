@@ -7,7 +7,7 @@ import type { CalcConfig, CalcValues, NumberField, Scale } from './types';
 
 /**
  * The calculators follow the lifter's units (owner's call, 2026-12-01). Two
- * settings, as everywhere (AGENTS "Two units"): the body's — the app-wide
+ * settings, as everywhere (docs/ui.md "Two units"): the body's — the app-wide
  * `settings.units`, kg with cm or lb with inches, the pairing the check-in's tape
  * already makes (`lengthUnitFor`) — and the gym's (`settings.equipmentUnits`),
  * for a weight lifted on the bar.

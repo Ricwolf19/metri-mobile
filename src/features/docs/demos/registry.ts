@@ -21,10 +21,6 @@ export const DEMOS: Record<DemoId, () => ComponentType<DemoProps>> = {
     const { EffortDemo } = require('./EffortDemo') as typeof import('./EffortDemo');
     return EffortDemo;
   },
-  suggestion: () => {
-    const { SuggestionDemo } = require('./SuggestionDemo') as typeof import('./SuggestionDemo');
-    return SuggestionDemo;
-  },
   plates: () => {
     const { PlatesDemo } = require('./PlatesDemo') as typeof import('./PlatesDemo');
     return PlatesDemo;

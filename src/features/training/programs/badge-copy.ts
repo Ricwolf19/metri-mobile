@@ -14,7 +14,7 @@ type Pair = Record<Locale, string> & {
   detail?: Record<Locale, string>;
 };
 
-/** Foundations' false pyramids: ONE weight, the 8-rep max, across the sets (`isSameWeightCue`). */
+/** Foundations' false pyramids: ONE weight, the 8-rep max, across the sets. */
 const SAME_WEIGHT: Pair = {
   es: 'Mismo peso',
   en: 'Same weight',
@@ -76,10 +76,3 @@ export const cueLine = (badges: readonly string[], locale: Locale): string =>
 /** The technique a cue stands for, when it is one worth spelling out; null for a plain tag. */
 export const badgeDetail = (badge: string, locale: Locale): string | null =>
   INDEX.get(fold(badge.trim()))?.detail?.[locale] ?? null;
-
-/**
- * The cue asks for set 1's weight on every set ("Mismo peso", either
- * language's spelling): the set suggestion keeps that weight from set 2 on.
- */
-export const isSameWeightCue = (badge: string): boolean =>
-  INDEX.get(fold(badge.trim())) === SAME_WEIGHT;

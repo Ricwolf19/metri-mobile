@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import type { SetGroup } from '@/db/schema';
 import type { TFunction } from '@/i18n';
 
 import {
   dayDisplayName,
   effortMark,
-  effortTargetText,
   effortWords,
   groupIntensity,
   phaseMeta,
@@ -119,20 +117,6 @@ describe('plan read-outs', () => {
       ),
     ).toBe('1 × 6 @ RIR 0 + 3 × 6 @ RIR 3-4');
     expect(weekPlanText([{ sets: 3, reps: 8, repsMax: 10 }], tt)).toBe('3 × 8–10');
-  });
-
-  it("effortTargetText: the plan's words, or in simple mode the band it aims at", () => {
-    const row = (group: SetGroup, rirMid: number | null) => ({ group, rirMid });
-    const rir = row({ sets: 4, reps: 6, rirMin: 1, rirMax: 2 }, 1.5);
-    expect(effortTargetText(rir, tt, 'rir')).toBe('RIR 1-2');
-    expect(effortTargetText(rir, tt, 'free')).toBe('RIR 1-2');
-    expect(effortTargetText(rir, tt, 'simple')).toBe('training.effortHard');
-    const failure = row({ sets: 1, reps: 6, toFailure: true }, 0);
-    expect(effortTargetText(failure, tt, 'simple')).toBe('training.failure');
-    // A %1RM row has no reserve to band: its own words.
-    expect(effortTargetText(row({ sets: 3, reps: 5, percent1Rm: 80 }, null), tt, 'simple')).toBe(
-      'training.percentTarget(value=80)',
-    );
   });
 
   it('phaseMeta names the RM test week only when the phase has one', () => {

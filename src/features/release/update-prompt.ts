@@ -14,7 +14,8 @@ export type UpdatePromptInput = {
   inFront: boolean;
   /** A workout is open: nothing interrupts a session. */
   sessionOpen: boolean;
-  /** Something else is up — a dialog, a sheet, the announcement, the Premium intro. */
+  /** Something else is up — a dialog, a sheet, the announcement, the Premium intro. A new
+   * one-time notice on Home joins it, through the rule that opens the notice. */
   modalOpen: boolean;
   /** The id of an update downloaded and waiting for a restart, else null. */
   pendingUpdateId: string | null;

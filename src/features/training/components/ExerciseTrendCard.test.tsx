@@ -24,8 +24,6 @@ const point = (i: number, topKg: number): ExerciseSessionPoint => ({
       open: false,
       n: 7,
       load: null,
-      ordinal: 0,
-      restBeforeSeconds: null,
       at: Date.UTC(2026, 10, 2) + i * 7 * DAY,
     },
   ],

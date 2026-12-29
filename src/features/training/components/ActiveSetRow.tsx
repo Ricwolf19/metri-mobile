@@ -11,7 +11,6 @@ import type { RowDraft } from '../workout-drafts';
 import { LoadPickerField } from './LoadPickerField';
 import { LoadSummaryLine } from './LoadSummaryLine';
 import { SetInput } from './SetInput';
-import { SetSuggestionLine, type SuggestionLine } from './SetSuggestionLine';
 
 type Props = {
   label: string;
@@ -57,13 +56,6 @@ type Props = {
    * is saved or cancelled.
    */
   locked?: boolean;
-  /**
-   * The live row's set suggestion (`suggestSet`): while the program's switch
-   * is on, present on every live row — a value with Use, or how to start — and
-   * on none while it is off, so the row keeps its height from set to set;
-   * never on a correction.
-   */
-  suggestion?: SuggestionLine | null;
   /** Read with the weight field, where an empty weight logs as 0 (body weight, a band). */
   weightHint?: string;
 };
@@ -83,10 +75,9 @@ const CORNER = '-my-2.5 h-11 w-11 shrink-0 items-center justify-center rounded-f
  * Skip on the live row ("Skip set 2"), the trash and the X that stops a
  * correction, the X that drops an extra row — one place for all of them
  * (owner's call, 2026-12-01: the labelled Skip set between the data and the
- * check cluttered the line the thumb works on). On the live row the
- * suggestion follows — a hint the lifter takes with Use, never a fill. Then
- * the two number fields, full width, the unit or REPS in its own box — reps on
- * the left, the load on the right (owner's request, 2026-12-21): the
+ * check cluttered the line the thumb works on). Then the two number fields,
+ * full width, the unit or REPS in its own box — the weight on the left, the
+ * reps on the right (owner's request, 2026-12-28): the
  * weight is never typed here but opens the load sheet in every mode, the
  * docked bar's ± step it in place. Last, the load summary (`LoadSummaryLine`:
  * the kit as a labelled control, the plates on each side in words) and the
@@ -113,7 +104,6 @@ export const ActiveSetRow = ({
   onDelete,
   deleteLabel,
   locked = false,
-  suggestion = null,
   weightHint,
 }: Props) => {
   const t = useT();
@@ -126,7 +116,7 @@ export const ActiveSetRow = ({
         : undefined;
 
   return (
-    // Dims as a whole while locked, so it stays a view of its own (AGENTS.md:
+    // Dims as a whole while locked, so it stays a view of its own (docs/ui.md:
     // a dimming view that Fabric re-hosts can crash the mount).
     <View
       collapsable={false}
@@ -181,19 +171,18 @@ export const ActiveSetRow = ({
           </Pressable>
         ) : null}
       </View>
-      {suggestion ? (
-        <SetSuggestionLine
-          {...suggestion}
-          unit={unit}
-          disabled={locked}
-          // The total is the truth: `side` re-derives from it, and the effort is never touched.
-          onFill={({ weight, reps }) => onChange({ weight, reps, side: undefined })}
-        />
-      ) : null}
       <View className="flex-row items-center gap-2">
-        {/* Reps on the left, the load on the right (owner's request, 2026-12-21):
-            the count is what is typed after every set, the load mostly carries
-            over. The dock's pairs follow the same order. */}
+        {/* The weight on the left, the reps on the right (owner's request,
+            2026-12-28), as logged rows read. The dock's pairs follow the same order. */}
+        <View className="flex-1">
+          <LoadPickerField
+            value={draft.weight}
+            unitLabel={unit}
+            onPress={onOpenLoad}
+            disabled={locked}
+            hint={weightHint ?? t(typed ? 'training.typeWeightHint' : 'training.pickLoadHint')}
+          />
+        </View>
         <View className="flex-1">
           <SetInput
             value={draft.reps}
@@ -203,15 +192,6 @@ export const ActiveSetRow = ({
             keyboardType="number-pad"
             maxLength={3}
             accessibilityLabel={t('training.reps')}
-          />
-        </View>
-        <View className="flex-1">
-          <LoadPickerField
-            value={draft.weight}
-            unitLabel={unit}
-            onPress={onOpenLoad}
-            disabled={locked}
-            hint={weightHint ?? t(typed ? 'training.typeWeightHint' : 'training.pickLoadHint')}
           />
         </View>
       </View>

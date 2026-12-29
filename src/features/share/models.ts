@@ -15,7 +15,7 @@ import { recordReason, sessionRecords, setText, topExerciseNote } from '../train
  * and the copy is tested without a view. It reads the summary's own words
  * (`summary-copy.ts`): its records are `sessionRecords`', a set is `setText`'s,
  * a record's reason `recordReason`'s.
- * @see src/features/share/AGENTS.md "Share cards".
+ * @see docs/share.md "Share cards".
  */
 
 /** What a session card is made from: the summary as the summary screen and the day sheet read it. */

@@ -105,7 +105,7 @@ type SliderProps = {
  * lime ring. A tap jumps to the step under it, a sideways drag follows the finger
  * on the UI thread. Its resting place is laid out in percentages from the value
  * itself, so it is drawn right from the first frame, before any measurement or
- * animation (AGENTS Motion); the measured width only turns a touch into a value.
+ * animation (docs/ui.md "Motion"); the measured width only turns a touch into a value.
  */
 const RangeSlider = ({ value, range, onPick, label, spoken, disabled, hint }: SliderProps) => {
   const width = useSharedValue(0);
@@ -128,7 +128,7 @@ const RangeSlider = ({ value, range, onPick, label, spoken, disabled, hint }: Sl
 
   const track = (
     <View
-      // It dims while disabled and holds children (AGENTS: such a view never collapses).
+      // It dims while disabled and holds children (docs/ui.md: such a view never collapses).
       collapsable={false}
       onLayout={(e) => slider.setWidth(e.nativeEvent.layout.width)}
       accessible

@@ -9,7 +9,7 @@ import type { InboxTarget } from './types';
  * without doing it only stops it counting on the bell. Pure: the reads are
  * `inbox.repo.ts`', the marks `store.ts`'.
  *
- * Seven at most, on purpose: a first look is a short list, not a backlog. The
+ * Seven at most, on purpose (owner's call): a first look is a short list, not a backlog. The
  * roadmap on metrifitness.com stays a note of its own (`roadmap`): the app cannot see
  * a page read in the browser, so it could never check itself off.
  */

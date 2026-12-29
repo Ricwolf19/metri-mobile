@@ -35,7 +35,7 @@ import {
  * read, weight the WEEKLY AVERAGE (three weigh-ins or it is not judged), the
  * phase decides which way is good, the diary's unknown days stay out of every
  * average, and the effort check is `effort-anomalies.ts`.
- * @see src/features/highlights/AGENTS.md
+ * @see docs/highlights.md
  */
 
 export type PeriodKind = 'month' | 'year';

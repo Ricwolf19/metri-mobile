@@ -1,7 +1,7 @@
 import type { TranslationKey } from '@/i18n';
 
 /**
- * "How metri works" (docs/user-guides-plan.md §2): the twelve getting-started
+ * "How metri works" (docs/guides.md "Links into a guide"): the twelve getting-started
  * guides that walk through each module, grouped as the app is — Training,
  * Nutrition, Body & metrics, Your data. `HowItWorksCard` draws them on Guides &
  * tools; `topics.test.ts` holds the list to the guides in both languages.

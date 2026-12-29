@@ -110,23 +110,6 @@ export const weekPlanText = (groups: readonly SetGroup[], t: TFunction): string 
   groups.map((g) => [groupScheme(g), groupIntensity(g, t)].filter(Boolean).join(' @ ')).join(' + ');
 
 /**
- * The effort a row asks for, as the set suggestion names it: the plan's own
- * words ("Failure", "RIR 1-2", "RPE 8"), or in simple mode the band of the
- * reserve it aims at ("Hard"), as every effort in a simple session reads.
- */
-export const effortTargetText = (
-  row: { group: SetGroup; rirMid: number | null },
-  t: TFunction,
-  mode: EffortMode,
-): string => {
-  const band =
-    mode === 'simple' && row.rirMid != null
-      ? effortBand({ rir: row.rirMid, isFailure: !!row.group.toFailure })
-      : null;
-  return band ? t(EFFORT_BAND_COPY[band].label) : groupIntensity(row.group, t);
-};
-
-/**
  * What a set is expected to be, in one line: "Top set · Target: 6–8 reps @ RIR 1".
  * The reps AND the effort, so the lifter never has to decode a bare "RIR 1-2".
  */

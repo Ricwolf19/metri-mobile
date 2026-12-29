@@ -99,9 +99,8 @@ import { bumpValue, nextSetPrefill, weightText } from '../set-prefill';
 import { expandRows, setRows } from '../set-rows';
 import { isLoadless, rateSets } from '../strength';
 import { ratedSessionsOf } from '../strength.repo';
-import { useSetSuggestion } from '../useSetSuggestion';
 import { similarExercises, swapOptions } from '../variants';
-import type { PreviousWeek } from '../week-objective';
+import { weekObjective, type PreviousWeek } from '../week-objective';
 import {
   clearDraft,
   clearDraftLoads,
@@ -149,18 +148,10 @@ type CardProps = {
   unit: Units;
   /** The previous completed session of this exercise (prefill + "Last training"). */
   previous: PreviousSession | null;
-  /** When the session began: the set suggestion reads the history before it. */
+  /** When the session began: its records read the history before it. */
   sessionStartedAt: Date;
-  /**
-   * What each exercise trains (`muscleIndex`), read once by the screen: the
-   * suggestion's history counts the work done before the exercise each time.
-   */
+  /** What each exercise trains (`muscleIndex`), read once by the screen: the finish card's figure. */
   muscles: MuscleIndex;
-  /**
-   * Earlier sets this session on the exercise's muscle groups (`priorSharedSets`):
-   * the suggestion accounts for the work already done.
-   */
-  priorShared: number;
   /** What the slot asked last week (`previousWeekPlan`), for the week objective line. */
   previousWeek: PreviousWeek | null;
   /**
@@ -168,12 +159,6 @@ type CardProps = {
    * empty and "Last training" is the only reference (`useSetPrefill`).
    */
   prefill: boolean;
-  /**
-   * The set suggestion is on (`useSuggestionSetting`: a custom program whose
-   * switch is on). Off, the live row has no hint and the week objective no
-   * direction words.
-   */
-  suggest: boolean;
   /**
    * How the session asks for effort (`effortModeFor`, the enrollment's pick or
    * the program's default): which sets may not log without one, and how every
@@ -198,7 +183,7 @@ type CardProps = {
    */
   guardOrder: (proceed: () => void) => void;
   requestEffort: RequestEffort;
-  /** A set or the whole exercise was just marked missed: page on like a logged set would. */
+  /** A set or the whole exercise was just marked missed: the screen moves on, or finishes. */
   onSkipped: (patched: PlannedSlot) => void;
   onLogged: (info: {
     restSeconds: number;
@@ -206,7 +191,8 @@ type CardProps = {
     doneCount: number;
     /** The row just written: the live query has not caught up yet. */
     logged: SetLog;
-    /** Keep the page: an extra set, or an exercise added today, may have more coming. */
+    /** Never finishes the session (owner): an extra set, or an exercise added today, may have
+     * more coming. */
     stay: boolean;
   }) => void;
   /**
@@ -253,10 +239,8 @@ export const ExerciseCard = ({
   previous,
   sessionStartedAt,
   muscles,
-  priorShared,
   previousWeek,
   prefill,
-  suggest,
   effortMode,
   logOnly = false,
   facts,
@@ -492,27 +476,8 @@ export const ExerciseCard = ({
    */
   const correcting = editing != null;
 
-  // The set suggestion (a hint beside the live row, never a fill) and the week
-  // objective, from the exercise's recent history read once per card.
-  const { live: liveSuggestion, objective } = useSetSuggestion({
-    userId,
-    planned,
-    badges,
-    sessionStartedAt,
-    muscles,
-    working,
-    model,
-    liveIndex,
-    priorShared,
-    equipment: facts?.equipment ?? null,
-    inputMode,
-    stack,
-    savedLoad: loadSetting?.load ?? null,
-    unit,
-    effortMode,
-    previousWeek,
-    enabled: suggest,
-  });
+  // What the plan asks this week against last week, on any program.
+  const objective = weekObjective({ now: planned.setGroups, last: previousWeek });
 
   const seedLive = (): RowDraft => {
     // Prefill off (automatic on a beginner's Foundations, or the lifter's
@@ -1307,7 +1272,6 @@ export const ExerciseCard = ({
               label={t('training.setN', { n: i + 1 })}
               legend={legend}
               {...draftRowProps(liveKey)}
-              suggestion={liveSuggestion}
               locked={correcting}
               onConfirm={() => void confirm()}
               onSkip={row ? skipSet : undefined}

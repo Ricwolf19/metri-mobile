@@ -21,7 +21,7 @@ type Props = {
  * The frame every tab screen shares, so the four never drift apart: a scroll
  * `Screen` that pads the status bar only (the docked `TabBar` under it holds
  * the bottom inset), the screen gutter and the room after the last block, the
- * pull at the top that opens the spotlight (only tabs opt in, src/components/AGENTS.md "Spotlight"),
+ * pull at the top that opens the spotlight (only tabs opt in),
  * and its `TabHeader` title row as the first block. A tab that names its
  * sections (`jump`) gets the jump row under the title, and its pinned copy over
  * the page once the title has scrolled away (`SectionJump.tsx`).

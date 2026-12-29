@@ -320,7 +320,7 @@ const BodyGoalEditor = () => {
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         // Android 12+'s stretch overscroll takes the next touch while it relaxes
-        // (AGENTS "No overscroll stretch").
+        // (docs/ui.md "Screens").
         overScrollMode="never"
         contentContainerClassName="px-5 pb-10"
       >

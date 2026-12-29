@@ -1,20 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import type { MuscleIndex } from './muscle-load';
 import {
   bestStrength,
   comparable,
   comparableGain,
-  epleyFactor,
-  fatigueAfter,
   isLoadless,
-  loadFor,
-  preFatigue,
-  priorSharedSets,
   rateSet,
   rateSessions,
   recordEstimate,
-  repsToFailure,
   strengthOf,
   trendEstimate,
   type SetReading,
@@ -31,7 +24,7 @@ const reading = (over: Partial<SetReading> = {}): SetReading => ({
   ...over,
 });
 
-const rated = (over: Partial<SetReading> = {}) => rateSet(reading(over), 0);
+const rated = (over: Partial<SetReading> = {}) => rateSet(reading(over));
 
 describe('rateSet', () => {
   it('reads failure as 0 in reserve, whatever reserve was stored with it', () => {
@@ -54,30 +47,24 @@ describe('rateSet', () => {
     expect(rated()).toMatchObject({ rir: 0, logged: false, open: false, n: 5 });
   });
 
-  it('numbers the sets of a session in the order they were logged', () => {
+  it('keeps the sets of a session in the order they were logged', () => {
     const [session] = rateSessions([
       {
         logId: 'l1',
         startedAt: AT,
         completedAt: null,
-        sets: [reading({ restBeforeSeconds: null }), reading({ restBeforeSeconds: 150 })],
+        sets: [reading({ weightKg: 100 }), reading({ weightKg: 90 })],
       },
     ]);
-    expect(session.sets.map((s) => [s.ordinal, s.restBeforeSeconds])).toEqual([
-      [0, null],
-      [1, 150],
-    ]);
-    expect(session).toMatchObject({ startedAt: AT.getTime(), finishedAt: AT.getTime(), prior: 0 });
+    expect(session.sets.map((s) => s.weightKg)).toEqual([100, 90]);
+    expect(session).toMatchObject({ startedAt: AT.getTime(), finishedAt: AT.getTime() });
   });
 });
 
 describe('the index', () => {
   it('is Epley on the reps to failure, a single being the weight itself', () => {
-    expect(epleyFactor(1)).toBe(1);
     expect(strengthOf(140, 1)).toBe(140);
     expect(strengthOf(100, 7)).toBeCloseTo(123.33, 2);
-    expect(loadFor(strengthOf(100, 7), 7)).toBeCloseTo(100, 9);
-    expect(repsToFailure(strengthOf(100, 7), 100)).toBeCloseTo(7, 9);
   });
 
   it('has nothing to say about body-weight kit', () => {
@@ -137,55 +124,5 @@ describe('bestStrength and comparable', () => {
     expect(comparableGain({ s: 104, n: 8, rir: 2, logged: true }, then)).toBeCloseTo(0.04, 9);
     expect(comparableGain({ s: 104, n: 3, rir: 0, logged: true }, then)).toBeNull();
     expect(comparableGain(null, then)).toBeNull();
-  });
-});
-
-describe('fatigue', () => {
-  it('costs the next set by the rest between them, scaled by how near failure it went', () => {
-    const failure = { rir: 0, logged: true };
-    expect(fatigueAfter(failure, 60)).toBeCloseTo(0.06, 9);
-    expect(fatigueAfter(failure, 120)).toBeCloseTo(0.04, 9);
-    expect(fatigueAfter(failure, 180)).toBeCloseTo(0.03, 9);
-    expect(fatigueAfter(failure, 300)).toBeCloseTo(0.015, 9);
-    // Flat outside the curve, linear between its points.
-    expect(fatigueAfter(failure, 30)).toBeCloseTo(0.06, 9);
-    expect(fatigueAfter(failure, 600)).toBeCloseTo(0.015, 9);
-    expect(fatigueAfter(failure, 90)).toBeCloseTo(0.05, 9);
-    expect(fatigueAfter({ rir: 2, logged: true }, 120)).toBeCloseTo(0.02, 9);
-    expect(fatigueAfter({ rir: 4, logged: true }, 120)).toBe(0);
-    // An unrated set is taken as two in reserve.
-    expect(fatigueAfter({ rir: 0, logged: false }, 120)).toBeCloseTo(0.02, 9);
-  });
-
-  it('caps the work already done on the same muscles at 8 %', () => {
-    expect(preFatigue(0)).toBe(0);
-    expect(preFatigue(2)).toBeCloseTo(0.03, 9);
-    expect(preFatigue(20)).toBe(0.08);
-  });
-});
-
-describe('priorSharedSets', () => {
-  const index: MuscleIndex = new Map([
-    ['bench', { primary: ['chest'], secondary: ['triceps', 'front_delts'], category: 'chest' }],
-    ['incline', { primary: ['upper_chest'], secondary: ['front_delts'], category: 'chest' }],
-    ['pushdown', { primary: ['triceps'], secondary: [], category: 'arms' }],
-    ['squat', { primary: ['quads', 'glutes'], secondary: ['hamstrings'], category: 'legs' }],
-  ]);
-  const sets = [
-    { exerciseId: 'incline', at: 1 },
-    { exerciseId: 'pushdown', at: 2 },
-    { exerciseId: 'squat', at: 3 },
-    { exerciseId: 'bench', at: 4 },
-    // After the bench began: not work done before it.
-    { exerciseId: 'incline', at: 5 },
-  ];
-
-  it('counts a shared group 1, a secondary head ½, anything else 0 — before the first set only', () => {
-    expect(priorSharedSets(sets, 'bench', index)).toBe(1.5);
-  });
-
-  it('counts every earlier set while the exercise has none yet', () => {
-    expect(priorSharedSets(sets.slice(0, 3), 'bench', index)).toBe(1.5);
-    expect(priorSharedSets([], 'bench', index)).toBe(0);
   });
 });
