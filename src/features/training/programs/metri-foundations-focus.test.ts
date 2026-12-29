@@ -302,3 +302,38 @@ describe('the sets a focus moves', () => {
     });
   });
 });
+
+/** Average weekly sets for some heads over weeks 5 to 12, however the routines split them. */
+const averageSets = (id: string, heads: MuscleHead[]): number => {
+  const later = program(id).routines.slice(1);
+  const total = later
+    .flatMap((r) => r.days.flatMap((d) => d.exercises))
+    .reduce((sum, slot) => {
+      const shares = headShares(byId.get(slot.exerciseId));
+      const share = Math.max(...heads.map((h) => shares.get(h) ?? 0));
+      return sum + share * slot.weeks.reduce((n, week) => n + setsOf(week), 0);
+    }, 0);
+  return total / 8;
+};
+
+// What each lead names, and nothing it does not: the upper version trains the chest a little less.
+describe('the muscles a focus says it trains more', () => {
+  const SHOULDERS: MuscleHead[] = ['front_delts', 'side_delts', 'rear_delts'];
+  const more = (id: string, heads: MuscleHead[]) =>
+    averageSets(id, heads) / averageSets(METRI_FOUNDATIONS.id, heads);
+
+  it.each([
+    ['metri-foundations-lower', GROUPS.glutes],
+    ['metri-foundations-lower', GROUPS.quads],
+    ['metri-foundations-lower', GROUPS.hamstrings],
+    ['metri-foundations-upper', GROUPS.back],
+    ['metri-foundations-upper', SHOULDERS],
+    ['metri-foundations-upper', GROUPS.biceps],
+  ] satisfies [string, MuscleHead[]][])('%s: %s', (id, heads) => {
+    expect(more(id, heads)).toBeGreaterThan(1.25);
+  });
+
+  it('never promises the chest more', () => {
+    expect(more('metri-foundations-upper', GROUPS.chest)).toBeLessThan(1);
+  });
+});

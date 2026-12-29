@@ -71,7 +71,7 @@ const sideA = (first: string, second: string): DaySeed => ({
 });
 
 const LEAD_LOWER = 'Foundations with more sets for the glutes and legs from week 5.';
-const LEAD_UPPER = 'Foundations with more sets for the chest, back and arms from week 5.';
+const LEAD_UPPER = 'Foundations with more sets for the back, shoulders and biceps from week 5.';
 
 export const METRI_FOUNDATIONS_LOWER: ProgramSeed = {
   id: 'metri-foundations-lower',
@@ -344,7 +344,7 @@ export const FOUNDATIONS_UPPER_CONTENT: Record<Locale, PresetCopy> = {
         'Phase 1 (weeks 1–4): the same full body as Foundations.',
         'Phase 2 (weeks 5–8): sides A, B and C, with rows and more back work.',
         'Phase 3 (weeks 9–12): upper, lower and upper every week, mixing fixed sets with 8-6-4 false pyramids.',
-        'It moves sets toward the chest, back and arms instead of adding a day. The legs get fewer and still train every week.',
+        'It moves sets toward the back, shoulders and biceps instead of adding a day. The chest already had plenty. The legs get fewer and still train every week.',
         'Every working set goes to technical failure.',
         'Rest 2 to 3 minutes between sets, 3 on the heavy compounds.',
       ],
@@ -357,7 +357,7 @@ export const FOUNDATIONS_UPPER_CONTENT: Record<Locale, PresetCopy> = {
   },
   es: {
     name: 'Metri Cimientos: Tren superior',
-    description: 'Cimientos con más series para pecho, espalda y brazos desde la semana 5.',
+    description: 'Cimientos con más series para espalda, hombros y bíceps desde la semana 5.',
     facts: ES.facts,
     more: {
       who: 'Principiantes que quieren más trabajo de tren superior: no hay repeticiones en reserva que calcular.',
@@ -366,7 +366,7 @@ export const FOUNDATIONS_UPPER_CONTENT: Record<Locale, PresetCopy> = {
         'Fase 1 (semanas 1–4): el mismo full body de Cimientos.',
         'Fase 2 (semanas 5–8): caras A, B y C, con remos y más trabajo de espalda.',
         'Fase 3 (semanas 9–12): superior, inferior y superior cada semana, combinando series fijas y falsos piramidales 8-6-4.',
-        'Mueve series hacia pecho, espalda y brazos en lugar de agregar un día. Las piernas hacen menos y se siguen entrenando cada semana.',
+        'Mueve series hacia espalda, hombros y bíceps en lugar de agregar un día. El pecho ya tenía bastantes. Las piernas hacen menos y se siguen entrenando cada semana.',
         'Todas las series efectivas van al fallo técnico.',
         'Descansa de 2 a 3 minutos entre series, 3 en los compuestos pesados.',
       ],
