@@ -127,10 +127,10 @@ export const SessionControlBar = ({ row, controlsRef, unit, effortMode }: Props)
         />
       ) : (
         <View className="flex-row items-center gap-2">
-          {/* Under the row's fields, in their order: reps, then the load. */}
-          {group('reps')}
-          <View className="w-px self-stretch bg-ink-800" />
+          {/* Under the row's fields, in their order: the weight, then the reps. */}
           {group('weight')}
+          <View className="w-px self-stretch bg-ink-800" />
+          {group('reps')}
           <View className="w-px self-stretch bg-ink-800" />
           <EffortChip
             effort={row.effort}
