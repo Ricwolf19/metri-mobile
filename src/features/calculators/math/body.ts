@@ -71,14 +71,38 @@ export const ffmi = ({
   return { raw: round(raw), normalized: round(normalized) };
 };
 
-export const ffmiBand = (normalized: number): string => {
-  if (normalized < 18) return 'below';
-  if (normalized < 20) return 'average';
-  if (normalized < 22) return 'aboveAverage';
-  if (normalized < 23) return 'excellent';
-  if (normalized < 26) return 'superior';
-  return 'suspicious';
+type FfmiRange = { band: string; upto: number };
+
+/**
+ * The FFMI ranges, lowest first, each with where it ends. Men's read the
+ * normalized index. Women's read the raw one, since the height adjustment was
+ * fitted on men. In US adults (Kudsk 2017) 15, 16.5 and 18 sit at the percentiles
+ * of the men's 18, 20 and 22, and 19 is the 99th. 24 is the 97.5th percentile of
+ * 372 female athletes (Harty 2019): above it is rare, and says nothing about
+ * steroids. metrifitness.com's, 1:1.
+ */
+export const FFMI_RANGES: Record<Sex, readonly FfmiRange[]> = {
+  male: [
+    { band: 'below', upto: 18 },
+    { band: 'average', upto: 20 },
+    { band: 'aboveAverage', upto: 22 },
+    { band: 'excellent', upto: 23 },
+    { band: 'superior', upto: 26 },
+    { band: 'suspicious', upto: Infinity },
+  ],
+  female: [
+    { band: 'below', upto: 15 },
+    { band: 'average', upto: 16.5 },
+    { band: 'aboveAverage', upto: 18 },
+    { band: 'excellent', upto: 19 },
+    { band: 'superior', upto: 24 },
+    { band: 'rare', upto: Infinity },
+  ],
 };
+
+/** The range `index` falls in: a man's normalized FFMI, a woman's raw one. */
+export const ffmiBand = (index: number, sex: Sex): string =>
+  FFMI_RANGES[sex].find((range) => index < range.upto)?.band ?? 'below';
 
 export const idealWeight = (sex: Sex, heightCm: number) => {
   const inches = heightCm / 2.54;

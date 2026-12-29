@@ -89,6 +89,11 @@ describe('initialCalcValues', () => {
     expect(v).toMatchObject({ sex: 'female', height: 165, neck: 32, waist: 71.5, hip: 97 });
   });
 
+  it("opens FFMI on the lifter's own sex, so a woman reads women's ranges", () => {
+    const v = initialCalcValues(ffmiConfig, FACTS, KG);
+    expect(v).toEqual({ sex: 'female', weight: 62.4, height: 165, bodyFat: 24 });
+  });
+
   // The regression C1 names: check-in and calculator must agree on the same
   // person — including a tape off the field's 0.5 step (inches typed in).
   it('makes the calculator and the check-in estimate compute the same body fat', () => {

@@ -32,6 +32,7 @@ export {
 } from './energy';
 
 export {
+  FFMI_RANGES,
   bmi,
   bmiCategory,
   bodyFatCategory,

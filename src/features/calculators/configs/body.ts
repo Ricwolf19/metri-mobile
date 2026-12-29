@@ -1,5 +1,6 @@
 import {
   type Sex,
+  FFMI_RANGES,
   bmi,
   bmiCategory,
   bodyFatCategory,
@@ -175,9 +176,19 @@ export const bmiConfig: CalcConfig = {
   },
 };
 
+/** The FFMI scale's colours, from the lowest range up. */
+const FFMI_COLORS = [C.red, C.orange, C.yellow, C.lime, C.green, C.violet];
+
 export const ffmiConfig: CalcConfig = {
   id: 'ffmi',
   fields: [
+    {
+      name: 'sex',
+      kind: 'select',
+      labelKey: 'calc.sex',
+      default: 'male',
+      options: SEX_OPTIONS,
+    },
     {
       name: 'weight',
       kind: 'number',
@@ -217,25 +228,31 @@ export const ffmiConfig: CalcConfig = {
       heightCm: num(v, 'height'),
       bodyFatPct: num(v, 'bodyFat'),
     });
-    if (r.normalized <= 0) return null;
+    // A run kept before the field existed holds no sex: it was read as a man's.
+    const sex: Sex = v.sex === 'female' ? 'female' : 'male';
+    const women = sex === 'female';
+    const index = women ? r.raw : r.normalized;
+    if (index <= 0) return null;
+    const [min, max] = women ? [13, 28] : [16, 30];
     return {
-      primaryLabelKey: 'calc.result.ffmi',
-      primaryValue: fmt(r.normalized),
-      noteKey: FFMI_NOTE[ffmiBand(r.normalized)],
-      rows: [{ labelKey: 'calc.result.ffmiRaw', value: fmt(r.raw) }],
+      primaryLabelKey: women ? 'calc.result.ffmiRaw' : 'calc.result.ffmi',
+      primaryValue: fmt(index),
+      noteKey: FFMI_NOTE[ffmiBand(index, sex)],
+      rows: [
+        women
+          ? { labelKey: 'calc.result.ffmi', value: fmt(r.normalized) }
+          : { labelKey: 'calc.result.ffmiRaw', value: fmt(r.raw) },
+      ],
       chart: {
         kind: 'scale',
-        value: r.normalized,
-        min: 16,
-        max: 30,
-        segments: [
-          { upto: 18, color: C.red, labelKey: 'calc.ffmi.below' },
-          { upto: 20, color: C.orange, labelKey: 'calc.ffmi.average' },
-          { upto: 22, color: C.yellow, labelKey: 'calc.ffmi.aboveAverage' },
-          { upto: 23, color: C.lime, labelKey: 'calc.ffmi.excellent' },
-          { upto: 26, color: C.green, labelKey: 'calc.ffmi.superior' },
-          { upto: 30, color: C.violet, labelKey: 'calc.ffmi.suspicious' },
-        ],
+        value: index,
+        min,
+        max,
+        segments: FFMI_RANGES[sex].map(({ band, upto }, i) => ({
+          upto: Math.min(upto, max),
+          color: FFMI_COLORS[i],
+          labelKey: FFMI_NOTE[band],
+        })),
       },
     };
   },
