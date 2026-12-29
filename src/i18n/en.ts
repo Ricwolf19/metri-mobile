@@ -3147,9 +3147,9 @@ export const en = {
   'manual.training.session.read1':
     'The live row is the set you’re on. Its header names the target, such as 8 reps at RIR 2, and Last training shows the time before.',
   'manual.training.session.read2':
-    'Type the reps, tap the load to pick plates, a pin or a dumbbell, and the check logs the set and starts the rest.',
+    'Tap the load to pick plates, a pin or a dumbbell, type the reps, and the check logs the set and starts the rest.',
   'manual.training.session.read3':
-    'The bar’s − and + move the reps and the weight by the step shown. Hold one to lay out a strip of values.',
+    'The bar’s − and + move the weight and the reps by the step shown. Hold one to lay out a strip of values.',
   'manual.training.session.read4':
     'A pencil reopens a logged set to fix a number, and the trash deletes it.',
   'manual.training.session.act':
@@ -3668,7 +3668,7 @@ export const en = {
   'demo.reset': 'Reset',
   'demo.resetA11y': 'Reset the example',
   'demo.setRow.lead':
-    'Type the reps on the left. The weight on the right opens the plates. The check logs the set.',
+    'The weight on the left opens the plates. Type the reps on the right. The check logs the set.',
   'demo.setRow.loadTitle': 'Load the bar',
   'demo.setRow.needReps': 'Type the reps first.',
   'demo.setRow.logged': 'Set {n} logged.',
