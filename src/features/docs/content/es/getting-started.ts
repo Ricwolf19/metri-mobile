@@ -144,6 +144,7 @@ día tras día, en tu teléfono.
 | -------------------- | -------------------------------------------------------------------------- |
 | **Calculadoras**     | Números de energía, cuerpo y entrenamiento, calculados mientras escribes   |
 | **Guías**            | Guías cortas y con fuentes en ocho secciones, de primeros pasos al glosario |
+| **Programas**        | Los programas y calentamientos de la app, completos, para leer, imprimir o bajar|
 | **Test**             | Un diagnóstico en cuatro áreas que te dice qué estudiar después            |
 | **Ruta**             | Diez preguntas que te dan tu fase, tu ritmo y los pasos a seguir, en orden |
 | **Cuenta**           | Opcional: guarda lo que guardas aquí y el perfil que restaura la app       |
@@ -170,6 +171,13 @@ abre su definición en el [glosario](/docs/glossary).
 
 La app trae las mismas guías en **Guías y herramientas**, en español y en
 inglés, para que las leas sin conexión en el gym.
+
+## Los programas
+
+Los [programas](/es/programas) son los que trae la app, para gimnasio y para
+casa, con cada serie, repetición y descanso, y las rutinas de calentamiento.
+Guarda cualquiera en PDF con una casilla por serie para anotar el peso, en hoja
+de cálculo, en CSV o en texto. No necesitas cuenta.
 
 ## El test de conocimientos
 
@@ -232,8 +240,12 @@ Cuando abra su primera fase de prueba, se anunciará y podrás pedir unirte.
   el reporte completo en PDF. Si no, trae tres consejos, una recomendación a
   partir de tus cálculos guardados y del test de conocimientos, y la última
   versión de la app.
+- **Novedades de metri**: también las activas tú, y se te pregunta una vez en
+  tu página de cuenta. Un correo de vez en cuando, cuando sale algo que vale la
+  pena: una función, un programa, un cambio. Las quitas con el enlace de
+  cualquiera de ellas o en Notificaciones.
 
-Nada más, y nada de publicidad.
+Nada más, y nunca nada de nadie más.
 
 ## ¿Web o app?
 

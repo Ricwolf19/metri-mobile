@@ -136,6 +136,7 @@ on your phone.
 | ------------------- | ------------------------------------------------------------------------------ |
 | **Calculators**     | Energy, body and training numbers, worked out as you type                      |
 | **Guides**          | Short, sourced guides in eight sections, from getting started to the glossary  |
+| **Programs**        | The app's training programs and warm-ups, whole, to read, print or download    |
 | **Knowledge check** | A diagnostic across four areas that maps what to study next                    |
 | **Roadmap**         | Ten questions that return your phase, your pace and the steps to take, in order |
 | **Account**         | Optional: keeps what you save here, and the profile the app restores           |
@@ -161,6 +162,13 @@ definition in the [glossary](/docs/glossary).
 
 The app carries the same guides under **Guides & tools**, in English and
 Spanish, so you can read them offline at the gym.
+
+## The programs
+
+The [programs](/programs) are the ones built into the app, for the gym and for
+home, with every set, rep and rest, plus the warm-up routines. Keep any of them
+as a PDF with a box per set to write the weight in, a spreadsheet, CSV or plain
+text. No account needed.
 
 ## The knowledge check
 
@@ -222,8 +230,11 @@ it.
   observations and the next step, with the full report as a PDF. Otherwise it
   brings three tips, a recommendation from your saved calculations and
   knowledge check, and the latest app version.
+- **News from metri**: opt-in too, and asked once on your account page. An
+  email now and then when something worth knowing ships: a feature, a program,
+  a change. Turn it off with the link in any of them, or under Notifications.
 
-Nothing else, and no marketing.
+Nothing else, and never anything from anyone else.
 
 ## Web or app?
 
