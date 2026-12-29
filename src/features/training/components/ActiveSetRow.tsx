@@ -75,9 +75,9 @@ const CORNER = '-my-2.5 h-11 w-11 shrink-0 items-center justify-center rounded-f
  * Skip on the live row ("Skip set 2"), the trash and the X that stops a
  * correction, the X that drops an extra row — one place for all of them
  * (owner's call, 2026-12-01: the labelled Skip set between the data and the
- * check cluttered the line the thumb works on). Then
- * the two number fields, full width, the unit or REPS in its own box — reps on
- * the left, the load on the right (owner's request, 2026-12-21): the
+ * check cluttered the line the thumb works on). Then the two number fields,
+ * full width, the unit or REPS in its own box — the weight on the left, the
+ * reps on the right (owner's request, 2026-12-28): the
  * weight is never typed here but opens the load sheet in every mode, the
  * docked bar's ± step it in place. Last, the load summary (`LoadSummaryLine`:
  * the kit as a labelled control, the plates on each side in words) and the
@@ -172,9 +172,17 @@ export const ActiveSetRow = ({
         ) : null}
       </View>
       <View className="flex-row items-center gap-2">
-        {/* Reps on the left, the load on the right (owner's request, 2026-12-21):
-            the count is what is typed after every set, the load mostly carries
-            over. The dock's pairs follow the same order. */}
+        {/* The weight on the left, the reps on the right (owner's request,
+            2026-12-28), as logged rows read. The dock's pairs follow the same order. */}
+        <View className="flex-1">
+          <LoadPickerField
+            value={draft.weight}
+            unitLabel={unit}
+            onPress={onOpenLoad}
+            disabled={locked}
+            hint={weightHint ?? t(typed ? 'training.typeWeightHint' : 'training.pickLoadHint')}
+          />
+        </View>
         <View className="flex-1">
           <SetInput
             value={draft.reps}
@@ -184,15 +192,6 @@ export const ActiveSetRow = ({
             keyboardType="number-pad"
             maxLength={3}
             accessibilityLabel={t('training.reps')}
-          />
-        </View>
-        <View className="flex-1">
-          <LoadPickerField
-            value={draft.weight}
-            unitLabel={unit}
-            onPress={onOpenLoad}
-            disabled={locked}
-            hint={weightHint ?? t(typed ? 'training.typeWeightHint' : 'training.pickLoadHint')}
           />
         </View>
       </View>

@@ -41,14 +41,14 @@ describe('ActiveSetRow', () => {
     expect(screen.getByLabelText('Reps').props.placeholder).toBeUndefined();
   });
 
-  // Owner's request (2026-12-21): the reps, typed after every set, lead; the load follows.
-  it('puts the reps field on the left and the load on its right', async () => {
+  // Owner's request (2026-12-28), reversing the one of 2026-12-21: the order logged rows read in.
+  it('puts the weight field on the left and the reps on its right', async () => {
     await renderWithProviders(row());
     const order = screen.container.queryAll(() => true);
     const reps = order.indexOf(screen.getByLabelText('Reps'));
     const weight = order.indexOf(screen.getByRole('button', { name: 'Weight (kg)' }));
-    expect(reps).toBeGreaterThanOrEqual(0);
-    expect(reps).toBeLessThan(weight);
+    expect(weight).toBeGreaterThanOrEqual(0);
+    expect(weight).toBeLessThan(reps);
   });
 
   // Owner's call (2026-12-01): no keyboard in the row for the weight.

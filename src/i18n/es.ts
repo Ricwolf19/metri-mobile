@@ -3171,9 +3171,9 @@ export const es: Record<TranslationKey, string> = {
   'manual.training.session.read1':
     'La fila activa es la serie en la que vas. Su encabezado dice la meta, como 8 reps a RIR 2, y La última vez muestra lo que hiciste.',
   'manual.training.session.read2':
-    'Escribe las reps, toca la carga para elegir discos, un pin o una mancuerna, y la palomita registra la serie y arranca el descanso.',
+    'Toca la carga para elegir discos, un pin o una mancuerna, escribe las reps, y la palomita registra la serie y arranca el descanso.',
   'manual.training.session.read3':
-    'El − y el + de la barra mueven las reps y el peso según el paso que se ve. Mantén uno presionado para ver una tira de valores.',
+    'El − y el + de la barra mueven el peso y las reps según el paso que se ve. Mantén uno presionado para ver una tira de valores.',
   'manual.training.session.read4':
     'El lápiz reabre una serie registrada para corregir un número, y el bote la borra.',
   'manual.training.session.act':
@@ -3698,7 +3698,7 @@ export const es: Record<TranslationKey, string> = {
   'demo.reset': 'Reiniciar',
   'demo.resetA11y': 'Reiniciar el ejemplo',
   'demo.setRow.lead':
-    'Escribe las repeticiones a la izquierda. El peso, a la derecha, abre los discos. La palomita registra la serie.',
+    'El peso, a la izquierda, abre los discos. Escribe las repeticiones a la derecha. La palomita registra la serie.',
   'demo.setRow.loadTitle': 'Carga la barra',
   'demo.setRow.needReps': 'Primero escribe las repeticiones.',
   'demo.setRow.logged': 'Serie {n} registrada.',

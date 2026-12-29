@@ -6,7 +6,7 @@ import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
 // The catalogue left the Train tab (owner's request, 2026-12-21). Only what the page reads
-// is stubbed — the program lists and the running enrollment — and no database is opened.
+// is stubbed — the program lists and the running program — and no database is opened.
 type MockProgram = {
   id: string;
   name: string;
@@ -17,8 +17,8 @@ type MockProgram = {
 const mockState: {
   recommended: MockProgram[];
   own: MockProgram[];
-  enrollments: { id: string; programId: string }[];
-} = { recommended: [], own: [], enrollments: [] };
+  running: string | null;
+} = { recommended: [], own: [], running: null };
 const mockPush = jest.fn();
 
 jest.mock(
@@ -41,19 +41,25 @@ jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
 jest.mock('@/features/auth/auth-context', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 jest.mock('@/db/useLiveQuery', () => ({
   useLiveQuery: (query: unknown) => ({
-    data:
-      query === 'recommended'
-        ? mockState.recommended
-        : query === 'own'
-          ? mockState.own
-          : mockState.enrollments,
+    data: query === 'recommended' ? mockState.recommended : mockState.own,
   }),
 }));
 jest.mock('@/features/training/programs.repo', () => ({
   recommendedProgramsQuery: () => 'recommended',
   ownProgramsQuery: () => 'own',
 }));
-jest.mock('@/features/training/enroll', () => ({ activeEnrollmentQuery: () => 'enrollments' }));
+jest.mock('@/features/training/useEnrollment', () => ({
+  useEnrollment: () => {
+    const program = [...mockState.recommended, ...mockState.own].find(
+      (p) => p.id === mockState.running,
+    );
+    return {
+      enrollment: program ? { id: 'up1', programId: program.id } : null,
+      structure: program ? { program, programWeek: 3, totalWeeks: 12 } : null,
+      loaded: true,
+    };
+  },
+}));
 
 const mine = (n: number): MockProgram[] =>
   Array.from({ length: n }, (_, i) => ({
@@ -71,24 +77,41 @@ const PRESETS: MockProgram[] = ['metri-foundations', 'metri-home-3'].map((id) =>
   userProgramId: null,
 }));
 
+/** The page's headings and the cards that head no section, top to bottom. */
+const LANDMARKS =
+  /^(Current program|Your programs|Find your plan|Start here with a ready-made plan|Train at home)$/;
+const order = () => screen.getAllByText(LANDMARKS).map((node) => node.props.children as string);
+
 describe('the programs catalogue', () => {
   beforeEach(() => {
     settings.setLocale('en');
     mockState.recommended = PRESETS;
     mockState.own = [];
-    mockState.enrollments = [];
+    mockState.running = null;
     jest.clearAllMocks();
   });
 
-  it('lists the ready-made, the home and the lifter’s own programs, the running one left out', async () => {
-    mockState.own = mine(2);
-    mockState.enrollments = [{ id: 'up1', programId: 'p2' }];
+  it('keeps the ready-made plans first while the lifter has no program of their own', async () => {
     await renderWithProviders(<Programs />);
-    expect(screen.getByText('Start here with a ready-made plan')).toBeTruthy();
-    expect(screen.getByText('Train at home')).toBeTruthy();
-    expect(screen.getByText('Split 1')).toBeTruthy();
+    expect(order()).toEqual([
+      'Find your plan',
+      'Start here with a ready-made plan',
+      'Train at home',
+      'Your programs',
+    ]);
+    expect(screen.getByText('Create your own')).toBeTruthy();
+  });
+
+  it('puts the lifter’s own programs before the ready-made ones, none running', async () => {
+    mockState.own = mine(2);
+    await renderWithProviders(<Programs />);
+    expect(order()).toEqual([
+      'Your programs',
+      'Find your plan',
+      'Start here with a ready-made plan',
+      'Train at home',
+    ]);
     expect(screen.getByText('Upper and lower')).toBeTruthy();
-    expect(screen.queryByText('Split 2')).toBeNull();
     // Few programs read at a glance: no search field.
     expect(screen.queryByPlaceholderText('Search programs')).toBeNull();
     await fireEvent.press(screen.getByText('Split 1'));
@@ -96,6 +119,47 @@ describe('the programs catalogue', () => {
       pathname: '/training/program/[id]',
       params: { id: 'p1' },
     });
+  });
+
+  it('heads the page with a running program of the lifter’s own, listed once', async () => {
+    mockState.own = mine(2);
+    mockState.running = 'p2';
+    await renderWithProviders(<Programs />);
+    expect(order().slice(0, 3)).toEqual(['Current program', 'Your programs', 'Find your plan']);
+    expect(screen.getAllByText('Split 2')).toHaveLength(1);
+    // Its card says it runs in words, and opens it rather than starting it over.
+    expect(screen.getByText('Current · Week 3 of 12')).toBeTruthy();
+    expect(screen.queryByLabelText('Start Split 2')).toBeNull();
+    await fireEvent.press(screen.getByText('Split 2'));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/training/program/[id]',
+      params: { id: 'p2' },
+    });
+  });
+
+  it('heads the page with a running preset, left out of its own section', async () => {
+    mockState.running = 'metri-foundations';
+    await renderWithProviders(<Programs />);
+    // The only ready-made plan here is the one running, so its section has nothing to show.
+    expect(order()).toEqual([
+      'Current program',
+      'Find your plan',
+      'Train at home',
+      'Your programs',
+    ]);
+    expect(screen.getAllByText('Metri Foundations')).toHaveLength(1);
+  });
+
+  it('finds the running program by its name, and hides it when it does not match', async () => {
+    mockState.own = mine(7);
+    mockState.running = 'p2';
+    await renderWithProviders(<Programs />);
+    const search = screen.getByPlaceholderText('Search programs');
+    await fireEvent.changeText(search, 'split 2');
+    expect(order()).toEqual(['Current program']);
+    expect(screen.queryByText(/^No program matches/)).toBeNull();
+    await fireEvent.changeText(search, 'split 3');
+    expect(order()).toEqual(['Your programs']);
   });
 
   it('heads a long catalogue with a search that narrows every list', async () => {
