@@ -142,7 +142,7 @@ describe('nextSetPrefill', () => {
     ).toMatchObject({ weightKg: 75, reps: 8 });
   });
 
-  it('with no history opens on the plan reps and no weight: the suggestion is a hint, never a fill', () => {
+  it('with no history opens on the plan reps and no weight', () => {
     expect(
       nextSetPrefill({
         index: 0,

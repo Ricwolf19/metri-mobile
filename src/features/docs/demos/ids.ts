@@ -9,7 +9,6 @@
 export const DEMO_IDS = [
   'set-row',
   'effort',
-  'suggestion',
   'plates',
   'effort-check',
   'rest',

@@ -51,7 +51,7 @@ import {
  * (`failureByDesign`: the beginner presets, and any slot prescribed to failure).
  * Severity is `medium` once a pattern runs longer (`*_MEDIUM`); it orders the
  * findings and picks the words, never a colour of alarm.
- * @see src/features/training/AGENTS.md "Effort anomalies"
+ * @see docs/training.md "Effort anomalies"
  */
 
 /** Two weights this close are the same weight (a lb plate stored in kg). */

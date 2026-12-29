@@ -29,7 +29,7 @@ const TONE_CLASS: Record<SyncLineTone, string> = {
   error: 'bg-red-400',
 };
 
-// Shared-value writes stay in a module-scope factory (root AGENTS.md, Animations).
+// Shared-value writes stay in a module-scope factory (docs/ui.md "Motion").
 const makeSweep = (progress: SharedValue<number>, width: SharedValue<number>) => ({
   onLayout: (e: LayoutChangeEvent) => {
     width.value = e.nativeEvent.layout.width;

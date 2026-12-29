@@ -31,8 +31,8 @@ type Props = {
 };
 
 /**
- * On/off: a plain ease-out, no spring (AGENTS.md, Motion). Reduced motion jumps
- * straight to the end, which is also where the switch rests.
+ * On/off: a plain ease-out, no spring (docs/ui.md "Motion"). Reduced motion
+ * jumps straight to the end, which is also where the switch rests.
  */
 const TOGGLE = {
   duration: 180,

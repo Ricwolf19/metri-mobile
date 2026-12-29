@@ -13,7 +13,7 @@ import {
 
 /**
  * USDA FoodData Central through metrifitness.com (`GET /api/foods/search`, `GET /api/foods/<fdcId>`:
- * the web repo's `lib/foods/AGENTS.md`; owner's decision, 2026-12-21, replacing FatSecret). Pure:
+ * the web repo's `docs/foods.md`; owner's decision, 2026-12-21, replacing FatSecret). Pure:
  * the paths to ask and the proxy's answers read into `OnlineFood`s. Its shapes are the web's
  * `lib/foods/normalize.ts` (`FoodSummary`, `FoodDetail`, with `source: "usda"` and `dataType`);
  * the fixtures beside this file (`app-*.json`) are byte-for-byte copies of the web's, which its

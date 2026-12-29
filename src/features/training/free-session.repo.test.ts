@@ -33,8 +33,7 @@ const { addDay, addRoutine, addSlot, createCustomProgram } = await import('./aut
 const { enrollInProgram } = await import('./enroll');
 const { addSessionExercise } = await import('./session-add');
 const { closeSession } = await import('./close-session');
-const { muscleIndex } = await import('./stats.repo');
-const { suggestionHistory, ratedSessionsOf } = await import('./strength.repo');
+const { ratedSessionsOf } = await import('./strength.repo');
 const {
   deleteWorkout,
   freeSessionsQuery,
@@ -197,9 +196,6 @@ describe('free sessions', () => {
     expect(previousSessionSets(another, ['bench']).get('bench')?.logId).toBe(free.id);
     expect(previousSplitSession(another)).toBeNull();
 
-    // The set suggestion is a program's progression: it never reads the free session.
-    const history = suggestionHistory(USER, 'bench', new Date(Date.now() + 60_000), muscleIndex());
-    expect(history.sessions.map((s) => s.logId)).toEqual([program.id]);
     // Records and progress are what was lifted: they read both.
     expect(ratedSessionsOf(USER, 'bench').map((s) => s.logId)).toEqual([program.id, free.id]);
   });

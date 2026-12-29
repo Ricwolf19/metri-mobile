@@ -4,7 +4,7 @@ import type { Per100 } from '../foods';
 import { finite, isObject, macroGrams, MAX_NAME, text, type Json, type OnlineFood } from './types';
 
 /**
- * metrifitness.com's food library (`GET /api/foods/catalog`, the web repo's `lib/foods/AGENTS.md`):
+ * metrifitness.com's food library (`GET /api/foods/catalog`, the web repo's `docs/foods.md`):
  * the USDA foods named in both languages and the packaged products sold in Mexico (Open Food
  * Facts), searched there with the app's own ranking. So a word finds the same foods here and on the
  * site. Pure: the path to ask and the answer read.

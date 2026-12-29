@@ -10,7 +10,7 @@ import type { SetGroup } from '@/db/schema';
  * split (the week cursor, adherence's enrollment, program history, "vs last
  * time") leaves it out by construction, and the reads that join a split find
  * none. `randomId` never writes it (a UUID has no letters past `f`).
- * @see src/features/training/AGENTS.md "Free sessions"
+ * @see docs/training.md "Free sessions"
  */
 export const FREE_SESSION_ID = 'free-session';
 

@@ -287,31 +287,8 @@ export const es: Record<TranslationKey, string> = {
   'training.alternatives': 'Alternativas',
   'training.lastTraining': 'La última vez',
   'training.lastTrainingOtherProgram': 'plan anterior',
-  'suggest.load': '≈ {weight} {unit} × {reps}',
-  'suggest.loadEffort': '≈ {weight} {unit} × {reps} @ {effort}',
-  'suggest.reps': '≈ {reps} reps',
-  'suggest.repsEffort': '≈ {reps} reps @ {effort}',
-  'suggest.fromToday': 'según tu serie {n} de hoy',
-  'suggest.fromHistory': 'según tus sesiones recientes',
-  'suggest.asLastTime': 'como la última vez',
-  'suggest.sameWeight': 'mismo peso que la serie 1',
-  'suggest.fromMax': '{pct} % de tu máximo estimado',
-  'suggest.rough': 'estimación aproximada',
-  'suggest.use': 'Usar',
-  'suggest.useA11y': 'Sugerencia: {value}, {basis}. Llena la serie.',
-  'suggest.filled': 'Se llenó la serie: {value}',
-  'suggest.firstTime': 'Sin historial: empieza con un peso que podrías levantar unas {n} veces',
-  'suggest.firstTimeReps': 'Sin historial: haz las reps y anota cuántas te quedaban',
-  'suggest.stale': 'La última vez, {date}: {set}. Empieza más ligero.',
-  'suggest.needsMax': 'Aún no hay máximo estimado: registra unas series primero',
   'objective.diff': 'Esta semana {now} (la semana pasada {then})',
   'objective.diffPhase': 'Esta semana {now} (al final de {phase}: {then})',
-  'objective.withDirection': '{diff}: {direction}',
-  'objective.same': 'mantén el peso',
-  'objective.aBitHeavier': 'sube un poco el peso',
-  'objective.heavier': 'sube el peso',
-  'objective.aBitLighter': 'baja un poco el peso',
-  'objective.lighter': 'baja el peso',
   'training.finishConfirm': '¿Terminar la sesión?',
   'training.finishConfirmBody':
     'Tus series ya están guardadas y lo que siga abierto cuenta como no realizado. La sesión se cierra y el plan avanza.',
@@ -1706,9 +1683,6 @@ export const es: Record<TranslationKey, string> = {
   'program.effortFreeCaption': 'Regístralo solo si quieres',
   'program.effortFreeBody':
     'El esfuerzo es opcional en todas las series. Ninguna espera a que lo indiques.',
-  'program.setSuggestion': 'Sugerir pesos',
-  'program.setSuggestionHint':
-    'Junto a cada serie verás un peso y unas reps calculados con tus sesiones recientes. Usar los llena.',
   'program.aboutWho': 'Para quién es',
   'program.aboutNeeds': 'Qué necesitas',
   'program.aboutRuns': 'Cómo funciona',
@@ -2648,7 +2622,7 @@ export const es: Record<TranslationKey, string> = {
     'Según tus respuestas, este es tu nivel: {level}. De todos modos puedes empezar este plan.',
   'fit.seeWhy': 'Ver por qué',
   'programs.title': 'Programas',
-  'programs.lead': 'Planes listos, planes para entrenar en casa y los tuyos.',
+  'programs.lead': 'Elige uno de tus programas, o un plan listo para el gym o para tu casa.',
   'programs.entry': 'Todos los programas',
   'programs.entrySub': '{ready} listos · {own} tuyos',
   'programs.chooseTitle': 'Elige un programa',
@@ -3197,9 +3171,9 @@ export const es: Record<TranslationKey, string> = {
   'manual.training.session.read1':
     'La fila activa es la serie en la que vas. Su encabezado dice la meta, como 8 reps a RIR 2, y La última vez muestra lo que hiciste.',
   'manual.training.session.read2':
-    'Escribe las reps, toca la carga para elegir discos, un pin o una mancuerna, y la palomita registra la serie y arranca el descanso.',
+    'Toca la carga para elegir discos, un pin o una mancuerna, escribe las reps, y la palomita registra la serie y arranca el descanso.',
   'manual.training.session.read3':
-    'El − y el + de la barra mueven las reps y el peso según el paso que se ve. Mantén uno presionado para ver una tira de valores.',
+    'El − y el + de la barra mueven el peso y las reps según el paso que se ve. Mantén uno presionado para ver una tira de valores.',
   'manual.training.session.read4':
     'El lápiz reabre una serie registrada para corregir un número, y el bote la borra.',
   'manual.training.session.act':
@@ -3724,7 +3698,7 @@ export const es: Record<TranslationKey, string> = {
   'demo.reset': 'Reiniciar',
   'demo.resetA11y': 'Reiniciar el ejemplo',
   'demo.setRow.lead':
-    'Escribe las repeticiones a la izquierda. El peso, a la derecha, abre los discos. La palomita registra la serie.',
+    'El peso, a la izquierda, abre los discos. Escribe las repeticiones a la derecha. La palomita registra la serie.',
   'demo.setRow.loadTitle': 'Carga la barra',
   'demo.setRow.needReps': 'Primero escribe las repeticiones.',
   'demo.setRow.logged': 'Serie {n} registrada.',
@@ -3734,18 +3708,6 @@ export const es: Record<TranslationKey, string> = {
   'demo.effort.tap': 'Toca el chip para decir qué tan dura fue la serie.',
   'demo.effort.picked': 'Registrado como {effort}.',
   'demo.effort.pickedRpe': 'Registrado como {effort}. Equivale a RPE {rpe}.',
-  'demo.suggestion.lastLabel': 'Sesión anterior',
-  'demo.suggestion.up': 'Arriba del rango',
-  'demo.suggestion.hold': 'En el rango',
-  'demo.suggestion.down': 'Abajo del rango',
-  'demo.suggestion.last': 'Sesión anterior: {sets}.',
-  'demo.suggestion.whyUp': 'Todas las series pasaron el tope del rango. La carga sube.',
-  'demo.suggestion.whyHold':
-    'Las series quedaron dentro del rango. La carga se queda más o menos donde estaba.',
-  'demo.suggestion.whyDown':
-    'Las series no llegaron al rango. La carga baja para que las hagas bien.',
-  'demo.suggestion.filled':
-    'La serie ya tiene {weight} {unit} × {reps}. Todavía puedes cambiar ambos.',
   'demo.plates.lead': 'Toca un disco para cargarlo en cada lado. Su menos quita uno.',
   'demo.effortCheck.lastTime': 'Sesión anterior',
   'demo.effortCheck.today': 'Hoy',

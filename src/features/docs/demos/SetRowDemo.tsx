@@ -23,8 +23,8 @@ import type { DemoProps } from './registry';
 
 /**
  * The session's set rows on local state: three planned sets, the live one with
- * the reps on the left and the load on the right (its weight field opens the
- * plates, as the session's load sheet does), its check logging the set, the
+ * the weight on the left (its field opens the plates, as the session's load
+ * sheet does) and the reps on the right, its check logging the set, the
  * sets logged above it and the ones still to come below.
  *
  * @public Required lazily by `registry.ts`, which knip cannot follow.

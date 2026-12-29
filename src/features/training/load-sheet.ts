@@ -228,7 +228,7 @@ export const seedLoadSheet = ({
 export type PickedMode = 'barbell' | 'machine' | 'dumbbell';
 
 /**
- * Where the sheet offers "Exact weight": plates, a stack and dumbbells off a
+ * Where the sheet offers "Exact weight" (owner): plates, a stack and dumbbells off a
  * rack are picked, and a load the picks cannot name (a total between pins, a
  * plate the rack does not list, a dumbbell the gym has once) needs a way in.
  * Null for a kettlebell and a plain number, which are typed already.

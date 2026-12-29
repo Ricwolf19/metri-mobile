@@ -13,7 +13,7 @@ import type { CalcConfig, CalcId, CalcValues } from './types';
  * the app does), a select by its option's value. Unknown params are never read
  * there and a missing or empty one falls back to the field's default; a URL
  * that carries any field is a state the web's prefill never overwrites.
- * @see src/features/calculators/AGENTS.md "The web link".
+ * @see docs/calculators.md "Share result and the web link".
  */
 
 /** metrifitness.com's page for each calculator in each language: its `ROUTES` (`lib/i18n/routes.ts`), 1:1. */

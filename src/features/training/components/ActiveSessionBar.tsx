@@ -64,7 +64,7 @@ const useNow = (active: boolean): number => {
   return now;
 };
 
-// Shared-value writes stay in a module-scope factory (root AGENTS.md, Animations).
+// Shared-value writes stay in a module-scope factory (docs/ui.md "Motion").
 const makePulse = (opacity: SharedValue<number>) => ({
   start: () => {
     opacity.value = withRepeat(
@@ -210,7 +210,7 @@ const TabSessionBar = ({ session }: { session: ActiveSession }) => {
 
 /**
  * A tab's session bar, fixed above its scroll content. A tab has no top bar
- * (root AGENTS.md "Screens"), and its `Screen` pads the status bar itself — so
+ * (docs/ui.md "Screens"), and its `Screen` pads the status bar itself — so
  * the frame hands it the edges to pad: the top while no session runs, as
  * before, and none while the bar sits between the status bar and the content.
  * One tree either way, so the screen never remounts as the bar comes and goes.

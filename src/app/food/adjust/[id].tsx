@@ -41,7 +41,7 @@ type Params = {
  * A recipe as it was eaten THIS time: more turkey, no potatoes. Its ingredients at the amount
  * eaten, each to change, drop or add, the totals moving with them. It lands in the diary as those
  * ingredients, each its own entry (as a saved meal's foods do), so any of them can still be
- * corrected tomorrow. The recipe itself is never written.
+ * corrected tomorrow. The recipe itself is never written (owner).
  */
 const AdjustScreen = () => {
   const t = useT();

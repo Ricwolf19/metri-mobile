@@ -28,7 +28,6 @@ import {
   Screen,
   SCREEN_GUTTER,
   SectionLabel,
-  SwitchRow,
   TextLink,
   useDialog,
 } from '@/components/ui';
@@ -64,7 +63,6 @@ import {
 import { getProgram, getProgramTree } from '@/features/training/programs.repo';
 import { resumableEnrollmentsQuery, resumePlace } from '@/features/training/resume.repo';
 import { useResumeProgram } from '@/features/training/useResumeProgram';
-import { useSuggestionSetting } from '@/features/training/useSuggestionSetting';
 import { programSheetHtml } from '@/features/print/program-sheet';
 import { programSheetInput } from '@/features/print/program-sheet-data';
 import { usePdfActions } from '@/features/print/usePdfActions';
@@ -95,8 +93,6 @@ const ProgramDetail = () => {
   const { style: numberStyle } = useNumberFormat();
   const pdf = usePdfActions();
   const programId = typeof id === 'string' ? id : '';
-  // A device setting per program, offered on custom programs only: never a built-in one.
-  const suggestion = useSuggestionSetting(programId);
 
   const { data: enrollments } = useLiveQuery(activeEnrollmentQuery(user?.id ?? ''), [user?.id]);
   const enrollment = enrollments[0] ?? null;
@@ -381,18 +377,6 @@ const ProgramDetail = () => {
           />
           <Text className={`mt-3 ${HINT_TEXT}`}>{t(EFFORT_MODE_COPY[effortMode].description)}</Text>
         </View>
-      ) : null}
-
-      {/* Offered whether or not the program runs: saved on the flip, and an open session follows it. */}
-      {suggestion.offered ? (
-        <Card className="mt-6">
-          <SwitchRow
-            title={t('program.setSuggestion')}
-            body={t('program.setSuggestionHint')}
-            value={suggestion.enabled}
-            onValueChange={suggestion.setEnabled}
-          />
-        </Card>
       ) : null}
 
       <View className="mt-6 gap-3">

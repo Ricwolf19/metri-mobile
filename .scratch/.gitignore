@@ -1,0 +1,4 @@
+# Specs, tickets and grilling state, kept between sessions (docs/agents/issue-tracker.md). Ignored from
+# here because a line in the root .gitignore changes the fingerprint (docs/releases.md).
+*
+!.gitignore

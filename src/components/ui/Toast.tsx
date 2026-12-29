@@ -104,7 +104,7 @@ const ICON: Record<ToastType, React.ComponentType<IconProps>> = {
 const GLYPH = { error: tokenHex('--red-400'), info: tokenHex('--ink-300') };
 
 // Timers, shared-value writes and the pan gesture live in a module-scope factory
-// (React Compiler rule — AGENTS.md#architecture-invariants, Animations).
+// (React Compiler rule — docs/ui.md "Motion").
 const makeToastController = (opts: {
   anim: SharedValue<number>;
   life: SharedValue<number>;

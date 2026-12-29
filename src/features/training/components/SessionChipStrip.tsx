@@ -207,7 +207,7 @@ const Chip = ({
     // neighbours it gets the screen's ink behind it. Only the colour changes,
     // so the chip under the finger is never re-mounted mid-drag — and the view
     // never collapses: a fill appearing on a flattened view re-hosts its
-    // children, the shape that crashed Android's mount layer (root AGENTS.md).
+    // children, the shape that crashed Android's mount layer (docs/ui.md).
     <View collapsable={false} className={['rounded-full', lifted ? 'bg-ink-900' : ''].join(' ')}>
       <Pressable
         onPress={onPress}
@@ -269,7 +269,7 @@ const InPlayChip = (props: Omit<ChipProps, 'lifted' | 'onLongPress'>) => {
  * end behind a divider; the phantom "+" chip adds an exercise to today. Chips show the
  * short name. A tap on another chip only moves the focus there; a tap on the chip
  * already in view spells it out in full, and the next one shortens it again. Focus
- * moving on — a tap, or the screen paging after a logged set — shortens it too, so
+ * moving on — a tap, or the screen paging after a skip — shortens it too, so
  * the full name never arrives in the same moment as the jump. Screen readers always
  * hear the full name. The strip's edges fade wherever more chips sit off screen.
  *

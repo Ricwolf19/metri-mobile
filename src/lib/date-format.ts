@@ -1,4 +1,4 @@
-/** Display-only date formatting by the user's preset (AGENTS.md#conventions, Dates). Storage keys stay 'YYYY-MM-DD'. */
+/** Display-only date formatting by the user's preset (docs/ui.md "Numbers, dates, units"). Storage keys stay 'YYYY-MM-DD'. */
 export type DateFormat = 'system' | 'dmy' | 'mdy' | 'ymd' | 'dmmmy' | 'full';
 
 export const DATE_FORMATS: readonly DateFormat[] = ['system', 'dmy', 'mdy', 'ymd', 'dmmmy', 'full'];

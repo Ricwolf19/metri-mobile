@@ -21,7 +21,7 @@ const OFFLINE_GLYPH = tokenHex('--ink-100');
  * While the phone is offline, and only then, a crossed-out Wi-Fi on the gear's corner (the bell's
  * badge spot on the next control): drawn over the row, so it never moves the title or a button,
  * and nothing at all while online. A glyph, never a colour alone, and its words for a screen
- * reader. It is the PHONE's connection, not cloud sync's state (`SyncLine`, root AGENTS.md).
+ * reader. It is the PHONE's connection, not cloud sync's state (`SyncLine`).
  */
 const OfflineBadge = () => {
   const t = useT();

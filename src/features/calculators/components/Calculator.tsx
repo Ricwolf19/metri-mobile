@@ -149,7 +149,8 @@ const FieldControl = ({
  * keeps its shape when the formula or sex changes. Under a number field, as on
  * metrifitness.com: its quick values as chips, and its hint — what the value is, the
  * calculator that finds it, or a one-tap switch of a sibling field. Last, while it
- * still holds what the lifter's data filled in, the tag that says so. */
+ * still holds what the lifter's data filled in, the tag that says so: above the chips,
+ * its line vanishing on the first edit would pull the slider out from under the finger. */
 const Field = ({
   field,
   values,

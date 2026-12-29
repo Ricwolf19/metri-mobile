@@ -109,7 +109,7 @@ const NoteEditor = ({
   const t = useT();
   const { danger } = useTheme();
   // Save only a real change: the note is stored trimmed, so spaces alone are none.
-  // The note is on screen as the editor closes: spoken, never toasted (AGENTS.md, Editors).
+  // The note is on screen as the editor closes: spoken, never toasted (docs/ui.md "Editors").
   const form = useSaveForm<{ note: string }>({
     defaultValues: { note: note ?? '' },
     normalize: (v) => ({ note: v.note.trim() }),

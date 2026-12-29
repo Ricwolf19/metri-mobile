@@ -3,7 +3,8 @@
  * can show. Pure: the native reads live in `health-connect.ts`.
  */
 
-/** In the order the section lists them; also the permissions asked for. */
+/** In the order the section lists them; also the permissions asked for, so a new one needs its
+ * `android.permission.health.READ_*` in `app.json` too. */
 export const HEALTH_METRICS = ['steps', 'activeEnergy', 'sleep'] as const;
 export type HealthMetric = (typeof HEALTH_METRICS)[number];
 

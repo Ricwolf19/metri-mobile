@@ -70,8 +70,7 @@ export const previousSetFor = <T extends PriorSet>(
  * reps follow the logged set too, unless the plan steps the reps on this row
  * (a false pyramid 8-6-4), when the plan's number wins. With nothing logged
  * yet past set 1 (every set deleted) history serves as for set 1, then a plain
- * 8-rep row with no weight. The set suggestion is a hint beside the row
- * (`set-suggestion.ts`), never a fill: it does not come through here.
+ * 8-rep row with no weight.
  */
 export const nextSetPrefill = (input: {
   /** 0-based ordinal of the working set being seeded. */

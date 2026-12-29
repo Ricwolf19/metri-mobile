@@ -44,7 +44,7 @@ const HighlightsSkeleton = () => (
  * page, Wrapped-style — the period picked by month or year, then the cards
  * (`HighlightsBody`). `?period=2026-11` or `?period=2026` opens one (the
  * inbox note of a closed month does); without it, the month just closed. All
- * worked out on the phone: `src/features/highlights/AGENTS.md`.
+ * worked out on the phone: `docs/highlights.md`.
  */
 const HighlightsScreen = () => {
   const t = useT();

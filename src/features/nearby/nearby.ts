@@ -7,7 +7,8 @@ import type { TranslationKey } from '@/i18n/en';
  * Google Maps "Maps URLs" search: no API key, no location permission and no
  * request from the app. Google (or the Maps app, when installed) finds the
  * person on its own, so metri never sees or stores where they are, and the
- * results are Google's listings, not recommendations of ours. Pure: the screens
+ * results are Google's listings, not recommendations of ours. `legal/content.ts` says so
+ * ("Find near you"): keep both true. Pure: the screens
  * draw it through `NearbyLinks`, and doc bodies link `/nearby/<place>`, which
  * `openContentLink` resolves here.
  */

@@ -240,8 +240,8 @@ export const FoodPicker = ({
       const pool = mine.filter((f) => recipeFoods.has(f.id) === (kind === 'recipes'));
       const found = settled ? searchFoods(pool, settled) : pool;
       if (kind !== 'recipes') return asRows(found);
-      // A recipe opens at the amount eaten last time: nobody serves themselves an exact share, and
-      // asking for it on every log would be one question too many.
+      // A recipe opens at the amount eaten last time (owner): nobody serves themselves an exact
+      // share, and asking for it on every log would be one question too many.
       const lastOf = new Map(recent.map((r) => [r.foodId, r.grams]));
       return found.map((food) => ({ kind: 'food', food, last: lastOf.get(food.id) ?? null }));
     }
@@ -466,7 +466,7 @@ export const FoodPicker = ({
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
-        // No stretch overscroll: while it relaxes it takes the next touch (root AGENTS.md).
+        // No stretch overscroll: while it relaxes it takes the next touch (docs/ui.md "Screens").
         overScrollMode="never"
         contentContainerStyle={{ paddingBottom: (inSheet ? SHEET_END : 40) + bleed }}
         ListHeaderComponent={

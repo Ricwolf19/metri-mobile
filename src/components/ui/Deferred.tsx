@@ -12,6 +12,7 @@ type Props = {
    * A stable name for the block (`metrics.body`). With one, the block's laid-out height is
    * remembered for this window width and font scale (in memory and in MMKV), and the next
    * time it waits — this visit or the next launch — its placeholder holds exactly that height.
+   * Leave it off a block whose height follows its data: the remembered one would be wrong.
    */
   id?: string;
   /** Position in a list of deferred blocks; each waits a frame longer than the one before. */

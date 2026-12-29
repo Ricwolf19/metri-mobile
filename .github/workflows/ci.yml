@@ -32,8 +32,11 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
-      - name: Tests
+      - name: Unit tests
         run: bun run test
+
+      - name: Component tests
+        run: bun run test:ui
 
       - name: i18n dead keys
         run: bun run i18n:check

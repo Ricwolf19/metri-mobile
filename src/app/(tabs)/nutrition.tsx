@@ -55,6 +55,7 @@ import { useDateFormat } from '@/lib/useDateFormat';
  * the phase and the energy it starts from. The REPORTS read a week at a time, and YOUR FOOD DATA,
  * a tool kept out of the day's way, closes the tab as one row (owner's call, 2026-12-03). The
  * body log that judges all of it lives on the Progress tab.
+ * A block added or moved here changes `nutrition/jumps.ts` with it.
  */
 const Nutrition = () => {
   const t = useT();

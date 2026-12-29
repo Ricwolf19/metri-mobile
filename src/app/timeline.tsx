@@ -84,7 +84,7 @@ const TimelineContent = ({
  * sessions with their records, weigh-ins with the week's trend, tape with each
  * site's change, photo check-ins (no thumbnail while the photos are locked),
  * food days against the phase's target, and the phases and programs begun and
- * ended (`src/features/timeline/AGENTS.md`).
+ * ended (`docs/timeline.md`).
  */
 const Timeline = () => {
   const t = useT();

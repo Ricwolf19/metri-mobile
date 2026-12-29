@@ -15,7 +15,8 @@ export const getDocById = (locale: Locale, id: string): DocSection | null =>
 type Folded = { d: DocSection; title: string; tags: string; description: string; body: string };
 
 // Folding ~100 KB of bodies on every keystroke was the typing jank in Explore:
-// each docs array (one per locale, module constants) is folded once.
+// each docs array (one per locale, module constants) is folded once, by identity, so pass
+// `searchDocs` the module array, never a copy.
 const FOLDED = new WeakMap<readonly DocSection[], Folded[]>();
 
 const foldedDocs = (docs: readonly DocSection[]): Folded[] => {

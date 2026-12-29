@@ -4,7 +4,7 @@ import type { CheckinEntry } from './checkins';
 
 /**
  * Every progress photo and clip out to a folder the lifter owns, laid out to
- * be read without metri: one folder per check-in date, each file named for
+ * be read without metri (owner): one folder per check-in date, each file named for
  * what it shows, and a manifest (JSON + CSV) of the dates, poses, notes and
  * that day's body weight. Pure: the plan and the manifest. The writing is
  * `media-export-writer.ts` (a folder on Android, a zip on iOS).

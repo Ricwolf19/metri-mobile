@@ -68,17 +68,6 @@ describe('the guides’ live examples', () => {
     expect(screen.getByText('Tap the chip to say how hard the set was.')).toBeTruthy();
   });
 
-  it('suggestion: Use fills what it suggests, last session changes it, Reset restores', async () => {
-    await show('suggestion');
-    expect(screen.getByText('Every set beat the top of the range. The load goes up.')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: /^Suggested: / }));
-    expect(screen.getByText(/^The set now holds 107\.5 kg × 8\./)).toBeTruthy();
-    await fireEvent.press(screen.getByText('Under the range'));
-    expect(screen.getByText(/The load comes down/)).toBeTruthy();
-    await reset();
-    expect(screen.getByText(/The load goes up/)).toBeTruthy();
-  });
-
   it('plates: a plate on adds both sides to the total, Reset puts the bar back', async () => {
     await show('plates');
     expect(screen.getByText('100 kg')).toBeTruthy();

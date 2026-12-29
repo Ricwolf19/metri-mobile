@@ -131,7 +131,6 @@ export const exerciseDone = ({
             startedAt: session.startedAt,
             finishedAt: session.startedAt,
             sets: rateSets(sets),
-            prior: 0,
           },
           { loadless },
         )

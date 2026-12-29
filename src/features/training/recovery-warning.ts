@@ -10,7 +10,7 @@ import { muscleHeadKey, type MuscleHead } from './muscles';
  * Informative only: the caller offers "Start anyway", it never blocks. Pure;
  * the reads are `recovery.repo.ts`. Muscles, never a split's name: "Upper A"
  * or "Side B" says nothing an author could not have named otherwise.
- * @see src/features/training/AGENTS.md (Training a day out of order)
+ * @see docs/training.md (Training a day out of order)
  */
 
 /** Fractional sets per head: `headShares`' attribution (a prime mover 1, a helper ½) × sets. */

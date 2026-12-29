@@ -315,7 +315,8 @@ export const closedPeriodOn = (today: string): string | null => {
   return m === 1 ? String(y - 1) : `${y}-${String(m - 1).padStart(2, '0')}`;
 };
 
-/** A closed period with a finished session in it: its highlights are ready, once. */
+/** A closed period with a finished session in it: its highlights are ready, once per period
+ * (owner's call). */
 export const highlightsNote = ({ today, closed }: InboxInputs): InboxMessage | null =>
   closed && closed.sessions > 0 && closed.key === closedPeriodOn(today)
     ? { id: `highlights:${closed.key}`, date: today, rule: 'highlights', period: closed.key }
