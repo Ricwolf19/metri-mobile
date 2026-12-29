@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.34.0](https://github.com/Ricwolf19/metri-mobile/compare/metri-v1.33.0...metri-v1.34.0) (2026-12-29)
+
+
+### Features
+
+* **calculators:** read a woman's FFMI on her own ranges ([50b6831](https://github.com/Ricwolf19/metri-mobile/commit/50b68316ed04eda10683302f43c54e9ae1c4bd34))
+* **calculators:** say when a cut is too fast ([13fa9f9](https://github.com/Ricwolf19/metri-mobile/commit/13fa9f98ef4c572cff1c5a92546c99d039107029))
+* **exercises:** add hip abduction and a glute kickback ([a600a7f](https://github.com/Ricwolf19/metri-mobile/commit/a600a7f49c19a372e646bb776c8929a58eadd5ee))
+* **programs:** add foundations' lower and upper body versions ([94fe43f](https://github.com/Ricwolf19/metri-mobile/commit/94fe43fac92b52d98f0d459eeb8e0567adbeacbb))
+* **session:** put the weight before the reps ([790e909](https://github.com/Ricwolf19/metri-mobile/commit/790e90935ebad55201f2a2970cd24d35a6df9f2d))
+* **training:** choose a focus for foundations ([c77ba14](https://github.com/Ricwolf19/metri-mobile/commit/c77ba14302a11355fe933d9963620680b744f8cc))
+* **training:** choose a plan's focus ([3e83130](https://github.com/Ricwolf19/metri-mobile/commit/3e83130eace88dbd45e71bcd53ad0ad598f8328a))
+* **training:** remove weight suggestions ([6e33e1b](https://github.com/Ricwolf19/metri-mobile/commit/6e33e1b6dc03c2c7f988bfe6ca4c6a4a08b06fb7))
+* **training:** remove weight suggestions and lead with your programs ([035e9f5](https://github.com/Ricwolf19/metri-mobile/commit/035e9f5eb50b6327e1e2764184af4fdffc043f6f))
+* **training:** show the running program and your own first ([d7d08b8](https://github.com/Ricwolf19/metri-mobile/commit/d7d08b88034e17e4ed8c6030fae7fb5278052268))
+* **warmup:** give each ramp-up set its load and reps ([874955a](https://github.com/Ricwolf19/metri-mobile/commit/874955ad380ec4aae1adf863c87ebd55fa8e8b00))
+
+
+### Bug Fixes
+
+* **calculators:** hold DOTS to its body weights ([3d7ef70](https://github.com/Ricwolf19/metri-mobile/commit/3d7ef70159088a3d5149b8a61541339c39627f80))
+* **copy:** follow the copy rules in the new lines ([45e1877](https://github.com/Ricwolf19/metri-mobile/commit/45e187785bb3f42973659830b58a160643085888))
+* **i18n:** describe the set row in its new order ([03732f9](https://github.com/Ricwolf19/metri-mobile/commit/03732f94c9da3cec621625d0629d0b3fce37324d))
+* **programs:** name the muscles the upper focus trains more ([a50be57](https://github.com/Ricwolf19/metri-mobile/commit/a50be578271978c8eabaf5ce688417f665831bc5))
+* **sync:** read a broken sync log as empty ([6f2d7d4](https://github.com/Ricwolf19/metri-mobile/commit/6f2d7d48ed74052ad271336ce3557293825a30f4))
+* **training:** name the running program as it is now ([27ff612](https://github.com/Ricwolf19/metri-mobile/commit/27ff612c2c97c16e0b2e7fbbcd56b9753b8e686a))
+* **training:** say in a sentence what the programs page is for ([85b5c0d](https://github.com/Ricwolf19/metri-mobile/commit/85b5c0d3bad4f1a854a8cf0abe0ea11078e066f7))
+
 ## [1.33.0](https://github.com/Ricwolf19/metri-mobile/compare/metri-v1.32.0...metri-v1.33.0) (2026-12-23)
 
 
