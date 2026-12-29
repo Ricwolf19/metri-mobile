@@ -1,5 +1,5 @@
 /**
- * The pull at the top of a tab that opens the spotlight (Obsidian mobile's
+ * The pull at the top of a tab that opens the spotlight (owner; Obsidian mobile's
  * "pull down to open the command palette"): drag down at the very top, and let
  * go once it says so. A pure state machine, so the gesture is testable without
  * a scroll view:
@@ -8,7 +8,7 @@
  *   idle ──drag begins at the top─────────────────────────▶ pulling ──▶ armed ──let go──▶ released
  *
  * Two sources report a pull, because a pull at the top is not one event on
- * every platform (@see src/components/AGENTS.md "Spotlight"):
+ * every platform. Drop neither:
  *
  * - The scroll view's own drag events (`beginDrag`, `scroll`, `endDrag`), when
  *   it takes the drag. iOS bounces, so a pull is a negative offset that arms

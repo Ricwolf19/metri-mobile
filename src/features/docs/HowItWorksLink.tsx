@@ -14,7 +14,7 @@ type Props = {
 };
 
 /**
- * An empty state's secondary way on (docs/user-guides-plan.md §2): "How it
+ * An empty state's secondary way on (docs/guides.md "Links into a guide"): "How it
  * works", opening the "How metri works" guide that walks through the screen,
  * at its section in the reader's language. Never the empty state's main
  * action — that stays the button that fills it.

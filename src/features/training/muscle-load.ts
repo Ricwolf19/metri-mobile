@@ -8,7 +8,6 @@ import { DAY_MS } from '@/lib/date';
  * Per-muscle training load: how much work each muscle got, how recently, and
  * how close to failure. Pure by design — callers pass rows in, no DB, no React —
  * so the models can be tuned against table-driven tests.
- * @see src/features/training/AGENTS.md#analytics
  */
 
 /** A completed working set, joined to the exercise that produced it. */
@@ -174,7 +173,7 @@ export type MuscleFatigue = {
  *
  * Weighting by RIR is what makes this more than a set count: a set to failure
  * loads a muscle far more than the same set with four reps left.
- * @see src/features/training/AGENTS.md#analytics — fatigue is a model, not a measurement.
+ * A model, not a measurement: the UI never presents it as a physiological reading.
  */
 export const muscleFatigue = (
   sets: readonly LoadedSet[],

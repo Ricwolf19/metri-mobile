@@ -161,7 +161,7 @@ export const progressPhotos = sqliteTable(
      * What the item takes on this phone, in bytes: its file and its thumbnail together. NULL until
      * measured — rows from before it was kept are measured on the next visit
      * (`backfillMediaSizes`). The storage readouts sum it, and a future cloud uploader would
-     * count against a quota with it (`src/features/photos/AGENTS.md`, "Cloud media").
+     * count against a quota with it (`docs/photos.md`, "Cloud media").
      */
     byteSize: integer('byte_size'),
     align: text('align', { mode: 'json' }).$type<MediaAlign>(),
@@ -275,8 +275,8 @@ export const workoutDays = sqliteTable(
     name: text('name').notNull(),
     focusMuscles: text('focus_muscles', { mode: 'json' }).$type<string[]>(),
     orderIndex: integer('order_index').notNull().default(0),
-    // Enrolled copy only (src/features/training/AGENTS.md, Program schedule); weekday is
-    // expo-numbered — @see AGENTS.md#conventions (Weekdays).
+    // Enrolled copy only (docs/training.md, Program schedule); weekday is
+    // expo-numbered — @see AGENTS.md "Code conventions".
     // startMinute: minutes after local midnight (0–1439), one integer that sorts naturally.
     weekday: integer('weekday'),
     startMinute: integer('start_minute'),
@@ -734,7 +734,7 @@ export type CustomFood = typeof customFoods.$inferSelect;
  * A package's barcode on one of the lifter's own foods, so the scanner finds that food by its
  * code before the bundled Open Food Facts extract. LOCAL ONLY, never in `SYNC_TABLES`: a code on
  * the synced `custom_foods` waits for the web side while sync is paused
- * (`features/sync/AGENTS.md`). One row per (user, code), the newest food made from a package
+ * (`docs/sync.md`). One row per (user, code), the newest food made from a package
  * winning; a food may carry several codes (one per size). `code` is CANONICAL
  * (`features/nutrition/barcode.ts`). The food export and the full backup carry it.
  */
@@ -1159,7 +1159,7 @@ export type InjuryAdaptation = {
 /**
  * A problem the lifter reported: pain or an injury in one region. Active while
  * `resolvedOn` is NULL — every exercise loading its region is then marked as
- * locked (a soft lock, never a block; `src/features/training/AGENTS.md`). Local
+ * locked (a soft lock, never a block; `docs/training.md`). Local
  * only, like `exercise_notes`: sync never carries it (a synced table ships
  * web-first), the training export does. Dates are local day keys.
  */

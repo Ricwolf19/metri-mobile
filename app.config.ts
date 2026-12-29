@@ -6,7 +6,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  * `NODE_ENV=development`, because this config is also evaluated in contexts
  * with no NODE_ENV at all (EAS builder, `eas update` in CI) and those must
  * resolve production. Override with `EXPO_PUBLIC_AUTH_URL` (iOS simulator,
- * physical device, tunnel). @see .github/AGENTS.md "CI & release".
+ * physical device, tunnel). @see docs/releases.md "CI & release".
  */
 const apiUrl =
   process.env.EXPO_PUBLIC_AUTH_URL ??

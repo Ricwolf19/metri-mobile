@@ -7,7 +7,7 @@ import type { AppUpdate } from './useAppUpdate';
 
 /**
  * The one primary action: restart into a staged OTA, or open the website's download page in
- * the app's language — never the APK's asset URL (AGENTS, "In-app links"): an OTA release
+ * the app's language — never the APK's asset URL (docs/releases.md "The contract with metrifitness.com"): an OTA release
  * names an older tag's APK, and the page always serves the right one.
  */
 export const startUpdate = ({ kind }: AppUpdate, locale: Locale): void => {

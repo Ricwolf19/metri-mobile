@@ -6,7 +6,7 @@ import { compactNumberText, fieldText, numberText, type NumberOptions } from './
 
 /**
  * The lifter's number format (Settings, beside the date preset) and the writers every screen
- * prints numbers through (AGENTS.md#conventions, Numbers). The i18n provider holds it, so `t`
+ * prints numbers through (docs/ui.md "Numbers, dates, units"). The i18n provider holds it, so `t`
  * writes a number var the same way and a change re-renders both.
  */
 export const useNumberFormat = () => {

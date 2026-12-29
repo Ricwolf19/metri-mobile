@@ -88,7 +88,7 @@ describe('mdxToMarkdown', () => {
     );
   });
 
-  // The guides' live examples (docs/user-guides-plan.md §3): a line of MDX, a fence in the app.
+  // The guides' live examples (docs/guides.md "Live examples"): a line of MDX, a fence in the app.
   it('writes an AppDemo line as a metri-demo fence with its id, and other attributes as params', () => {
     expect(convert('Log a set.\n<AppDemo id="set-row" />\nThen rest.')).toBe(
       'Log a set.\n\n```metri-demo\nset-row\n```\n\nThen rest.',

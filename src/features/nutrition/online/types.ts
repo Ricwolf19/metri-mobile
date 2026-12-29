@@ -3,7 +3,7 @@ import type { FoodSource } from '@/db/schema';
 import type { Per100 } from '../foods';
 
 /**
- * One result of the opt-in online food search (`src/features/nutrition/AGENTS.md`, "Online food
+ * One result of the opt-in online food search (`docs/nutrition.md`, "Online food
  * search"), read from either source into one shape. It is NOT a `Food` until it is picked:
  * picking saves it as one of the lifter's own foods (`saveOnlineFood`), which the search, the
  * detail and the diary already know.

@@ -33,7 +33,6 @@ import { CATEGORY_HEADS, HEAD_CATEGORY, knownHeads, type MuscleHead } from './mu
  *   failure it went; each earlier set on the same muscle group costs 1.5 %
  *   (half that through a secondary head), at most 8 % (Soares 2016,
  *   Spreuwenberg 2006). The scaling by reserve is a model, not a measurement.
- * @see src/features/training/AGENTS.md "Records, progress and suggestions read ONE estimate"
  */
 
 /** Past this many reps to failure a set says too little about a max to claim one. */

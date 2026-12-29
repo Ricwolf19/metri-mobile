@@ -93,7 +93,7 @@ export const edgeRoom = (
 };
 
 /**
- * A fade's opacity with `room` left to scroll towards its edge: clear at the
+ * A fade's opacity (owner) with `room` left to scroll towards its edge: clear at the
  * edge, whole once a fade's `depth` or more is still hidden, and in between in
  * step with the scroll — so a slow scroll to an end dissolves the fade as the
  * last item arrives, and leaving an end draws it back in, with no timer. It

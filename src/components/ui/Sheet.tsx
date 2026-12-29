@@ -123,7 +123,7 @@ const THUMB_APPLY_MARGIN = 16;
 /** What a body keeps after its last row so it scrolls clear of the thumb ✓ (`endRoom`). */
 const THUMB_APPLY_ROOM = THUMB_APPLY_SIZE + THUMB_APPLY_MARGIN;
 
-// Shared-value writes stay in module-scope factories (AGENTS.md#architecture-invariants).
+// Shared-value writes stay in module-scope factories (docs/ui.md "Motion").
 // `limit` is the sheet's MAX height: short content renders shorter than it and the
 // sheet hugs the content; long content is clamped to it and scrolls. `stretch`
 // (0 hugs … 1 fills) takes the limit as the height once the content overflowed
@@ -304,8 +304,7 @@ const makePan = (
  * By default the sheet is **content-sized** — a five-option picker is five options
  * tall, a form shows every field and its buttons — up to nearly the full
  * screen, then its `<ScrollArea inSheet>` scrolls (and the chevron offers the
- * rest of the screen). Motion rules: AGENTS.md#conventions (Motion) and
- * src/components/AGENTS.md#overlays-and-sheets.
+ * rest of the screen). Motion rules: docs/ui.md "Motion".
  *
  * Resting states: CLOSED is `shown = 0` (also its initial value), which puts
  * the sheet a full height CAP below the edge — it can never be taller, so the
@@ -317,7 +316,7 @@ const makePan = (
  * hand-closed or parent-flipped `visible` — plays the fall and only then
  * unmounts the Modal, and a mount never starts at 0: both shapes drew one
  * open frame, then a drop below the edge, then the rise (appear / disappear /
- * appear). The effect-dependent shape AGENTS.md warns about was an effect that
+ * appear). The effect-dependent shape those rules warn about was an effect that
  * did NOT re-run and hid the resting state; a deps-keyed layout effect is the
  * hand-close path that already ships, applied to every open.
  */

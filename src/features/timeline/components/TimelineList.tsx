@@ -55,7 +55,7 @@ const DayHeading = ({ label }: { label: string }) => (
 );
 
 /**
- * The timeline as one virtualized list that IS the scroller (src/components/AGENTS.md "Lists"):
+ * The timeline as one virtualized list that IS the scroller (docs/ui.md "Screens"):
  * the lead and the filter chips ride as its header, a month heading opens each month, a day
  * heading each day, then the day's events on the rail; "Load earlier" closes it while anything
  * older is recorded. The chips only narrow what was read — they never read more.

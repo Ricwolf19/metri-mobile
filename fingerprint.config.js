@@ -20,7 +20,7 @@ const { 'enriched-markdown': enrichedMarkdown } = require('./package.json');
  * The release reads it too: a release whose fingerprint matches the newest APK
  * release's ships as an OTA update, any other as a new APK.
  *
- * @see .github/AGENTS.md "CI & release"
+ * @see docs/releases.md "CI & release"
  * @type {import('@expo/fingerprint').Config}
  */
 module.exports = {

@@ -111,7 +111,7 @@ export const installHealthProvider = (): void => openExternal(PROVIDER_STORE_URL
 const NIGHT_STARTS_AT_HOUR = 18;
 
 /**
- * Health Connect's answers that are not defects (AGENTS "Telemetry is for
+ * Health Connect's answers that are not defects (AGENTS.md "Telemetry is for
  * surprises only"): the read quota is spent (it throws a RemoteException, which
  * the library rejects as `UNDERLYING_ERROR`, naming the quota) — the next
  * foreground reads again — or a grant was taken back in Health Connect's own

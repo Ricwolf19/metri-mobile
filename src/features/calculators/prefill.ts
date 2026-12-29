@@ -153,10 +153,10 @@ export const defaultCalcValues = (config: CalcConfig, units: CalcUnits): CalcVal
   return defaults;
 };
 
-/** What a calculator opens on: the defaults in the lifter's units, then whatever
- * the facts fill in — all in kg and cm — and which fields they filled. Read once,
- * when the calculator opens: every value stays editable and nothing re-seeds
- * under the lifter's edits. */
+/** What a calculator opens on (owner: the lifter's own numbers, and it says so): the
+ * defaults in the lifter's units, then whatever the facts fill in — all in kg and
+ * cm — and which fields they filled. Read once, when the calculator opens: every
+ * value stays editable and nothing re-seeds under the lifter's edits. */
 export const seedCalcValues = (
   config: CalcConfig,
   facts: CalcFacts | null,

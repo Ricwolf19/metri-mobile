@@ -21,7 +21,7 @@ const TEST_USER = {
  * here: wipe this user's training, body and diary rows, write three months of
  * demo data (`features/dev/demo-seed.ts`) and go Home. With no user on the
  * device a local test lifter is created and onboarded first. A release build
- * never mounts the screen.
+ * never mounts the screen, so its copy stays out of the dictionaries on purpose.
  */
 const DevSeed = () => {
   const router = useRouter();

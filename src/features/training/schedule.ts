@@ -5,7 +5,7 @@ import { dateFromKey } from './dates';
 import { DAY_ORDER } from './labels';
 
 /** Pure schedule logic (no DB). Weekday + start minute live on the enrolled copy only —
- * src/features/training/AGENTS.md (Program schedule). */
+ * docs/training.md (Program schedule). */
 
 /** A split's planned weekday. The plan holds DAYS only: when in the day is the
  * lifter's call (and the reminder's own setting), never part of the program. */

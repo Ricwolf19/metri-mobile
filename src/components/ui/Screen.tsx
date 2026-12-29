@@ -45,8 +45,8 @@ type Props = ViewProps & {
   footer?: React.ReactNode;
   /** Scroll screens only: fires when a pull at the very top is let go once it
    * armed (`pull-hold.ts`), with its indicator ("Pull to search" → "Release to
-   * search") over the top of the content meanwhile.
-   * @see src/components/AGENTS.md "Spotlight" */
+   * search") over the top of the content meanwhile. A screen reader opens the
+   * spotlight from the gear's Search action instead: keep both ways in. */
   onPullHold?: () => void;
   /** Static screens whose own list scrolls right under the top bar: the edge
    * that list reports to (`useScrollEdge`), so the bar's divider follows it. */

@@ -3,7 +3,7 @@ import type { Locale } from '@/i18n';
 
 /**
  * Bilingual copy for the seeded warm-up and mobility routines — a content
- * module, not an i18n dict (src/features/training/AGENTS.md#warm-ups): these are editorial
+ * module, not an i18n dict: these are editorial
  * routines that happen to ship with the app, and the user's own routines carry
  * their own text.
  *

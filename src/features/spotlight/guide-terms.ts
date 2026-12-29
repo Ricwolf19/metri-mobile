@@ -1,6 +1,6 @@
 /**
  * What a lifter types for a "How metri works" guide that its title and the
- * web's tags may not say (docs/user-guides-plan.md §2): the app's own words
+ * web's tags may not say (docs/guides.md "Links into a guide"): the app's own words
  * for its screens, in both languages, so "log a set", "RIR" or "unknown day"
  * finds the guide that walks through it. The guides' tags are generated from
  * metrifitness.com and never edited here; these ride on the spotlight alone.

@@ -108,7 +108,7 @@ export const Carousel = ({ pages, bleed = 0 }: Props) => {
           pagingEnabled
           decelerationRate="fast"
           showsHorizontalScrollIndicator={false}
-          // Android 12+'s stretch takes the next touch while it relaxes (AGENTS "No overscroll stretch").
+          // Android 12+'s stretch takes the next touch while it relaxes (docs/ui.md "Screens").
           overScrollMode="never"
           style={{ marginHorizontal: -bleed }}
           onTouchStart={hold}

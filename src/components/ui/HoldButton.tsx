@@ -132,7 +132,7 @@ const ARM_MS = 4000;
 // moment the finger drifts more than ten points while the press stays active,
 // so a thumb that moved during the hold watched the fill reach 100 % and
 // nothing fire ("the hold button freezes"). Shared-value writes stay in a
-// module-scope factory (AGENTS.md#architecture-invariants).
+// module-scope factory (docs/ui.md "Motion").
 // The fill IS the countdown, so it ignores reduce motion: under the system
 // default (`ReduceMotion.System`) it jumped to 100 % while the timer still ran.
 const makeController = (progress: SharedValue<number>, durationMs: number) => ({

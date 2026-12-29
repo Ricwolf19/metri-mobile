@@ -247,6 +247,7 @@ type Props = {
  * action, pages to where the session heads (`sessionNext`). A screen reader
  * hears the front as one button whose name carries every number, so nothing
  * needs turning to be read. The rest timer keeps running in the dock meanwhile.
+ * The design is our own (owner): no game's card art or layout is copied.
  */
 export const ExerciseDoneCard = ({
   stats,

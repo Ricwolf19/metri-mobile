@@ -24,8 +24,7 @@ import {
  * The live row's suggestion: a HINT, never a fill — one line the lifter may
  * take with Use. It never feeds the prefill, a draft or the notification by
  * itself, and shows only on a custom program whose switch is on
- * (`suggestionEnabled`), whatever the prefill setting. Pure. The whole
- * algorithm, with worked numbers: docs/set-suggestion.md.
+ * (`suggestionEnabled`), whatever the prefill setting. Pure.
  *
  * - Set 1 reads the nearest comparable history: the 3 most recent sessions
  *   with a set at similar reps to failure, each brought back to "fresh, first
@@ -39,6 +38,11 @@ import {
  *   of an impossible jump.
  * A row naming no effort, or history that never said how hard it was, reads as
  * double progression; body weight works in reps; a %1RM row reads the max.
+ *
+ * It never plans progress: it solves the SAME strength for what the row asks,
+ * aiming at the middle of its reps and reserve, so a lifter who repeats the plan
+ * gets the same weight or a little less, and only a set that beat its target
+ * reads stronger.
  */
 
 /**

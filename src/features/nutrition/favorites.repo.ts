@@ -6,7 +6,7 @@ import { randomId } from '@/lib/crypto';
 
 /**
  * The lifter's starred foods (a catalogue slug or an own food's id). LOCAL ONLY for now: the
- * table is not synced, so an unstar records no tombstone (`features/sync/AGENTS.md`).
+ * table is not synced, so an unstar records no tombstone (`docs/sync.md`).
  */
 
 /** Live query: every star, newest first — the order History lists them in. */

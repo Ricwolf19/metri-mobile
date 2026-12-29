@@ -22,7 +22,7 @@ type Props = {
 };
 
 /**
- * The chip's ONE width, in every mode and language: the ± pairs beside it
+ * The chip's ONE width, in every mode and language (owner): the ± pairs beside it
  * share what it leaves, and a chip sized by its words ("Moderada", "Al fallo")
  * squeezed them on every pick. Room for "5+", the bars and a shrunk "ESFUERZO".
  */

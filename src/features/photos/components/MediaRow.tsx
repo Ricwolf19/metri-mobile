@@ -8,7 +8,7 @@ import { mediaLabel } from '../format';
 import { MediaThumb } from './MediaThumb';
 
 /**
- * A sideways strip of photos or clips (never wraps, AGENTS "A strip … scrolls");
+ * A sideways strip of photos or clips (never wraps, docs/ui.md "Screens");
  * a tap opens one. It sits straight on the check-in screen's px-5 content.
  */
 export const MediaRow = ({

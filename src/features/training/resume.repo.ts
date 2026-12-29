@@ -17,7 +17,7 @@ import { deriveProgramWeek, totalProgramWeeks } from './progression';
  * enrollment the lifter abandoned keeps its copy of the program (since 1.32,
  * `abandonEnrollment`), so Continue makes the SAME enrollment active again at
  * the phase and week it stood on, its sessions and its history its own.
- * @see src/features/training/AGENTS.md "Continuing an ended program"
+ * @see docs/training.md "Continuing an ended program"
  */
 
 /**

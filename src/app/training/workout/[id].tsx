@@ -811,6 +811,7 @@ const WorkoutSession = () => {
           title={
             free ? t('freeSession.title') : day ? dayDisplayName(day, t) : t('training.workout')
           }
+          // One line that scrolls (owner): wrapped, it grew the bar over the work area.
           titleScroll
           subtitle={
             free

@@ -341,7 +341,7 @@ export const useSectionJump = (items: readonly JumpItem[] | undefined) => {
         <>
           {/* Over the page from the top of its frame; its hairline is where it
               cuts the page off. A view whose opacity flips holds children, so it
-              is never flattened (root AGENTS.md, "collapsable"). */}
+              is never flattened (docs/ui.md, "collapsable"). */}
           <Animated.View
             testID="jump-pinned"
             collapsable={false}

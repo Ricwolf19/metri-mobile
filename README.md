@@ -211,7 +211,8 @@ bun run ci           # verify + secret scan + expo-doctor, as CI runs it (pre-pu
 | `bun scripts/sync-docs.ts` | The guides, regenerated from a metrifitness.com checkout beside this repo |
 
 **Contributing.** Read [`AGENTS.md`](./AGENTS.md) first: the decisions, contracts and rules the
-code cannot say by itself, for contributors and coding agents alike. Commits follow
+code cannot say by itself, for contributors and coding agents alike. [`GLOSSARY.md`](./GLOSSARY.md)
+defines metri's words, and [`docs/adr`](./docs/adr) holds the why of its biggest decisions. Commits follow
 [Conventional Commits](https://www.conventionalcommits.org), and release-please cuts the versions
 ([`CHANGELOG.md`](./CHANGELOG.md)).
 

@@ -39,7 +39,7 @@ export const thumbTravel = (size: SwitchSize): number => {
   return track[0] - thumb - pad * 2;
 };
 
-/** The smallest target a control may have (AGENTS.md, Accessibility). */
+/** The smallest target a control may have (docs/ui.md "Text and accessibility"). */
 const MIN_TARGET = 44;
 
 /** Hit slop that makes the track a 44 dp target either way, whatever its size. */

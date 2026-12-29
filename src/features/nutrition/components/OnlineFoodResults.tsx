@@ -35,7 +35,7 @@ const LIBRARY = 'metrifitness.com';
 const LIBRARY_SHOWN = 20;
 
 /**
- * The opt-in online food search, under the phone's own results (`src/features/nutrition/AGENTS.md`,
+ * The opt-in online food search, under the phone's own results (`docs/nutrition.md`,
  * "Online food search"). Off and never decided: an invite to its consent sheet. Off by choice:
  * nothing, or how to turn it on where it stands `alone`. On: metrifitness.com's food library — its
  * foods, unless the built-in list above already shows the same ones, then its packaged products —

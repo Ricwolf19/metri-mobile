@@ -7,7 +7,7 @@ import { haptic } from '@/lib/haptics';
 /**
  * A ± preset kept as a device setting (`step-presets.ts`): its value, and
  * `keep`, which stores a new one and says so. The button shows the new preset,
- * so the confirmation is spoken, never toasted (AGENTS.md, Editors).
+ * so the confirmation is spoken, never toasted (docs/ui.md "Editors").
  */
 export const useStepPreset = (
   read: () => number,

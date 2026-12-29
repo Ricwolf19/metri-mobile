@@ -3,7 +3,7 @@ import { dateFromKey } from '@/features/training/dates';
 
 /**
  * The days a copy may go to, pure: a month at a time, Monday first, from a year back (a diary
- * filled in late) to a month ahead (a week of meals planned).
+ * filled in late) to a month ahead (a week of meals planned: copying ahead is planning, owner).
  */
 
 const DAYS_BACK = 365;
