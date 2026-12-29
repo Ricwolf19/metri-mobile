@@ -16,6 +16,12 @@ ids and phase names").
 - **Cues resolve at render** (`programs/badge-copy.ts`): the stored string stays as the seed or the
   lifter wrote it, in either language. A pause is also spelled out (`badgeDetail`), since a two-word
   pill was forgotten mid-set.
+- **Foundations comes in three versions** (owner's call, 2026-12-28): Balanced, Lower body and Upper
+  body, each its own program. `metri-foundations-focus.ts` is the owner's tables, not a sheet, and its
+  test holds the days and the weekly sets. Phase 1 is shared, and sets move, never add up.
+- **A focus is a preference, by muscles and never by sex, with nothing chosen for the lifter** (owner).
+  No copy says one beats Balanced. `program-fit.ts` maps each version to its plan (`planOf`): the lists
+  show the plan once, `FocusPicker` offers the versions, and the level check never asks about it.
 - **Metri Home needs a pair of dumbbells, a bench, a doorway bar and bands** (owner): a slot is
   `dumbbell`, `bodyweight` or `band`, a kettlebell only among the alternatives, every slot a rep
   RANGE. `metri-home.test.ts` holds kit, ranges and weekly volume.
@@ -70,6 +76,8 @@ ids and phase names").
 
 - One pick of training days per splits-a-week count (`splitCounts`), applied to every phase with
   that count in split order (`scheduleFromPicks`). The split editor moves one split's day.
+- A plan with a version per focus waits for one. The balanced version has the plan's own id, so a pick
+  made earlier travels as the `focus` parameter (`focusOf`).
 - `enrollInProgram` refuses an incomplete schedule or a tree that fails `validateProgramForStart`.
 - `start_minute` is dormant wire format: the start flow and the editors never write it and nothing
   reads it. The hour is the lifter's call (owner).
