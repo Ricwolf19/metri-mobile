@@ -49,7 +49,7 @@ type Props = {
  * on the session summary). The back target stays 44 dp and gives back, in
  * negative margin, what it takes beyond that line, so a one-line bar is 48 dp.
  * While a session runs, its bar sits under this one (`ActiveSessionBar`).
- * @see AGENTS.md#conventions (Screens)
+ * @see docs/ui.md "Screens"
  */
 export const TopBar = ({
   showBack,

@@ -4,7 +4,7 @@ import type { TFunction } from '@/i18n';
 import type { RowAction, RowIcon } from './InboxRow';
 
 /**
- * The buttons every row of the inbox carries, named with the row's title so a
+ * The buttons every row of the inbox carries (owner's call), named with the row's title so a
  * screen reader knows which row each acts on. Pure: the panes pass what runs.
  */
 

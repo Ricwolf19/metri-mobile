@@ -183,7 +183,7 @@ type CardProps = {
    */
   guardOrder: (proceed: () => void) => void;
   requestEffort: RequestEffort;
-  /** A set or the whole exercise was just marked missed: page on like a logged set would. */
+  /** A set or the whole exercise was just marked missed: the screen moves on, or finishes. */
   onSkipped: (patched: PlannedSlot) => void;
   onLogged: (info: {
     restSeconds: number;
@@ -191,7 +191,8 @@ type CardProps = {
     doneCount: number;
     /** The row just written: the live query has not caught up yet. */
     logged: SetLog;
-    /** Keep the page: an extra set, or an exercise added today, may have more coming. */
+    /** Never finishes the session (owner): an extra set, or an exercise added today, may have
+     * more coming. */
     stay: boolean;
   }) => void;
   /**

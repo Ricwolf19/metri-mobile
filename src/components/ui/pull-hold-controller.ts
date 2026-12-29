@@ -30,8 +30,8 @@ type Scroll = NativeSyntheticEvent<NativeScrollEvent>;
  *
  * `touch` goes on the scroll view as it is (`{...pull.touch}`): touch events
  * only listen, so they never take a drag from the scroll view or a strip in it
- * (a gesture detector on the scroll view did, src/components/AGENTS.md
- * "Spotlight"). Once a finger's pull is under way it also asks to be the touch's
+ * (a gesture detector on the scroll view, a `Gesture.Native` + `Pan` wrapper,
+ * stole its touches and nothing scrolled: never put one there). Once a finger's pull is under way it also asks to be the touch's
  * responder, so a card it began on is not pressed as well when it is let go.
  */
 export const makePullHoldController = (

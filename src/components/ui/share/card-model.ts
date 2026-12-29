@@ -4,7 +4,7 @@ import { FORMAT_RATIO, type ShareFormat } from './formats';
  * What a share card can say, as plain data: a feature's model fills it
  * (`sessionShareModel` in `features/share/models.ts`, the calculator's, the
  * food diary's, the body weight's…) and `ShareCard` draws it, so the copy is
- * tested without a view. @see src/features/share/AGENTS.md "Share cards".
+ * tested without a view. @see docs/share.md "Share cards".
  */
 
 /** The session card's styles: the session, its records, or a sticker for a photo. */

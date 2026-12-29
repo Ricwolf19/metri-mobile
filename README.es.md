@@ -223,8 +223,10 @@ bun run ci           # verify + escaneo de secretos + expo-doctor, igual que CI 
 | `bun run db:generate`      | Migraciones SQL después de editar `src/db/schema.ts`                            |
 | `bun scripts/sync-docs.ts` | Regenera las guías desde una copia de metrifitness.com junto a este repositorio |
 
-**Para contribuir.** Lee primero [`AGENTS.md`](./AGENTS.md): la estructura, los comandos y las
-reglas que sigue el código, para quien contribuye y para los agentes de código. Los commits siguen
+**Para contribuir.** Lee primero [`AGENTS.md`](./AGENTS.md): las decisiones, los contratos y las
+reglas que el código no puede decir por sí solo, para quien contribuye y para los agentes de código.
+[`GLOSSARY.md`](./GLOSSARY.md) define las palabras de metri y [`docs/adr`](./docs/adr) guarda el
+porqué de sus decisiones más importantes. Los commits siguen
 [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/), y release-please saca las
 versiones ([`CHANGELOG.md`](./CHANGELOG.md)).
 

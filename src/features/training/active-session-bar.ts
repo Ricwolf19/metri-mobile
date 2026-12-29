@@ -9,7 +9,7 @@ import type { ActiveSession } from './session-state';
  * (owner's request, 2026-12-03: "keep an active indicator bar … that we can
  * tap to continue, and that shows the timer at every moment"). Its rules,
  * pure: where it hides, what it reads and how its clocks write.
- * @see src/features/training/AGENTS.md "The session screen"
+ * @see docs/training.md "The session screen"
  */
 
 /** The routes that ARE the session (its screen, and the summary that closes it). */

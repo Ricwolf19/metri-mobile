@@ -7,7 +7,7 @@ import { isOffline, type NetworkReading } from './connectivity';
  * Whether the phone is offline right now, for every screen at once: ONE network listener while
  * anything reads it (every tab's header does), started on the first reader and stopped after the
  * last, instead of one per header (`expo-network`'s own `useNetworkState` adds one per call).
- * It says nothing about cloud sync: that is `SyncLine`'s (root AGENTS.md, "Screens").
+ * It says nothing about cloud sync: that is `SyncLine`'s (docs/ui.md "Screens").
  */
 
 let offline = false;

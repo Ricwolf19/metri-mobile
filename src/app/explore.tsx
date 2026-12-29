@@ -272,7 +272,7 @@ const Explore = () => {
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         // Android 12+'s stretch overscroll takes the next touch while it relaxes
-        // (AGENTS "No overscroll stretch").
+        // (docs/ui.md "Screens").
         overScrollMode="never"
         contentContainerStyle={{ paddingBottom: 48 }}
       />

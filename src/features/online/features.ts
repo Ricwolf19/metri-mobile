@@ -4,7 +4,7 @@ import type { TranslationKey } from '@/i18n';
 import { SettingKeys, storage } from '@/lib/storage';
 
 /**
- * The OPT-IN online features (`src/features/AGENTS.md`, "Online features"; owner's call,
+ * The OPT-IN online features (`docs/small-features.md`, "Online features"; owner's call,
  * 2026-12-10). metri's core is offline; each of these reaches the internet only once the lifter
  * turns it on, and says beforehand exactly which services it reaches and what it sends. Its
  * switch is a device setting, in Settings and in its consent sheet.

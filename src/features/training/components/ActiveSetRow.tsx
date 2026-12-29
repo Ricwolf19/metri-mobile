@@ -116,7 +116,7 @@ export const ActiveSetRow = ({
         : undefined;
 
   return (
-    // Dims as a whole while locked, so it stays a view of its own (AGENTS.md:
+    // Dims as a whole while locked, so it stays a view of its own (docs/ui.md:
     // a dimming view that Fabric re-hosts can crash the mount).
     <View
       collapsable={false}

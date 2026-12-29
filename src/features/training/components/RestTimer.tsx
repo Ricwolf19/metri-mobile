@@ -91,7 +91,7 @@ export const RestTimer = ({ startedAt, endsAt, onExtend, onDone }: Props) => {
   const overrun = mmss(Math.max(0, -remaining));
 
   // A change from the sheet or a screen reader's action: the clock shows it,
-  // so it is spoken, never toasted (root AGENTS.md, Editors).
+  // so it is spoken, never toasted (docs/ui.md "Editors").
   const shiftBy = (seconds: number) => {
     const after = shownAfterShift(endsAt, Date.now(), seconds);
     haptic('tap');

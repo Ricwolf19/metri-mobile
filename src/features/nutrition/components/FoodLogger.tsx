@@ -84,7 +84,7 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
   // The tiles over the list, the quickest ways first (owner's call, 2026-12-02, after
   // FatSecret's scan tiles): a package's barcode, then a meal said in words. The barcode scan
   // looks up OFFLINE (the bundled Open Food Facts extract); the opt-in online search adds its
-  // results under the list's (`OnlineFoodResults`, `features/nutrition/AGENTS.md`).
+  // results under the list's (`OnlineFoodResults`, `docs/nutrition.md`).
   const actions: QuickAction[] = [
     {
       key: 'scan',

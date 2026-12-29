@@ -26,7 +26,6 @@ import { RIR_OPEN_END } from './effort-mode';
  *   a failure set against a RIR-3 one compares the rating, not the lifter.
  * - `NORMAL_VARIATION` 3 %: a trained lifter's max moves 3.3 % from one
  *   session to the next, an untrained one's 5.5 % (Grgic 2020).
- * @see src/features/training/AGENTS.md
  */
 
 /** Past this many reps to failure a set says too little about a max to claim one. */

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { DEMO_IDS } from './ids';
 
 /**
- * The sandbox rule (docs/user-guides-plan.md §3): a guide's live example runs
+ * The sandbox rule (docs/guides.md "Live examples"): a guide's live example runs
  * the app's real components on fixtures and touches nothing of the lifter's.
  * This walks every demo's import graph — each module it reaches, at any depth
  * — and fails on what could read or write their data, navigate, or go out:

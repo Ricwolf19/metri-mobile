@@ -28,7 +28,8 @@ const SYNC = SYNC_PAUSED
  * `body-and-nutrition`, `app-faq`, `records-and-suggestions`,
  * `training-at-home`), is generated from metrifitness.com by `scripts/sync-docs.ts`,
  * which refuses a web guide under an id written here. `es/app-only.ts` keeps the
- * same ids in the same order. @see src/features/docs/AGENTS.md "Knowledge base"
+ * same ids in the same order. The voice is metri's own: no coach, course or brand
+ * names. @see docs/guides.md "The knowledge base"
  */
 export const appOnly: DocSection[] = [
   {

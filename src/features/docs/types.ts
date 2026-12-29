@@ -1,8 +1,8 @@
 /**
  * The knowledge base's sections, in metrifitness.com's order (`lib/docs/categories.ts`
  * there): the app reads the same guides under the same names. What only the app
- * carries — its manual, two training guides, the food pages — sits inside these
- * sections, never in one of its own. @see src/features/docs/AGENTS.md "Knowledge base"
+ * carries (`content/{en,es}/app-only.ts`) sits inside these sections, never in one
+ * of its own. @see docs/guides.md "Knowledge base"
  */
 export const DOC_CATEGORIES = [
   'getting-started',
@@ -22,7 +22,7 @@ export type DocSection = {
   category: DocCategory;
   /**
    * Place inside its section: the web's frontmatter `order`. The app's own
-   * guides follow the web's from 100, the food pages from 200.
+   * guides follow the web's from 100.
    */
   order: number;
   title: string;

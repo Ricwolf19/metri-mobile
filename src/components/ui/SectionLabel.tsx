@@ -28,8 +28,10 @@ type Props = {
   /**
    * A hairline above the title, splitting the room above it evenly (owner's request,
    * 2026-12-21: a run of titles over one row each read as a wall). For a section that follows
-   * one ending on the bare page; never the first, never under a card's own edge
-   * (`src/components/AGENTS.md`, "Ruled sections").
+   * one ending on the bare page (a lone row, a control, a button, paragraphs). Never the first,
+   * never under a card's own edge, between a title and its own content, in a sheet's short list,
+   * or where groups already carry a mark (the timeline's months). A component that heads a section
+   * takes `rule` from its screen, the only one that knows what is above.
    */
   rule?: boolean;
 };

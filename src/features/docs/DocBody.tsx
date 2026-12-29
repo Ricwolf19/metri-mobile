@@ -35,7 +35,7 @@ const REVEAL_MS = 200;
  * A cover in the colour under the body, lifted off it as it shows, so the
  * whole body fades in as one piece. Its RESTING state is clear (style opacity
  * 0, the keyframe only runs 1 → 0): a fade that never runs still shows the
- * body (root AGENTS, "Motion").
+ * body (docs/ui.md "Motion").
  */
 const UNCOVER = new Keyframe({ 0: { opacity: 1 }, 100: { opacity: 0 } }).duration(REVEAL_MS);
 
@@ -110,7 +110,7 @@ export const DocBody = ({ pieces, onLinkPress, onPieceLayout, onShownLayout, foo
         if (shown) onShownLayout?.(e);
       }}
     >
-      {/* Its opacity flips, so it never collapses (root AGENTS.md, "Text and accessibility"). */}
+      {/* Its opacity flips, so it never collapses (docs/ui.md "Text and accessibility"). */}
       <View
         collapsable={false}
         style={shown ? undefined : MEASURING}

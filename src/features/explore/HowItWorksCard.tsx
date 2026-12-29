@@ -51,7 +51,7 @@ const GuideLine = ({ doc, read, first }: { doc: DocSection; read: boolean; first
 
 /**
  * "How metri works" on Guides & tools, under the quick answers
- * (docs/user-guides-plan.md §2): the twelve guides that walk through each
+ * (docs/guides.md "Links into a guide"): the twelve guides that walk through each
  * module, grouped Training / Nutrition / Body & metrics / Your data, each with
  * its read mark like every other guide row. They stay listed under Getting
  * started too; this card is the door to them.

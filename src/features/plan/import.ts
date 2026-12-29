@@ -99,7 +99,7 @@ const remapDeep = (value: unknown, ids: Map<string, string>): unknown => {
 export type ImportSummary = Record<ImportTable, number>;
 
 /** Additive, transactional restore into `userId` — contract in
- * @see src/features/plan/AGENTS.md (How a JSON import writes).
+ * @see docs/import-export.md (How a JSON import writes).
  * `tables` scopes it to one module's share of the file (the Train tab passes TRAINING_TABLES). */
 export const importUserData = (
   userId: string,
