@@ -2622,7 +2622,7 @@ export const es: Record<TranslationKey, string> = {
     'Según tus respuestas, este es tu nivel: {level}. De todos modos puedes empezar este plan.',
   'fit.seeWhy': 'Ver por qué',
   'programs.title': 'Programas',
-  'programs.lead': 'Planes listos, planes para entrenar en casa y los tuyos.',
+  'programs.lead': 'Tus programas, y planes listos para el gym o para tu casa.',
   'programs.entry': 'Todos los programas',
   'programs.entrySub': '{ready} listos · {own} tuyos',
   'programs.chooseTitle': 'Elige un programa',

@@ -35,9 +35,9 @@ const SEARCH_FROM = 8;
  * 2026-12-21: with many programs of their own the tab was a long scroll). The
  * program running now comes first, then the lifter's own as compact rows of one
  * card, with the ways to add one (owner's request, 2026-12-28); then the level
- * check, the ready-made plans and the ones for a home as cards. With no program
- * of their own that section closes the page: it would only be the ways to add
- * one, above the plans a new lifter needs. The running program is not repeated
+ * check, the ready-made plans and the ones for a home as cards. With no other
+ * program of their own that section closes the page: it would only be the ways
+ * to add one, above the plans a new lifter needs. The running program is not repeated
  * in its own section. A search field heads the page once it lists `SEARCH_FROM`
  * programs; a program's page stays `/training/program/[id]`.
  */
@@ -50,7 +50,7 @@ const Programs = () => {
   const userId = user?.id ?? '';
   const { data: recommended } = useLiveQuery(recommendedProgramsQuery(), []);
   const { data: own } = useLiveQuery(ownProgramsQuery(userId), [userId]);
-  const { structure } = useEnrollment(userId);
+  const { enrollment, structure } = useEnrollment(userId);
   const [query, setQuery] = useState('');
   // Read again on every return: the answers change on their own screen.
   const [answers, setAnswers] = useState(() => readFitAnswers(settings.getProgramFit()));
@@ -59,7 +59,8 @@ const Programs = () => {
   if (!user) return <Redirect href="/" />;
 
   const fit = isAnswered(answers) ? programFit(answers) : null;
-  const running = structure?.program ?? null;
+  // From the live lists: the hook reads the program once, so a rename would not reach this page.
+  const running = [...recommended, ...own].find((p) => p.id === enrollment?.programId) ?? null;
   const nameOf = (p: Program) => presetProgramCopy(p.id, locale)?.name ?? p.name;
   const needle = fold(query.trim());
   const matches = (p: Program) => !needle || fold(nameOf(p)).includes(needle);
@@ -70,7 +71,13 @@ const Programs = () => {
   const runningShown = !!running && matches(running);
   const searchable = recommended.length + own.length >= SEARCH_FROM;
   const nothing = !!needle && !runningShown && !ready.length && !atHome.length && !mine.length;
-  const ownFirst = own.length > 0;
+  const ownFirst = own.some((p) => p.id !== running?.id);
+  // The first block sits against the lead; every later one keeps its section's gap.
+  const first = searchable ? 'search' : running ? 'running' : ownFirst ? 'own' : 'fit';
+  // One lime card at a time: the program running leads, and with none, the ways to get one.
+  const wayIn = running
+    ? ({ tone: 'default', color: muted } as const)
+    : ({ tone: 'brand', color: brand } as const);
 
   // The lifter's own: compact rows of one card, a long list stays short (owner's request,
   // 2026-12-21); create and scan close it, so it shows even empty.
@@ -79,7 +86,7 @@ const Programs = () => {
       <>
         <SectionLabel
           label={t('training.yourPrograms')}
-          className={ownFirst && !runningShown && !searchable ? 'mt-0' : undefined}
+          className={first === 'own' ? 'mt-0' : undefined}
         />
         <View className="gap-3">
           {mine.length ? (
@@ -94,8 +101,8 @@ const Programs = () => {
             </Card>
           ) : null}
           <NavCard
-            tone="brand"
-            icon={<PlusIcon color={brand} size={22} />}
+            tone={wayIn.tone}
+            icon={<PlusIcon color={wayIn.color} size={22} />}
             title={t('editor.createOwn')}
             line={t('editor.createOwnSub')}
             onPress={() => router.push('/training/edit/new')}
@@ -134,11 +141,11 @@ const Programs = () => {
         </View>
       ) : null}
 
-      {running && runningShown ? (
+      {structure && running && runningShown ? (
         <>
           <SectionLabel
             label={t('training.currentProgram')}
-            className={searchable ? undefined : 'mt-0'}
+            className={first === 'running' ? 'mt-0' : undefined}
           />
           {/* It opens the program, never starts it over; the words say it runs, not the lime. */}
           <NavCard
@@ -146,8 +153,8 @@ const Programs = () => {
             icon={<DumbbellIcon color={brand} size={22} />}
             title={nameOf(running)}
             line={`${t('plan.currentBadge')} · ${t('training.weekOf', {
-              week: structure?.programWeek ?? 1,
-              total: structure?.totalWeeks ?? 1,
+              week: structure.programWeek,
+              total: structure.totalWeeks,
             })}`}
             onPress={() =>
               router.push({ pathname: '/training/program/[id]', params: { id: running.id } })
@@ -160,8 +167,8 @@ const Programs = () => {
       {/* Before the plans: which one fits (owner). Once answered, it names the answer. */}
       {needle ? null : (
         <NavCard
-          tone="brand"
-          icon={<TrophyIcon color={brand} size={22} />}
+          tone={wayIn.tone}
+          icon={<TrophyIcon color={wayIn.color} size={22} />}
           title={t('fit.title')}
           line={
             fit
@@ -172,7 +179,7 @@ const Programs = () => {
               : t('fit.entry')
           }
           onPress={() => router.push('/training/fit')}
-          className={running || ownFirst || searchable ? 'mb-6 mt-9' : 'mb-6'}
+          className={first === 'fit' ? 'mb-6' : 'mb-6 mt-9'}
         />
       )}
       <ProgramSection

@@ -2581,7 +2581,7 @@ export const en = {
   'fit.otherBody': 'Your answers put you at this level: {level}. You can start this plan anyway.',
   'fit.seeWhy': 'See why',
   'programs.title': 'Programs',
-  'programs.lead': 'Ready-made plans, plans for training at home, and your own.',
+  'programs.lead': 'Your own programs, and ready-made plans for the gym or for home.',
   'programs.entry': 'All programs',
   'programs.entrySub': '{ready} ready-made · {own} of yours',
   'programs.chooseTitle': 'Choose a program',

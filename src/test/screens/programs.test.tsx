@@ -18,7 +18,9 @@ const mockState: {
   recommended: MockProgram[];
   own: MockProgram[];
   running: string | null;
-} = { recommended: [], own: [], running: null };
+  /** The name the enrollment hook read when it mounted, when the program was renamed since. */
+  readAs: string | null;
+} = { recommended: [], own: [], running: null, readAs: null };
 const mockPush = jest.fn();
 
 jest.mock(
@@ -50,9 +52,10 @@ jest.mock('@/features/training/programs.repo', () => ({
 }));
 jest.mock('@/features/training/useEnrollment', () => ({
   useEnrollment: () => {
-    const program = [...mockState.recommended, ...mockState.own].find(
+    const listed = [...mockState.recommended, ...mockState.own].find(
       (p) => p.id === mockState.running,
     );
+    const program = listed && { ...listed, name: mockState.readAs ?? listed.name };
     return {
       enrollment: program ? { id: 'up1', programId: program.id } : null,
       structure: program ? { program, programWeek: 3, totalWeeks: 12 } : null,
@@ -88,6 +91,7 @@ describe('the programs catalogue', () => {
     mockState.recommended = PRESETS;
     mockState.own = [];
     mockState.running = null;
+    mockState.readAs = null;
     jest.clearAllMocks();
   });
 
@@ -148,6 +152,30 @@ describe('the programs catalogue', () => {
       'Your programs',
     ]);
     expect(screen.getAllByText('Metri Foundations')).toHaveLength(1);
+  });
+
+  // The page stays mounted under the editor, and the enrollment hook reads the program once.
+  it('names the running program as it is now, after a rename', async () => {
+    mockState.own = mine(2);
+    mockState.running = 'p2';
+    mockState.readAs = 'Old name';
+    await renderWithProviders(<Programs />);
+    expect(screen.getByText('Split 2')).toBeTruthy();
+    expect(screen.queryByText('Old name')).toBeNull();
+  });
+
+  // The section would hold only the ways to add one, above the plans a new lifter needs.
+  it('keeps the ready-made plans first when the only program of their own is running', async () => {
+    mockState.own = mine(1);
+    mockState.running = 'p1';
+    await renderWithProviders(<Programs />);
+    expect(order()).toEqual([
+      'Current program',
+      'Find your plan',
+      'Start here with a ready-made plan',
+      'Train at home',
+      'Your programs',
+    ]);
   });
 
   it('finds the running program by its name, and hides it when it does not match', async () => {
