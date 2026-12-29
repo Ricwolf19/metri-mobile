@@ -80,9 +80,9 @@ export const Button = ({
   const spinnerColor: Record<Variant, string> = {
     brand: brandContrast,
     brandSoft: brand,
-    secondary: '#f5f5f7',
-    outline: '#e4e4e7',
-    ghost: '#d4d4d8',
+    secondary: tokenHex('--ink-50'),
+    outline: tokenHex('--ink-100'),
+    ghost: tokenHex('--ink-200'),
     danger: tokenHex('--red-400'),
   };
 
