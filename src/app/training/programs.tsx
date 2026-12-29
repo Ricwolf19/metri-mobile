@@ -74,7 +74,7 @@ const Programs = () => {
   const ownFirst = own.some((p) => p.id !== running?.id);
   // The first block sits against the lead; every later one keeps its section's gap.
   const first = searchable ? 'search' : running ? 'running' : ownFirst ? 'own' : 'fit';
-  // One lime card at a time: the program running leads, and with none, the ways to get one.
+  // A program running is the page's lime card. With none, the two ways to get one are.
   const wayIn = running
     ? ({ tone: 'default', color: muted } as const)
     : ({ tone: 'brand', color: brand } as const);
