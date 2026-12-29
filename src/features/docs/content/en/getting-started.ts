@@ -136,6 +136,7 @@ on your phone.
 | ------------------- | ------------------------------------------------------------------------------ |
 | **Calculators**     | Energy, body and training numbers, worked out as you type                      |
 | **Guides**          | Short, sourced guides in eight sections, from getting started to the glossary  |
+| **Programs**        | The app's training programs and warm-ups, whole, to read, print or download    |
 | **Knowledge check** | A diagnostic across four areas that maps what to study next                    |
 | **Roadmap**         | Ten questions that return your phase, your pace and the steps to take, in order |
 | **Account**         | Optional: keeps what you save here, and the profile the app restores           |
@@ -161,6 +162,13 @@ definition in the [glossary](/docs/glossary).
 
 The app carries the same guides under **Guides & tools**, in English and
 Spanish, so you can read them offline at the gym.
+
+## The programs
+
+The [programs](/programs) are the ones built into the app, for the gym and for
+home, with every set, rep and rest, plus the warm-up routines. Keep any of them
+as a PDF with a box per set to write the weight in, a spreadsheet, CSV or plain
+text. No account needed.
 
 ## The knowledge check
 
@@ -222,8 +230,11 @@ it.
   observations and the next step, with the full report as a PDF. Otherwise it
   brings three tips, a recommendation from your saved calculations and
   knowledge check, and the latest app version.
+- **News from metri**: opt-in too, and asked once on your account page. An
+  email now and then when something worth knowing ships: a feature, a program,
+  a change. Turn it off with the link in any of them, or under Notifications.
 
-Nothing else, and no marketing.
+Nothing else, and never anything from anyone else.
 
 ## Web or app?
 
@@ -1231,6 +1242,11 @@ Tap a program to open its page. A short lead says what it is, and the facts
 under it give the level, the days a week, the length and where it's trained.
 **Read more** opens who it's for and what it needs.
 
+Foundations also has a **Focus**: **Balanced**, **Lower body** or **Upper body**.
+Pick one on its card, on its page or as you start it. Nothing is picked for you.
+[Choosing your program](/docs/choosing-your-program#choose-a-focus) says what
+each one changes.
+
 Tap a phase or a split to open a quick view of its sessions. Step through the
 phases, pick a split and a week, and read exactly what that session will ask.
 
@@ -1977,6 +1993,8 @@ On the Train tab, **Warm-up & mobility** opens the routines in two groups,
 temperature, activate the muscles that will work and mobilise the joints the
 lift needs. Then ramp up with 2 sets at about 40% and 80% of your working
 weight. Held stretches belong after training.
+[Warm-up, ramp-up and working sets](/docs/warm-up-sets) says when a lift needs
+more steps, and when it needs none.
 
 Open a routine to read its steps, and **Show demo** to see one. The ready-made
 routines can't be changed, so **Make my own copy** gives you one to edit.

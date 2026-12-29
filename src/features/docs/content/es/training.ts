@@ -344,22 +344,24 @@ No solo progresas agregando peso. En orden aproximado de prioridad:
 
 ## Encuentra el peso con series de aproximación
 
-Nunca llegues al peso de trabajo en frío. Las series de aproximación
-(calentamiento) hacen dos cosas: calientan las articulaciones y te dicen cuál es
-el peso de trabajo de hoy. Cada una se queda lejos del fallo, unas **10 reps en
-reserva**, y ninguna cuenta como volumen.
+Las series de aproximación son series cortas y ligeras del mismo ejercicio,
+camino a tu peso de trabajo. Preparan el movimiento y te dicen cuál es el peso
+de trabajo de hoy. Se quedan lejos del fallo y ninguna cuenta como volumen.
 
-| Serie de aproximación | Carga (del peso de trabajo) |
-| --------------------- | --------------------------- |
-| 1                     | ~20%                        |
-| 2                     | ~40%                        |
-| 3                     | ~60%                        |
-| 4                     | ~80%                        |
-| Serie efectiva        | 100%                        |
+| Serie          | Carga (del peso de trabajo) | Reps |
+| -------------- | --------------------------- | ---- |
+| Aproximación 1 | 40%                         | 6    |
+| Aproximación 2 | 80%                         | 3–5  |
+| Serie efectiva | 100%                        | 7–14 |
 
-Si la serie al 80% pesa más de lo normal, quita un poco al peso de trabajo de
-hoy: la aproximación ya te avisó. En un ejercicio nuevo, la aproximación es
-también la forma de encontrar el peso correcto desde el principio. La
+Eso le queda al primer ejercicio grande de un músculo. Las series más pesadas
+piden uno o dos pasos más, y el trabajo de aislamiento casi nunca los necesita.
+La tabla completa está en
+[Calentamiento, aproximación y series efectivas](/docs/warm-up-sets).
+
+Si la serie al 80% se siente más pesada de lo normal, quítale un poco al peso de
+trabajo de hoy: la aproximación ya te avisó. En un ejercicio nuevo, también es la
+forma de encontrar el peso correcto desde el principio. La
 [calculadora de discos](/calculators/plates) te dice qué cargar
 en cada salto.
 
@@ -372,7 +374,8 @@ en cada salto.
 
 Con series fijas, si mantienes el peso sacas 8, luego 7, luego 6. Recortar ~5%
 por serie mantiene cada serie en el objetivo. En las descendentes la caída *es*
-el plan, así que el peso no se toca.
+el plan, así que el peso no se toca. Los [tipos de series](/docs/set-types)
+explican estas y las demás, de los top sets a las superseries.
 
 ## Doble progresión
 
@@ -493,8 +496,8 @@ prescrito.
 Los principiantes calculan mal el RIR de forma sistemática: sienten que les
 quedan 1–2 reps cuando les quedan 5. Hasta que tu percepción del esfuerzo se
 calibre (meses, no semanas), lleva cada serie efectiva al fallo técnico, con
-seguridad y buena técnica. Una serie parada en 15 que podía llegar a 20 fue un
-calentamiento, no un estímulo.
+seguridad y buena técnica. Una serie parada en 15 que podía llegar a 20 fue
+demasiado fácil para contar.
 
 ## Por qué 3–5 RIR es casi trabajo perdido
 
@@ -502,9 +505,10 @@ Una serie que termina con 3–5 reps en reserva genera poca fatiga, pero tambié
 mucho menos resultado por serie: el crecimiento aumenta a medida que las series
 se acercan al fallo, porque las últimas reps duras son donde la tensión es
 máxima. No es una serie inútil, pero hacen falta muchas más para igualar unas
-pocas duras. O aprietas la serie o la cuentas como calentamiento. La excepción
-es una semana submáxima planificada dentro de una progresión como la de arriba,
-e incluso ahí el bloque termina en el fallo.
+pocas duras. Aprieta la serie o no la cuentes como
+[serie efectiva](/docs/warm-up-sets). La excepción es una semana submáxima
+planificada dentro de un bloque como el de arriba, e incluso ahí el bloque
+termina en el fallo.
 
 ## Ajustar el peso
 
@@ -549,10 +553,11 @@ el crecimiento.
 | Más de 20                    | Solo si te recuperas y sigues mejorando      |
 
 Una «serie dura» es una cercana al fallo (mira
-[intensidad](/docs/training-intensity)). Las series de aproximación no
-cuentan. El rango no es un precipicio (8 o 22 series también hacen algo), pero
-la recuperación, y si tus números siguen subiendo, te dicen dónde estás. Más no
-es mejor; *mejor* es mejor: más peso, o más reps con el mismo peso.
+[intensidad](/docs/training-intensity)). Las
+[series de aproximación](/docs/warm-up-sets) no cuentan. El rango no es un
+precipicio (8 o 22 series también hacen algo), pero la recuperación, y si tus
+números siguen subiendo, te dicen dónde estás. Más no es mejor; *mejor* es mejor:
+más peso, o más reps con el mismo peso.
 
 En un ejercicio [unilateral](/docs/glossary) (sentadilla búlgara,
 remo a una mano) cada lado hace la serie completa por turnos, y cuenta una vez:
@@ -580,8 +585,10 @@ pierna solo hizo tres.
 ## Densidad: descansa lo suficiente para mover peso
 
 Los descansos cortos reducen la carga que puedes mover, y la carga es lo que
-crea tensión. No construyas un programa sobre descansos de 30–60 s, circuitos
-ni superseries.
+crea tensión. No construyas un programa sobre descansos de 30–60 s ni circuitos.
+Si vas con poco tiempo, mejor junta dos ejercicios de aislamiento de músculos
+opuestos, así uno descansa mientras el otro trabaja. Los
+[tipos de series](/docs/set-types) explican cuándo conviene.
 
 | Tipo de ejercicio                                       | Descanso entre series |
 | ------------------------------------------------------- | --------------------- |
@@ -720,15 +727,18 @@ no todo el plan.
 
 ## Cómo ejecutar una sesión
 
-1. Calienta con series de aproximación: no cuentan como series efectivas. La
+1. Calienta y luego haz tus [series de aproximación](/docs/warm-up-sets). No
+   cuentan como series efectivas. La
    [calculadora de discos](/calculators/plates) te dice qué
    cargar en cada salto.
 2. Haz **todas las series de un ejercicio antes de pasar** al siguiente.
 3. **Respeta el orden de los ejercicios.** Un movimiento hecho primero rinde más
    que el mismo movimiento hecho tercero; si reordenas, tus números dejan de ser
    comparables.
-4. Nada de superseries, triseries ni circuitos: descansa completo para que la
-   carga siga siendo alta.
+4. Descansa completo entre series para que la carga siga siendo alta. Las
+   superseries y los drop sets sirven para ahorrar tiempo en el trabajo de
+   aislamiento, nunca en los ejercicios grandes. Mira los
+   [tipos de series](/docs/set-types).
 5. Anota **peso y reps de cada serie**, incluidas las que fallaste.
 
 ## Organizar la semana
@@ -1394,6 +1404,9 @@ unas semanas aprendiendo los levantamientos con barra.
       'progresión',
       'casa',
       'empezar',
+      'enfoque',
+      'tren inferior',
+      'tren superior',
     ],
     body: `El mejor programa es el que está escrito para donde estás ahora. Uno demasiado
 fácil desperdicia semanas. Uno demasiado difícil te pide calcular cosas que
@@ -1439,6 +1452,27 @@ dejar en reserva. Si no distingues 1 de 4, sus números dicen poco.
 Ningún plan listo de aquí está escrito para nivel avanzado. Progresión es el más
 cercano, y quizá te convenga más un programa que armes tú.
 
+## Elige un enfoque
+
+Cimientos viene en tres versiones. Comparten las primeras cuatro semanas, los
+tres días y el esfuerzo. Lo que cambia desde la semana 5 es qué músculos hacen
+más series.
+
+| Versión            | Qué hace                                                                    |
+| ------------------ | --------------------------------------------------------------------------- |
+| **Equilibrado**    | El plan original                                                            |
+| **Tren inferior**  | Más series para glúteos y piernas. El tren superior hace menos              |
+| **Tren superior**  | Más series para espalda, hombros y bíceps. Las piernas hacen menos          |
+
+- **¿Nunca has entrenado?** Elige Equilibrado. Al principio todo crece, y todavía
+  no sabes qué prefieres.
+- **¿Ya has entrenado?** Elige lo que quieras trabajar más. Es una preferencia,
+  para cualquier persona.
+
+Ningún estudio demuestra que un enfoque le gane al plan equilibrado. Mueve series
+de un lugar a otro, no las suma. Todos los músculos se siguen entrenando cada
+semana.
+
 ## Entonces, ¿el fallo no es malo?
 
 No por sí solo. En los planes para principiantes las cargas y los ejercicios
@@ -1474,5 +1508,402 @@ Si te falta una, repite el plan con tus nuevos pesos. Eso también es progreso.
 - [Técnica: ROM, TUT y tempo](/docs/lifting-technique): qué es una buena
   repetición.
 - [Entrenar en casa](/docs/training-at-home): lo que puede y lo que no.`,
+  },
+  {
+    id: 'warm-up-sets',
+    category: 'training',
+    order: 11,
+    title: 'Calentamiento, aproximación y series efectivas',
+    description:
+      'Qué es cada una, qué series cuentan para tu volumen, cuántas series de aproximación pide un ejercicio y cómo te dicen el peso de hoy.',
+    tags: [
+      'calentamiento',
+      'series de aproximación',
+      'series de calentamiento',
+      'series efectivas',
+      'series de trabajo',
+      'series duras',
+    ],
+    body: `Cuando un plan dice 4×8, habla de cuatro **series efectivas**. Lo que haces antes
+tiene sus propios nombres, y es fácil confundirlos. Hay quien cuenta series
+fáciles como entrenamiento, y quien llega en frío a su serie más pesada.
+
+| Paso                       | Qué es                                                | Esfuerzo        | Cuenta como volumen |
+| -------------------------- | ----------------------------------------------------- | --------------- | ------------------- |
+| **Calentamiento**          | Unos minutos de movimiento suave y movilidad          | Fácil           | No                  |
+| **Series de aproximación** | El mismo ejercicio, con menos peso, camino a tu carga | Lejos del fallo | No                  |
+| **Series efectivas**       | Las series que pide tu plan                           | Cerca del fallo | Sí                  |
+
+## Lo mismo con varios nombres
+
+- El [calentamiento](/docs/glossary) es la parte general. No depende de
+  un ejercicio.
+- A las [series de aproximación](/docs/glossary) también les dicen
+  series de calentamiento. Son las mismas series.
+- A las [series efectivas](/docs/glossary) también les dicen series
+  de trabajo o series duras. Son las que construyen músculo y fuerza.
+
+## El calentamiento
+
+Con cinco a diez minutos basta. Sube tu temperatura con algo suave, activa los
+músculos que van a trabajar y mueve las articulaciones que pide el primer
+ejercicio. Los estiramientos dinámicos van bien aquí. Deja los estiramientos
+sostenidos para después de entrenar, porque te pueden restar un poco de fuerza.
+
+¿Vas con poco tiempo? Recorta primero esta parte y conserva las series de
+aproximación. Preparan justo el movimiento que vas a cargar.
+
+## Cuántas series de aproximación
+
+Depende de qué tan pesadas son tus series efectivas y de si el músculo ya trabajó
+hoy. Las cargas son un porcentaje de tu **peso de trabajo de hoy**, no de tu 1RM.
+
+| Tus series efectivas                                    | Series de aproximación             |
+| ------------------------------------------------------- | ---------------------------------- |
+| Primer multiarticular de un músculo, 7–14 reps          | 40% × 6, 80% × 3–5                 |
+| Primer multiarticular de un músculo, 4–6 reps           | 40% × 6, 60% × 4, 80% × 2–3        |
+| Primer multiarticular de un músculo, 1–3 reps           | 40% × 5, 60% × 3, 80% × 2, 90% × 1 |
+| Aislamiento, 15 reps o más, o un músculo que ya trabajó | Casi nunca hacen falta             |
+
+- **Redondea** al peso más cercano que puedas armar en tu gimnasio.
+- **Descansa** cerca de un minuto entre ellas, y de 2 a 3 minutos antes de la
+  primera serie efectiva.
+- **¿Solo te da tiempo de una?** Haz la del 80%.
+- En una sentadilla o un press puedes empezar con la barra vacía, de 5 a 10 reps.
+  Sirve para ensayar el movimiento. Sáltala si el 40% ya queda cerca de la barra.
+
+Dos ejemplos, con una barra de 20 kg:
+
+| Series efectivas | Series de aproximación            |
+| ---------------- | --------------------------------- |
+| 60 kg × 10       | 25 kg × 6, 47.5 kg × 3–5          |
+| 100 kg × 5       | 40 kg × 6, 60 kg × 4, 80 kg × 2–3 |
+
+La [calculadora de discos](/calculators/plates) te dice qué
+cargar en cada una. Probar un máximo es otra cosa y tiene
+[su propia escalera](/docs/when-to-test-rm).
+
+## Deja que te digan el peso de hoy
+
+Fíjate en la serie del 80%. Si se mueve como siempre, carga el peso que tenías
+planeado. Si se siente más pesada de lo normal, quítale un poco hoy.
+
+En un ejercicio nuevo todavía no hay peso planeado. Sube en pasos pequeños hasta
+que una serie corta empiece a costarte, y haz ahí tu primera serie efectiva.
+Anótala, porque la próxima vez empiezas desde ese número.
+
+## Qué series cuentan
+
+Solo las series efectivas cuentan para tus
+[10 a 20 series semanales](/docs/volume-frequency) por músculo. Dos errores
+borran la línea.
+
+- **Una serie de aproximación que te cansa.** Les roba reps a las series que
+  importan. Haz pocas reps y para cuando todavía se sienta fácil.
+- **Una serie efectiva demasiado fácil.** Una serie de 8 con otras 7 reps
+  guardadas hizo el trabajo de una aproximación. Mira
+  [qué tan cerca del fallo entrenar](/docs/training-intensity).
+
+> **En la app:** La app convierte las series que registras en volumen semanal por músculo y muestra la fatiga y el último entrenamiento en un mapa corporal, todo en un solo teléfono.
+
+## Qué dice la evidencia
+
+Los estudios son pequeños y miden una sola sesión, no meses de entrenamiento.
+
+- En un ensayo, las series efectivas salieron un poco mejor después de 40% y 80%,
+  o de solo 80%, que después de solo 40%.
+- En otros dos, la gente hizo las mismas reps sin ninguna serie de aproximación.
+  Los dos usaron cargas de unas 8 a 10 reps.
+- Los pasos de 60% y 90% para el trabajo pesado vienen de la práctica de los
+  entrenadores.
+
+Así que toma la tabla como una ayuda práctica, no como una regla. Si el ejercicio
+ya se siente listo después de una serie, empieza.
+
+> **Nota:** Ningún ensayo demuestra que las series de aproximación eviten lesiones. Lo que
+> sí te dan es práctica con el movimiento y una revisión del peso antes de que se
+> ponga pesado.
+
+## Relacionado
+
+- [Sobrecarga progresiva](/docs/progressive-overload): cómo sube el peso de
+  trabajo.
+- [Tipos de series](/docs/set-types): top sets, series back-off, drop sets y
+  superseries.
+- [Intensidad y cercanía al fallo](/docs/training-intensity): qué tan dura
+  debe ser una serie efectiva.
+- [Cambios, variantes y calentamiento](/docs/how-swaps-warmups): las rutinas
+  de calentamiento de la app de metri.
+
+## Fuentes y referencias
+
+- Ribeiro B, et al. The role of specific warm-up during bench press and squat exercises: a novel approach. Int J Environ Res Public Health. 2020;17(18):6882.
+- Enes A, et al. Warming up to improved performance? Effects of different specific warm-up protocols on neuromuscular performance in trained individuals. Sports Med Health Sci. 2026;8(6):691-697.
+- Ribeiro AS, Romanzini M, Schoenfeld BJ, Souza MF, Avelar A, Cyrino ES. Effect of different warm-up procedures on the performance of resistance training exercises. Percept Mot Skills. 2014;119(1):133-145.
+- Iversen VM, Norum M, Schoenfeld BJ, Fimland MS. No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review. Sports Med. 2021;51(10):2079-2095.`,
+  },
+  {
+    id: 'set-types',
+    category: 'training',
+    order: 12,
+    title: 'Tipos de series: top sets, drop sets, superseries y más',
+    description:
+      'Series fijas, top sets y back-off, series descendentes, drop sets, superseries, rest-pause y clusters: qué es cada una, cuándo ayuda y si vale la pena.',
+    tags: [
+      'tipos de series',
+      'series fijas',
+      'top set',
+      'back-off',
+      'series descendentes',
+      'drop set',
+      'superserie',
+      'biserie',
+      'rest-pause',
+      'cluster',
+    ],
+    body: `Un tipo de serie es una forma de acomodar tus series duras: cómo cambian el peso,
+las reps y el descanso de una a otra. Ninguno es un atajo para ganar más músculo.
+Una revisión de 2026 comparó siete métodos avanzados con las series tradicionales
+y no encontró un ganador claro en fuerza, potencia ni tamaño.
+
+Lo que sí cambian es **cuánto dura tu sesión** y **qué tan cansado terminas**.
+Elige uno por esa razón.
+
+| Tipo                    | Cuándo tiene sentido                                         | En los programas listos                |
+| ----------------------- | ------------------------------------------------------------ | -------------------------------------- |
+| **Series fijas**        | Lo normal para casi todo                                     | Sí                                     |
+| **Top set + back-off**  | Buscas fuerza y volumen en un ejercicio grande               | Sí: Progresión, y Metri Home de 5 días |
+| **Series descendentes** | Un solo peso, menos reps conforme te cansas                  | Sí: Cimientos                          |
+| **Drop set**            | Última serie de un ejercicio de aislamiento, con poco tiempo | No                                     |
+| **Superserie**          | Dos ejercicios de aislamiento de músculos opuestos           | No                                     |
+| **Rest-pause**          | Aislamiento o máquinas, cuando ya tienes experiencia         | No                                     |
+| **Series cluster**      | Fuerza pesada o potencia, no más músculo                     | No                                     |
+
+## Series fijas
+
+Las mismas reps en cada serie, con descanso completo entre ellas, como 3×8. Son
+fáciles de registrar y de comparar de una semana a otra. Si no sabes qué tipo
+usar, usa estas.
+
+## Top set y series back-off
+
+El [top set](/docs/glossary) va primero y es la serie más pesada del día.
+Después le quitas peso y haces tus
+[series back-off](/docs/glossary). Por ejemplo, 1×6 al fallo y luego
+3×6 con 3 o 4 reps en reserva.
+
+Levantas pesado cuando estás fresco y aun así completas tu volumen, con menos
+fatiga que llevando todas al límite. Queda bien en la sentadilla, el press de
+banca y otros ejercicios grandes. Para que funcione necesitas calcular tus
+[reps en reserva](/docs/training-intensity).
+
+## Series descendentes
+
+El peso se queda igual y las reps bajan conforme te cansas, como 8-6-4. Cargas la
+barra una sola vez, así que es práctico en ejercicios pesados. No las confundas
+con los drop sets. Aquí descansas completo entre series y el peso nunca cambia.
+La [sobrecarga progresiva](/docs/progressive-overload) las compara con las
+series fijas.
+
+## Drop sets
+
+En un [drop set](/docs/glossary) llegas al fallo o cerca, le quitas algo
+de peso y sigues sin descansar. Puedes bajar el peso una o varias veces.
+
+- **¿Es eficiente?** Sí, con tu tiempo. El músculo crece más o menos igual que con
+  series tradicionales, y algunas versiones toman entre la mitad y un tercio del
+  tiempo.
+- **Dónde queda bien:** en la última serie de elevaciones laterales, extensión de
+  pierna, curl o una máquina.
+- **Dónde no:** en sentadillas, pesos muertos y presses pesados. No vale la pena
+  llegar con la técnica cansada bajo una barra pesada.
+
+## Superseries
+
+Una [superserie](/docs/glossary) son dos ejercicios seguidos, con poco o
+ningún descanso entre ellos. Lo que cuenta es qué juntas.
+
+| Pareja                | Ejemplo                                        | Qué pasa                                                      |
+| --------------------- | ---------------------------------------------- | ------------------------------------------------------------- |
+| **Músculos opuestos** | Curl de bíceps + extensión de tríceps en polea | Conservas tus reps, y uno descansa mientras el otro trabaja   |
+| **El mismo músculo**  | Aperturas de pecho + lagartijas                | El segundo ejercicio pierde reps, así que haces menos trabajo |
+
+- **¿Es eficiente?** Sí, con músculos opuestos. En 19 estudios, las superseries
+  dieron fuerza y músculo parecidos en menos tiempo.
+- **Lo que cuesta:** más esfuerzo, más daño muscular y quizá más días para
+  recuperarte.
+- **Dónde no queda:** en los multiarticulares pesados. Necesitan su descanso
+  completo.
+
+## Rest-pause
+
+En el [rest-pause](/docs/glossary) haces una serie dura, respiras unos
+15 a 30 segundos y sacas unas reps más con el mismo peso. Mete varias series duras
+en una.
+
+Dos estudios pequeños con gente entrenada encontraron fuerza y músculo parecidos a
+los de las series tradicionales, o un poco mejores. Es poca evidencia. Déjalo para
+cuando ya tengas experiencia, en máquinas y ejercicios de aislamiento.
+
+## Series cluster
+
+Una [serie cluster](/docs/glossary) divide una serie pesada en grupos
+pequeños de reps, con descansos cortos adentro. Por ejemplo, 6 reps hechas como
+2 + 2 + 2, con 20 segundos entre pares. Las reps pierden menos velocidad.
+
+En 29 estudios, la fuerza, la potencia y el músculo quedaron igual que con series
+tradicionales, probablemente con menos fatiga en el camino. Es una herramienta para trabajo
+pesado de fuerza o de potencia. Para ganar músculo no agrega nada.
+
+## Antes de agregar uno
+
+1. **Primero domina tus series fijas.** Series duras, suficientes cada semana y
+   con buena técnica importan mucho más que el tipo.
+2. **Aléjalos de los ejercicios grandes.** Los drop sets, las superseries y el
+   rest-pause van en aislamiento y máquinas.
+3. **Úsalos cuando tengas poco tiempo,** no en cada ejercicio de cada sesión.
+4. **Cambia una cosa a la vez,** o no sabrás qué funcionó.
+
+La app de metri registra cada serie por separado, y tu programa muestra su top set
+y sus back-off. No tiene un modo especial para drop sets ni superseries.
+
+> **En la app:** Sigue un programa en la app: cada semana te muestra lo que toca y ahí registras peso, repeticiones y RIR, serie por serie, en un solo teléfono.
+
+## Relacionado
+
+- [Calentamiento, aproximación y series efectivas](/docs/warm-up-sets): lo que
+  va antes de la primera serie dura.
+- [Volumen y frecuencia](/docs/volume-frequency): cuántas series y cuánto
+  descansar.
+- [Intensidad y cercanía al fallo](/docs/training-intensity): qué tan dura debe
+  ser cada una.
+- [Cómo funciona un programa](/docs/how-a-program-works): dónde van las series
+  en la semana.
+
+## Fuentes y referencias
+
+- Cowley N, Nicholson V, Timmins R, Munteanu G, Weakley J. The effects of advanced resistance training prescription methods on strength, power, hypertrophy, and performance adaptations in healthy adults: a systematic review and Bayesian network meta-analysis. Sports Med. 2026;56(8):1955-1977.
+- Zhang X, Weakley J, Li H, Li Z, García-Ramos A. Superset versus traditional resistance training prescriptions: a systematic review and meta-analysis exploring acute and chronic effects on mechanical, metabolic, and perceptual variables. Sports Med. 2025;55(4):953-975.
+- Sødal LK, Kristiansen E, Larsen S, van den Tillaar R. Effects of drop sets on skeletal muscle hypertrophy: a systematic review and meta-analysis. Sports Med Open. 2023;9:66.
+- Prestes J, et al. Strength and muscular adaptations after 6 weeks of rest-pause vs. traditional multiple-sets resistance training in trained subjects. J Strength Cond Res. 2019;33(7S):S113-S121.
+- Enes A, et al. Rest-pause and drop-set training elicit similar strength and hypertrophy adaptations compared with traditional sets in resistance-trained males. Appl Physiol Nutr Metab. 2021;46(11):1417-1424.
+- Davies TB, Tran DL, Hogan CM, Haff GG, Latella C. Chronic effects of altering resistance training set configurations using cluster sets: a systematic review and meta-analysis. Sports Med. 2021;51(4):707-736.
+- Iversen VM, Norum M, Schoenfeld BJ, Fimland MS. No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review. Sports Med. 2021;51(10):2079-2095.`,
+  },
+  {
+    id: 'training-for-women',
+    category: 'training',
+    order: 13,
+    title: 'Entrenamiento para mujeres: qué cambia y qué no',
+    description:
+      'Mujeres y hombres ganan músculo de la misma forma. Qué se queda igual en tu entrenamiento, qué números sí cambian y qué saber del ciclo, el embarazo y la menopausia.',
+    tags: [
+      'mujeres',
+      'entrenamiento de fuerza',
+      'ciclo menstrual',
+      'regla',
+      'embarazo',
+      'menopausia',
+      'grasa corporal',
+      'ffmi',
+    ],
+    body: `Las mujeres no necesitan otro tipo de entrenamiento. Necesitan el mismo buen
+programa que cualquiera: series duras, suficientes y un poco más con el tiempo. Lo
+que sí cambia son algunos de los **números alrededor**, como las calorías y la
+grasa corporal.
+
+## Lo que se queda igual
+
+En 29 estudios donde mujeres y hombres siguieron el mismo entrenamiento, el músculo
+creció casi igual en términos relativos. Los hombres ganaron un poco más en tamaño
+absoluto, porque suelen empezar con más músculo. Una revisión anterior encontró lo
+mismo para el músculo y para la fuerza de piernas. En el tren superior, la fuerza de
+las mujeres mejoró más respecto a su punto de partida.
+
+Así que esto no depende de tu sexo:
+
+- **Series.** De [10 a 20 series duras](/docs/volume-frequency) por músculo a la
+  semana.
+- **Esfuerzo.** Series efectivas [cerca del fallo](/docs/training-intensity).
+  Un peso ligero que nunca cuesta le sirve de poco a cualquiera.
+- **Ejercicios.** Sentadillas, pesos muertos, presses y remos. No hay ejercicios
+  solo para mujeres ni solo para hombres.
+- **Progreso.** [Agrega reps o peso](/docs/progressive-overload) cuando el plan
+  se vuelva fácil.
+- **Proteína.** Los [mismos gramos por kilo](/docs/macros). Un cuerpo más ligero
+  simplemente necesita menos en total.
+
+Qué músculos quieres entrenar más es cuestión de gustos, no de sexo. Cualquier
+persona puede [elegir un enfoque](/docs/choosing-your-program#elige-un-enfoque).
+
+## Los números que sí cambian
+
+| Número               | Qué cambia                                                                                        | Dónde ver el tuyo                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Calorías diarias     | Con el mismo peso, estatura y edad, la fórmula le da a una mujer 166 kcal menos en reposo         | [Calculadora de TDEE](/calculators/tdee)                     |
+| Grasa corporal       | El mismo aspecto queda unos 7–8 puntos más arriba, y el método de la cinta también pide tu cadera | [Calculadora de grasa corporal](/calculators/bodyfat) |
+| FFMI                 | Con un peso normal, 14.6–16.8 en mujeres y 16.7–19.8 en hombres                                   | [Calculadora de FFMI](/calculators/ffmi)                     |
+| Definición o volumen | Los rangos de grasa que lo deciden son más altos                                                  | [¿Definición, volumen o mantenimiento?](/docs/choosing-your-phase)        |
+
+Nunca te compares con una tabla de grasa de hombres. Un 22% es un número sano y
+en forma en una mujer, y uno promedio en un hombre.
+
+El ritmo también importa si pesas menos. Bajar 1 kg por semana pide un déficit de
+unas 1,100 kcal al día, seas quien seas. Con 55 kg, eso es casi 2% de tu peso cada
+semana, y es demasiado rápido. Piensa en porcentajes y quédate por debajo de 1%. La
+[calculadora de déficit calórico](/calculators/deficit) te
+muestra lo que pide cada ritmo.
+
+## Tu ciclo menstrual
+
+No necesitas un programa armado alrededor de tu ciclo. Una revisión de 2023 no
+encontró buena evidencia de que sus fases cambien tu fuerza ni tus resultados. Los
+estudios son pocos y muchos están mal hechos.
+
+Lo que sientes sí es real. Guíate por el día, no por el calendario:
+
+- **¿Un buen día?** Entrena como estaba planeado.
+- **¿Cólicos, mala noche o sin energía?** Quita una serie o deja una o dos reps más
+  en reserva. Una sesión más ligera también cuenta.
+- **¿Subió la báscula?** El líquido sube alrededor de la regla. Compara la misma
+  semana de cada ciclo, como explica
+  [Interpretar tus números](/docs/reading-your-numbers).
+
+> **Advertencia:** Si tu regla se va o se vuelve irregular, ve con tu médico. Comer muy poco para lo
+> que entrenas es una causa común, y entrenar más no lo arregla.
+
+## Embarazo y después del parto
+
+Pregunta a tu médico o partera antes de empezar, seguir o volver a entrenar. Conoce
+tu caso, y esta guía no. Los programas listos de aquí no están escritos para el
+embarazo. Varios llevan todas las series al fallo.
+
+## Menopausia y después
+
+Aquí levantar pesas importa todavía más, porque el músculo y el hueso se pierden con
+los años si no los usas. En un ensayo supervisado, mujeres después de la menopausia con
+poca masa ósea levantaron pesado dos veces por semana, y su densidad ósea subió.
+[Por qué entrenar importa](/docs/why-training-matters) tiene los números. Si
+tienes osteoporosis o apenas empiezas con las pesas, arranca con alguien que te
+guíe.
+
+## Relacionado
+
+- [Volumen y frecuencia](/docs/volume-frequency): cuántas series y cada cuánto.
+- [¿Definición, volumen o mantenimiento?](/docs/choosing-your-phase): los rangos
+  para mujeres.
+- [Interpretar tus números](/docs/reading-your-numbers): la báscula, la cinta y lo
+  que las mueve.
+- [Tipos de series](/docs/set-types): formas de acomodar tus series y cuándo
+  ayudan.
+
+## Fuentes y referencias
+
+- Refalo MC, Nuckols G, Galpin AJ, Gallagher IJ, Hamilton DL, Fyfe JJ. Sex differences in absolute and relative changes in muscle size following resistance training in healthy adults: a systematic review with Bayesian meta-analysis. PeerJ. 2025;13:e19042.
+- Roberts BM, Nuckols G, Krieger JW. Sex differences in resistance training: a systematic review and meta-analysis. J Strength Cond Res. 2020;34(5):1448-1460.
+- Colenso-Semple LM, D'Souza AC, Elliott-Sale KJ, Phillips SM. Current evidence shows no influence of women's menstrual cycle phase on acute strength performance or adaptations to resistance exercise training. Front Sports Act Living. 2023;5:1054542.
+- Salamunes ACC, Williams NI, De Souza MJ. Are menstrual disturbances associated with an energy availability threshold? A critical review of the evidence. Appl Physiol Nutr Metab. 2024;49(5):584-598.
+- Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr. 1990;51(2):241-247.
+- Kyle UG, Schutz Y, Dupertuis YM, Pichard C. Body composition interpretation: contributions of the fat-free mass index and the body fat mass index. Nutrition. 2003;19(7-8):597-604.`,
   },
 ];

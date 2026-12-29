@@ -243,7 +243,8 @@ FFMI                = masa libre de grasa ÷ altura(m)²
 \`\`\`
 
 El **FFMI normalizado** ajusta el resultado a una referencia de 1.8 m para
-comparar alturas con justicia.
+comparar alturas con justicia. Ese ajuste se hizo con hombres, así que los hombres
+leen el número normalizado y las mujeres el bruto.
 
 ## Leer la escala (hombres)
 
@@ -258,10 +259,27 @@ comparar alturas con justicia.
 
 El techo natural ronda **25**.
 
-> **Nota:** Necesitas un **% de grasa** preciso para que esto signifique algo; estímalo
-> antes con la
-> [calculadora de grasa corporal](/calculators/bodyfat).
-> Los rangos de las mujeres son algo más bajos.
+## Leer la escala (mujeres)
+
+| FFMI bruto  | Significado     |
+| ----------- | --------------- |
+| Menos de 15 | Bajo la media   |
+| 15–16.5     | Media           |
+| 16.5–18     | Sobre la media  |
+| 18–19       | Excelente       |
+| 19–24       | Superior        |
+| 24+         | Muy poco común  |
+
+Ningún estudio publica estas etiquetas. En una encuesta de adultos de Estados
+Unidos, 15, 16.5 y 18 quedan en los mismos percentiles que el 18, 20 y 22 de los
+hombres, y 19 es el 99. El rango más alto sale de 372 deportistas universitarias,
+donde solo el 2.5% pasó de **23.9**. Marca lo que es raro, no un límite natural.
+
+> **Nota:** Necesitas un **% de grasa** preciso para que esto signifique algo. Estímalo antes
+> con la
+> [calculadora de grasa corporal](/calculators/bodyfat). Lee
+> el rango como un lugar aproximado en la escala, porque los métodos de los estudios
+> pueden diferir en unos dos puntos.
 
 ## Pruébala
 
@@ -269,7 +287,9 @@ Calcula tus números en la [calculadora de FFMI](/calculators/ffmi).
 
 ## Fuentes y referencias
 
-- Kouri EM, Pope HG, Katz DL, Oliva P. Fat-free mass index in users and nonusers of anabolic-androgenic steroids. Clin J Sport Med. 1995;5(4):223-228.`,
+- Kouri EM, Pope HG, Katz DL, Oliva P. Fat-free mass index in users and nonusers of anabolic-androgenic steroids. Clin J Sport Med. 1995;5(4):223-228.
+- Kudsk KA, Munoz-Del-Rio A, Busch RA, Kight CE, Schoeller DA. Stratification of fat-free mass index percentiles for body composition based on National Health and Nutrition Examination Survey III bioelectric impedance data. JPEN J Parenter Enteral Nutr. 2017;41(2):249-257.
+- Harty PS, Zabriskie HA, Stecker RA, et al. Upper and lower thresholds of fat-free mass index in a large cohort of female collegiate athletes. J Sports Sci. 2019;37(20):2381-2388.`,
   },
   {
     id: 'lb-kg-conversion',

@@ -122,6 +122,50 @@ export const glossaryTerms: GlossaryTerm[] = [
     meaning: 'How often you train a muscle or movement per week.',
   },
   {
+    term: 'Warm-up',
+    meaning:
+      "The general work before lifting: a few minutes of easy movement, then mobility for the joints you'll use. Ramp-up sets come after it.",
+  },
+  {
+    term: 'Ramp-up sets',
+    meaning:
+      "Short, easy sets of the same exercise with less weight, on the way to the working weight. Also called warm-up or approximation sets. They don't count as volume.",
+  },
+  {
+    term: 'Working sets',
+    meaning:
+      "The sets your plan asks for, at the day's real weight and effort. Also called effective or hard sets. They are the ones that count as volume.",
+  },
+  {
+    term: 'Top set',
+    meaning:
+      'The heaviest set of an exercise that day, often taken to failure or close to it. Lighter back-off sets may follow.',
+  },
+  {
+    term: 'Back-off sets',
+    meaning: 'Lighter sets done after the top set, to add volume with less fatigue.',
+  },
+  {
+    term: 'Drop set',
+    meaning:
+      'A set taken to failure or close, then continued right away with less weight, once or several times. It saves time on isolation work.',
+  },
+  {
+    term: 'Superset',
+    meaning:
+      'Two exercises back to back with little or no rest between them. Pairing opposite muscles keeps your reps up. Pairing the same muscle costs you some.',
+  },
+  {
+    term: 'Rest-pause',
+    meaning:
+      'A hard set, a pause of some 15 to 30 seconds, then a few more reps with the same weight.',
+  },
+  {
+    term: 'Cluster sets',
+    meaning:
+      'Heavy sets split into small groups of reps with short rests inside, so the reps slow down less.',
+  },
+  {
     term: 'Unilateral',
     meaning:
       'Training one side at a time (a split squat, a single-arm row): each side does the same sets and reps, and a set counts once, not once per side.',
