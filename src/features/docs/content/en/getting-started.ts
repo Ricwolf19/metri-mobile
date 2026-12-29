@@ -503,10 +503,10 @@ of your own, **Share by QR**.
 
 One exercise per page, with a strip of chips to move between them. Each shows
 its planned sets and **Last training**, what you did the time before. For each
-set you log the reps, the load and, when the plan asks, the effort. Tap the
+set you log the load, the reps and, when the plan asks, the effort. Tap the
 load to open the load sheet. It picks plates on a bar, the pin on a machine
 and a dumbbell off your rack. The **−** and **+** on the bar at the bottom step
-the reps and the weight without opening anything.
+the weight and the reps without opening anything.
 
 Each program logs effort its own way, under **Effort logging**. It is
 **Professional** (reps in reserve), **Simple** (failure, hard, moderate or
@@ -1379,13 +1379,13 @@ Each exercise is one page. Its sets run down the page, and the one you're on is
 the live row. Its header names the target, such as "SET 1 | 8 REPS @ RIR 2".
 **Last training** above shows what you did the time before.
 
-- **Reps** sit on the left. Type them after every set.
-- **The load** sits on the right. Tap it to open the load sheet, which picks
+- **The load** sits on the left. Tap it to open the load sheet, which picks
   plates, a pin or a dumbbell. The row never opens a keyboard for the weight.
+- **Reps** sit on the right. Type them after every set.
 - **The check** at the bottom right logs the set.
 
-The bar at the bottom holds **−** and **+** for the reps, **−** and **+** for
-the weight, and the effort. A tap moves by the step shown between them. Hold
+The bar at the bottom holds **−** and **+** for the weight, **−** and **+** for
+the reps, and the effort. A tap moves by the step shown between them. Hold
 one to lay out a strip of values. Tap a value to use it once, or hold it to
 make it your new step.
 
@@ -1512,15 +1512,16 @@ unfinished, and the day's mark goes with it.
       'effort',
       'effort check',
     ],
-    body: `Every set you log holds three numbers. They are the reps, the load and how
-hard it was. The reps you type. The load you pick from what your gym holds. The effort you
-rate in one tap. This guide covers each one and what the app reads from them.
+    body: `Every set you log holds three numbers. They are the load, the reps and how
+hard it was. The load you pick from what your gym holds. The reps you type. The
+effort you rate in one tap. This guide covers each one and what the app reads
+from them.
 
 ## Weight and reps
 
-On the live row, the reps sit on the left and the load on the right. The reps
-are what you type after every set. The load mostly carries over from the set
-before, so it opens a sheet instead of a keyboard.
+On the live row, the load sits on the left and the reps on the right. The load
+mostly carries over from the set before, so it opens a sheet instead of a
+keyboard. The reps are what you type after every set.
 
 The bar at the bottom steps both without opening anything. On a bar the
 weight's **−** and **+** step one side, and the total follows. On dumbbells

@@ -523,10 +523,10 @@ programas.
 
 Un ejercicio por página, con una tira de chips para moverte entre ellos. Cada
 uno muestra sus series planificadas y **La última vez**, lo que hiciste en la
-sesión anterior. En cada serie registras las reps, la carga y, cuando el plan
+sesión anterior. En cada serie registras la carga, las reps y, cuando el plan
 lo pide, el esfuerzo. Toca la carga para abrir la hoja de carga. Elige los
 discos en una barra, el pasador en una máquina y una mancuerna de tu rack. Los
-**−** y **+** de la barra de abajo cambian las reps y el peso sin abrir nada.
+**−** y **+** de la barra de abajo cambian el peso y las reps sin abrir nada.
 
 Cada programa registra el esfuerzo a su manera, en **Registro del esfuerzo**.
 Es **Profesional** (reps en reserva), **Sencillo** (fallo, difícil, moderado o
@@ -1459,12 +1459,12 @@ que vas es la fila activa. Su encabezado nombra el objetivo, con la serie, las
 reps y el esfuerzo. **La última vez**, arriba, muestra lo que hiciste la vez
 anterior.
 
-- **Las reps** van a la izquierda. Escríbelas después de cada serie.
-- **La carga** va a la derecha. Tócala para abrir la hoja de carga, que elige
+- **La carga** va a la izquierda. Tócala para abrir la hoja de carga, que elige
   discos, un perno o una mancuerna. La fila nunca abre un teclado para el peso.
+- **Las reps** van a la derecha. Escríbelas después de cada serie.
 - **La palomita**, abajo a la derecha, registra la serie.
 
-La barra de abajo tiene **−** y **+** para las reps, **−** y **+** para el peso,
+La barra de abajo tiene **−** y **+** para el peso, **−** y **+** para las reps
 y el esfuerzo. Un toque mueve el paso que aparece entre ellos. Mantén
 presionado uno para desplegar una tira de valores. Toca un valor para usarlo
 una vez, o mantenlo presionado para que sea tu nuevo paso.
@@ -1597,16 +1597,16 @@ que deja sin terminar, y la marca del día se va con ella.
       'esfuerzo',
       'revisión del esfuerzo',
     ],
-    body: `Cada serie que registras guarda tres números. Son las reps, la carga y qué tan
-exigente fue. Las reps las escribes. La carga la eliges de lo que tiene tu
-gimnasio. El esfuerzo lo valoras con un toque. Esta guía cubre cada uno y lo
+    body: `Cada serie que registras guarda tres números. Son la carga, las reps y qué tan
+exigente fue. La carga la eliges de lo que tiene tu gimnasio. Las reps las
+escribes. El esfuerzo lo valoras con un toque. Esta guía cubre cada uno y lo
 que la app lee de ellos.
 
 ## Peso y reps
 
-En la fila activa, las reps van a la izquierda y la carga a la derecha. Las
-reps son lo que escribes después de cada serie. La carga casi siempre se
-repite de la serie anterior, así que abre una hoja en lugar de un teclado.
+En la fila activa, la carga va a la izquierda y las reps a la derecha. La
+carga casi siempre se repite de la serie anterior, así que abre una hoja en
+lugar de un teclado. Las reps son lo que escribes después de cada serie.
 
 La barra de abajo mueve los dos sin abrir nada. En una barra, el **−** y el
 **+** del peso mueven un lado, y el total lo sigue. En mancuernas, mueven una
