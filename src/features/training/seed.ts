@@ -122,7 +122,8 @@ import { warmupSeeds } from './warmup-content';
  * v23 adds two glute movements, the hip abduction machine and the cable glute
  * kickback, and Foundations' focus versions (`metri-foundations-lower`,
  * `metri-foundations-upper`; owner's call, 2026-12-28), which use them: inserts
- * only, as in v22. Foundations and every enrolled copy stay as they are.
+ * only, as in v22. Foundations and every enrolled copy stay as they are. The
+ * shipped warm-ups give each ramp-up set its reps, through their upsert.
  */
 const SEED_KEY = 'training_seed_version';
 const SEED_VERSION = 23;

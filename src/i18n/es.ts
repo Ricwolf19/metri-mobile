@@ -1778,7 +1778,7 @@ export const es: Record<TranslationKey, string> = {
   'warmup.trainHint': 'Rutinas RAMP listas y tus propias secuencias',
   'warmup.sub': 'Antes y después de la sesión',
   'warmup.why':
-    'Calienta en cuatro pasos. Sube la temperatura, activa los músculos que van a trabajar y moviliza las articulaciones del ejercicio. Después sube la carga con 2 series al 40 % y al 80 % de tu peso de trabajo, aproximadamente. Deja los estiramientos sostenidos para después, porque antes de levantar te restan fuerza.',
+    'Calienta en cuatro pasos. Sube la temperatura, activa los músculos que van a trabajar y moviliza las articulaciones del ejercicio. Después haz 2 series de aproximación en el primer ejercicio grande, 6 repeticiones con cerca del 40 % de tu peso de trabajo y de 3 a 5 con cerca del 80 %. Si vas a hacer 6 repeticiones o menos, agrega una al 60 %. Los ejercicios de aislamiento y los músculos que ya trabajaste normalmente no necesitan ninguna. Deja los estiramientos sostenidos para después, porque antes de levantar te restan fuerza.',
   'warmup.sectionWarmup': 'Calentamiento',
   'warmup.sectionMobility': 'Movilidad',
   'warmup.stepCount': '{count} pasos',

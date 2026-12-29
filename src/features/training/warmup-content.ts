@@ -12,6 +12,11 @@ import type { Locale } from '@/i18n';
  * do the work, move the joints the lift needs, then ramp into the load.
  * Static stretching belongs after the session, not before: held stretches
  * before lifting reduce force output.
+ *
+ * The ramp-up sets are the guides' (owner's call, 2026-12-28): 40 % then 80 % of
+ * the working weight before a muscle's first compound lift. Heavier work adds
+ * steps and isolation needs none, which `warmup.why` says. Practical help on
+ * limited evidence: never claim it prevents an injury.
  */
 export type WarmupCopy = {
   name: string;
@@ -41,8 +46,8 @@ const EN: Record<WarmupId, WarmupCopy> = {
       { name: 'Dead bug', detail: '2 × 8 per side' },
       { name: 'Hip and ankle circles', detail: '30 s each' },
       {
-        name: 'Ramp sets on the first exercise',
-        detail: '2 sets: ~40% then ~80% of the work load',
+        name: 'Ramp-up sets on the first exercise',
+        detail: '2 sets: ~40% × 6, then ~80% × 3–5 of your working weight',
       },
     ],
   },
@@ -55,7 +60,10 @@ const EN: Record<WarmupId, WarmupCopy> = {
       { name: 'Shoulder dislocates with a band or stick', detail: '2 × 10' },
       { name: 'Scapular push-up', detail: '2 × 10' },
       { name: 'Thoracic rotation on all fours', detail: '6 per side' },
-      { name: 'Ramp sets on the first press or pull', detail: '2 sets: ~40% then ~80%' },
+      {
+        name: 'Ramp-up sets on the first press or pull',
+        detail: '2 sets: ~40% × 6, then ~80% × 3–5',
+      },
     ],
   },
   'warmup-lower': {
@@ -67,7 +75,10 @@ const EN: Record<WarmupId, WarmupCopy> = {
       { name: 'Bodyweight squat, slow', detail: '2 × 10' },
       { name: 'Ankle rock against a wall', detail: '10 per side' },
       { name: '90/90 hip switch', detail: '8 per side' },
-      { name: 'Ramp sets on the first squat or hinge', detail: '2–3 sets: empty bar, ~40%, ~80%' },
+      {
+        name: 'Ramp-up sets on the first squat or hinge',
+        detail: '2 sets: ~40% × 6, then ~80% × 3–5',
+      },
     ],
   },
   'mobility-daily': {
@@ -98,7 +109,7 @@ const ES: Record<WarmupId, WarmupCopy> = {
       { name: 'Círculos de cadera y tobillo', detail: '30 s cada uno' },
       {
         name: 'Series de aproximación en el primer ejercicio',
-        detail: '2 series: ~40% y luego ~80% de la carga de trabajo',
+        detail: '2 series: ~40% × 6 y luego ~80% × 3–5 de tu peso de trabajo',
       },
     ],
   },
@@ -113,7 +124,7 @@ const ES: Record<WarmupId, WarmupCopy> = {
       { name: 'Rotación torácica en cuadrupedia', detail: '6 por lado' },
       {
         name: 'Series de aproximación en el primer press o jalón',
-        detail: '2 series: ~40% y ~80%',
+        detail: '2 series: ~40% × 6 y luego ~80% × 3–5',
       },
     ],
   },
@@ -128,7 +139,7 @@ const ES: Record<WarmupId, WarmupCopy> = {
       { name: 'Cambio 90/90 de cadera', detail: '8 por lado' },
       {
         name: 'Series de aproximación en la primera sentadilla o bisagra',
-        detail: '2–3 series: barra vacía, ~40%, ~80%',
+        detail: '2 series: ~40% × 6 y luego ~80% × 3–5',
       },
     ],
   },
