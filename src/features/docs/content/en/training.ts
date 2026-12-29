@@ -1053,7 +1053,7 @@ It shows on every program, and the load is always your call.
 - **The formula is an average.** A machine, a leg press, a high-rep set or a
   person can sit a few percent off it. Comparing similar reps cancels most of
   that.
-- **Rep-range skill.** Training at 4 reps makes you better at 4-rep sets: an
+- **Rep-range skill.** Training at 4 reps makes you better at 4-rep sets. An
   estimate from 8-rep sets reads low for sets of 4, and the reverse.
 - **What isn't logged.** Tempo, pauses, range of motion, grip, another bar,
   machine or gym, supersets, pain. A pause or a technique change can read as
@@ -1065,7 +1065,7 @@ It shows on every program, and the load is always your call.
   baseline and the 3-week floor keep them from meaning more than that.
 - **Fatigue and order.** A set late in the session, or after a short rest,
   reads lower than the same set done fresh.
-- **Other exercises.** Records and progress never cross variants: a new variant
+- **Other exercises.** Records and progress never cross variants. A new variant
   starts its own baseline.
 - **Records move.** They're read from your history, never stored: delete or
   correct a session and every later star is read again.

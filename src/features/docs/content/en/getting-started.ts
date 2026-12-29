@@ -469,9 +469,9 @@ Train is your daily training, one section after another.
 - **Free session** holds **Train without a plan**, for a holiday, another gym
   or a day around an injury. It counts for your records and volume. Your
   program stays where it was.
-- **Programs** opens **All programs**. That screen lists the ready-made plans,
-  **Train at home** and your own programs. **Create your own** and **Scan a
-  program** close the list.
+- **Programs** opens **All programs**. That screen starts with the
+  program you're running and your own programs, with **Create your own** and
+  **Scan a program**. The ready-made plans and **Train at home** follow.
 - **Warm-up & mobility** holds ready-made routines and your own.
 - **Injuries & pain** records what hurts. Every exercise that loads that area
   is then marked locked. The lock never blocks you. The first set of a locked
@@ -1227,8 +1227,8 @@ other screen a bar under the top bar leads back to it too.
 - **Train at home** lists the plans for dumbbells, a bench, a pull-up bar and
   bands, in 3, 4 and 5 days a week.
 
-With no program of your own yet, **Your programs** comes last, with just
-**Create your own** and **Scan a program**.
+If you have no program of your own besides the current one, **Your programs**
+comes last, with just **Create your own** and **Scan a program**.
 
 Once the screen lists 8 programs or more, **Search programs** appears at the
 top and narrows every list as you type. Search, at the top of any tab, finds

@@ -1117,7 +1117,7 @@ nota. Aparece en todos los programas, y la carga siempre la decides tú.
   reps o una persona pueden quedar unos puntos porcentuales por encima o por
   debajo. Comparar reps parecidas anula casi todo eso.
 - **La destreza en cada rango.** Entrenar a 4 reps te hace mejor en series de
-  4: una estimación sacada de series de 8 se queda corta para series de 4, y al
+  4. Una estimación sacada de series de 8 se queda corta para series de 4, y al
   revés.
 - **Lo que no se registra.** Tempo, pausas, recorrido, agarre, otra barra,
   máquina o gimnasio, superseries, dolor. Una pausa o un cambio de técnica
@@ -1133,7 +1133,7 @@ nota. Aparece en todos los programas, y la carga siempre la decides tú.
 - **La fatiga y el orden.** Una serie al final de la sesión, o tras un descanso
   corto, se lee más baja que la misma serie hecha en fresco.
 - **Otros ejercicios.** Los récords y el progreso nunca pasan de una variante a
-  otra: una variante nueva marca su propio punto de partida.
+  otra. Una variante nueva marca su propio punto de partida.
 - **Los récords se mueven.** Se leen de tu historial, nunca se guardan: borra o
   corrige una sesión y cada estrella posterior se vuelve a leer.
 

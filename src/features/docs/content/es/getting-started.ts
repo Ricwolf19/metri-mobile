@@ -488,9 +488,9 @@ Entrenar es tu entrenamiento diario, una sección tras otra.
 - **Sesión libre** tiene **Entrena sin plan**, para unas vacaciones, otro gym
   o un día en que entrenas alrededor de una lesión. Cuenta para tus récords y
   tu volumen. Tu programa se queda donde estaba.
-- **Programas** abre **Todos los programas**. Esa pantalla lista los planes
-  listos, **Entrena en casa** y tus propios programas. **Crea el tuyo** y
-  **Escanear un programa** cierran la lista.
+- **Programas** abre **Todos los programas**. Esa pantalla empieza con el
+  programa que tienes en curso y los tuyos, con **Crea el tuyo** y **Escanear un
+  programa**. Después vienen los planes listos y **Entrena en casa**.
 - **Calentamiento y movilidad** reúne rutinas listas y las tuyas.
 - **Lesiones y dolor** registra lo que te duele. Desde ahí, cada ejercicio que
   carga esa zona queda marcado como bloqueado. El bloqueo nunca te detiene. La
@@ -1297,8 +1297,8 @@ también te lleva de vuelta.
 - **Entrena en casa** reúne los planes con mancuernas, un banco, una barra de
   dominadas y bandas, de 3, 4 y 5 días por semana.
 
-Si todavía no tienes un programa propio, **Tus programas** va al final, solo
-con **Crea el tuyo** y **Escanear un programa**.
+Si no tienes un programa propio además del actual, **Tus programas** va al
+final, solo con **Crea el tuyo** y **Escanear un programa**.
 
 Cuando la pantalla tiene 8 programas o más, arriba aparece **Buscar
 programas**, que filtra todas las listas mientras escribes. La búsqueda, arriba
@@ -1468,8 +1468,8 @@ anterior.
 - **Las reps** van a la derecha. Escríbelas después de cada serie.
 - **La palomita**, abajo a la derecha, registra la serie.
 
-La barra de abajo tiene **−** y **+** para el peso, **−** y **+** para las reps
-y el esfuerzo. Un toque mueve el paso que aparece entre ellos. Mantén
+La barra de abajo tiene **−** y **+** para el peso, **−** y **+** para las
+reps, y el esfuerzo. Un toque mueve el paso que aparece entre ellos. Mantén
 presionado uno para desplegar una tira de valores. Toca un valor para usarlo
 una vez, o mantenlo presionado para que sea tu nuevo paso.
 
