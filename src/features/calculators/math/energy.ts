@@ -97,6 +97,9 @@ export const macroTargets = ({
 
 const KCAL_PER_KG = 7700;
 
+/** The most body weight a week, in %, a cut can lose before it risks muscle. */
+const MAX_WEEKLY_LOSS_PCT = 1;
+
 export const calorieDeficit = (
   currentWeightKg: number,
   goalWeightKg: number,
@@ -107,12 +110,15 @@ export const calorieDeficit = (
   const rate = weeklyRateKg > 0 ? weeklyRateKg : 0.5;
   const weeks = toChange / rate;
   const dailyKcal = (rate * KCAL_PER_KG) / 7;
+  // Rounded: held in kg, 1.5 lb a week at 150 lb comes out a hair over 1 %.
+  const weeklyPct = round((rate / currentWeightKg) * 100, 2);
   return {
     direction: diff >= 0 ? ('lose' as const) : ('gain' as const),
     toChange: round(toChange),
     dailyKcal: round(dailyKcal, 0),
     weeks: round(weeks),
     months: round(weeks / 4.345),
+    tooFast: diff > 0 && weeklyPct > MAX_WEEKLY_LOSS_PCT,
   };
 };
 

@@ -84,6 +84,7 @@ export const FFMI_NOTE: Record<string, TranslationKey> = {
   excellent: 'calc.ffmi.excellent',
   superior: 'calc.ffmi.superior',
   suspicious: 'calc.ffmi.suspicious',
+  rare: 'calc.ffmi.rare',
 };
 
 export const WHTR_NOTE: Record<string, TranslationKey> = {

@@ -68,9 +68,17 @@ const DOTS_COEFFS = {
   },
 } as const;
 
+/** The body weights DOTS covers, in kg, as OpenPowerlifting scores it. Past either
+ * end the score takes the end's: a 200 kg woman's read 13 % too high. */
+const DOTS_BODYWEIGHT = {
+  male: { min: 40, max: 210 },
+  female: { min: 40, max: 150 },
+} as const;
+
 export const dotsScore = (sex: Sex, bodyweightKg: number, totalKg: number): number => {
   const { a, b, c, d, e } = DOTS_COEFFS[sex];
-  const bw = bodyweightKg;
+  const { min, max } = DOTS_BODYWEIGHT[sex];
+  const bw = Math.min(max, Math.max(min, bodyweightKg));
   const denom = a * bw ** 4 + b * bw ** 3 + c * bw ** 2 + d * bw + e;
   if (denom === 0) return 0;
   return round((totalKg * 500) / denom);
