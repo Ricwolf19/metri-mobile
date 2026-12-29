@@ -1303,10 +1303,11 @@ reserve there.
 
 ## Let the app work it out
 
-**Find your plan** heads the programs screen, on the Train tab under **All
-programs**. It asks six questions and gives you your level, the reason, the
-plan that fits and what to work on first. Starting a ready-made plan offers it
-too, the first time. It only advises. You can start any plan you like.
+**Find your plan** is on the programs screen, just above the ready-made plans.
+Open it from the Train tab, under **All programs**. It asks six questions and
+gives you your level, the reason, the plan that fits and what to work on first.
+Starting a ready-made plan offers it too, the first time. It only advises. You
+can start any plan you like.
 
 > **In the app:** Follow a program in the app: each week shows what's prescribed, and you log weight, reps and RIR against it, set by set, on one phone.
 

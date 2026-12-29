@@ -1390,11 +1390,11 @@ plan que lo pida, deja ahí de 1 a 3 repeticiones en reserva.
 
 ## Deja que la app lo calcule
 
-**Encuentra tu plan** encabeza la pantalla de programas, en la pestaña Entrenar,
-dentro de **Todos los programas**. Te hace seis preguntas y te da tu nivel, la
-razón, el plan que te queda y qué trabajar primero. Empezar un plan listo
-también te lo ofrece, la primera vez. Solo aconseja. Puedes empezar el plan que
-quieras.
+**Encuentra tu plan** está en la pantalla de programas, justo arriba de los
+planes listos. Ábrelo desde la pestaña Entrenar, en **Todos los programas**. Te
+hace seis preguntas y te da tu nivel, la razón, el plan que te queda y qué
+trabajar primero. Empezar un plan listo también te lo ofrece, la primera vez.
+Solo aconseja. Puedes empezar el plan que quieras.
 
 > **En la app:** Sigue un programa en la app: cada semana te muestra lo que toca y ahí registras peso, repeticiones y RIR, serie por serie, en un solo teléfono.
 

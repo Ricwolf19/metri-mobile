@@ -1214,21 +1214,24 @@ other screen a bar under the top bar leads back to it too.
 
 ## Finding a program
 
-**All programs** opens the programs screen. **Find your plan** heads it. Six
-questions give you your level and the ready-made plan that fits it.
-[Choosing your program](/docs/choosing-your-program) explains how it decides.
+**All programs** opens the programs screen. It goes in this order.
 
-Under it come three groups.
-
+- **Current program** is the one you're running. Tap it to open its page.
+- **Your programs** lists the ones you built or scanned. **Create your own**
+  and **Scan a program** close the list.
+- **Find your plan** asks six questions, then gives you your level and the
+  ready-made plan that fits it.
+  [Choosing your program](/docs/choosing-your-program) explains how it decides.
 - **Start here with a ready-made plan** lists the gym programs. Foundations
   is the beginner's plan, and Progression is the next step.
 - **Train at home** lists the plans for dumbbells, a bench, a pull-up bar and
   bands, in 3, 4 and 5 days a week.
-- **Your programs** lists the ones you built or scanned. **Create your own**
-  and **Scan a program** close the list, so they show even when it's empty.
+
+With no program of your own yet, **Your programs** comes last, with just
+**Create your own** and **Scan a program**.
 
 Once the screen lists 8 programs or more, **Search programs** appears at the
-top and narrows every group as you type. Search, at the top of any tab, finds
+top and narrows every list as you type. Search, at the top of any tab, finds
 programs too.
 
 > **Tip:** New to lifting? Start with Foundations, or the 3-day home plan. Both send

@@ -1283,21 +1283,25 @@ también te lleva de vuelta.
 
 ## Encontrar un programa
 
-**Todos los programas** abre la pantalla de programas. La encabeza **Encuentra
-tu plan**. Seis preguntas te dan tu nivel y el plan listo que te queda.
-[Cómo elegir tu programa](/docs/choosing-your-program) explica cómo decide.
+**Todos los programas** abre la pantalla de programas. Va en este orden.
 
-Debajo vienen tres grupos.
-
+- **Programa actual** es el que tienes en curso. Tócalo para abrir su página.
+- **Tus programas** reúne los que armaste o escaneaste. **Crea el tuyo** y
+  **Escanear un programa** cierran la lista.
+- **Encuentra tu plan** te hace seis preguntas y te da tu nivel y el plan listo
+  que te queda.
+  [Cómo elegir tu programa](/docs/choosing-your-program) explica cómo
+  decide.
 - **Empieza aquí con un plan listo** reúne los programas de gimnasio. Cimientos
   es el plan para principiantes y Progresión es el siguiente paso.
 - **Entrena en casa** reúne los planes con mancuernas, un banco, una barra de
   dominadas y bandas, de 3, 4 y 5 días por semana.
-- **Tus programas** reúne los que armaste o escaneaste. **Crea el tuyo** y
-  **Escanear un programa** cierran la lista, así que se ven aunque esté vacía.
+
+Si todavía no tienes un programa propio, **Tus programas** va al final, solo
+con **Crea el tuyo** y **Escanear un programa**.
 
 Cuando la pantalla tiene 8 programas o más, arriba aparece **Buscar
-programas**, que filtra todos los grupos mientras escribes. La búsqueda, arriba
+programas**, que filtra todas las listas mientras escribes. La búsqueda, arriba
 de cualquier pestaña, también encuentra programas.
 
 > **Consejo:** ¿Empiezas a levantar pesas? Empieza con Cimientos o con el plan de 3 días en
